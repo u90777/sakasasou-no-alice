@@ -1,0 +1,267 @@
+extends RefCounted
+## 半径524,288画素の円形世界のレイアウト計算を担当する純粋計算クラス。
+## data/world_tree.json・data/fields.json・data/field_defs/*.json をもとに、
+## どの座標にも決定論的に同じフィールド・境目・昼夜・目印を割り当てる。
+
+var world_seed: int = 600600
+var radius_px: float = 524288.0
+var chunk_px: int = 1024
+var landmark_every_chunks: int = 6
+var border_mix_px: float = 2700.0
+var start_field: String = "parlor"
+var start_field_radius_px: float = 3600.0
+
+var _spheres: Array[Dictionary] = []  # { "sphere": int, "center": Vector2, "canonical_field": String }
+var _active_fields: Array[String] = []
+var _copy_spacing: Vector2 = Vector2(194400.0, 237600.0)
+var _game_data: Node = null
+
+
+func refresh_from_data(game_data: Node = null) -> void:
+	if game_data != null:
+		_game_data = game_data
+	if _game_data == null:
+		return
+	world_seed = int(_game_data.get_world_setting("seed", 600600))
+	radius_px = float(_game_data.get_world_setting("radius_px", 524288.0))
+	chunk_px = int(_game_data.get_world_setting("chunk_px", 1024))
+	landmark_every_chunks = int(_game_data.get_world_setting("landmark_every_chunks", 6))
+	border_mix_px = float(_game_data.get_world_setting("border_mix_px", 2700.0))
+	start_field = String(_game_data.get_world_setting("start_field", "parlor"))
+	start_field_radius_px = float(_game_data.get_world_setting("start_field_radius_px", 3600.0))
+
+	var outside: Dictionary = _game_data.world_tree.get("outside", {})
+	var spacing: Array = outside.get("copy_spacing_px", [194400.0, 237600.0])
+	if spacing.size() >= 2:
+		_copy_spacing = Vector2(float(spacing[0]), float(spacing[1]))
+
+	_active_fields = _game_data.get_active_field_ids()
+	if _active_fields.is_empty():
+		_active_fields = ["parlor"]
+
+	# 10個の球を fields.json から構築（sphere 1..10）
+	_spheres.clear()
+	var seen_sphere: Dictionary = {}
+	for f in _game_data.fields:
+		if not (f is Dictionary):
+			continue
+		var sp := int(f.get("sphere", 0))
+		if sp <= 0 or seen_sphere.has(sp):
+			continue
+		seen_sphere[sp] = true
+		var c: Array = f.get("center_px", [0, 0])
+		_spheres.append({
+			"sphere": sp,
+			"center": Vector2(float(c[0]), float(c[1])),
+			"canonical_field": String(f.get("id", "parlor")),
+		})
+	_spheres.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["sphere"]) < int(b["sphere"])
+	)
+
+
+func sample_field(world_pos: Vector2) -> Dictionary:
+	if _spheres.is_empty():
+		refresh_from_data()
+
+	# 1. 出発点から20秒歩く範囲（半径3,600画素以内）は必ず応接間の野
+	var dist_origin := world_pos.length()
+	if dist_origin <= start_field_radius_px - 300.0:
+		return {
+			"primary": start_field,
+			"secondary": "",
+			"blend": 0.0,
+			"is_border": false,
+			"is_night": is_parlor_night(world_pos),
+		}
+
+	# 2. 元の樹または格子状に繰り返す樹のなかで最も近い2つの球を探す
+	var best1_dist := 1e18
+	var best2_dist := 1e18
+	var best1_field := start_field
+	var best2_field := start_field
+	var best1_sphere := 1
+	var best1_center := Vector2.ZERO
+
+	var base_tx := int(round(world_pos.x / _copy_spacing.x))
+	var base_ty := int(round(world_pos.y / _copy_spacing.y))
+	for ty in range(base_ty - 1, base_ty + 2):
+		for tx in range(base_tx - 1, base_tx + 2):
+			var tree_offset := Vector2(float(tx) * _copy_spacing.x, float(ty) * _copy_spacing.y)
+			for s in _spheres:
+				var sp_num: int = int(s["sphere"])
+				var center: Vector2 = Vector2(s["center"]) + tree_offset
+				var d := world_pos.distance_to(center)
+				if d < best1_dist:
+					best2_dist = best1_dist
+					best2_field = best1_field
+					best1_dist = d
+					best1_sphere = sp_num
+					best1_center = center
+					best1_field = _resolve_sphere_field(sp_num, String(s["canonical_field"]), tx, ty)
+				elif d < best2_dist:
+					best2_dist = d
+					best2_field = _resolve_sphere_field(sp_num, String(s["canonical_field"]), tx, ty)
+
+	# 3. 球1（出発点の球）は左(x<0)が応接間の野、右(x>=0)が乾いた海底（出発点半径3,600以内は必ず応接間）
+	if best1_sphere == 1 and best1_center.length() < 10.0 and _active_fields.size() >= 2:
+		var parlor_id := start_field
+		var seabed_id := "seabed" if (_game_data != null and _game_data.field_defs.has("seabed")) else _active_fields[1]
+		# 境目の線はまっすぐにせず、ゆるやかに曲げる
+		var curve := sin(world_pos.y * 0.00055) * 620.0 + cos(world_pos.y * 0.00125) * 260.0
+		var signed_x := world_pos.x - (start_field_radius_px + 650.0 + curve)
+		var radial_margin := dist_origin - start_field_radius_px
+		# 出発点円の外へ出て3時側へ進むと境目（幅2,700画素）を経て乾いた海底へ入る
+		var seam := minf(signed_x, radial_margin - 450.0)
+		var half_mix := border_mix_px * 0.5
+		if seam <= -half_mix:
+			return {
+				"primary": parlor_id,
+				"secondary": "",
+				"blend": 0.0,
+				"is_border": false,
+				"is_night": is_parlor_night(world_pos),
+			}
+		elif seam >= half_mix:
+			return {
+				"primary": seabed_id,
+				"secondary": "",
+				"blend": 0.0,
+				"is_border": false,
+				"is_night": false,
+			}
+		else:
+			var t := (seam + half_mix) / border_mix_px  # 0=parlor .. 1=seabed
+			var primary := parlor_id if t < 0.5 else seabed_id
+			var secondary := seabed_id if t < 0.5 else parlor_id
+			var blend := (t * 2.0) if t < 0.5 else ((1.0 - t) * 2.0)
+			return {
+				"primary": primary,
+				"secondary": secondary,
+				"blend": clampf(blend, 0.0, 1.0),
+				"is_border": true,
+				"is_night": is_parlor_night(world_pos) if primary == parlor_id else false,
+			}
+
+	# 4. 異なる球どうしの境目も幅2,700画素・ゆるやかな曲線で混ぜる
+	var edge_wave := sin(world_pos.x * 0.0007 + world_pos.y * 0.0005) * 480.0
+	var diff := (best2_dist - best1_dist) + edge_wave
+	var is_border := best1_field != best2_field and absf(diff) < border_mix_px
+	var blend_v := 0.0
+	if is_border:
+		blend_v = clampf(1.0 - absf(diff) / border_mix_px, 0.0, 1.0)
+
+	return {
+		"primary": best1_field,
+		"secondary": best2_field if is_border else "",
+		"blend": blend_v,
+		"is_border": is_border,
+		"is_night": is_parlor_night(world_pos) if best1_field == "parlor" else false,
+	}
+
+
+func _resolve_sphere_field(sphere_num: int, canonical_field: String, tx: int, ty: int) -> String:
+	if tx == 0 and ty == 0:
+		if _game_data != null and _game_data.field_defs.has(canonical_field):
+			return canonical_field
+		# まだ作っていない球には、できているフィールドを球の番号順に順番に入れる
+		return _active_fields[(sphere_num - 1) % _active_fields.size()]
+	var h := hash_coords(tx * 31 + sphere_num, ty * 17 + sphere_num)
+	return _active_fields[posmod(h, _active_fields.size())]
+
+
+func is_parlor_night(world_pos: Vector2) -> bool:
+	# 応接間の野の昼・夜は境目でくっきり分かれる（出発点(0,0)付近は昼で始まり、少し歩くと夜の区画が見える）
+	var wave := sin(world_pos.x * 0.00095) * 420.0 + cos(world_pos.y * 0.00085) * 340.0
+	var band: float = floorf((world_pos.y + wave + 760.0) / 2200.0)
+	return posmod(int(band), 2) == 1
+
+
+func hash_coords(a: int, b: int, salt: int = 0) -> int:
+	var h: int = world_seed ^ (a * 374761393) ^ (b * 668265263) ^ (salt * 1442695041)
+	h = (h ^ (h >> 13)) * 1274126177
+	h = h ^ (h >> 16)
+	return absi(h)
+
+
+func make_chunk_rng(cx: int, cy: int, salt: int = 0) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash_coords(cx, cy, salt)
+	return rng
+
+
+func get_landmark_in_supercell(sx: int, sy: int) -> Dictionary:
+	var h := hash_coords(sx, sy, 9091)
+	var lx := sx * landmark_every_chunks + posmod(h, landmark_every_chunks)
+	var ly := sy * landmark_every_chunks + posmod(h / 11, landmark_every_chunks)
+	# 出発点の真上(0, 0)には置かず、少し離れた区画へ寄せる
+	if lx == 0 and ly == 0:
+		lx = 1
+		ly = 1
+	var world_pos := Vector2((float(lx) + 0.5) * float(chunk_px), (float(ly) + 0.5) * float(chunk_px))
+	if world_pos.length() > radius_px - 2400.0:
+		return {}
+	var kind_idx := posmod(h / 73, 3)
+	var kinds := [
+		{"id": "crossing", "name": "線路のない踏切", "texture": "res://assets/placeholder/landmark_crossing.png"},
+		{"id": "kettle", "name": "家より大きいやかん", "texture": "res://assets/placeholder/landmark_kettle.png"},
+		{"id": "stairs", "name": "野原に1つだけある階段", "texture": "res://assets/placeholder/landmark_stairs.png"},
+	]
+	var chosen: Dictionary = kinds[kind_idx]
+	return {
+		"key": "%d_%d" % [lx, ly],
+		"chunk": Vector2i(lx, ly),
+		"world_pos": world_pos,
+		"kind": chosen["id"],
+		"name": chosen["name"],
+		"texture": chosen["texture"],
+	}
+
+
+func get_landmark_for_chunk(cx: int, cy: int) -> Dictionary:
+	var sx := int(floor(float(cx) / float(landmark_every_chunks)))
+	var sy := int(floor(float(cy) / float(landmark_every_chunks)))
+	var lm := get_landmark_in_supercell(sx, sy)
+	if not lm.is_empty() and Vector2i(lm["chunk"]) == Vector2i(cx, cy):
+		return lm
+	return {}
+
+
+func find_nearest_unvisited_landmark(world_pos: Vector2, visited: Dictionary) -> Dictionary:
+	var cx := int(floor(world_pos.x / float(chunk_px)))
+	var cy := int(floor(world_pos.y / float(chunk_px)))
+	var sx := int(floor(float(cx) / float(landmark_every_chunks)))
+	var sy := int(floor(float(cy) / float(landmark_every_chunks)))
+
+	var best: Dictionary = {}
+	var best_d2 := 1e24
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var lm := get_landmark_in_supercell(sx + dx, sy + dy)
+			if lm.is_empty():
+				continue
+			if visited.has(lm["key"]):
+				continue
+			var d2 := world_pos.distance_squared_to(Vector2(lm["world_pos"]))
+			if d2 < best_d2:
+				best_d2 = d2
+				best = lm
+	return best
+
+
+func get_vignette_index_for_chunk(cx: int, cy: int, vignette_count: int) -> int:
+	if vignette_count <= 1:
+		return 0
+	# 周囲の区画と同じ小場面が近くに2度並ばないよう、座標の彩色パターン＋ハッシュでずらす
+	var base := posmod(hash_coords(cx, cy, 4242), vignette_count)
+	var slot := posmod(cx * 2 + cy * 3, vignette_count)
+	return posmod(base + slot, vignette_count)
+
+
+static func vector_to_clock_hour(vec: Vector2) -> int:
+	# 上(0,-1)が12時、右(1,0)が3時、下(0,1)が6時、左(-1,0)が9時
+	var deg := rad_to_deg(atan2(vec.x, -vec.y))
+	if deg < 0.0:
+		deg += 360.0
+	var hour := int(round(deg / 30.0)) % 12
+	return 12 if hour == 0 else hour

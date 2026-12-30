@@ -75,8 +75,15 @@ func load_field_defs() -> void:
 	field_def_order.clear()
 	var seen: Dictionary = {}
 
-	# res://data/field_defs と user://ota/data/field_defs の両方を走査（OTA優先）
-	for dir_path in ["res://data/field_defs", "user://ota/data/field_defs"]:
+	# res://data/field_defs（および開発環境の実ディレクトリ）と user://ota/data/field_defs を走査（OTA優先）
+	var scan_dirs: Array[String] = ["res://data/field_defs"]
+	if not OS.has_feature("standalone"):
+		var abs_defs := ProjectSettings.globalize_path("res://data/field_defs")
+		if abs_defs != "" and DirAccess.dir_exists_absolute(abs_defs):
+			scan_dirs.append(abs_defs)
+	scan_dirs.append("user://ota/data/field_defs")
+
+	for dir_path in scan_dirs:
 		var dir := DirAccess.open(dir_path)
 		if dir == null:
 			continue
