@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>逆さ葬のアリス — 公式館内ご案内</title>
+  <meta name="description" content="頭が電気スタンドのアリスが、とても広いおかしな世界を歩いて戦う1人用AndroidアクションRPG『逆さ葬のアリス』（さかさそうのアリス）の公式ホームページ。">
+  <link rel="icon" type="image/png" href="assets/a_sakasa_512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="逆さ葬のアリス トップへ">
+        <img src="assets/a_sakasa_512.png" alt="逆さ葬のアリス アイコン" width="36" height="36">
+        <span>逆さ葬のアリス</span>
+      </a>
+      <nav class="site-nav" aria-label="館内案内メニュー">
+        <a href="#guide">館内案内</a>
+        <a href="#alice">主人公と技</a>
+        <a href="#fields">広い世界</a>
+        <a href="#enemies">お勤め中の敵</a>
+        <a href="#roadmap">開発の歩み</a>
+        <a href="#install" class="nav-cta">遊び方・更新</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" aria-label="メインビジュアル">
+      <div class="hero-backdrop" role="img" aria-label="逆さ葬のアリス 背景画"></div>
+      <div class="hero-scrim"></div>
+      <div class="hero-content">
+        <p class="hero-notice">館内ご案内 — 本日、空は裏返して干してあります</p>
+        <h1 class="hero-title">
+          <img src="assets/logo_light.png" alt="逆さ葬のアリス（さかさそうのアリス）" class="hero-logo">
+          <span class="sr-only">逆さ葬のアリス</span>
+        </h1>
+        <p class="hero-lead">
+          頭が電気スタンドの剣士アリスが、歩いて横断すると約1時間37分の広大でおかしな館内を巡る、<br class="br-desktop">
+          1人用 Android 2D アクションRPG。
+        </p>
+        <dl class="hero-meta">
+          <div>
+            <dt>対応端末</dt>
+            <dd>Android（arm64・横向き）</dd>
+          </div>
+          <div>
+            <dt>料金・広告</dt>
+            <dd>完全無料・広告なし・くじなし</dd>
+          </div>
+          <div>
+            <dt>更新方式</dt>
+            <dd>アプリ内自動更新（OTA）対応</dd>
+          </div>
+          <div>
+            <dt>現在の段階</dt>
+            <dd>段階1（広い世界と戦い）</dd>
+          </div>
+        </dl>
+        <div class="hero-actions">
+          <a href="#install" class="btn btn-primary">Androidでの遊び方・更新案内</a>
+          <a href="#fields" class="btn btn-secondary">館内の景色をのぞく</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Announcement Ticker -->
+    <aside class="placard-strip" aria-label="本日の館内放送">
+      <div class="container placard-inner">
+        <span class="placard-tag">館内放送</span>
+        <p id="broadcast-line" class="placard-text">本日、応接間の野は昼と夜が境目でくっきり分かれております。足元の電源コードにお気をつけください。</p>
+        <button type="button" id="broadcast-next" class="placard-btn">次の案内を聞く</button>
+      </div>
+    </aside>
+
+    <!-- World Guide -->
+    <section class="section" id="guide">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">01 / 館内の決まり</p>
+          <h2>丁寧に狂い、遊び心地だけは正直に。</h2>
+          <p class="section-desc">
+            見慣れた道具を正確な姿のまま描き、場所・大きさ・役目のどれか1つだけを間違える「デペイズマン」の世界です。
+            見た目と案内文はおかしいまま、操作・当たり判定・敵の攻撃合図・保存だけは決してうそをつきません。
+          </p>
+        </div>
+        <div class="rule-grid">
+          <article class="rule-card">
+            <span class="rule-num">壱</span>
+            <h3>百貨店のように丁寧な違和感</h3>
+            <p>
+              絨毯の野原に佇むソファ、水のない海底に干された洗濯物。
+              住人たちは誰ひとり驚かず、親切な案内係のように理由を説明せずに迎えてくれます。
+            </p>
+          </article>
+          <article class="rule-card">
+            <span class="rule-num">弐</span>
+            <h3>音なし・色覚特性でも読める合図</h3>
+            <p>
+              激しい点滅は使いません。すべての敵は攻撃の前に「形と動きが変わる予備動作」を見せるため、
+              音を消した電車内でも、昼と夜どちらの地面でもはっきり見分けられます。
+            </p>
+          </article>
+          <article class="rule-card">
+            <span class="rule-num">参</span>
+            <h3>休んでも、倒れても、失わない</h3>
+            <p>
+              倒れても2秒後に最寄りの目印から全回復で再開。強化の失敗、期限つきの催し、
+              休むと損をする仕組みは入れません。自分のペースでいつでも戻ってこられます。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alice & 4 Skills -->
+    <section class="section section-tinted" id="alice">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">02 / 主人公と4つの技</p>
+          <h2>剣士アリスと、おかしな手さばき</h2>
+          <p class="section-desc">
+            頭が電気スタンドの剣士。足元から6時の方角へ長い電源コードを引きずっています。
+            夜の地面では頭の明かりが周囲を照らし、体力（HP）が減ると明かりも暗くなります。
+          </p>
+        </div>
+
+        <div class="alice-layout">
+          <div class="alice-stage" id="alice-stage">
+            <div class="alice-lamp-halo" id="alice-lamp-halo" aria-hidden="true"></div>
+            <img src="assets/hero_idle.png" alt="主人公アリスの姿" id="alice-sprite" class="alice-sprite">
+            <div class="alice-cord" aria-hidden="true"></div>
+            <div class="lamp-control">
+              <div class="lamp-control-head">
+                <label for="hp-slider">体力の変化で頭の明かりを試す</label>
+                <strong id="hp-readout">HP 100 / 100</strong>
+              </div>
+              <input type="range" id="hp-slider" min="10" max="100" value="100">
+              <p class="lamp-caption">夜の区画では、この明るさが足元の見通しになります。</p>
+            </div>
+          </div>
+
+          <div class="skills-panel">
+            <div class="skill-tabs" role="tablist" aria-label="4つの技">
+              <button type="button" class="skill-tab is-active" role="tab" aria-selected="true" data-skill="skill_01">
+                <img src="assets/skill_1_strong.png" alt="強斬り">
+                <span>強斬り</span>
+              </button>
+              <button type="button" class="skill-tab" role="tab" aria-selected="false" data-skill="skill_02">
+                <img src="assets/skill_2_spin.png" alt="回転斬り">
+                <span>回転斬り</span>
+              </button>
+              <button type="button" class="skill-tab" role="tab" aria-selected="false" data-skill="skill_03">
+                <img src="assets/skill_3_dash.png" alt="突進">
+                <span>突進</span>
+              </button>
+              <button type="button" class="skill-tab" role="tab" aria-selected="false" data-skill="skill_04">
+                <img src="assets/skill_4_milk.png" alt="回復">
+                <span>回復</span>
+              </button>
+            </div>
+
+            <div class="skill-detail" id="skill-detail" aria-live="polite">
+              <div class="skill-detail-head">
+                <h3 id="skill-name">強斬り</h3>
+                <span class="skill-meta" id="skill-stats">倍率 2.5倍 ・ 待ち時間 4.0秒</span>
+              </div>
+              <p class="skill-look" id="skill-look">剣が一瞬だけ踏切の遮断機になり、前方に大きなダメージを与えます。</p>
+              <p class="skill-note" id="skill-note">重い一撃が弱点の敵や、攻撃後の「隙」に当てると1.5倍の弱点ダメージになります。</p>
+            </div>
+
+            <div class="controls-summary">
+              <h4>スマホ横向き・同時押し対応の操作</h4>
+              <ul>
+                <li><strong>左下スティック：</strong>8方向移動（斜めでも同じ速さ）</li>
+                <li><strong>右下ボタン：</strong>押し続けると最寄りの敵へ自動で向き連続攻撃</li>
+                <li><strong>周囲の4ボタン：</strong>スティックを倒したまま同時に技を発動</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open World & Fields -->
+    <section class="section" id="fields">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">03 / とても広い世界</p>
+          <h2>半径524,288画素、境目で混ざる風景</h2>
+          <p class="section-desc">
+            出発点から20秒歩く範囲は必ず「応接間の野」。3時の方角へ進むと幅2,700画素の境目で
+            「乾いた海底」と重なり合い、濡れたシャツを着て干されたソファが現れます。
+          </p>
+        </div>
+
+        <div class="field-controls">
+          <div class="field-switcher" role="tablist" aria-label="フィールド切り替え">
+            <button type="button" class="field-btn is-active" data-field="parlor">応接間の野</button>
+            <button type="button" class="field-btn" data-field="border">境目（混ざる場所）</button>
+            <button type="button" class="field-btn" data-field="seabed">乾いた海底</button>
+          </div>
+          <button type="button" id="day-night-toggle" class="switch-btn">
+            応接間の照明：<strong id="day-night-label">昼の地面</strong>
+          </button>
+        </div>
+
+        <div class="field-showcase" id="field-showcase" data-mode="parlor-day">
+          <div class="field-visual" id="field-visual">
+            <div class="field-props" id="field-props">
+              <img src="assets/sofa.png" alt="ソファ">
+              <img src="assets/clock.png" alt="柱時計">
+              <img src="assets/door.png" alt="閉じた扉">
+            </div>
+          </div>
+          <div class="field-copy">
+            <h3 id="field-title">応接間の野</h3>
+            <p id="field-desc">
+              草の模様の絨毯に、ソファ・柱時計・閉じた扉が立ち、空からシャンデリアの影が落ちます。
+              昼の地面と夜の地面が境目でくっきり分かれ、夜の側ではアリスの頭の明かりが周囲を照らします。
+            </p>
+            <dl class="field-specs">
+              <div>
+                <dt>主な特徴</dt>
+                <dd id="field-feature">地面2種・大きな物4種・小さな物8種・小場面6つ</dd>
+              </div>
+              <div>
+                <dt>現れる敵</dt>
+                <dd id="field-enemies">通勤浴槽（70%）／ 馬脚電話（30%）</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="landmarks-block">
+          <h3 class="sub-heading">6×6区画ごとの目印（時計の方角でご案内）</h3>
+          <p class="sub-desc">画面上の矢印が、もっとも近い未訪問の目印を「4時の方角」のように時計の文字盤で指し示します。</p>
+          <div class="landmark-grid">
+            <figure class="landmark-card">
+              <img src="assets/landmark_crossing.png" alt="線路のない踏切">
+              <figcaption>
+                <strong>線路のない踏切</strong>
+                <span>遮断機だけが野原に佇む、遠くからも見える目印。</span>
+              </figcaption>
+            </figure>
+            <figure class="landmark-card">
+              <img src="assets/landmark_kettle.png" alt="家より大きいやかん">
+              <figcaption>
+                <strong>家より大きいやかん</strong>
+                <span>訪れておくと、倒れたときの復活地点になります。</span>
+              </figcaption>
+            </figure>
+            <figure class="landmark-card">
+              <img src="assets/landmark_stairs.png" alt="野原に1つだけある階段">
+              <figcaption>
+                <strong>野原に1つだけある階段</strong>
+                <span>どこにも繋がらず、ただそこにある目印です。</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Enemies -->
+    <section class="section section-tinted" id="enemies">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">04 / お勤め中の敵（段階1の4種類）</p>
+          <h2>間違った役目に、真剣に励んでいます</h2>
+          <p class="section-desc">
+            5〜8体の群れで現れ、囲まれても同時に攻撃してくるのは3体まで。
+            「合図を見る」を押すと、音を消していても見分けられる攻撃前の姿を確認できます。
+          </p>
+        </div>
+
+        <div class="enemy-grid">
+          <article class="enemy-card" data-enemy="parlor_01">
+            <div class="enemy-media">
+              <img src="assets/bathtub.png" data-normal="assets/bathtub.png" data-signal="assets/bathtub_signal.png" alt="通勤浴槽">
+              <button type="button" class="signal-toggle">合図を見る</button>
+            </div>
+            <div class="enemy-body">
+              <div class="enemy-head">
+                <h3>通勤浴槽</h3>
+                <span class="enemy-field">応接間の野</span>
+              </div>
+              <p class="enemy-quote">「始業は九時。湯加減は四十二度。どちらも守っている。」</p>
+              <dl class="enemy-stats">
+                <div><dt>HP / 攻撃</dt><dd>15 / 5</dd></div>
+                <div><dt>群れ</dt><dd>6〜8体（列で出勤）</dd></div>
+                <div><dt>合図</dt><dd>湯が煮え立ち、縁が鳴る</dd></div>
+                <div><dt>弱点</dt><dd>隙（湯をかけた直後）</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <article class="enemy-card" data-enemy="parlor_02">
+            <div class="enemy-media">
+              <img src="assets/phone_horse_run1.png" data-normal="assets/phone_horse_run1.png" data-signal="assets/phone_horse_signal.png" alt="馬脚電話">
+              <button type="button" class="signal-toggle">合図を見る</button>
+            </div>
+            <div class="enemy-body">
+              <div class="enemy-head">
+                <h3>馬脚電話</h3>
+                <span class="enemy-field">応接間の野</span>
+              </div>
+              <p class="enemy-quote">「用件はない。走りたいだけの日もある。」</p>
+              <dl class="enemy-stats">
+                <div><dt>HP / 攻撃</dt><dd>30 / 9</dd></div>
+                <div><dt>群れ</dt><dd>5体（素早く跳びかかる）</dd></div>
+                <div><dt>合図</dt><dd>受話器が震えて、ふっと止まる</dd></div>
+                <div><dt>弱点</dt><dd>隙（外すと「もしもし」と停止）</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <article class="enemy-card" data-enemy="seabed_01">
+            <div class="enemy-media">
+              <img src="assets/umbrella.png" data-normal="assets/umbrella.png" data-signal="assets/umbrella_signal.png" alt="溺れ傘">
+              <button type="button" class="signal-toggle">合図を見る</button>
+            </div>
+            <div class="enemy-body">
+              <div class="enemy-head">
+                <h3>溺れ傘</h3>
+                <span class="enemy-field">乾いた海底</span>
+              </div>
+              <p class="enemy-quote">「助けを呼んでいる。水がないことは、だれも言い出せない。」</p>
+              <dl class="enemy-stats">
+                <div><dt>HP / 攻撃</dt><dd>20 / 6</dd></div>
+                <div><dt>群れ</dt><dd>6体（回りながら突進）</dd></div>
+                <div><dt>合図</dt><dd>傘が細く閉じ、先がこちらを向く</dd></div>
+                <div><dt>弱点</dt><dd>隙（岩に当たると開いて停止）</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <article class="enemy-card" data-enemy="seabed_02">
+            <div class="enemy-media">
+              <img src="assets/clothespin_crab.png" data-normal="assets/clothespin_crab.png" data-signal="assets/clothespin_crab_signal.png" alt="洗濯ばさみ蟹">
+              <button type="button" class="signal-toggle">合図を見る</button>
+            </div>
+            <div class="enemy-body">
+              <div class="enemy-head">
+                <h3>洗濯ばさみ蟹</h3>
+                <span class="enemy-field">乾いた海底</span>
+              </div>
+              <p class="enemy-quote">「挟んだ物は放さない。何を挟んだかは忘れる。」</p>
+              <dl class="enemy-stats">
+                <div><dt>HP / 攻撃</dt><dd>12 / 5</dd></div>
+                <div><dt>群れ</dt><dd>7体（横にだけ速い）</dd></div>
+                <div><dt>合図</dt><dd>はさみを3回鳴らす</dd></div>
+                <div><dt>弱点</dt><dd>後ろから（正面・背後は安全）</dd></div>
+              </dl>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section class="section" id="roadmap">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">05 / 開発の歩み</p>
+          <h2>11の段階を経て広がる館内</h2>
+          <p class="section-desc">段階1から1つずつ完了条件を確かめながら組み上げます。段階6で第1版、段階11ですべての暮らしが揃います。</p>
+        </div>
+        <ol class="roadmap-list">
+          <li class="is-current">
+            <span class="stage-badge">段階 1（現在）</span>
+            <strong>広い世界と戦い</strong>
+            <span>応接間の野・乾いた海底・境目・4種の敵・4つの技・自動更新基盤</span>
+          </li>
+          <li>
+            <span class="stage-badge">段階 2〜3</span>
+            <strong>成長・装備・強化・技の樹</strong>
+            <span>経験値、追加性能つき装備、分解と失敗なしの強化、伝説装備</span>
+          </li>
+          <li>
+            <span class="stage-badge">段階 4〜5</span>
+            <strong>受付の街と仲間たち</strong>
+            <span>天井の草原・読みかけの谷・扉移動・走る寝台・街の住人との共闘</span>
+          </li>
+          <li>
+            <span class="stage-badge">段階 6（第1版）</span>
+            <strong>浴室の法廷と第1版配布</strong>
+            <span>卵の裁判長、館内放送、突発イベント、図鑑と履歴書</span>
+          </li>
+          <li>
+            <span class="stage-badge">段階 7〜11</span>
+            <strong>暮らし・収集・終わらない遊び</strong>
+            <span>釣り・採集・ペット・市場・自分の家・大人数戦・転生・花壇</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Install & OTA -->
+    <section class="section section-dark" id="install">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">06 / 導入と自動更新のご案内</p>
+          <h2>APKの入れ直し不要。一度入れれば自動で最新へ。</h2>
+          <p class="section-desc">
+            初回だけテスト用APKをAndroidスマートフォンへインストールしていただくと、
+            以降のプログラム・数値・フィールド・素材の更新はアプリ起動時に自動で届きます。
+          </p>
+        </div>
+
+        <div class="install-grid">
+          <article class="install-card">
+            <h3>1. GitHubからAPKを取得</h3>
+            <ol>
+              <li>GitHubリポジトリの <strong>Actions</strong> タブを開きます。</li>
+              <li>最新の <strong>Build Android Debug APK (arm64)</strong> を選びます。</li>
+              <li>画面下部の <strong>Artifacts</strong> から <code>sakasasou-no-alice-debug-arm64-apk</code> をダウンロードして展開します。</li>
+            </ol>
+          </article>
+          <article class="install-card">
+            <h3>2. Androidスマホへ導入</h3>
+            <ol>
+              <li>取り出した <code>.apk</code> ファイルをAndroid端末の「ファイル」アプリで開きます。</li>
+              <li>「不明なアプリのインストール」を求められたら、そのアプリからの許可をオンにします。</li>
+              <li>インストール後、ホーム画面の「逆さ葬のアリス」アイコンから起動します。</li>
+            </ol>
+          </article>
+          <article class="install-card">
+            <h3>3. アプリ内自動更新（OTA）</h3>
+            <ol>
+              <li>起動時に <code>data_manifest.json</code> を確認し、差分があるファイルだけ安全に取得します。</li>
+              <li>書き換え前に1つ前の控えを残すため、途中で通信が切れても壊れません。</li>
+              <li>機内モードや圏外でも、端末内の最新版ですぐにオフライン起動できます。</li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo_dark.png" alt="逆さ葬のアリス" class="footer-logo">
+        <p>逆さ葬のアリス（さかさそうのアリス） — 1人用 Android 2DアクションRPG</p>
+      </div>
+      <div class="footer-meta">
+        <p>使用エンジン：Godot 4.8（GDScript / Compatibility）</p>
+        <p>フォント：Noto Sans JP / Shippori Mincho（SIL Open Font License 1.1）</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
