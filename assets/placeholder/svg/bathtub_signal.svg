@@ -1,1 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs><ellipse cx="128" cy="226" rx="88" ry="14" fill="#000" opacity=".22" stroke="none"/><g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M70 186 q-10 17.0 -4 34 l-12 2" fill="none" stroke-width="11"/><path d="M100 186 q-10 17.0 -4 34 l-12 2" fill="none" stroke-width="11"/><path d="M156 186 q10 17.0 4 34 l12 2" fill="none" stroke-width="11"/><path d="M186 186 q10 17.0 4 34 l12 2" fill="none" stroke-width="11"/><path d="M34 118 Q40 204 92 204 H164 Q216 204 222 118 Z" fill="#f4f1ea" /><ellipse cx="128" cy="116" rx="100" ry="24" fill="#f4f1ea" /><ellipse cx="128" cy="117" rx="84" ry="16" fill="#ff9a5c" /><path d="M206 98 V66 h-22 v12" fill="none" stroke-width="10"/><path d="M118 142 h20 l-5 12 h-10z" fill="#a93040" /><path d="M123 154 h10 l8 34 l-13 13 l-13 -13z" fill="#a93040" /></g><path d="M78 90 q-12 -14 0 -26 t0 -26" fill="none" stroke="#fff" stroke-width="7" opacity=".85" stroke-linecap="round"/><path d="M106 90 q-12 -14 0 -26 t0 -26" fill="none" stroke="#fff" stroke-width="7" opacity=".85" stroke-linecap="round"/><path d="M134 90 q-12 -14 0 -26 t0 -26" fill="none" stroke="#fff" stroke-width="7" opacity=".85" stroke-linecap="round"/><path d="M162 90 q-12 -14 0 -26 t0 -26" fill="none" stroke="#fff" stroke-width="7" opacity=".85" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="porc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff4f0"/><stop offset="100%" stop-color="#e5c8be"/>
+    </linearGradient>
+    <linearGradient id="boil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff8a7a"/><stop offset="100%" stop-color="#e4484d"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="222" rx="80" ry="16" fill="#e4484d" opacity="0.28"/>
+  <!-- Boiling bubbles & danger waves -->
+  <g stroke="#1d1a26" stroke-width="4" fill="#fff3dc">
+    <circle cx="78" cy="96" r="14"/><circle cx="110" cy="82" r="18"/><circle cx="146" cy="80" r="16"/><circle cx="176" cy="96" r="13"/>
+    <circle cx="128" cy="54" r="11" fill="#ffd34d"/>
+  </g>
+  <g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M72 192 C64 208 58 214 52 218 L70 220 C76 214 82 206 86 196 Z" fill="#f0d384"/>
+    <path d="M184 192 C192 208 198 214 204 218 L186 220 C180 214 174 206 170 196 Z" fill="#f0d384"/>
+    <path d="M44 122 C46 180 72 202 128 202 C184 202 210 180 212 122 Z" fill="url(#porc)"/>
+    <ellipse cx="128" cy="122" rx="82" ry="18" fill="url(#boil)"/>
+    <path d="M38 122 C38 106 218 106 218 122 C218 136 38 136 38 122 Z" fill="none" stroke="#e4484d" stroke-width="7"/>
+    <path d="M118 134 L138 134 L144 184 L128 198 L112 184 Z" fill="#e4484d"/>
+    <!-- Vibration arcs -->
+    <path d="M26 112 Q18 124 26 136 M230 112 Q238 124 230 136" fill="none" stroke="#e4484d" stroke-width="5"/>
+  </g>
+</svg>

@@ -1,28 +1,40 @@
 extends Node2D
-## ゲーム本編の統括シーン（段階1・後半：広い円形世界＋応接間の野＋乾いた海底＋境目＋目印）。
+## ゲーム本編の統括シーン（段階1＋段階2：円形世界・レベル成長・装備＆素材ドロップ・持ち物UI・ステレオBGM・環境演出）。
 ## フローティング原点（原点シフト）により、世界の端(半径524,288px)でも描画や動きが一切震えない。
 
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 const HUD_SCENE := preload("res://scenes/ui/hud.tscn")
 const PAUSE_SCENE := preload("res://scenes/ui/pause_menu.tscn")
+const INVENTORY_SCENE := preload("res://scenes/ui/inventory_ui.tscn")
 const WORLD_LAYOUT_SCRIPT := preload("res://scripts/world/world_layout.gd")
 const CHUNK_MANAGER_SCRIPT := preload("res://scripts/world/chunk_manager.gd")
 const SPAWNER_SCRIPT := preload("res://scripts/world/enemy_spawner.gd")
 const DMG_NUM_SCRIPT := preload("res://scripts/effects/damage_number.gd")
+const HIT_SPARKS_SCRIPT := preload("res://scripts/effects/hit_sparks.gd")
+const ATMOSPHERE_SCRIPT := preload("res://scripts/world/atmosphere_layer.gd")
+const LOOT_DROP_SCRIPT := preload("res://scripts/world/loot_drop.gd")
+const PLAYER_STATE_SCRIPT := preload("res://scripts/systems/player_state.gd")
+const LOOT_ROLLER_SCRIPT := preload("res://scripts/systems/loot_roller.gd")
 const DEBUG_OVERLAY_SCRIPT := preload("res://scripts/ui/debug_overlay.gd")
 
 const DMG_POOL_SIZE := 32
+const LOOT_POOL_SIZE := 48
 const ORIGIN_SHIFT_THRESHOLD := 4096.0  # これを超えたら原点シフトし、GPU座標を常に±4096以内に保つ
 
 var layout: RefCounted
+var player_state: RefCounted
 var chunk_manager: Node2D
+var loot_layer: Node2D
 var player: CharacterBody2D
 var camera: Camera2D
 var spawner: Node2D
 var hud: CanvasLayer
 var pause_menu: CanvasLayer
+var inventory_ui: CanvasLayer
 var debug_overlay: CanvasLayer
+var atmosphere_layer: CanvasLayer
 var effects_layer: Node2D
+var hit_sparks: Node2D
 
 var world_origin: Vector2 = Vector2.ZERO
 var kill_count: int = 0
@@ -33,7 +45,11 @@ var _fifty_announced: bool = false
 var _last_landmark_world_pos: Vector2 = Vector2.ZERO
 var _current_field_id: String = ""
 var _compass_timer: float = 0.0
+var _step_dust_timer: float = 0.0
+var _shake_timer: float = 0.0
+var _shake_strength: float = 0.0
 var _dmg_pool: Array[Node2D] = []
+var _loot_pool: Array[Node2D] = []
 
 
 func _ready() -> void:
@@ -43,11 +59,26 @@ func _ready() -> void:
 	layout.refresh_from_data(GameData)
 	GameData.data_reloaded.connect(_on_data_reloaded)
 
+	player_state = PLAYER_STATE_SCRIPT.new()
+	player_state.reset(GameData)
+
 	chunk_manager = CHUNK_MANAGER_SCRIPT.new()
 	chunk_manager.name = "ChunkManager"
 	add_child(chunk_manager)
 	chunk_manager.setup(layout)
 	chunk_manager.landmark_discovered.connect(_on_landmark_discovered)
+
+	loot_layer = Node2D.new()
+	loot_layer.name = "LootLayer"
+	loot_layer.y_sort_enabled = true
+	add_child(loot_layer)
+	for i in range(LOOT_POOL_SIZE):
+		var ld := LOOT_DROP_SCRIPT.new()
+		ld.name = "LootDrop_%02d" % i
+		loot_layer.add_child(ld)
+		ld.picked_up.connect(_on_loot_picked_up)
+		ld.inventory_full_touched.connect(_on_loot_inventory_full)
+		_loot_pool.append(ld)
 
 	spawner = SPAWNER_SCRIPT.new()
 	spawner.name = "EnemySpawner"
@@ -58,6 +89,7 @@ func _ready() -> void:
 	player.name = "Player"
 	player.combat_provider = self
 	add_child(player)
+	player.bind_player_state(player_state)
 
 	camera = Camera2D.new()
 	camera.name = "Camera2D"
@@ -68,15 +100,32 @@ func _ready() -> void:
 	effects_layer = Node2D.new()
 	effects_layer.name = "EffectsLayer"
 	add_child(effects_layer)
+
+	hit_sparks = HIT_SPARKS_SCRIPT.new()
+	hit_sparks.name = "HitSparks"
+	effects_layer.add_child(hit_sparks)
+
 	for i in range(DMG_POOL_SIZE):
 		var dn := DMG_NUM_SCRIPT.new()
 		dn.name = "DmgNum_%02d" % i
 		effects_layer.add_child(dn)
 		_dmg_pool.append(dn)
 
+	atmosphere_layer = ATMOSPHERE_SCRIPT.new()
+	atmosphere_layer.name = "AtmosphereLayer"
+	add_child(atmosphere_layer)
+
 	hud = HUD_SCENE.instantiate()
 	hud.name = "HUD"
 	add_child(hud)
+
+	inventory_ui = INVENTORY_SCENE.instantiate()
+	inventory_ui.name = "InventoryUI"
+	add_child(inventory_ui)
+	inventory_ui.bind_state(player_state)
+	inventory_ui.closed.connect(func() -> void:
+		hud.reset_inputs()
+	)
 
 	pause_menu = PAUSE_SCENE.instantiate()
 	pause_menu.name = "PauseMenu"
@@ -89,12 +138,15 @@ func _ready() -> void:
 	debug_overlay.teleport_requested.connect(teleport_to_world_pos)
 
 	spawner.setup(player, self, self)
-	spawner.enemy_defeated.connect(_on_enemy_defeated)
+	spawner.enemy_defeated_detail.connect(_on_enemy_defeated_detail)
 
 	player.hp_changed.connect(hud.update_hp)
 	player.skill_cooldown_changed.connect(hud.update_skill_cooldown)
 	player.player_died.connect(_on_player_died)
 	player.player_respawned.connect(_on_player_respawned)
+
+	player_state.leveled_up.connect(_on_player_leveled_up)
+	player_state.state_changed.connect(_sync_hud_from_state)
 
 	hud.move_vector_changed.connect(func(v: Vector2) -> void:
 		player.touch_move_vec = v
@@ -106,6 +158,7 @@ func _ready() -> void:
 		player.use_skill(sid)
 	)
 	hud.pause_requested.connect(_open_pause)
+	hud.inventory_requested.connect(_open_inventory)
 	pause_menu.resumed.connect(func() -> void:
 		hud.reset_inputs()
 	)
@@ -115,10 +168,25 @@ func _ready() -> void:
 
 	hud.update_hp(player.current_hp, player.max_hp)
 	hud.update_kills(0, 0)
+	_sync_hud_from_state()
 
 	chunk_manager.update_around(Vector2.ZERO, world_origin, true)
 	_update_field_and_compass(true)
 	AudioManager.start_story_phone()
+
+
+func _sync_hud_from_state() -> void:
+	if hud == null or player_state == null:
+		return
+	hud.update_level_exp(
+		player_state.level,
+		player_state.exp,
+		player_state.get_exp_to_next(),
+		player_state.max_level
+	)
+	hud.update_bag_count(player_state.inventory.size(), player_state.INVENTORY_CAPACITY)
+	for ld in _loot_pool:
+		ld.set_pickup_range_multiplier(player.pickup_range_mult)
 
 
 func _on_data_reloaded() -> void:
@@ -127,20 +195,34 @@ func _on_data_reloaded() -> void:
 		layout.refresh_from_data()
 		if chunk_manager != null and player != null:
 			chunk_manager.force_rebuild_all(get_player_world_pos(), world_origin)
+	if player != null:
+		player.reload_stats()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if inventory_ui != null and inventory_ui.is_open():
+			inventory_ui.close_inventory()
+			return
 		if not get_tree().paused and pause_menu != null:
 			_open_pause()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		if get_tree().paused:
-			pause_menu.close_pause()
-		else:
-			_open_pause()
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			if inventory_ui != null and inventory_ui.is_open():
+				inventory_ui.close_inventory()
+			elif get_tree().paused:
+				pause_menu.close_pause()
+			else:
+				_open_pause()
+		elif event.keycode == KEY_I or event.keycode == KEY_TAB:
+			if inventory_ui != null:
+				if inventory_ui.is_open():
+					inventory_ui.close_inventory()
+				elif not get_tree().paused:
+					_open_inventory("gear")
 
 
 func _open_pause() -> void:
@@ -148,6 +230,13 @@ func _open_pause() -> void:
 		hud.reset_inputs()
 	if pause_menu != null:
 		pause_menu.open_pause()
+
+
+func _open_inventory(initial_tab: String = "gear") -> void:
+	if hud != null:
+		hud.reset_inputs()
+	if inventory_ui != null:
+		inventory_ui.open_inventory(initial_tab)
 
 
 func get_player_world_pos() -> Vector2:
@@ -166,13 +255,44 @@ func teleport_to_world_pos(target_world: Vector2) -> void:
 	world_origin = Vector2(snap_x, snap_y)
 	player.global_position = target_world - world_origin
 	spawner.clear_all()
+	for ld in _loot_pool:
+		ld.deactivate()
 	chunk_manager.force_rebuild_all(target_world, world_origin)
 	_update_field_and_compass(true)
+
+
+func trigger_camera_shake(strength: float = 4.0, duration: float = 0.14) -> void:
+	_shake_strength = maxf(_shake_strength, strength)
+	_shake_timer = maxf(_shake_timer, duration)
+
+
+func on_hit_impact(local_pos: Vector2, is_heavy: bool) -> void:
+	if hit_sparks != null:
+		hit_sparks.spawn_hit_sparks(local_pos, is_heavy)
+	if is_heavy:
+		trigger_camera_shake(3.8, 0.10)
 
 
 func _process(delta: float) -> void:
 	if player == null:
 		return
+
+	# カメラの控えめな揺れ（激しい点滅なし）
+	if _shake_timer > 0.0:
+		_shake_timer = maxf(0.0, _shake_timer - delta)
+		var mag: float = _shake_strength * (_shake_timer / 0.18)
+		camera.offset = Vector2(randf_range(-mag, mag), randf_range(-mag, mag))
+		if _shake_timer <= 0.0:
+			camera.offset = Vector2.ZERO
+			_shake_strength = 0.0
+
+	# 歩いたときの軽い足元砂煙
+	if player.velocity.length() > 35.0 and not player.is_dead:
+		_step_dust_timer -= delta
+		if _step_dust_timer <= 0.0:
+			_step_dust_timer = 0.18
+			if hit_sparks != null:
+				hit_sparks.spawn_step_dust(player.global_position, _current_field_id == "seabed")
 
 	if _combo_timer > 0.0:
 		_combo_timer -= delta
@@ -199,6 +319,11 @@ func _process(delta: float) -> void:
 			player.global_position -= shift
 			chunk_manager.shift_origin(-shift, world_origin)
 			spawner.shift_origin(-shift)
+			for ld in _loot_pool:
+				if ld.is_active_drop:
+					ld.shift_origin(-shift)
+			if hit_sparks != null:
+				hit_sparks.shift_origin(-shift)
 			for dn in _dmg_pool:
 				if dn.is_active():
 					dn.global_position -= shift
@@ -215,13 +340,19 @@ func _update_field_and_compass(force_field_update: bool) -> void:
 	var wpos := get_player_world_pos()
 	var sample: Dictionary = layout.sample_field(wpos)
 	var fid := String(sample["primary"])
-	player.is_on_night_ground = bool(sample.get("is_night", false))
+	var is_night: bool = bool(sample.get("is_night", false))
+	player.is_on_night_ground = is_night
+	if atmosphere_layer != null:
+		atmosphere_layer.set_environment(fid, is_night)
 
-	var display_name := GameData.get_field_name(fid)
+	var lv_range: Vector2i = layout.get_enemy_level_range_at(wpos)
+	var lv_str := "Lv.%d〜%d" % [lv_range.x, lv_range.y] if lv_range.x != lv_range.y else "Lv.%d" % lv_range.x
+	var display_name := "%s（%s）" % [GameData.get_field_name(fid), lv_str]
 	if bool(sample.get("is_border", false)) and String(sample.get("secondary", "")) != "":
-		display_name = "%s ／ %s（境目）" % [
+		display_name = "%s ／ %s（境目・%s）" % [
 			GameData.get_field_name(fid),
 			GameData.get_field_name(String(sample["secondary"])),
+			lv_str,
 		]
 	hud.update_field_name(display_name)
 
@@ -229,6 +360,7 @@ func _update_field_and_compass(force_field_update: bool) -> void:
 		_current_field_id = fid
 		var fdef := GameData.get_field_def(fid)
 		var amb := String(fdef.get("ambient_sound", "ambient_parlor_loop"))
+		AudioManager.play_field_music(fid)
 		AudioManager.play_ambient(amb)
 
 	var nearest_lm: Dictionary = layout.find_nearest_unvisited_landmark(wpos, chunk_manager.visited_landmarks)
@@ -257,6 +389,10 @@ func sample_field_at_local_pos(local_pos: Vector2) -> Dictionary:
 	return layout.sample_field(world_origin + local_pos)
 
 
+func get_enemy_level_at_local_pos(local_pos: Vector2) -> int:
+	return layout.get_enemy_level_at(world_origin + local_pos)
+
+
 func clamp_local_pos_inside_world(local_pos: Vector2, margin: float = 180.0) -> Vector2:
 	var w := world_origin + local_pos
 	var lim: float = float(layout.radius_px) - margin
@@ -282,21 +418,101 @@ func spawn_damage_number(pos: Vector2, amount: int, kind: String) -> void:
 		_dmg_pool[0].show_number(pos, amount, kind)
 
 
+func spawn_gear_drop_at(item: Dictionary, local_pos: Vector2) -> Node2D:
+	var ld := _acquire_loot_drop()
+	if ld == null:
+		return null
+	ld.set_pickup_range_multiplier(player.pickup_range_mult)
+	ld.activate_gear(item, local_pos, player, player_state)
+	var rarity: String = String(item.get("rarity", "普通"))
+	AudioManager.play_sfx(LOOT_ROLLER_SCRIPT.get_rarity_sound(rarity), 0.03)
+	if rarity == "伝説":
+		trigger_camera_shake(6.5, 0.28)
+		hud.show_banner("伝説の装備が落ちました：%s" % String(item.get("name", "")), 4.2)
+	return ld
+
+
+func spawn_material_drop_at(mat_drop: Dictionary, local_pos: Vector2) -> Node2D:
+	var ld := _acquire_loot_drop()
+	if ld == null:
+		return null
+	ld.set_pickup_range_multiplier(player.pickup_range_mult)
+	ld.activate_material(mat_drop, local_pos, player, player_state)
+	return ld
+
+
+func _acquire_loot_drop() -> Node2D:
+	for ld in _loot_pool:
+		if not ld.is_active_drop:
+			return ld
+	return _loot_pool[0] if _loot_pool.size() > 0 else null
+
+
+func _on_loot_picked_up(_drop_node: Node2D, kind: String, payload: Dictionary) -> void:
+	AudioManager.play_sfx("pickup", 0.04)
+	if kind == "material":
+		var mid: String = String(payload.get("id", ""))
+		var cnt: int = int(payload.get("count", 1))
+		var total: int = player_state.add_material(mid, cnt)
+		hud.show_toast("素材 +%d：%s（計 %d）" % [cnt, String(payload.get("name", "")), total], Color("#e7d2a8"), 2.0)
+	elif kind == "gear":
+		if player_state.add_gear(payload):
+			var rar: String = String(payload.get("rarity", "普通"))
+			hud.show_toast(
+				"拾いました：【%s】%s (Lv.%d)" % [rar, String(payload.get("name", "")), int(payload.get("level", 1))],
+				LOOT_ROLLER_SCRIPT.get_rarity_color(rar),
+				2.4
+			)
+
+
+func _on_loot_inventory_full(_drop_node: Node2D, _payload: Dictionary) -> void:
+	hud.show_banner(
+		GameData.get_text("inventory_full", "お持ち物がいっぱいです。分解すると空きができます"),
+		2.8
+	)
+
+
 func _on_landmark_discovered(landmark_name: String, world_pos: Vector2) -> void:
 	_last_landmark_world_pos = world_pos
 	hud.show_banner("目印を確認いたしました：%s" % landmark_name, 3.6)
 
 
-func _on_enemy_defeated(_enemy_id: String, _world_pos: Vector2) -> void:
+func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2) -> void:
 	kill_count += 1
 	combo_count = (combo_count + 1) if _combo_timer > 0.0 else 1
 	_combo_timer = _combo_window
 	hud.update_kills(kill_count, combo_count)
+	player.on_enemy_killed()
+
+	var enemy_lv: int = int(enemy.get("enemy_level")) if enemy != null else 1
+	var enemy_field: String = String(enemy.get("field_id")) if enemy != null else _current_field_id
+	var exp_gain: int = player_state.calc_kill_exp(enemy_lv)
+	player_state.add_exp(exp_gain)
+
+	# 装備ドロップ抽選（12% + 天井120個）
+	var gear_item: Dictionary = LOOT_ROLLER_SCRIPT.roll_gear_drop(enemy_lv, enemy_field, player_state, GameData)
+	if not gear_item.is_empty():
+		spawn_gear_drop_at(gear_item, local_pos)
+
+	# 素材ドロップ抽選（35%）
+	var mat_drop: Dictionary = LOOT_ROLLER_SCRIPT.roll_material_drop(enemy_id, player.material_bonus_pct, GameData)
+	if not mat_drop.is_empty():
+		spawn_material_drop_at(mat_drop, local_pos)
 
 	if kill_count == 50 and not _fifty_announced:
 		_fifty_announced = true
 		AudioManager.play_sfx("fifty_done", 0.0)
 		hud.show_banner(GameData.get_text("kill50", "お手入れが完了いたしました"), 5.0)
+
+
+func _on_player_leveled_up(new_level: int, _gained: int) -> void:
+	AudioManager.play_sfx("level_up", 0.0)
+	if hit_sparks != null:
+		hit_sparks.spawn_levelup_burst(player.global_position)
+	hud.show_banner(
+		"Lv.%d  %s" % [new_level, GameData.get_text("levelup", "一段、上がりました。階段はございません")],
+		3.8
+	)
 
 
 func _on_player_died() -> void:

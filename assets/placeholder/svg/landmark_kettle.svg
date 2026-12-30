@@ -1,1 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs><ellipse cx="128" cy="232" rx="104" ry="14" fill="#000" opacity=".22" stroke="none"/><g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M66 98 Q66 22 128 22 Q190 22 190 98" fill="none" stroke-width="13"/><path d="M196 150 Q222 140 232 92 L250 98 Q246 180 190 196Z" fill="#b9c6cc" /><path d="M44 214 Q26 92 128 88 Q230 92 212 214 Q128 238 44 214Z" fill="#cfdadf" /><ellipse cx="128" cy="92" rx="46" ry="13" fill="#b9c6cc" /><circle cx="128" cy="76" r="9" fill="#7a4b2c" /><path d="M66 196 Q58 140 86 116" fill="none" stroke="#fff" stroke-width="8"/><rect x="104" y="176" width="48" height="46" rx="20" fill="#7a4b2c" /><circle cx="142" cy="200" r="3" fill="#e0b64e" /></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+
+  <defs>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7e2a0"/>
+      <stop offset="45%" stop-color="#d4a94f"/>
+      <stop offset="100%" stop-color="#8c6323"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c5236"/>
+      <stop offset="55%" stop-color="#5a3822"/>
+      <stop offset="100%" stop-color="#3a2214"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffaf0"/>
+      <stop offset="100%" stop-color="#dfd3be"/>
+    </linearGradient>
+    <linearGradient id="velvet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b84a4a"/>
+      <stop offset="100%" stop-color="#6e2328"/>
+    </linearGradient>
+    <linearGradient id="slate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5b6e82"/>
+      <stop offset="100%" stop-color="#2c3847"/>
+    </linearGradient>
+    <linearGradient id="coralGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f29b88"/>
+      <stop offset="60%" stop-color="#d46b5c"/>
+      <stop offset="100%" stop-color="#933c36"/>
+    </linearGradient>
+    <linearGradient id="sandRock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cbbba2"/>
+      <stop offset="60%" stop-color="#9c8a72"/>
+      <stop offset="100%" stop-color="#6b5d4b"/>
+    </linearGradient>
+    <linearGradient id="tealGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a8e6e2"/>
+      <stop offset="100%" stop-color="#3f8f96"/>
+    </linearGradient>
+    <linearGradient id="milkGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e3eef2"/>
+    </linearGradient>
+    <radialGradient id="iconBg" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#322826"/>
+      <stop offset="100%" stop-color="#171214"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="128" cy="228" rx="86" ry="18" fill="#000" fill-opacity="0.24"/>
+  <path d="M62 110 C62 46 194 46 194 110" fill="none" stroke="url(#brass)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M62 110 C62 46 194 46 194 110" fill="none" stroke="#1e1718" stroke-width="5" stroke-linecap="round"/>
+  <path d="M180 144 C216 140 226 112 220 90 L204 94 C206 114 194 124 174 128 Z" fill="url(#brass)" stroke="#1e1718" stroke-width="7" stroke-linejoin="round"/>
+  <ellipse cx="126" cy="166" rx="74" ry="56" fill="url(#brass)" stroke="#1e1718" stroke-width="8"/>
+  <ellipse cx="126" cy="116" rx="44" ry="16" fill="#e6c473" stroke="#1e1718" stroke-width="7"/>
+  <circle cx="126" cy="100" r="11" fill="url(#wood)" stroke="#1e1718" stroke-width="6"/>
+  <path d="M84 146 Q104 132 132 134" stroke="#fff6d6" stroke-width="7" stroke-linecap="round" opacity="0.7"/>
+  <path d="M214 76 Q224 58 214 44" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.75"/>
+</svg>

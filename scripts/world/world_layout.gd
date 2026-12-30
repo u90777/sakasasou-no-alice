@@ -1,7 +1,7 @@
 extends RefCounted
 ## 半径524,288画素の円形世界のレイアウト計算を担当する純粋計算クラス。
 ## data/world_tree.json・data/fields.json・data/field_defs/*.json をもとに、
-## どの座標にも決定論的に同じフィールド・境目・昼夜・目印を割り当てる。
+## どの座標にも決定論的に同じフィールド・境目・昼夜・目印・敵レベル帯を割り当てる。
 
 var world_seed: int = 600600
 var radius_px: float = 524288.0
@@ -11,7 +11,12 @@ var border_mix_px: float = 2700.0
 var start_field: String = "parlor"
 var start_field_radius_px: float = 3600.0
 
-var _spheres: Array[Dictionary] = []  # { "sphere": int, "center": Vector2, "canonical_field": String }
+var sphere_core_radius_px: float = 14040.0
+var outside_from_nearest_px: float = 32400.0
+var outside_level_per_minute: int = 2
+var max_enemy_level: int = 20
+
+var _spheres: Array[Dictionary] = []  # { "sphere": int, "center": Vector2, "canonical_field": String, "lv_min": int, "lv_max": int }
 var _active_fields: Array[String] = []
 var _copy_spacing: Vector2 = Vector2(194400.0, 237600.0)
 var _game_data: Node = null
@@ -29,8 +34,12 @@ func refresh_from_data(game_data: Node = null) -> void:
 	border_mix_px = float(_game_data.get_world_setting("border_mix_px", 2700.0))
 	start_field = String(_game_data.get_world_setting("start_field", "parlor"))
 	start_field_radius_px = float(_game_data.get_world_setting("start_field_radius_px", 3600.0))
+	max_enemy_level = int(_game_data.get_exp_setting("max_level", 20))
 
+	sphere_core_radius_px = float(_game_data.world_tree.get("sphere_core_radius_px", 14040.0))
 	var outside: Dictionary = _game_data.world_tree.get("outside", {})
+	outside_from_nearest_px = float(outside.get("from_nearest_sphere_px", 32400.0))
+	outside_level_per_minute = int(outside.get("level_per_minute", 2))
 	var spacing: Array = outside.get("copy_spacing_px", [194400.0, 237600.0])
 	if spacing.size() >= 2:
 		_copy_spacing = Vector2(float(spacing[0]), float(spacing[1]))
@@ -50,14 +59,76 @@ func refresh_from_data(game_data: Node = null) -> void:
 			continue
 		seen_sphere[sp] = true
 		var c: Array = f.get("center_px", [0, 0])
+		var lv_arr: Array = f.get("level", [1, 4])
+		var lv_min: int = int(lv_arr[0]) if lv_arr.size() >= 1 else 1
+		var lv_max: int = int(lv_arr[1]) if lv_arr.size() >= 2 else lv_min
 		_spheres.append({
 			"sphere": sp,
 			"center": Vector2(float(c[0]), float(c[1])),
 			"canonical_field": String(f.get("id", "parlor")),
+			"lv_min": lv_min,
+			"lv_max": lv_max,
 		})
 	_spheres.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["sphere"]) < int(b["sphere"])
 	)
+
+
+func get_enemy_level_range_at(world_pos: Vector2) -> Vector2i:
+	if _spheres.is_empty():
+		refresh_from_data()
+	if _spheres.is_empty():
+		return Vector2i(1, 4)
+
+	# 元の樹（sphere 1..10）から最も近い球を探す
+	var best_dist: float = 1e18
+	var best_min: int = 1
+	var best_max: int = 4
+	for s in _spheres:
+		var center: Vector2 = Vector2(s["center"])
+		var d: float = world_pos.distance_to(center)
+		if d < best_dist:
+			best_dist = d
+			best_min = int(s["lv_min"])
+			best_max = int(s["lv_max"])
+
+	if best_dist > outside_from_nearest_px:
+		# 樹の外（world_tree.json outside.rule）：一番近い元の樹の球の最高レベル + 1分(10,800px)ごとに+2（最高20）
+		var extra_px: float = best_dist - outside_from_nearest_px
+		var extra_min: int = int(floorf(extra_px / 10800.0)) + 1
+		var lv: int = mini(max_enemy_level, best_max + extra_min * outside_level_per_minute)
+		return Vector2i(lv, lv)
+
+	return Vector2i(best_min, best_max)
+
+
+func get_enemy_level_at(world_pos: Vector2, rng: RandomNumberGenerator = null) -> int:
+	if _spheres.is_empty():
+		refresh_from_data()
+	if _spheres.is_empty():
+		return 1
+
+	var best_dist: float = 1e18
+	var best_min: int = 1
+	var best_max: int = 4
+	for s in _spheres:
+		var center: Vector2 = Vector2(s["center"])
+		var d: float = world_pos.distance_to(center)
+		if d < best_dist:
+			best_dist = d
+			best_min = int(s["lv_min"])
+			best_max = int(s["lv_max"])
+
+	if best_dist > outside_from_nearest_px:
+		var extra_px: float = best_dist - outside_from_nearest_px
+		var extra_min: int = int(floorf(extra_px / 10800.0)) + 1
+		return mini(max_enemy_level, best_max + extra_min * outside_level_per_minute)
+
+	# 球の中心ほど低く、外側へ離れるほどその球の上限レベルに近づく
+	var t: float = clampf(best_dist / maxf(sphere_core_radius_px, 1.0), 0.0, 1.0)
+	var base_lv: float = lerpf(float(best_min), float(best_max), t)
+	var jitter: float = (rng.randf_range(-0.6, 0.6) if rng != null else randf_range(-0.6, 0.6))
+	return clampi(int(round(base_lv + jitter)), best_min, mini(best_max, max_enemy_level))
 
 
 func sample_field(world_pos: Vector2) -> Dictionary:

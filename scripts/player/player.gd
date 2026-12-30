@@ -1,6 +1,6 @@
 extends CharacterBody2D
-## 主人公（剣士のアリス）の移動・自動狙い攻撃・4つの技・復活を管理する。
-## 数値はすべて GameData (balance.json / skills.json) から読み込み、直接書かない。
+## 主人公（剣士のアリス）の移動・自動狙い攻撃・4つの技・復活・装備ステータス反映を管理する。
+## 数値はすべて GameData と PlayerState から読み込み、直接書かない。
 
 signal hp_changed(current_hp: int, max_hp: int)
 signal skill_cooldown_changed(skill_id: String, remaining: float, total: float)
@@ -19,6 +19,12 @@ var attack_range: float = 90.0
 var heal_skill_hp: int = 30
 var crit_chance: float = 0.05
 var crit_multiplier: float = 1.5
+var skill_damage_mult: float = 1.0
+var cooldown_mult: float = 1.0
+var damage_reduce: float = 0.0
+var heal_on_kill: int = 0
+var pickup_range_mult: float = 1.0
+var material_bonus_pct: float = 0.0
 var respawn_seconds: float = 2.0
 
 var facing: Vector2 = Vector2.RIGHT
@@ -42,7 +48,8 @@ var _dash_hit_ids: Dictionary = {}
 var _post_dash_bonus_timer: float = 0.0
 
 var visual: Node2D
-var combat_provider: Node = null  # main.gd を参照（敵一覧・ダメージ数字・復活位置）
+var combat_provider: Node = null  # main.gd を参照（敵一覧・ダメージ数字・復活位置・ヒット演出）
+var player_state: RefCounted = null
 
 
 func _ready() -> void:
@@ -64,29 +71,86 @@ func _ready() -> void:
 	GameData.data_reloaded.connect(reload_stats)
 
 
-func reload_stats() -> void:
+func bind_player_state(state: RefCounted) -> void:
+	player_state = state
+	if player_state != null:
+		if not player_state.equipment_changed.is_connected(_on_state_stats_changed):
+			player_state.equipment_changed.connect(_on_state_stats_changed)
+		if not player_state.leveled_up.is_connected(_on_leveled_up):
+			player_state.leveled_up.connect(_on_leveled_up)
+	reload_stats()
+
+
+func _on_state_stats_changed(_slot: String) -> void:
+	reload_stats()
+
+
+func _on_leveled_up(_new_level: int, _gained: int) -> void:
+	reload_stats(true)
+
+
+func reload_stats(heal_to_full: bool = false) -> void:
 	var prev_ratio := float(current_hp) / float(max(max_hp, 1))
-	max_hp = int(GameData.get_player_stat("hp", 100))
-	if current_hp <= 0 and not is_dead:
+	if player_state != null:
+		var st: Dictionary = player_state.compute_stats(GameData)
+		max_hp = int(st["max_hp"])
+		attack_power = float(st["attack"])
+		move_speed = float(st["move_speed"])
+		attack_interval = float(st["attack_interval"])
+		attack_range = float(st["attack_range"])
+		heal_skill_hp = int(st["heal_skill_hp"])
+		crit_chance = float(st["crit_chance"])
+		crit_multiplier = float(st["crit_multiplier"])
+		skill_damage_mult = float(st["skill_damage_mult"])
+		cooldown_mult = float(st["cooldown_mult"])
+		damage_reduce = float(st["damage_reduce"])
+		heal_on_kill = int(st["heal_on_kill"])
+		pickup_range_mult = float(st["pickup_range_mult"])
+		material_bonus_pct = float(st["material_pct"])
+		respawn_seconds = float(st["respawn_seconds"])
+	else:
+		max_hp = int(GameData.get_player_stat("hp", 100))
+		attack_power = float(GameData.get_player_stat("attack", 10))
+		move_speed = float(GameData.get_player_stat("speed", 180))
+		attack_interval = float(GameData.get_player_stat("attack_interval", 0.4))
+		attack_range = float(GameData.get_player_stat("attack_range", 90))
+		heal_skill_hp = int(GameData.get_player_stat("heal_skill_hp", 30))
+		crit_chance = float(GameData.get_player_stat("crit_chance_pct", 5)) / 100.0
+		crit_multiplier = float(GameData.get_player_stat("crit_multiplier", 1.5))
+		skill_damage_mult = 1.0
+		cooldown_mult = 1.0
+		damage_reduce = 0.0
+		heal_on_kill = 0
+		pickup_range_mult = 1.0
+		material_bonus_pct = 0.0
+		respawn_seconds = float(GameData.get_player_stat("respawn_seconds", 2.0))
+
+	if heal_to_full and not is_dead:
+		current_hp = max_hp
+	elif current_hp <= 0 and not is_dead:
 		current_hp = max_hp
 	else:
 		current_hp = clampi(int(round(prev_ratio * max_hp)), 1 if not is_dead else 0, max_hp)
-	attack_power = float(GameData.get_player_stat("attack", 10))
-	move_speed = float(GameData.get_player_stat("speed", 180))
-	attack_interval = float(GameData.get_player_stat("attack_interval", 0.4))
-	attack_range = float(GameData.get_player_stat("attack_range", 90))
-	heal_skill_hp = int(GameData.get_player_stat("heal_skill_hp", 30))
-	crit_chance = float(GameData.get_player_stat("crit_chance_pct", 5)) / 100.0
-	crit_multiplier = float(GameData.get_player_stat("crit_multiplier", 1.5))
-	respawn_seconds = float(GameData.get_player_stat("respawn_seconds", 2.0))
 
 	for s in GameData.skills:
 		var sid := String(s["id"])
-		var cd := float(s.get("cooldown", 4.0))
+		var cd := float(s.get("cooldown", 4.0)) * cooldown_mult
 		skill_totals[sid] = cd
 		if not skill_cooldowns.has(sid):
 			skill_cooldowns[sid] = 0.0
 	hp_changed.emit(current_hp, max_hp)
+
+
+func on_enemy_killed() -> void:
+	if is_dead or heal_on_kill <= 0 or current_hp >= max_hp:
+		return
+	var before := current_hp
+	current_hp = mini(max_hp, current_hp + heal_on_kill)
+	var healed := current_hp - before
+	if healed > 0:
+		hp_changed.emit(current_hp, max_hp)
+		if combat_provider != null and combat_provider.has_method("spawn_damage_number"):
+			combat_provider.spawn_damage_number(global_position + Vector2(0, -64), healed, "heal")
 
 
 func reset_full_hp() -> void:
@@ -212,7 +276,7 @@ func perform_basic_attack() -> int:
 	var is_wide := targets.size() >= 3
 	var is_dash_bonus := _post_dash_bonus_timer > 0.0
 	for e in targets:
-		_apply_damage_to_enemy(e, 1.0, false, is_wide, is_dash_bonus, 150.0)
+		_apply_damage_to_enemy(e, 1.0, false, false, is_wide, is_dash_bonus, 150.0)
 
 	attack_performed.emit(targets.size())
 	return targets.size()
@@ -226,7 +290,7 @@ func use_skill(skill_id: String) -> bool:
 
 	var s: Dictionary = GameData.skills_by_id[skill_id]
 	var mult := float(s.get("mult", 1.0))
-	var cd := float(s.get("cooldown", 4.0))
+	var cd := float(s.get("cooldown", 4.0)) * cooldown_mult
 	skill_cooldowns[skill_id] = cd
 	skill_totals[skill_id] = cd
 	skill_cooldown_changed.emit(skill_id, cd, cd)
@@ -248,7 +312,7 @@ func use_skill(skill_id: String) -> bool:
 				if forward >= -20.0 and forward <= 185.0 and side <= 62.0:
 					hits.append(e)
 			for e in hits:
-				_apply_damage_to_enemy(e, mult, true, hits.size() >= 3, _post_dash_bonus_timer > 0.0, 240.0)
+				_apply_damage_to_enemy(e, mult, true, true, hits.size() >= 3, _post_dash_bonus_timer > 0.0, 240.0)
 
 		"skill_02":
 			# 回転斬り：白い皿が周囲へ飛び散り、周囲すべてにダメージ
@@ -259,7 +323,7 @@ func use_skill(skill_id: String) -> bool:
 				if e.global_position.distance_to(global_position) <= 185.0:
 					hits.append(e)
 			for e in hits:
-				_apply_damage_to_enemy(e, mult, false, true, _post_dash_bonus_timer > 0.0, 210.0)
+				_apply_damage_to_enemy(e, mult, true, false, true, _post_dash_bonus_timer > 0.0, 210.0)
 
 		"skill_03":
 			# 突進：足元に廊下が敷かれ前へ素早く移動、当たった敵にダメージ
@@ -300,18 +364,19 @@ func _check_dash_hits() -> void:
 			continue
 		if e.global_position.distance_to(global_position) <= 68.0:
 			_dash_hit_ids[eid] = true
-			_apply_damage_to_enemy(e, mult, false, false, true, 190.0)
+			_apply_damage_to_enemy(e, mult, true, false, false, true, 190.0)
 
 
 func _apply_damage_to_enemy(
 	enemy: Node,
 	skill_mult: float,
+	is_skill: bool,
 	is_heavy: bool,
 	is_wide: bool,
 	is_dash_hit: bool,
 	knockback: float
 ) -> void:
-	var raw_dmg := attack_power * skill_mult
+	var raw_dmg := attack_power * skill_mult * (skill_damage_mult if is_skill else 1.0)
 	var hit_weakness := false
 	if enemy.has_method("check_weakness"):
 		hit_weakness = enemy.check_weakness(global_position, skill_mult, is_heavy, is_wide, is_dash_hit)
@@ -328,12 +393,19 @@ func _apply_damage_to_enemy(
 	if kb_dir.length_squared() < 0.001:
 		kb_dir = facing
 	enemy.take_damage(final_dmg, kb_dir * knockback, hit_weakness, is_crit)
+	if combat_provider != null and combat_provider.has_method("on_hit_impact"):
+		combat_provider.on_hit_impact(enemy.global_position, is_weakness_or_crit(hit_weakness, is_crit))
+
+
+func is_weakness_or_crit(w: bool, c: bool) -> bool:
+	return w or c
 
 
 func take_damage(amount: int) -> void:
 	if is_dead or _invuln_timer > 0.0:
 		return
-	var dmg := maxi(1, amount)
+	var reduced: float = float(amount) * (1.0 - damage_reduce)
+	var dmg := maxi(1, int(round(reduced)))
 	current_hp = maxi(0, current_hp - dmg)
 	_invuln_timer = 0.35
 	visual.play_hurt_flash()
@@ -342,6 +414,8 @@ func take_damage(amount: int) -> void:
 
 	if combat_provider != null and combat_provider.has_method("spawn_damage_number"):
 		combat_provider.spawn_damage_number(global_position + Vector2(0, -64), dmg, "player_hurt")
+	if combat_provider != null and combat_provider.has_method("trigger_camera_shake"):
+		combat_provider.trigger_camera_shake(5.5, 0.14)
 
 	if current_hp <= 0:
 		is_dead = true

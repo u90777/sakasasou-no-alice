@@ -3,6 +3,7 @@ extends Node2D
 ## 群れは画面外に現れ、主人公の周囲に2〜3群れ・合計20体ほどを保つ。
 
 signal enemy_defeated(enemy_id: String, world_pos: Vector2)
+signal enemy_defeated_detail(enemy: Node, enemy_id: String, world_pos: Vector2)
 
 const ENEMY_SCENE := preload("res://scenes/enemy/enemy.tscn")
 const POOL_SIZE := 32
@@ -12,7 +13,7 @@ const DESPAWN_DIST := 1650.0    # 主人公から大きく離れた敵を回収
 
 var player_ref: Node2D = null
 var combat_provider: Node = null
-var world_query_provider: Node = null  # main.gd（フィールド・境界・昼夜判定）
+var world_query_provider: Node = null  # main.gd（フィールド・境界・昼夜・レベル帯判定）
 
 var _pool: Array[Node] = []
 var _attack_slots: Array[Node] = []
@@ -106,11 +107,18 @@ func _physics_process(delta: float) -> void:
 		_spawn_check_timer = 0.5
 		_maintain_population()
 
-	# 敵ごとの昼夜地面状態を更新
-	if world_query_provider != null and world_query_provider.has_method("is_local_pos_night"):
-		for e in _pool:
-			if e.is_active():
+	var player_lv: int = 1
+	if player_ref.get("player_state") != null:
+		player_lv = int(player_ref.player_state.level)
+
+	# 敵ごとの昼夜地面状態と危険レベル表示（主人公より3以上高い）を更新
+	var has_night_fn: bool = world_query_provider != null and world_query_provider.has_method("is_local_pos_night")
+	for e in _pool:
+		if e.is_active():
+			if has_night_fn:
 				e.is_on_night_ground = world_query_provider.is_local_pos_night(e.global_position)
+			if e.visual != null and e.visual.has_method("set_level_danger"):
+				e.visual.set_level_danger(int(e.enemy_level), int(e.enemy_level) >= player_lv + 3)
 
 
 func _maintain_population() -> void:
@@ -158,11 +166,26 @@ func spawn_group_around_player(custom_angle: float = -999.0) -> int:
 	var g_max := int(grp[1]) if grp.size() >= 2 else g_min
 	var desired := mini(randi_range(g_min, g_max), remaining)
 
-	return spawn_specific_group(enemy_data, center, desired)
+	var group_lv: int = 1
+	var group_field: String = String(enemy_data.get("field", "parlor"))
+	if world_query_provider != null and world_query_provider.has_method("get_enemy_level_at_local_pos"):
+		group_lv = int(world_query_provider.get_enemy_level_at_local_pos(center))
+	if world_query_provider != null and world_query_provider.has_method("sample_field_at_local_pos"):
+		var s: Dictionary = world_query_provider.sample_field_at_local_pos(center)
+		group_field = String(s.get("primary", group_field))
+
+	return spawn_specific_group(enemy_data, center, desired, group_lv, group_field)
 
 
-func spawn_specific_group(enemy_data: Dictionary, center: Vector2, count: int) -> int:
+func spawn_specific_group(
+	enemy_data: Dictionary,
+	center: Vector2,
+	count: int,
+	enemy_level: int = 1,
+	field_id: String = ""
+) -> int:
 	var eid := String(enemy_data.get("id", ""))
+	var fid := field_id if field_id != "" else String(enemy_data.get("field", "parlor"))
 	var spawned := 0
 	for i in range(count):
 		var slot := _acquire_pooled()
@@ -175,7 +198,7 @@ func spawn_specific_group(enemy_data: Dictionary, center: Vector2, count: int) -
 		else:
 			var a := float(i) * (TAU / float(max(count, 1))) + randf_range(-0.25, 0.25)
 			offset = Vector2.from_angle(a) * randf_range(28.0, 88.0)
-		slot.activate(enemy_data, center + offset, player_ref, self, combat_provider)
+		slot.activate(enemy_data, center + offset, player_ref, self, combat_provider, enemy_level, fid)
 		spawned += 1
 	return spawned
 
@@ -224,5 +247,6 @@ func _acquire_pooled() -> Node:
 	return null
 
 
-func _on_enemy_defeated(_enemy: Node, enemy_id: String, world_pos: Vector2) -> void:
+func _on_enemy_defeated(enemy: Node, enemy_id: String, world_pos: Vector2) -> void:
 	enemy_defeated.emit(enemy_id, world_pos)
+	enemy_defeated_detail.emit(enemy, enemy_id, world_pos)

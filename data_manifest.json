@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "version": "stage1-20261230-112521",
-  "updated_at": "2026-12-30T11:25:21.552117+00:00",
+  "version": "stage2-20261230-125449",
+  "updated_at": "2026-12-30T12:54:49.415543+00:00",
   "files": {
     "code_patch.pck": {
-      "sha256": "4fd442d6755303e1cac8e53f6d8b774fb5afbe1bba9a8bee0323b7fcfbb8140d",
-      "size": 147648
+      "sha256": "18d66cb44202c54b5f73cc56991137ce65f9a1301041babc7fa0bab886ab254e",
+      "size": 244000
     },
     "data/achievements.json": {
       "sha256": "bb8e5cc018fda4824984221b85735f0c22e59d95c99e3bebb7eedc310d75ac78",
@@ -232,52 +232,52 @@
       "size": 5366
     },
     "assets/placeholder/bathtub.png": {
-      "sha256": "8d871652e6533f748dbf321d7c43e9472ee36ac3754b7224102664e99926ead1",
-      "size": 13883
+      "sha256": "37aa1e89b7f4580477c456f413c2424c15fa3356877733c436cf40ec1be6b094",
+      "size": 21265
     },
     "assets/placeholder/bathtub_signal.png": {
-      "sha256": "1d510b4526dfd78ef6d94547bbf019ba75b7f121fae344f4de81dc5311b15027",
-      "size": 13836
+      "sha256": "aeed419b24d6ed1c24bb27eec3645728e6e8d0f2cc9bc1c2282fb058d2a0fd3f",
+      "size": 18741
     },
     "assets/placeholder/clock.png": {
-      "sha256": "9b6d4be77470be3f6c221905efba725ca1c26187d9200ea1896410f70df4b38a",
-      "size": 7121
+      "sha256": "2552b7de6cf3c53c182168ace26a4210e00233181861181ab05895cbddb15789",
+      "size": 12034
     },
     "assets/placeholder/clothespin_crab.png": {
-      "sha256": "6a23a855fa6947844e34de00dbf0a4e292cf867b6e99857dd1a06a68460ad4d1",
-      "size": 16458
+      "sha256": "fd8f8cf86774c13e9908ba2861337e76083ca5b3048a484a524d0d222b217fd5",
+      "size": 22401
     },
     "assets/placeholder/clothespin_crab_signal.png": {
-      "sha256": "167d49305402c65d0ddb65f13b3d08b9d820a7e1a5e9cf01755e7bbd33dd792b",
-      "size": 16516
+      "sha256": "64e9443ad13473b8cb0ccc492c0f847f38791833799eb8b0f15127092b1cae3d",
+      "size": 13291
     },
     "assets/placeholder/coral.png": {
-      "sha256": "9b4518985a2b056ea888702cb87d7dca4c29bd1701d2fbde344310d68c431c82",
-      "size": 13279
+      "sha256": "811afd931961629fd3e59bbdd30dde9792f654fb035c3834b207f5688dc6359e",
+      "size": 12572
     },
     "assets/placeholder/door.png": {
-      "sha256": "6cf7d64ea8f23a5b58e594b4ae175ea2238d2271f63056022d90df6649303924",
-      "size": 2756
+      "sha256": "57387ce72f1c4989302ed46272b4d7b61384753102df7d3f9348e27fe1b76ed7",
+      "size": 6415
     },
     "assets/placeholder/drop_bag.png": {
-      "sha256": "6c666488b19e0de60cbdbce78a3e57bab1c59893f1180221323835e270119182",
-      "size": 5176
+      "sha256": "73a000c8b311293d96e7b3d0ad3db215a8cb6a4bdb89a2ff3eb1407d72565925",
+      "size": 10034
     },
     "assets/placeholder/ground_parlor_day.png": {
-      "sha256": "e9a58ec3bdcd02e5ad0b92a586343a0f4083dc7562e69bf1a34414f67f589b71",
-      "size": 22076
+      "sha256": "0d98fb09e80df612b02de2a95fe9f3f11afafed7b13771652b1a86e25757e731",
+      "size": 173414
     },
     "assets/placeholder/ground_parlor_night.png": {
-      "sha256": "739b9c2b328f1c681b9eaa2d86a81e4ebbaf5d2195e409d483098a70efe401f0",
-      "size": 24708
+      "sha256": "38b7a2702ab83fe195e90e6c8dba6b99db89a0e24101ad4517a5af5469395fdb",
+      "size": 101412
     },
     "assets/placeholder/ground_seabed_deck.png": {
-      "sha256": "2ebc21be3864e51be293b51c07aa8097eceae51c220636b46c4feb4a856e59a9",
-      "size": 2069
+      "sha256": "d80c33e24d730064f768c79123e4c1f348a372ee0551b8573b08cf8326f7a30d",
+      "size": 108800
     },
     "assets/placeholder/ground_seabed_sand.png": {
-      "sha256": "75aa7d6dfb4b5a938647c19002eb6ca759be7d075daabdf58792f34c562b0d1a",
-      "size": 14897
+      "sha256": "5758df2ae514babe8c320dde157f7742af6e971d9d877550f373991342fdd19e",
+      "size": 124901
     },
     "assets/placeholder/hero_attack.png": {
       "sha256": "0e5e68eb63bd59654e135210b46edbc3e541e784799a707b85cfde12c92a76ac",
@@ -296,72 +296,72 @@
       "size": 46677
     },
     "assets/placeholder/landmark_crossing.png": {
-      "sha256": "9449b3330818ce2e24cfe0567084f6691a9b8c14fc3db0f312fb5fc33887b15a",
-      "size": 11580
+      "sha256": "9eceaf71b6c10ac594f0c1df9680f697fc4a525902b560fa417290bc5fe2ec47",
+      "size": 10831
     },
     "assets/placeholder/landmark_kettle.png": {
-      "sha256": "f9edd1897ab79387cc050ac435e7d839b3a341df3b4debdb3d3aaeabb3d902b0",
-      "size": 15399
+      "sha256": "3a651cba5a0cbc9bb1b8def1286f79f4207df1fca3770c7b4f756d9b2cd03341",
+      "size": 22597
     },
     "assets/placeholder/landmark_stairs.png": {
-      "sha256": "6eae79d188088320f8e9ba060f374a11a6068e66256514f778b4c7a0a915c3ef",
-      "size": 5704
+      "sha256": "b4bf2a5f605ebdd163affdf4da43f2b1484e3db627db6312800b454434ea3f93",
+      "size": 9498
     },
     "assets/placeholder/laundry.png": {
-      "sha256": "d7bafc155785fa8a28d084fa256ea59a84dfbd2ffd6002e7f9a716b588fa8201",
-      "size": 7440
+      "sha256": "fe04dc6b15e8d148c918a6ef850e0815c10936f3d5e2e96c8c818aedc6e3dc9a",
+      "size": 7301
     },
     "assets/placeholder/phone_horse_run1.png": {
-      "sha256": "2c11a246f8141e2403704afb9b6f2a2f2e012343f44b203c956bdd00cc9c9ad4",
-      "size": 14829
+      "sha256": "6a091cda663835be7acdbc9b34c31c9f6fa8f9b56402be1c0eb01b0bda238f73",
+      "size": 17798
     },
     "assets/placeholder/phone_horse_run2.png": {
-      "sha256": "cad205d13cc7d7f31e5f1360e99f07f89a6cd8301b0012d8a57608f7f5e5d206",
-      "size": 13038
+      "sha256": "efafb651fed9f0eb9a9f5e7d7943b570b14bb93f34f246d3dd7f86bfd3720b01",
+      "size": 16841
     },
     "assets/placeholder/phone_horse_signal.png": {
-      "sha256": "c19875e05c060500ede93262383693af781616314191182abeb7f75ad22abc35",
-      "size": 13414
+      "sha256": "bad6800dfa90e36287645e794351e9e095c8da114db598c10dc2147af3058a08",
+      "size": 17171
     },
     "assets/placeholder/rock_shirt_tag.png": {
-      "sha256": "a5641f98b0e524a2ba6a50d3234f1b598ba32b26511c738afab0d9e3900ddadf",
-      "size": 8980
+      "sha256": "789170dbd31c9489bbff251ef86d4444fc6881590c6d19b25756038b29a4c7d5",
+      "size": 13347
     },
     "assets/placeholder/shipwreck.png": {
-      "sha256": "121986345c2a8a9bf230d1d351bfe6c35b952f14ce7f262cf23621cf65586cc5",
-      "size": 13545
+      "sha256": "1ac3ca9ba98653b182464b9f33924a0a048bbc0f2bf630ed49afe7a6dd21e169",
+      "size": 13177
     },
     "assets/placeholder/skill_1_strong.png": {
-      "sha256": "063d9cf66b2714f0a05e361c83f53e4e2cb90c4dadd916a0c00926915e9be24d",
-      "size": 7499
+      "sha256": "061428b4c53be0ea9fc794ce13249437c6947893557077578c99a42692b494f4",
+      "size": 12752
     },
     "assets/placeholder/skill_2_spin.png": {
-      "sha256": "540374db8b22ccfa48bfbca60e7fa492d80796a5d18d25bd6365a32ad5902aa7",
-      "size": 16518
+      "sha256": "ddb5775d35d5aa29c0566a9736525426542c657f6c44494f97f75c34fe1ff46b",
+      "size": 13987
     },
     "assets/placeholder/skill_3_dash.png": {
-      "sha256": "bbec540f1129d872ae9063609adb4a510aa750b933a23a8045058a5bb344129f",
-      "size": 9947
+      "sha256": "1e139054c9d6c64fbe925df7f9ac84206cee037fa86d3d87864f8fdab45b62ca",
+      "size": 11553
     },
     "assets/placeholder/skill_4_milk.png": {
-      "sha256": "eee12cc482d3fb172e159d8d750ad04fab3be452f8ec2a00c171077817f82d66",
-      "size": 3557
+      "sha256": "2df7c63d152ce09d267c1e154ef4ded69e7a90159799763a3fe1229fe4ac253e",
+      "size": 11966
     },
     "assets/placeholder/sofa.png": {
-      "sha256": "0c130871b33ced3ed9ab69563eae2e771ba734330cb4a2ca265fe72dd48a70b1",
-      "size": 5260
+      "sha256": "d4a54a0bda8024d86bae869c56d75963e6d5571c0c9e969ee65eb1c4518bad73",
+      "size": 12511
     },
     "assets/placeholder/sofa_in_wet_shirt.png": {
-      "sha256": "56d89e43a0d7221c4fa3800f27a47cec9d902d5cf8f01137fa0e4431fb7d09d3",
-      "size": 10338
+      "sha256": "b5e2e7576c3e035f7d8f25f8e2fc6f2d822715a2d254620d8a991c5e5b5e5724",
+      "size": 16174
     },
     "assets/placeholder/umbrella.png": {
-      "sha256": "e852571881ce2c724a0d8a70fb4ec947c5682bbecb45bfe27ad7b41907800033",
-      "size": 14306
+      "sha256": "cc2618319c6f47973158fc21256f04ef436c014de9c002b62cf5de4223f4dda0",
+      "size": 14913
     },
     "assets/placeholder/umbrella_signal.png": {
-      "sha256": "b3e5920c852a64e2e37d6fc95b26538891026d39799f695ab9339165090c2cf8",
-      "size": 7329
+      "sha256": "25bc6ea222f640cbaaf2e55ed2721b91bff53c98c52ff5e8c69746332010a0ef",
+      "size": 9513
     },
     "assets/sounds/ambient_parlor_loop.wav": {
       "sha256": "e15229ff13c30e8d9eb9b3720a257e1ef245ff35d3f00d97b6605c488e2f6945",
@@ -379,29 +379,41 @@
       "sha256": "627540c3d1b339d68f09b52b3c00d0f6956e75c56a3ff9aeae895c65c6c7cd62",
       "size": 33118
     },
+    "assets/sounds/drop_common.wav": {
+      "sha256": "66e33a4cbd862927652cea8e3dcfa3117e548a771f771592d06accda56ac884f",
+      "size": 24740
+    },
     "assets/sounds/drop_legendary.wav": {
-      "sha256": "c59430916a236c19bd13d7fa451894b5dcfdb5e27a49b5840915480bf9260ec8",
-      "size": 68398
+      "sha256": "4661da586e16c6bd026415d53c9a8e3f1429bcf55dabc47456a2a4ebde965e6c",
+      "size": 194084
+    },
+    "assets/sounds/drop_rare.wav": {
+      "sha256": "0f7864e9b682ba7d664eb498789d8f0c6f98bad57ee69dab79334e7f2f60dc18",
+      "size": 83834
+    },
+    "assets/sounds/drop_uncommon.wav": {
+      "sha256": "4d9566ba12781f7ad85bfb51d2d471c5aa3c07c6b64108bb8f2b8fefa484ca55",
+      "size": 48554
     },
     "assets/sounds/fifty_done.wav": {
       "sha256": "e8b6127ea9f034db14e963feccdf20e1b40583bc2e878f941de325ff7e54a782",
       "size": 66194
     },
     "assets/sounds/hit.wav": {
-      "sha256": "7f96b4724d58a7511965aa0209d63a66ea7f761bb83787d1d00108371db40fe9",
-      "size": 6658
+      "sha256": "67391ca68a7ddd34d56ff18a4ba6d2b84665f5274517279fafabadb095feb575",
+      "size": 14156
     },
     "assets/sounds/hit_critical.wav": {
-      "sha256": "5f8286ccdad8547df32a04e13468feff1f6f2ab97b940792089681447c1e0a39",
-      "size": 11068
+      "sha256": "d5aec54906fb8a6ea98e9ff068e6435db0fc474038fd2a042f53e7cecc8c6c5d",
+      "size": 30032
     },
     "assets/sounds/landmark_found.wav": {
       "sha256": "ace009b74761225213cb90fb22fe6de7c84ce865c50eea583fd9f02cb38213ee",
       "size": 60018
     },
     "assets/sounds/level_up.wav": {
-      "sha256": "faff4ef4dd9e1f37434076c9b1671a56d510c1d01c4853cf154bff20e4057166",
-      "size": 45026
+      "sha256": "e7b5efadaaa354d8f00561599f2f19f8b53b1b5dbbf0b62ccfcbf0e7c052b8fa",
+      "size": 132344
     },
     "assets/sounds/phone_defeated.wav": {
       "sha256": "34fb51acd0ca25224d956630253ca9147b720ae034361aa4d698dad874e4d116",
@@ -412,8 +424,8 @@
       "size": 44142
     },
     "assets/sounds/pickup.wav": {
-      "sha256": "29d135845ca9904ff69c975a8914f98606bbd5593907500e48ffadefd175c240",
-      "size": 11950
+      "sha256": "89ef82b08127786cde1685860d0e054c8140909cddcf653c0bde6796fa6a5f43",
+      "size": 22976
     },
     "assets/sounds/player_hurt.wav": {
       "sha256": "ad0f09e821f7c5bdcd9a7e21e887d6a6365e3c23f7412ac86ee6d7481733017e",
@@ -440,16 +452,28 @@
       "size": 132344
     },
     "assets/sounds/swing.wav": {
-      "sha256": "4dc1b081d29d3bea2e536724519e9fdc79bcf2377edf0cf515840ff0925ea5a1",
-      "size": 7100
+      "sha256": "a00b72b200eb1a67aaba8796e70761a1ebc3f90a4c5c636019eeac401dd5f18d",
+      "size": 15920
     },
     "assets/sounds/ui_tap.wav": {
-      "sha256": "30ee1d1198711a3b6078481edd513ad8400761fb87383edd2acb886d5a159143",
-      "size": 4894
+      "sha256": "973783bab61f2104cbea30a79e216b7f60602050204062cf95fc3482ecd4cf97",
+      "size": 7982
     },
     "assets/sounds/umbrella_signal.wav": {
       "sha256": "34be953ff577ce486b8d4707a834e76bf0276c5c698a601416956e3b5582bd36",
       "size": 22094
+    },
+    "assets/music/bgm_parlor.ogg": {
+      "sha256": "7983017924889e3d2fcb8ed2fc5a4224c240df3d0312d0f19cb30669c0f2a18d",
+      "size": 765680
+    },
+    "assets/music/bgm_seabed.ogg": {
+      "sha256": "b2151361040e4bc1423b1dac59778906659d3f00556f8d6b05dd02c0d461aab2",
+      "size": 824030
+    },
+    "assets/music/bgm_title.ogg": {
+      "sha256": "c064ab0116faf9d87216798523e6df34481698bf9a34948381c2b3820d167f2a",
+      "size": 493831
     },
     "assets/title/logo_dark.png": {
       "sha256": "03b142f4a7e8ef3b4de2a39585e721759d6735b88c5f0b07ea920e16c1c14ece",

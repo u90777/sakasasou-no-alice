@@ -1,1 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs><ellipse cx="128" cy="238" rx="46" ry="9" fill="#000" opacity=".22" stroke="none"/><g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(-18 128 128)"><path d="M128 40 V206 q0 22 -20 22 t-18 -18" fill="none" stroke-width="9"/><path d="M28 128 Q36 40 128 36 Q220 40 228 128 Q208 108 194 128 Q178 108 162 128 Q146 108 128 128 Q110 108 94 128 Q78 108 62 128 Q48 108 28 128Z" fill="#4e7fb0" /><path d="M128 36 Q92 70 94 128 M128 36 Q164 70 162 128" fill="none" stroke-width="3"/><path d="M128 36v-16" fill="none" /></g></g><circle cx="206" cy="42" r="12" fill="none" stroke="#dff3fa" stroke-width="5"/><circle cx="226" cy="72" r="7" fill="none" stroke="#dff3fa" stroke-width="5"/><circle cx="44" cy="34" r="8" fill="none" stroke="#dff3fa" stroke-width="5"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="canopy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#88c2df"/><stop offset="55%" stop-color="#538fb3"/><stop offset="100%" stop-color="#36627e"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8a5832"/><stop offset="50%" stop-color="#cf9258"/><stop offset="100%" stop-color="#784b29"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="228" rx="58" ry="11" fill="#1d1a26" opacity="0.22"/>
+  <!-- Floating dry-water droplets -->
+  <g fill="#d6eef8" stroke="#1d1a26" stroke-width="3">
+    <path d="M56 90 Q62 76 68 90 A6 6 0 1 1 56 90 Z"/>
+    <path d="M194 78 Q200 64 206 78 A6 6 0 1 1 194 78 Z"/>
+    <circle cx="182" cy="156" r="5"/>
+  </g>
+  <g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Curved J-handle struggling in mid-air -->
+    <path d="M128 32 V198 C128 218 156 218 156 198" fill="none" stroke="#1d1a26" stroke-width="11"/>
+    <path d="M128 32 V198 C128 218 156 218 156 198" fill="none" stroke="url(#wood)" stroke-width="5"/>
+    <!-- Ruffled silk umbrella canopy -->
+    <path d="M36 128 C44 62 90 42 128 42 C166 42 212 62 220 128 Q196 112 174 128 Q151 112 128 128 Q105 112 82 128 Q60 112 36 128 Z" fill="url(#canopy)"/>
+    <!-- Rib lines & highlight -->
+    <path d="M128 44 C102 68 88 94 82 126 M128 44 V126 M128 44 C154 68 168 94 174 126" fill="none" stroke="#1d1a26" stroke-width="3.5"/>
+    <path d="M68 78 C84 60 104 52 118 50" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.55"/>
+    <!-- Brass ferrule tip -->
+    <path d="M124 42 L128 22 L132 42 Z" fill="#f0d384"/>
+  </g>
+</svg>

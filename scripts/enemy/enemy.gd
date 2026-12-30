@@ -22,6 +22,8 @@ const LEASH_DISTANCE := 680.0
 var enemy_data: Dictionary = {}
 var enemy_id: String = ""
 var enemy_name: String = ""
+var field_id: String = "parlor"
+var enemy_level: int = 1
 var weakness_tag: String = ""
 var move_archetype: String = "近づく"
 
@@ -71,18 +73,35 @@ func _ready() -> void:
 	deactivate()
 
 
-func activate(p_data: Dictionary, spawn_pos: Vector2, p_player: Node2D, p_spawner: Node, p_combat: Node) -> void:
+func activate(
+	p_data: Dictionary,
+	spawn_pos: Vector2,
+	p_player: Node2D,
+	p_spawner: Node,
+	p_combat: Node,
+	p_level: int = 1,
+	p_field_id: String = ""
+) -> void:
 	enemy_data = p_data
 	enemy_id = String(p_data.get("id", "parlor_01"))
 	enemy_name = String(p_data.get("name", "敵"))
+	field_id = p_field_id if p_field_id != "" else String(p_data.get("field", "parlor"))
+	enemy_level = clampi(p_level, 1, int(GameData.get_exp_setting("max_level", 20)))
 	weakness_tag = String(p_data.get("weakness", ""))
 	var types_arr: Array = p_data.get("types", ["近づく"])
 	move_archetype = String(types_arr[0]) if types_arr.size() > 0 else "近づく"
 	var type_defaults: Dictionary = GameData.enemy_types.get(move_archetype, {})
 
-	max_hp = int(p_data.get("hp", type_defaults.get("hp", 20)))
+	# 敵のHP・攻撃力はレベル1ごとに元値へ加算（複利にしない：balance.json enemy_growth）
+	var base_hp: float = float(p_data.get("hp", type_defaults.get("hp", 20)))
+	var base_atk: float = float(p_data.get("attack", type_defaults.get("attack", 5)))
+	var hp_pct: float = float(GameData.get_enemy_growth_setting("hp_pct_per_level", 18.0)) / 100.0
+	var atk_pct: float = float(GameData.get_enemy_growth_setting("attack_pct_per_level", 10.0)) / 100.0
+	var lv_steps: float = float(enemy_level - 1)
+
+	max_hp = maxi(1, int(round(base_hp * (1.0 + hp_pct * lv_steps))))
 	current_hp = max_hp
-	attack_power = int(p_data.get("attack", type_defaults.get("attack", 5)))
+	attack_power = maxi(1, int(round(base_atk * (1.0 + atk_pct * lv_steps))))
 	move_speed = float(p_data.get("speed", type_defaults.get("speed", 80)))
 	attack_range = float(p_data.get("range_px", 90))
 	windup_duration = float(p_data.get("windup_s", 0.8))
@@ -107,7 +126,7 @@ func activate(p_data: Dictionary, spawn_pos: Vector2, p_player: Node2D, p_spawne
 	visible = true
 	set_physics_process(true)
 	if visual != null:
-		visual.setup_enemy(enemy_id, attack_range)
+		visual.setup_enemy(enemy_id, attack_range, enemy_level)
 
 
 func deactivate() -> void:

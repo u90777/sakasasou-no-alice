@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs><ellipse cx="128" cy="238" rx="76" ry="11" fill="#000" opacity=".22" stroke="none"/><g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M76 160 L72 196 L74 230" fill="none" stroke="#1d1a26" stroke-width="21"/><path d="M76 160 L72 196 L74 230" fill="none" stroke="#9c6b43" stroke-width="13"/><path d="M65 232 h18" fill="none" stroke-width="13"/><path d="M104 160 L106 196 L104 230" fill="none" stroke="#1d1a26" stroke-width="21"/><path d="M104 160 L106 196 L104 230" fill="none" stroke="#9c6b43" stroke-width="13"/><path d="M95 232 h18" fill="none" stroke-width="13"/><path d="M154 160 L154 196 L154 230" fill="none" stroke="#1d1a26" stroke-width="21"/><path d="M154 160 L154 196 L154 230" fill="none" stroke="#9c6b43" stroke-width="13"/><path d="M145 232 h18" fill="none" stroke-width="13"/><path d="M182 160 L186 196 L184 230" fill="none" stroke="#1d1a26" stroke-width="21"/><path d="M182 160 L186 196 L184 230" fill="none" stroke="#9c6b43" stroke-width="13"/><path d="M175 232 h18" fill="none" stroke-width="13"/><path d="M52 172 Q56 98 102 92 H154 Q200 98 204 172 Z" fill="#34313f" /><circle cx="128" cy="136" r="34" fill="#e9e3d3" /></g><circle cx="149.6129302780759" cy="143.8664632964904" r="4.6" fill="#1d1a26" /><circle cx="142.16021393249014" cy="154.1242473329546" r="4.6" fill="#1d1a26" /><circle cx="130.40415465515602" cy="158.8740035934703" r="4.6" fill="#1d1a26" /><circle cx="117.91746362385122" cy="156.67226306488084" r="4.6" fill="#1d1a26" /><circle cx="108.49489378840221" cy="148.18814307736372" r="4.6" fill="#1d1a26" /><circle cx="105.0" cy="136.0" r="4.6" fill="#1d1a26" /><circle cx="108.49489378840221" cy="123.8118569226363" r="4.6" fill="#1d1a26" /><circle cx="117.9174636238512" cy="115.32773693511916" r="4.6" fill="#1d1a26" /><circle cx="130.40415465515602" cy="113.12599640652971" r="4.6" fill="#1d1a26" /><circle cx="142.16021393249014" cy="117.87575266704539" r="4.6" fill="#1d1a26" /><circle cx="128" cy="136" r="9" fill="#c9a54a" /><g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M46 88 Q40 54 74 54 H182 Q216 54 210 88 H176 Q174 74 162 74 H94 Q82 74 80 88 Z" fill="#34313f" /></g><path d="M30 60 l-14 -10 M28 84 h-16 M226 60 l14 -10 M228 84 h16" fill="none" stroke="#ffd34d" stroke-width="7" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bakelite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5c3648"/><stop offset="100%" stop-color="#1e1726"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="226" rx="76" ry="14" fill="#e4484d" opacity="0.28"/>
+  <g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Ringing bell shockwaves -->
+    <path d="M40 42 Q26 62 40 82 M216 42 Q230 62 216 82" fill="none" stroke="#e4484d" stroke-width="6"/>
+    <path d="M24 34 Q8 62 24 90 M232 34 Q248 62 232 90" fill="none" stroke="#ffd34d" stroke-width="4.5"/>
+    <!-- Braced legs -->
+    <path d="M84 164 L66 218 M112 168 L104 222 M146 168 L154 222 M172 164 L190 218" fill="none" stroke-width="13"/>
+    <path d="M68 164 L82 98 Q128 86 174 98 L188 164 Q128 178 68 164 Z" fill="url(#bakelite)"/>
+    <circle cx="128" cy="136" r="24" fill="#ffd34d"/>
+    <circle cx="128" cy="136" r="13" fill="#e4484d"/>
+    <rect x="96" y="76" width="10" height="22" rx="3" fill="#ffd34d"/>
+    <rect x="150" y="76" width="10" height="22" rx="3" fill="#ffd34d"/>
+    <!-- Levitating tilted handset -->
+    <g transform="translate(0 -18) rotate(-8 128 66)">
+      <path d="M56 70 C56 46 200 46 200 70 C200 86 178 90 172 80 C168 72 88 72 84 80 C78 90 56 86 56 70 Z" fill="#2b2538" stroke="#e4484d" stroke-width="5.5"/>
+    </g>
+  </g>
+</svg>

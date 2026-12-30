@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs><ellipse cx="128" cy="232" rx="46" ry="9" fill="#000" opacity=".22" stroke="none"/><g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(68 128 128)"><path d="M128 200 v26 q0 16 -16 16 t-14 -14" fill="none" stroke-width="9"/><path d="M128 18 L156 176 Q142 200 128 200 Q114 200 100 176Z" fill="#d85a5a" /><path d="M128 18 L120 192 M128 18 L142 190" fill="none" stroke-width="3"/><path d="M128 18 v-16" fill="none" /></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="lance" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e4484d"/><stop offset="40%" stop-color="#88c2df"/><stop offset="100%" stop-color="#36627e"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="228" rx="42" ry="10" fill="#e4484d" opacity="0.26"/>
+  <g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M128 20 V204 C128 220 152 220 152 204" fill="none" stroke="#1d1a26" stroke-width="10"/>
+    <path d="M128 20 V204 C128 220 152 220 152 204" fill="none" stroke="#cf9258" stroke-width="4.5"/>
+    <!-- Tightly furled lance canopy -->
+    <path d="M128 24 L162 158 Q128 172 94 158 Z" fill="url(#lance)" stroke="#e4484d" stroke-width="5.5"/>
+    <path d="M128 28 V162 M114 96 L108 158 M142 96 L148 158" fill="none" stroke="#1d1a26" stroke-width="3"/>
+    <path d="M118 28 L128 8 L138 28 Z" fill="#ffd34d"/>
+  </g>
+</svg>

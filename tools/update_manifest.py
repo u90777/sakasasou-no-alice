@@ -118,10 +118,11 @@ def collect_files() -> dict:
                         "size": os.path.getsize(full),
                     }
 
-    # assets/(placeholder|sounds|title) の実ファイル（.import や svg は除く）
+    # assets/(placeholder|sounds|music|title) の実ファイル（.import や svg は除く）
     for sub, exts in (
         ("assets/placeholder", (".png",)),
         ("assets/sounds", (".wav", ".ogg")),
+        ("assets/music", (".ogg", ".wav")),
         ("assets/title", (".png",)),
     ):
         base = os.path.join(ROOT, sub)
@@ -156,7 +157,7 @@ def main() -> None:
     now = datetime.datetime.now(datetime.timezone.utc)
     manifest = {
         "schema_version": 1,
-        "version": now.strftime("stage1-%Y%m%d-%H%M%S"),
+        "version": now.strftime("stage2-%Y%m%d-%H%M%S"),
         "updated_at": now.isoformat(),
         "files": files,
     }

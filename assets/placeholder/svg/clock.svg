@@ -1,1 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs><ellipse cx="128" cy="240" rx="50" ry="10" fill="#000" opacity=".22" stroke="none"/><g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M78 30 Q128 -4 178 30 V52 H78Z" fill="#7a4b2c" /><rect x="84" y="50" width="88" height="170" rx="4" fill="#8e5a35" /><rect x="74" y="216" width="108" height="22" rx="4" fill="#7a4b2c" /><circle cx="128" cy="86" r="34" fill="#f6efdc" /><rect x="106" y="132" width="44" height="74" rx="4" fill="#3a2a26" /><path d="M128 134 V176" fill="none" stroke="#e0b64e" stroke-width="4"/><circle cx="128" cy="184" r="12" fill="#e0b64e" /><path d="M128 86 V60 M128 86 V108" fill="none" stroke-width="6"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+
+  <defs>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7e2a0"/>
+      <stop offset="45%" stop-color="#d4a94f"/>
+      <stop offset="100%" stop-color="#8c6323"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c5236"/>
+      <stop offset="55%" stop-color="#5a3822"/>
+      <stop offset="100%" stop-color="#3a2214"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffaf0"/>
+      <stop offset="100%" stop-color="#dfd3be"/>
+    </linearGradient>
+    <linearGradient id="velvet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b84a4a"/>
+      <stop offset="100%" stop-color="#6e2328"/>
+    </linearGradient>
+    <linearGradient id="slate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5b6e82"/>
+      <stop offset="100%" stop-color="#2c3847"/>
+    </linearGradient>
+    <linearGradient id="coralGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f29b88"/>
+      <stop offset="60%" stop-color="#d46b5c"/>
+      <stop offset="100%" stop-color="#933c36"/>
+    </linearGradient>
+    <linearGradient id="sandRock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cbbba2"/>
+      <stop offset="60%" stop-color="#9c8a72"/>
+      <stop offset="100%" stop-color="#6b5d4b"/>
+    </linearGradient>
+    <linearGradient id="tealGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a8e6e2"/>
+      <stop offset="100%" stop-color="#3f8f96"/>
+    </linearGradient>
+    <linearGradient id="milkGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e3eef2"/>
+    </linearGradient>
+    <radialGradient id="iconBg" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#322826"/>
+      <stop offset="100%" stop-color="#171214"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="128" cy="232" rx="60" ry="14" fill="#000" fill-opacity="0.22"/>
+  <rect x="86" y="34" width="84" height="194" rx="14" fill="url(#wood)" stroke="#1e1718" stroke-width="8"/>
+  <path d="M78 44 Q128 14 178 44" fill="url(#wood)" stroke="#1e1718" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="74" y="210" width="108" height="22" rx="6" fill="url(#wood)" stroke="#1e1718" stroke-width="8"/>
+  <rect x="102" y="138" width="52" height="62" rx="6" fill="#231919" stroke="#1e1718" stroke-width="5"/>
+  <line x1="128" y1="142" x2="128" y2="180" stroke="url(#brass)" stroke-width="5"/>
+  <circle cx="128" cy="184" r="11" fill="url(#brass)" stroke="#1e1718" stroke-width="4"/>
+  <circle cx="128" cy="88" r="34" fill="url(#cream)" stroke="url(#brass)" stroke-width="7"/>
+  <circle cx="128" cy="88" r="36" fill="none" stroke="#1e1718" stroke-width="5"/>
+  <circle cx="128" cy="88" r="4" fill="#1e1718"/>
+  <line x1="128" y1="88" x2="128" y2="66" stroke="#1e1718" stroke-width="5" stroke-linecap="round"/>
+  <line x1="128" y1="88" x2="146" y2="96" stroke="#1e1718" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="128" cy="60" r="2.5" fill="#7c5236"/>
+  <circle cx="156" cy="88" r="2.5" fill="#7c5236"/>
+  <circle cx="128" cy="116" r="2.5" fill="#7c5236"/>
+  <circle cx="100" cy="88" r="2.5" fill="#7c5236"/>
+</svg>

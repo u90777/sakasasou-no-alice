@@ -1,1 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs><g transform="translate(18 30) scale(.86)"><ellipse cx="128" cy="240" rx="60" ry="10" fill="#000" opacity=".22" stroke="none"/><g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><rect x="120" y="60" width="16" height="176" rx="2" fill="#f0c93c" /><rect x="120" y="84" width="16" height="18" rx="0" fill="#1d1a26" stroke="none"/><rect x="120" y="120" width="16" height="18" rx="0" fill="#1d1a26" stroke="none"/><rect x="120" y="156" width="16" height="18" rx="0" fill="#1d1a26" stroke="none"/><rect x="120" y="192" width="16" height="18" rx="0" fill="#1d1a26" stroke="none"/><g transform="rotate(38 128 44)"><rect x="56" y="34" width="144" height="20" rx="3" fill="#f6f2e4" /></g><g transform="rotate(-38 128 44)"><rect x="56" y="34" width="144" height="20" rx="3" fill="#f6f2e4" /></g><rect x="70" y="96" width="116" height="42" rx="8" fill="#2c2935" /><circle cx="94" cy="117" r="14" fill="#e4484d" /><circle cx="162" cy="117" r="14" fill="#6d2a30" /><rect x="108" y="226" width="40" height="14" rx="3" fill="#8a8791" /></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+
+  <defs>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7e2a0"/>
+      <stop offset="45%" stop-color="#d4a94f"/>
+      <stop offset="100%" stop-color="#8c6323"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c5236"/>
+      <stop offset="55%" stop-color="#5a3822"/>
+      <stop offset="100%" stop-color="#3a2214"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffaf0"/>
+      <stop offset="100%" stop-color="#dfd3be"/>
+    </linearGradient>
+    <linearGradient id="velvet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b84a4a"/>
+      <stop offset="100%" stop-color="#6e2328"/>
+    </linearGradient>
+    <linearGradient id="slate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5b6e82"/>
+      <stop offset="100%" stop-color="#2c3847"/>
+    </linearGradient>
+    <linearGradient id="coralGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f29b88"/>
+      <stop offset="60%" stop-color="#d46b5c"/>
+      <stop offset="100%" stop-color="#933c36"/>
+    </linearGradient>
+    <linearGradient id="sandRock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cbbba2"/>
+      <stop offset="60%" stop-color="#9c8a72"/>
+      <stop offset="100%" stop-color="#6b5d4b"/>
+    </linearGradient>
+    <linearGradient id="tealGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a8e6e2"/>
+      <stop offset="100%" stop-color="#3f8f96"/>
+    </linearGradient>
+    <linearGradient id="milkGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e3eef2"/>
+    </linearGradient>
+    <radialGradient id="iconBg" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#322826"/>
+      <stop offset="100%" stop-color="#171214"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="128" cy="230" rx="76" ry="15" fill="#000" fill-opacity="0.22"/>
+  <rect x="116" y="48" width="24" height="178" rx="6" fill="url(#cream)" stroke="#1e1718" stroke-width="7"/>
+  <rect x="118" y="96" width="20" height="22" fill="#231c1d"/>
+  <rect x="118" y="146" width="20" height="22" fill="#231c1d"/>
+  <rect x="118" y="194" width="20" height="22" fill="#231c1d"/>
+  <rect x="96" y="70" width="64" height="26" rx="8" fill="#231c1d" stroke="#1e1718" stroke-width="6"/>
+  <circle cx="112" cy="83" r="8" fill="#e65353"/>
+  <circle cx="144" cy="83" r="8" fill="#e65353"/>
+  <path d="M74 44 L182 86 M182 44 L74 86" stroke="url(#brass)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M74 44 L182 86 M182 44 L74 86" stroke="#1e1718" stroke-width="4" stroke-linecap="round"/>
+  <rect x="40" y="132" width="166" height="18" rx="6" fill="#f7e2a0" stroke="#1e1718" stroke-width="6"/>
+  <path d="M64 134 L82 148 M104 134 L122 148 M144 134 L162 148" stroke="#231c1d" stroke-width="8"/>
+</svg>

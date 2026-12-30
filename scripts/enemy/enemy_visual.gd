@@ -3,6 +3,8 @@ extends Node2D
 ## 音がなくても、色が見分けにくくても、形・動き・マークで攻撃の合図が伝わるように描く。
 
 var enemy_id: String = ""
+var enemy_level: int = 1
+var is_danger_level: bool = false
 var hp_ratio: float = 1.0
 var is_night: bool = false
 var is_windup: bool = false
@@ -24,6 +26,7 @@ var _tex_signal: Texture2D
 var _outline_sprite: Sprite2D
 var _sprite: Sprite2D
 var _bubble_label: Label
+var _level_label: Label
 
 
 func _ready() -> void:
@@ -40,9 +43,20 @@ func _ready() -> void:
 	_sprite.position = Vector2(0, -32)
 	add_child(_sprite)
 
+	_level_label = Label.new()
+	_level_label.name = "LevelLabel"
+	_level_label.position = Vector2(-46, -96)
+	_level_label.custom_minimum_size = Vector2(92, 20)
+	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_level_label.add_theme_font_size_override("font_size", 13)
+	_level_label.add_theme_color_override("font_color", Color("#f5efe2"))
+	_level_label.add_theme_color_override("font_outline_color", Color("#17131d"))
+	_level_label.add_theme_constant_override("outline_size", 4)
+	add_child(_level_label)
+
 	_bubble_label = Label.new()
 	_bubble_label.name = "SpeechBubble"
-	_bubble_label.position = Vector2(-56, -108)
+	_bubble_label.position = Vector2(-56, -124)
 	_bubble_label.custom_minimum_size = Vector2(112, 28)
 	_bubble_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bubble_label.add_theme_font_size_override("font_size", 16)
@@ -53,9 +67,11 @@ func _ready() -> void:
 	add_child(_bubble_label)
 
 
-func setup_enemy(p_enemy_id: String, p_attack_range: float) -> void:
+func setup_enemy(p_enemy_id: String, p_attack_range: float, p_level: int = 1) -> void:
 	enemy_id = p_enemy_id
 	attack_range = p_attack_range
+	enemy_level = maxi(1, p_level)
+	is_danger_level = false
 	hp_ratio = 1.0
 	is_windup = false
 	windup_progress = 0.0
@@ -100,7 +116,21 @@ func setup_enemy(p_enemy_id: String, p_attack_range: float) -> void:
 		_outline_sprite.position = Vector2(0, -32)
 	if _bubble_label != null:
 		_bubble_label.visible = false
+	set_level_danger(enemy_level, false)
 	queue_redraw()
+
+
+func set_level_danger(p_level: int, danger: bool) -> void:
+	enemy_level = maxi(1, p_level)
+	is_danger_level = danger
+	if _level_label != null:
+		_level_label.visible = not is_dying
+		if danger:
+			_level_label.text = "▲ Lv.%d" % enemy_level
+			_level_label.add_theme_color_override("font_color", Color("#ff7676"))
+		else:
+			_level_label.text = "Lv.%d" % enemy_level
+			_level_label.add_theme_color_override("font_color", Color("#f5efe2"))
 
 
 func trigger_hit_flash() -> void:
