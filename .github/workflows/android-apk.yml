@@ -89,17 +89,17 @@ jobs:
           /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --import --quit
           timeout 40 /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --script res://tests/verify_stage1.gd
 
-      - name: Run Stage 2-6 verification (in parallel)
+      - name: Run Stage 2-6 and touch verification (in parallel)
         run: |
           G=/tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64
-          run() { timeout 240 "$G" --headless --fixed-fps 60 --path . --script "res://tests/verify_stage$1.gd" > "/tmp/stage$1.log" 2>&1; echo $? > "/tmp/stage$1.code"; }
-          for n in 2 3 4 5 6; do run $n & done
+          run() { timeout 240 "$G" --headless --fixed-fps 60 --path . --script "res://tests/verify_$1.gd" > "/tmp/$1.log" 2>&1; echo $? > "/tmp/$1.code"; }
+          for n in stage2 stage3 stage4 stage5 stage6 touch; do run $n & done
           wait
           fail=0
-          for n in 2 3 4 5 6; do
-            echo "=== stage $n (exit $(cat /tmp/stage$n.code)) ==="
-            grep -E "OK\]|NG\]|PASS|SCRIPT ERROR" "/tmp/stage$n.log" || true
-            [ "$(cat /tmp/stage$n.code)" = "0" ] || fail=1
+          for n in stage2 stage3 stage4 stage5 stage6 touch; do
+            echo "=== $n (exit $(cat /tmp/$n.code)) ==="
+            grep -E "OK\]|NG\]|PASS|SCRIPT ERROR" "/tmp/$n.log" || true
+            [ "$(cat /tmp/$n.code)" = "0" ] || fail=1
           done
           exit $fail
 

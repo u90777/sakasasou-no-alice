@@ -1,5 +1,7 @@
 extends CanvasLayer
 ## 会話の画面。画面を押すと次へ進む。選択肢は、どれを選んでもよい。開いている間、ゲームは止まる。
+## 指の操作は _input で直接受け取る(指からマウスへの変換に頼らない)。
+## 「次へ」のボタンと、端末の「戻る」でも進む。
 
 signal finished
 
@@ -19,7 +21,12 @@ var _done: Callable
 var _on_choice: Callable
 var _waiting: bool = false
 var _was_paused: bool = false
-var _opened_at: int = 0
+var _step_at: int = -100000           # 最後に進んだ時刻(1回の操作で2つ進まないため)
+var _next_btn: Button
+
+const TAP_GAP_MS := 180               # 続けて進めるまでの間
+const CHOICE_GAP_MS := 350            # 選択肢が出てから選べるまでの間(連打で選ばせない)
+const CHOICE_MARGIN := 14.0           # 選択肢は、少し外れて押しても選べる
 
 
 func _ready() -> void:
@@ -27,9 +34,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.gui_input.connect(func(ev: InputEvent) -> void:
-		if (ev is InputEventMouseButton and ev.pressed) and not _waiting:
-			advance())
 	add_child(_root)
 	var card := PanelContainer.new()
 	card.name = "Card"
@@ -60,8 +64,40 @@ func _ready() -> void:
 	_choices.add_theme_constant_override("separation", 14)
 	v.add_child(_choices)
 	_hint = PANEL.make_label("画面を押すと次へ", 14, Color("#a9a1b3"))
-	v.add_child(_hint)
+	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var foot := HBoxContainer.new()
+	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(foot)
+	foot.add_child(_hint)
+	_next_btn = PANEL.make_button("次へ ▶", advance, 170, 52, true, Color("#ffd34d"))
+	foot.add_child(_next_btn)
 	visible = false
+
+
+func _input(ev: InputEvent) -> void:
+	if not visible:
+		return
+	# 離す操作は止めない(下のボタンが押されたままにならないように)
+	if ev is InputEventScreenTouch and ev.pressed:
+		get_viewport().set_input_as_handled()
+		_press_at(ev.position)
+	elif ev is InputEventMouseButton and ev.pressed:
+		get_viewport().set_input_as_handled()
+		# 指から作られたマウスの操作は、指の方で受け取る
+		if ev.button_index == MOUSE_BUTTON_LEFT and ev.device != InputEvent.DEVICE_ID_EMULATION:
+			_press_at(ev.position)
+
+
+func _press_at(pos: Vector2) -> void:
+	if not _waiting:
+		advance()
+		return
+	for b in _choices.get_children():
+		if (b as Button).get_global_rect().grow(CHOICE_MARGIN / 2.0).has_point(pos):
+			b.pressed.emit()
+			return
+	_hint.add_theme_color_override("font_color", Color("#ffe7a8"))
 
 
 ## lines: 文字、または {"choices": [...]}。choices の後は、どれを選んでも次の文へ進む。
@@ -78,9 +114,8 @@ func open(speaker: String, tex: String, lines: Array, done: Callable = Callable(
 	visible = true
 	get_tree().paused = true
 	Engine.time_scale = 1.0
-	_opened_at = Time.get_ticks_msec()
+	DisplayServer.virtual_keyboard_hide()
 	_next()
-	_fit()
 	SETTINGS.apply_font(_root)
 
 
@@ -93,6 +128,8 @@ func _fit() -> void:
 		card.size = Vector2(vp.x * 0.8, 210)
 		card.position = Vector2(vp.x * 0.1, vp.y - card.size.y - 26.0)
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 
 
 func is_open() -> bool:
@@ -100,14 +137,33 @@ func is_open() -> bool:
 
 
 func advance() -> void:
-	# 開いた直後の指離しで1文飛ばさない
-	if Time.get_ticks_msec() - _opened_at < 180:
+	# 開いた直後や、1回の操作で、2つ進まない
+	if not visible or _waiting or Time.get_ticks_msec() - _step_at < TAP_GAP_MS:
 		return
 	_next()
 
 
+## 端末の「戻る」。文なら次へ、選択肢なら最後のもの(断る側)を選ぶ。
+func back() -> void:
+	if not _waiting:
+		advance()
+	elif _choices.get_child_count() > 0:
+		(_choices.get_child(-1) as Button).pressed.emit()
+
+
+func _choose(i: int) -> void:
+	if not visible or not _waiting or Time.get_ticks_msec() - _step_at < CHOICE_GAP_MS:
+		return
+	_waiting = false
+	if _on_choice.is_valid():
+		_on_choice.call(i)
+	if visible:
+		_next()
+
+
 func _next() -> void:
 	_i += 1
+	_step_at = Time.get_ticks_msec()
 	for c in _choices.get_children():
 		_choices.remove_child(c)
 		c.queue_free()
@@ -116,20 +172,20 @@ func _next() -> void:
 		close()
 		return
 	var l: Variant = _lines[_i]
-	_hint.visible = true
+	_hint.text = "画面を押すと次へ"
+	_hint.add_theme_color_override("font_color", Color("#a9a1b3"))
+	_next_btn.visible = true
 	if l is Dictionary:
 		_waiting = true
-		_hint.visible = false
+		_hint.text = "▲ どれかを押すと次へ"
+		_next_btn.visible = false
 		var cs: Array = l["choices"]
 		for i in range(cs.size()):
-			_choices.add_child(PANEL.make_button(String(cs[i]), func() -> void:
-				if _on_choice.is_valid():
-					_on_choice.call(i)
-				if visible and _waiting:
-					_next(), 190, 56))
+			_choices.add_child(PANEL.make_button(String(cs[i]), func() -> void: _choose(i), 210, 64))
 		SETTINGS.apply_font(_choices)
 	else:
 		_text.text = String(l)
+	_fit()
 
 
 func close() -> void:
