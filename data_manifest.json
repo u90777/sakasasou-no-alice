@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "version": "stage6-20261230-181711",
-  "updated_at": "2026-12-30T18:17:11.426290+00:00",
+  "version": "stage6-20261230-182747",
+  "updated_at": "2026-12-30T18:27:47.393741+00:00",
   "files": {
     "code_patch.pck": {
-      "sha256": "84b3ff9cf304f775cee589dcb820837e83077682b44dded2db7e061e7203ed25",
-      "size": 581296
+      "sha256": "c86b5c372a53e068e350c833b7895f75eb5fd61a3c5a80e3cb59133a9fee6d15",
+      "size": 583648
     },
     "data/achievements.json": {
       "sha256": "bb8e5cc018fda4824984221b85735f0c22e59d95c99e3bebb7eedc310d75ac78",
@@ -228,8 +228,8 @@
       "size": 2508
     },
     "data/config/features.json": {
-      "sha256": "be9d67238ee5172e6f34b523d3c7ec21dd2660a85ebb7ad634a74fc422cd984e",
-      "size": 3496
+      "sha256": "85b3cf42c5a54e2bfc1c2171e6c8468159cd137d3971a94c48c074e02d104845",
+      "size": 3546
     },
     "data/config/town_people.json": {
       "sha256": "9331822ad508c25dc1e1345487db772aa9b56d453aa191e836b36cbaecc98ba5",
