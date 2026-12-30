@@ -16,6 +16,12 @@ var outside_from_nearest_px: float = 32400.0
 var outside_level_per_minute: int = 2
 var max_enemy_level: int = 20
 
+# 野原の照明(段階6): スイッチで昼夜を入れ替えた一帯。 "x_y" -> true (3072画素四方)
+const FLIP_ZONE_PX := 3072.0
+var night_flips: Dictionary = {}
+# 読みかけの谷(段階4): 今めくられているページ(0〜2)。部品の並びが3通りに変わる
+var valley_page: int = 0
+
 var _spheres: Array[Dictionary] = []  # { "sphere": int, "center": Vector2, "canonical_field": String, "lv_min": int, "lv_max": int }
 var _active_fields: Array[String] = []
 var _copy_spacing: Vector2 = Vector2(194400.0, 237600.0)
@@ -245,7 +251,31 @@ func is_parlor_night(world_pos: Vector2) -> bool:
 	# 応接間の野の昼・夜は境目でくっきり分かれる（出発点(0,0)付近は昼で始まり、少し歩くと夜の区画が見える）
 	var wave := sin(world_pos.x * 0.00095) * 420.0 + cos(world_pos.y * 0.00085) * 340.0
 	var band: float = floorf((world_pos.y + wave + 760.0) / 2200.0)
-	return posmod(int(band), 2) == 1
+	return (posmod(int(band), 2) == 1) != night_flips.has(flip_zone_key(world_pos))
+
+
+static func flip_zone_key(world_pos: Vector2) -> String:
+	return "%d_%d" % [int(floorf(world_pos.x / FLIP_ZONE_PX)), int(floorf(world_pos.y / FLIP_ZONE_PX))]
+
+
+func get_spheres() -> Array[Dictionary]:
+	return _spheres
+
+
+## 元の樹で一番近い球 { sphere, center, canonical_field, dist }
+func nearest_sphere(world_pos: Vector2) -> Dictionary:
+	var best: Dictionary = {}
+	var bd := 1e18
+	for s in _spheres:
+		var dd := world_pos.distance_to(Vector2(s["center"]))
+		if dd < bd:
+			bd = dd
+			best = s
+	if best.is_empty():
+		return {}
+	var out := best.duplicate()
+	out["dist"] = bd
+	return out
 
 
 func hash_coords(a: int, b: int, salt: int = 0) -> int:

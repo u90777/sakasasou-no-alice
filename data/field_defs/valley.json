@@ -1,0 +1,199 @@
+{
+  "id": "valley",
+  "name": "読みかけの谷",
+  "order": 4,
+  "stage": 4,
+  "sphere": 3,
+  "ambient_sound": "ambient_parlor_loop",
+  "bgm": "bgm_parlor",
+  "has_day_night_split": false,
+  "colors": { "ground": "#d8c7a3", "ground_alt": "#e4d6b4", "prop": "#6d4a3a", "accent": "#b5533c" },
+  "grounds": [
+    { "id": "valley_g1", "texture": "res://assets/placeholder/ground_valley_1.png", "is_night": false },
+    { "id": "valley_g2", "texture": "res://assets/placeholder/ground_valley_2.png", "is_night": false }
+  ],
+  "large_props": [
+    { "id": "book_cliff", "texture": "res://assets/placeholder/book_cliff.png", "display_height": 168, "collider_radius": 50, "weight": 3 },
+    { "id": "open_book", "texture": "res://assets/placeholder/open_book.png", "display_height": 120, "collider_radius": 0, "weight": 3 },
+    { "id": "bookmark_post", "texture": "res://assets/placeholder/bookmark_post.png", "display_height": 128, "collider_radius": 18, "weight": 2 },
+    { "id": "inkwell", "texture": "res://assets/placeholder/inkwell.png", "display_height": 112, "collider_radius": 30, "weight": 1 }
+  ],
+  "small_props": [
+    { "id": "valley_s1", "name": "ちぎれた頁", "shape": "letter", "color": "#fbf3df", "size": 24 },
+    { "id": "valley_s2", "name": "傍線", "shape": "stitch", "color": "#b5533c", "size": 26 },
+    { "id": "valley_s3", "name": "薄い本", "shape": "book", "color": "#5c566b", "size": 22 },
+    { "id": "valley_s4", "name": "句点", "shape": "button", "color": "#34313f", "size": 20 },
+    { "id": "valley_s5", "name": "羽根ペン", "shape": "feather", "color": "#f4ead0", "size": 28 },
+    { "id": "valley_s6", "name": "付箋", "shape": "cushion", "color": "#f1c65c", "size": 30 },
+    { "id": "valley_s7", "name": "しみ", "shape": "ring", "color": "#b79c6c", "size": 24 },
+    { "id": "valley_s8", "name": "しおり紐", "shape": "key", "color": "#b5533c", "size": 26 }
+  ],
+  "border_props": [],
+  "vignettes": [
+    {
+      "id": "valley_v1",
+      "name": "1冊分のすき間",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "book_cliff",
+          "offset": [ 0, -10 ]
+        },
+        {
+          "kind": "large",
+          "ref": "open_book",
+          "offset": [ -110, 24 ]
+        },
+        {
+          "kind": "small",
+          "ref": "valley_s1",
+          "offset": [ 58, 44 ]
+        },
+        {
+          "kind": "small",
+          "ref": "valley_s2",
+          "offset": [ -34, 58 ]
+        }
+      ]
+    },
+    {
+      "id": "valley_v2",
+      "name": "向かい合わせ",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "bookmark_post",
+          "offset": [ -84, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "bookmark_post",
+          "offset": [ 84, 0 ]
+        },
+        {
+          "kind": "small",
+          "ref": "valley_s3",
+          "offset": [ 0, 30 ]
+        },
+        {
+          "kind": "small",
+          "ref": "valley_s4",
+          "offset": [ 0, -34 ]
+        }
+      ]
+    },
+    {
+      "id": "valley_v3",
+      "name": "行列",
+      "items": [
+        {
+          "kind": "small",
+          "ref": "valley_s5",
+          "offset": [ -120, 40 ]
+        },
+        {
+          "kind": "small",
+          "ref": "valley_s5",
+          "offset": [ -60, 46 ]
+        },
+        {
+          "kind": "small",
+          "ref": "valley_s5",
+          "offset": [ 0, 40 ]
+        },
+        {
+          "kind": "small",
+          "ref": "valley_s5",
+          "offset": [ 60, 46 ]
+        },
+        {
+          "kind": "large",
+          "ref": "inkwell",
+          "offset": [ 130, 0 ]
+        }
+      ]
+    },
+    {
+      "id": "valley_v4",
+      "name": "輪",
+      "items": [
+        {
+          "kind": "small",
+          "ref": "valley_s6",
+          "offset": [ 0, -62 ]
+        },
+        {
+          "kind": "small",
+          "ref": "valley_s7",
+          "offset": [ 62, 0 ]
+        },
+        {
+          "kind": "small",
+          "ref": "valley_s6",
+          "offset": [ 0, 62 ]
+        },
+        {
+          "kind": "small",
+          "ref": "valley_s7",
+          "offset": [ -62, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "open_book",
+          "offset": [ 0, 0 ]
+        }
+      ]
+    },
+    {
+      "id": "valley_v5",
+      "name": "置き去り",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "inkwell",
+          "offset": [ 0, 0 ]
+        },
+        {
+          "kind": "small",
+          "ref": "valley_s8",
+          "offset": [ 96, 54 ]
+        },
+        {
+          "kind": "small",
+          "ref": "valley_s8",
+          "offset": [ 128, 72 ]
+        }
+      ]
+    },
+    {
+      "id": "valley_v6",
+      "name": "ひとつだけ逆の並び",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "open_book",
+          "offset": [ -120, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "open_book",
+          "offset": [ 0, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "bookmark_post",
+          "offset": [ 122, 14 ]
+        },
+        {
+          "kind": "small",
+          "ref": "valley_s2",
+          "offset": [ 0, 60 ]
+        }
+      ]
+    }
+  ],
+  "enemies": [
+    { "id": "valley_01", "weight": 0.7 },
+    { "id": "valley_02", "weight": 0.3 }
+  ]
+}

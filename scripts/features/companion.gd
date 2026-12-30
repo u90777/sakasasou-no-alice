@@ -1,0 +1,215 @@
+extends CharacterBody2D
+## 一緒に戦う仲間(ねむ、カド)。自分で敵を選び、技を使う。倒れても少しすると起きる。失うものはない。
+
+const C := preload("res://scripts/systems/content.gd")
+const PEOPLE := preload("res://scripts/features/residents.gd")
+
+var who: String = "nemu"
+var hub: Node2D
+var main: Node
+var hp: int = 100
+var max_hp: int = 100
+var is_dead: bool = false
+var in_safe_zone: bool = false
+var body_scale: float = 1.0
+var heals_done: int = 0
+var taunts_done: int = 0
+var hits_done: int = 0
+var damage_done: int = 0
+
+var _down: float = 0.0
+var _attack_t: float = 0.0
+var _skill_t: float = 2.0
+var _stuck_t: float = 0.0
+var _last_pos: Vector2 = Vector2.ZERO
+var _face: float = 1.0
+var _flash: float = 0.0
+var _swing: float = 0.0
+var _puffs: Array[Dictionary] = []
+var _t: float = 0.0
+var _target: Node2D = null
+
+
+func setup(p_hub: Node2D, id: String) -> void:
+	hub = p_hub
+	main = hub.main
+	who = id
+	collision_layer = 0
+	collision_mask = 4
+	var cs := CollisionShape2D.new()
+	var sh := CircleShape2D.new()
+	sh.radius = 14.0
+	cs.shape = sh
+	add_child(cs)
+	recall()
+	refresh_stats()
+	hp = max_hp
+
+
+func cfg(key: String, def: float = 0.0) -> float:
+	return C.num("companion/%s/%s" % [who, key], def)
+
+
+func refresh_stats() -> void:
+	var m := int(float(main.player.max_hp) * cfg("hp_ratio", 1.2))
+	if m != max_hp:
+		hp = int(float(hp) / float(maxi(max_hp, 1)) * float(m))
+		max_hp = m
+
+
+func attack_power() -> float:
+	return main.player.attack_power * float(GameData.balance.get("party", {}).get("attack_pct_of_player", 40)) / 100.0
+
+
+func recall() -> void:
+	global_position = main.player.global_position + Vector2(-60 if who == "kado" else 60, 40)
+	_stuck_t = 0.0
+
+
+func take_damage(amount: int) -> void:
+	if is_dead:
+		return
+	hp -= amount
+	_flash = 0.18
+	if hp <= 0:
+		is_dead = true
+		_down = C.num("companion/down_sec", 10)
+		main.hud.show_toast("%sが休んでいます。%d秒で起きます" % [display_name(), int(_down)], Color("#d8ccb4"), 2.4)
+
+
+func display_name() -> String:
+	return String(C.by_id("residents.json", who).get("name", who))
+
+
+func _physics_process(delta: float) -> void:
+	_t += delta
+	_flash = maxf(0.0, _flash - delta)
+	_swing = maxf(0.0, _swing - delta)
+	for i in range(_puffs.size() - 1, -1, -1):
+		_puffs[i]["t"] = float(_puffs[i]["t"]) + delta * 3.4
+		if float(_puffs[i]["t"]) >= 1.0:
+			_puffs.remove_at(i)
+	queue_redraw()
+	var pl: CharacterBody2D = main.player
+	in_safe_zone = pl.in_safe_zone
+	refresh_stats()
+	if is_dead:
+		_down -= delta
+		if _down <= 0.0:
+			is_dead = false
+			hp = max_hp
+		return
+	if pl.is_dead:
+		return
+	_attack_t -= delta
+	_skill_t -= delta
+	_use_skill(pl)
+	_target = _choose_target(pl)
+	var speed: float = pl.move_speed * pl.ext_speed_mult() * C.num("companion/speed_mult", 1.12)
+	var want := Vector2.ZERO
+	var keep := cfg("keep_px", 100)
+	if _target != null:
+		var to := _target.global_position - global_position
+		var reach := cfg("reach_px", 90)
+		if to.length() > reach * 0.85:
+			want = to.normalized()
+		elif who == "nemu" and to.length() < 90.0:
+			want = -to.normalized() * 0.7
+		if to.length() <= reach and _attack_t <= 0.0:
+			_attack(_target)
+		if absf(to.x) > 6.0:
+			_face = signf(to.x)
+	else:
+		var home := pl.global_position + Vector2(-keep if who == "kado" else keep, 30)
+		if global_position.distance_to(home) > 26.0:
+			want = (home - global_position).normalized() * clampf(global_position.distance_to(home) / 90.0, 0.3, 1.0)
+	velocity = want * speed
+	move_and_slide()
+	if _target == null and absf(velocity.x) > 8.0:
+		_face = signf(velocity.x)
+	# 離れすぎた時と、引っかかった時は、主人公の近くへ戻る
+	var d := global_position.distance_to(pl.global_position)
+	if want.length() > 0.3 and global_position.distance_to(_last_pos) < speed * delta * 0.2 and d > keep * 1.6:
+		_stuck_t += delta
+	else:
+		_stuck_t = 0.0
+	_last_pos = global_position
+	if d > C.num("companion/recall_px", 620) or _stuck_t > C.num("companion/stuck_sec", 1.6):
+		recall()
+
+
+func _choose_target(pl: Node2D) -> Node2D:
+	if pl.in_safe_zone:
+		return null
+	var best: Node2D = null
+	var bs := 1e9
+	for e in main.get_active_enemies():
+		var dp: float = e.global_position.distance_to(pl.global_position)
+		if dp > 420.0:
+			continue
+		# 主人公に近い敵と、自分に近い敵を優先する
+		var s: float = e.global_position.distance_to(global_position) + dp * 0.5
+		if e == _target:
+			s -= 60.0
+		if s < bs:
+			bs = s
+			best = e
+	return best
+
+
+func _attack(e: Node2D) -> void:
+	_attack_t = cfg("attack_every_sec", 1.0)
+	_swing = 0.2
+	var dmg := maxi(1, int(round(attack_power())))
+	var weak: bool = e.has_method("check_weakness") and e.check_weakness(global_position, 1.0, false, false, false)
+	if weak:
+		dmg = int(round(float(dmg) * GameData.get_weakness_multiplier()))
+	if who == "nemu":
+		_puffs.append({"a": to_local(global_position) + Vector2(0, -60), "b": e.global_position, "t": 0.0})
+	e.take_damage(dmg, (e.global_position - global_position).normalized() * 70.0, weak, false)
+	hits_done += 1
+	damage_done += dmg
+
+
+func _use_skill(pl: Node2D) -> void:
+	if _skill_t > 0.0:
+		return
+	var bal: Dictionary = GameData.balance.get("party", {})
+	if who == "nemu":
+		if float(pl.current_hp) < float(pl.max_hp) * float(bal.get("nemu_heal_at_hp_pct", 60)) / 100.0:
+			pl.apply_external_heal(int(float(pl.max_hp) * float(bal.get("nemu_heal_pct", 15)) / 100.0))
+			_skill_t = C.num("companion/bond4_nemu_cooldown", 6) if hub.ws.bond_level("nemu") >= 4 else float(bal.get("nemu_cooldown", 8))
+			heals_done += 1
+			AudioManager.play_sfx("skill_milk", 0.05, -6.0)
+	else:
+		var list: Array = []
+		for e in main.spawner.get_active_enemies():
+			if e.global_position.distance_to(global_position) <= cfg("taunt_px", 340) and e.has_method("taunt"):
+				list.append(e)
+		if list.is_empty() or pl.in_safe_zone:
+			return
+		list.sort_custom(func(a: Node2D, b: Node2D) -> bool: return a.global_position.distance_squared_to(pl.global_position) < b.global_position.distance_squared_to(pl.global_position))
+		var sec := cfg("taunt_sec", 4) + (1.0 if hub.ws.bond_level("kado") >= 4 else 0.0)
+		for e in list.slice(0, int(cfg("taunt_max", 3))):
+			e.taunt(self, sec)
+		_skill_t = cfg("taunt_every_sec", 10)
+		taunts_done += 1
+		AudioManager.play_sfx("bathtub_drain", 0.05, -8.0)
+		hub.fx_ring(global_position, cfg("taunt_px", 340), Color("#9cc3d8"))
+
+
+func _draw() -> void:
+	var m := Color(1, 0.6, 0.6) if _flash > 0.0 else Color.WHITE
+	if is_dead:
+		draw_set_transform(Vector2(0, -8), 0.0, Vector2(1, 0.55))
+		m = Color(0.75, 0.75, 0.82, 0.85)
+	PEOPLE.draw_person(self, who, Vector2.ZERO, _face, _t, hub.ws.bond_level(who), 0.40, m)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_rect(Rect2(-24, 10, 48, 6), Color("#241f30"))
+	draw_rect(Rect2(-23, 11, 46.0 * clampf(float(hp) / float(max_hp), 0.0, 1.0), 4), Color("#8fd6a8"))
+	if _swing > 0.0 and who == "kado":
+		draw_arc(Vector2(_face * 20.0, -34), 50.0, -0.9 if _face > 0 else PI - 0.9, 0.9 if _face > 0 else PI + 0.9, 12, Color("#9cc3d8"), 7.0)
+	for p in _puffs:
+		var q: Vector2 = Vector2(p["a"]).lerp(to_local(p["b"]) + Vector2(0, -24), float(p["t"]))
+		draw_circle(q, 8.0, Color("#fbf7ea"))
+		draw_arc(q, 8.0, 0.0, TAU, 12, Color("#1d1a26"), 2.0)

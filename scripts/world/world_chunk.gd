@@ -3,8 +3,16 @@ extends Node2D
 ## 小場面の近接重複防止、境目の混ざり（濡れたシャツを着たソファ等）、目印（300px以上）、
 ## 世界端の濃い霧をすべてデータ定義(field_defs)から決定論的に構築する。
 
+const TEX := preload("res://scripts/systems/content.gd")
 const MAX_COLLIDERS := 10
 const OUTLINE_COL := Color("#1d1a26")
+
+# 時間帯の色(段階4)。夜の側の地面には掛けず、二重に暗くしない。
+static var day_tint: Color = Color.WHITE
+# 街の範囲(段階4)。この中には部品を置かない。
+static var town_half: Vector2 = Vector2.ZERO
+# これより近くには部品を置かない(景色が入れ替わる時に、挟まれないため)
+static var keep_clear_world: Vector2 = Vector2(1e12, 1e12)
 
 var chunk_coord: Vector2i = Vector2i.ZERO
 var is_configured: bool = false
@@ -20,6 +28,8 @@ var _edge_fog_alpha: float = 0.0
 var _chunk_world_origin: Vector2 = Vector2.ZERO
 var _world_radius: float = 524288.0
 var _chunk_size: float = 1024.0
+var _old_tiles: Array[Dictionary] = []   # 照明の切り替えで、ゆっくり消える前の地面
+var _fade: float = 0.0
 var _colliders: Array[StaticBody2D] = []
 var _collider_shapes: Array[CircleShape2D] = []
 
@@ -42,11 +52,30 @@ func _ready() -> void:
 		_colliders.append(sb)
 		_collider_shapes.append(shape)
 	visible = false
+	set_process(false)
+
+
+## 地面をゆっくり入れ替える(点滅させない)
+func fade_from_current() -> void:
+	_old_tiles = _tiles.duplicate(true)
+	_fade = 1.0
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	_fade = maxf(0.0, _fade - delta / 2.5)
+	if _fade <= 0.0:
+		_old_tiles.clear()
+		set_process(false)
+	queue_redraw()
 
 
 func deactivate() -> void:
 	is_configured = false
 	visible = false
+	_old_tiles.clear()
+	_fade = 0.0
+	set_process(false)
 	landmark_info = {}
 	_tiles.clear()
 	_large_items.clear()
@@ -70,7 +99,7 @@ func configure(cx: int, cy: int, layout: RefCounted, world_origin: Vector2, visi
 		sb.process_mode = Node.PROCESS_MODE_DISABLED
 		sb.collision_layer = 0
 
-	var rng: RandomNumberGenerator = layout.make_chunk_rng(cx, cy, 101)
+	var rng: RandomNumberGenerator = layout.make_chunk_rng(cx, cy, 101 + _page_salt(layout, cx, cy))
 	var center_world := _chunk_world_origin + Vector2(_chunk_size * 0.5, _chunk_size * 0.5)
 	var center_sample: Dictionary = layout.sample_field(center_world)
 	primary_field_id = String(center_sample["primary"])
@@ -104,13 +133,14 @@ func configure(cx: int, cy: int, layout: RefCounted, world_origin: Vector2, visi
 			if g_idx < grounds.size():
 				var ginfo: Dictionary = grounds[g_idx]
 				if ginfo.has("texture"):
-					tex = GameData.load_texture(String(ginfo["texture"]))
+					tex = TEX.tex_path(String(ginfo["texture"]))
 				if g_idx == 1 and tdef.get("colors", {}).has("ground_alt"):
 					fallback_col = Color(String(tdef["colors"]["ground_alt"]))
 			_tiles.append({
 				"rect": Rect2(float(tx) * tile_sz, float(ty) * tile_sz, tile_sz, tile_sz),
 				"tex": tex,
 				"color": fallback_col,
+				"night": bool(ts.get("is_night", false)) and tfid == "parlor",
 			})
 
 	# 2. 世界の端（半径524,288画素付近）の濃い霧
@@ -186,15 +216,31 @@ func configure(cx: int, cy: int, layout: RefCounted, world_origin: Vector2, visi
 	queue_redraw()
 
 
+func _page_salt(layout: RefCounted, cx: int, cy: int) -> int:
+	if int(layout.valley_page) == 0:
+		return 0
+	var c := Vector2((float(cx) + 0.5) * _chunk_size, (float(cy) + 0.5) * _chunk_size)
+	return int(layout.valley_page) * 977 if String(layout.sample_field(c)["primary"]) == "valley" else 0
+
+
+func _is_reserved(pos: Vector2, margin: float) -> bool:
+	var w := _chunk_world_origin + pos
+	if absf(w.x) < town_half.x + margin and absf(w.y) < town_half.y + margin:
+		return true
+	return w.distance_to(keep_clear_world) < 90.0 + margin
+
+
 func mark_landmark_visited() -> void:
 	landmark_visited = true
 	queue_redraw()
 
 
 func _add_large_prop(pdef: Dictionary, pos: Vector2, col_idx: int) -> int:
+	if _is_reserved(pos, 40.0):
+		return col_idx
 	var tex: Texture2D = null
 	if pdef.has("texture"):
-		tex = GameData.load_texture(String(pdef["texture"]))
+		tex = TEX.tex_path(String(pdef["texture"]))
 	_large_items.append({
 		"pos": pos,
 		"tex": tex,
@@ -214,6 +260,8 @@ func _add_large_prop(pdef: Dictionary, pos: Vector2, col_idx: int) -> int:
 
 
 func _add_small_prop(sdef: Dictionary, pos: Vector2) -> void:
+	if _is_reserved(pos, 0.0):
+		return
 	_small_items.append({
 		"pos": pos,
 		"shape": String(sdef.get("shape", "dot")),
@@ -250,10 +298,17 @@ func _draw() -> void:
 	for t in _tiles:
 		var rect: Rect2 = t["rect"]
 		var tex: Texture2D = t["tex"]
+		var tint := Color.WHITE if bool(t.get("night", false)) else day_tint
 		if tex != null:
-			draw_texture_rect(tex, rect, false)
+			draw_texture_rect(tex, rect, false, tint)
 		else:
-			draw_rect(rect, Color(t["color"]), true)
+			draw_rect(rect, Color(t["color"]) * tint, true)
+	if _fade > 0.0:
+		for t in _old_tiles:
+			var tint2 := Color.WHITE if bool(t.get("night", false)) else day_tint
+			tint2.a = _fade
+			if t["tex"] != null:
+				draw_texture_rect(t["tex"], t["rect"], false, tint2)
 
 	# 2. 小さな物（8種・濃い紺の縁取りで統一）
 	for s in _small_items:
@@ -278,7 +333,7 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, h * 0.32, Color(0.114, 0.102, 0.149, 0.22))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			var dst := Rect2(pos - Vector2(h * 0.5, h * 0.65), Vector2(h, h))
-			draw_texture_rect(tex, dst, false)
+			draw_texture_rect(tex, dst, false, day_tint.lerp(Color.WHITE, 0.35))
 		else:
 			# 3つ目のテスト用フィールド等で画像未設定のときも形と色で判別可能に描く
 			draw_rect(Rect2(pos - Vector2(h * 0.35, h * 0.5), Vector2(h * 0.7, h * 0.7)), Color(l["color"]), true)
@@ -290,7 +345,7 @@ func _draw() -> void:
 		var lm_h := 340.0
 		var ring_col := Color("#8be28b", 0.55) if landmark_visited else Color("#ffd34d", 0.65)
 		draw_arc(lm_pos + Vector2(0, 36), 118.0, 0.0, TAU, 36, ring_col, 5.0)
-		var lm_tex := GameData.load_texture(String(landmark_info["texture"]))
+		var lm_tex := TEX.tex_path(String(landmark_info["texture"]))
 		if lm_tex != null:
 			draw_texture_rect(lm_tex, Rect2(lm_pos - Vector2(lm_h * 0.5, lm_h * 0.62), Vector2(lm_h, lm_h)), false)
 
@@ -308,6 +363,35 @@ func _draw_small_prop(pos: Vector2, shape: String, col: Color, sz: float) -> voi
 		"cushion", "soap", "care_tag":
 			draw_rect(Rect2(pos - Vector2(r, r * 0.75), Vector2(sz, sz * 0.75)), col, true)
 			draw_rect(Rect2(pos - Vector2(r, r * 0.75), Vector2(sz, sz * 0.75)), OUTLINE_COL, false, 2.5)
+		"letter", "book":
+			var b := Rect2(pos - Vector2(r, r * 0.62), Vector2(sz, sz * 0.62))
+			draw_rect(b, col, true)
+			draw_rect(b, OUTLINE_COL, false, 2.5)
+			draw_polyline(PackedVector2Array([b.position, pos + Vector2(0, r * 0.2), b.position + Vector2(sz, 0)]) if shape == "letter" else PackedVector2Array([pos - Vector2(0, r * 0.62), pos + Vector2(0, r * 0.62)]), OUTLINE_COL, 2.0)
+		"button", "ring":
+			if shape == "button":
+				draw_circle(pos, r * 0.8, col)
+				draw_circle(pos - Vector2(3, 0), 1.8, OUTLINE_COL)
+				draw_circle(pos + Vector2(3, 0), 1.8, OUTLINE_COL)
+				draw_arc(pos, r * 0.8, 0.0, TAU, 14, OUTLINE_COL, 2.5)
+			else:
+				draw_arc(pos, r * 0.8, 0.0, TAU, 18, OUTLINE_COL, 6.5)
+				draw_arc(pos, r * 0.8, 0.0, TAU, 18, col, 3.0)
+		"ear":
+			draw_circle(pos - Vector2(0, r * 0.2), r * 0.8, OUTLINE_COL)
+			draw_circle(pos + Vector2(-r * 0.15, r * 0.5), r * 0.55, OUTLINE_COL)
+			draw_circle(pos - Vector2(0, r * 0.2), r * 0.62, col)
+			draw_circle(pos + Vector2(-r * 0.15, r * 0.5), r * 0.38, col)
+			draw_arc(pos - Vector2(0, r * 0.2), r * 0.32, PI, TAU + 0.8, 10, OUTLINE_COL, 2.0)
+		"feather", "grass":
+			for i in range(3):
+				var tip := pos + Vector2(float(i - 1) * r * 0.7, -r)
+				draw_line(pos + Vector2(0, r * 0.6), tip, OUTLINE_COL, 5.0)
+				draw_line(pos + Vector2(0, r * 0.6), tip, col, 2.6)
+		"stitch":
+			for i in range(3):
+				var sx := pos + Vector2(float(i - 1) * r * 0.9, sin(float(i) * 2.0) * 4.0)
+				draw_line(sx - Vector2(4, 0), sx + Vector2(5, 0), col, 3.5)
 		"clothespin", "key", "driftwood", "bell_cord":
 			draw_line(pos - Vector2(r, 0), pos + Vector2(r, 0), OUTLINE_COL, 6.0)
 			draw_line(pos - Vector2(r, 0), pos + Vector2(r, 0), col, 3.0)

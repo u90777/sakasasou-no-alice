@@ -12,6 +12,7 @@ var _expanded: bool = false
 
 func _ready() -> void:
 	layer = 20
+	visible = false   # 設定の「確認用」から出す
 	_build_ui()
 
 
@@ -22,7 +23,7 @@ func _build_ui() -> void:
 	add_child(root)
 
 	var vbox := VBoxContainer.new()
-	vbox.position = Vector2(18, 120)
+	vbox.position = Vector2(18, 300)
 	vbox.add_theme_constant_override("separation", 6)
 	root.add_child(vbox)
 

@@ -6,6 +6,7 @@ extends CanvasLayer
 signal closed
 
 const LOOT_ROLLER := preload("res://scripts/systems/loot_roller.gd")
+const CONTENT := preload("res://scripts/systems/content.gd")
 const CRAFT_SYS := preload("res://scripts/systems/craft_system.gd")
 
 var _state: RefCounted = null
@@ -33,8 +34,9 @@ var _equip_btn: Button
 var _fav_btn: Button
 var _upgrade_btn: Button
 var _retailor_btn: Button
-var _sew_parlor_btn: Button
-var _sew_seabed_btn: Button
+var _sew_field: String = "parlor"
+var _sew_field_btn: Button
+var _sew_btn: Button
 var _revert_sew_btn: Button
 var _dismantle_btn: Button
 
@@ -454,25 +456,27 @@ func _build_gear_page(parent: Control) -> void:
 	_retailor_btn.pressed.connect(_on_retailor_pressed)
 	r_vbox.add_child(_retailor_btn)
 
+	_sew_field_btn = Button.new()
+	_sew_field_btn.custom_minimum_size = Vector2(0, 34)
+	_sew_field_btn.add_theme_font_size_override("font_size", 12)
+	_sew_field_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_tap", 0.02)
+		var fs: Array[String] = GameData.get_active_field_ids()
+		_sew_field = fs[(fs.find(_sew_field) + 1) % fs.size()]
+		refresh_all()
+	)
+	r_vbox.add_child(_sew_field_btn)
+
 	var sew_row := HBoxContainer.new()
 	sew_row.add_theme_constant_override("separation", 6)
 	r_vbox.add_child(sew_row)
 
-	_sew_parlor_btn = Button.new()
-	_sew_parlor_btn.text = "縫い込み(応接)"
-	_sew_parlor_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_sew_parlor_btn.custom_minimum_size = Vector2(0, 34)
-	_sew_parlor_btn.add_theme_font_size_override("font_size", 12)
-	_sew_parlor_btn.pressed.connect(func() -> void: _on_sew_in_pressed("parlor"))
-	sew_row.add_child(_sew_parlor_btn)
-
-	_sew_seabed_btn = Button.new()
-	_sew_seabed_btn.text = "縫い込み(海底)"
-	_sew_seabed_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_sew_seabed_btn.custom_minimum_size = Vector2(0, 34)
-	_sew_seabed_btn.add_theme_font_size_override("font_size", 12)
-	_sew_seabed_btn.pressed.connect(func() -> void: _on_sew_in_pressed("seabed"))
-	sew_row.add_child(_sew_seabed_btn)
+	_sew_btn = Button.new()
+	_sew_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sew_btn.custom_minimum_size = Vector2(0, 34)
+	_sew_btn.add_theme_font_size_override("font_size", 12)
+	_sew_btn.pressed.connect(func() -> void: _on_sew_in_pressed(_sew_field))
+	sew_row.add_child(_sew_btn)
 
 	_revert_sew_btn = Button.new()
 	_revert_sew_btn.text = "直前の縫い込みを元に戻す"
@@ -496,7 +500,7 @@ func _build_tailoring_page(parent: Control) -> void:
 	_tab_pages["tailoring"] = page
 
 	var note := Label.new()
-	note.text = "仕立て「仮縫い」（応接間の野・乾いた海底の6種類）：敵の素材から確実に望みの装備を作れます。作った時のレベルになり、レベルが上がったら半分の材料で上げ直せます。"
+	note.text = "仕立て「仮縫い」（フィールドごとに武器・防具・飾り）：敵の素材から確実に望みの装備を作れます。作った時のレベルになり、レベルが上がったら半分の材料で上げ直せます。"
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 14)
 	note.add_theme_color_override("font_color", Color("#dfd4be"))
@@ -735,8 +739,7 @@ func _refresh_detail_panel(item: Dictionary) -> void:
 		_upgrade_btn.disabled = true
 		_dismantle_btn.disabled = true
 		_retailor_btn.visible = false
-		_sew_parlor_btn.disabled = true
-		_sew_seabed_btn.disabled = true
+		_sew_btn.disabled = true
 		_revert_sew_btn.visible = false
 		return
 
@@ -827,12 +830,10 @@ func _refresh_detail_panel(item: Dictionary) -> void:
 		_retailor_btn.visible = false
 
 	var has_affix: bool = not affs.is_empty()
-	var pts_p: int = CRAFT_SYS.get_field_available_sew_points("parlor", _state, GameData)
-	var pts_s: int = CRAFT_SYS.get_field_available_sew_points("seabed", _state, GameData)
-	_sew_parlor_btn.text = "縫い込み:応接 (%d/20)" % pts_p
-	_sew_parlor_btn.disabled = (not has_affix) or pts_p < 20
-	_sew_seabed_btn.text = "縫い込み:海底 (%d/20)" % pts_s
-	_sew_seabed_btn.disabled = (not has_affix) or pts_s < 20
+	var pts: int = CRAFT_SYS.get_field_available_sew_points(_sew_field, _state, GameData)
+	_sew_field_btn.text = "縫い込む素材: %s(押すと次のフィールドへ)" % GameData.get_field_name(_sew_field)
+	_sew_btn.text = "縫い込み → %s (%d/20)" % [_mark_name(_sew_field), pts]
+	_sew_btn.disabled = (not has_affix) or pts < 20
 	_revert_sew_btn.visible = item.has("last_sew_in_backup")
 
 
@@ -917,7 +918,7 @@ func _on_sew_in_pressed(field_id: String) -> void:
 	var parts := PackedStringArray()
 	for sp in plan["spend"]:
 		parts.append("%s ×%d" % [String(sp["name"]), int(sp["count"])])
-	var mark_name := "最大HP%" if field_id == "parlor" else "倒すと回復"
+	var mark_name := _mark_name(field_id)
 	_ask_confirm(
 		"縫い込みの確認",
 		"消費素材（20点分）：%s\n結果：「%s」の追加効果1つを「%s」に付け直します。\n※結果が低ければ「元に戻す」で戻せます。" % [", ".join(parts), String(item.get("name", "")), mark_name],
@@ -925,11 +926,19 @@ func _on_sew_in_pressed(field_id: String) -> void:
 	)
 
 
+func _mark_name(field_id: String) -> String:
+	var stat := String(CRAFT_SYS.FIELD_MARK_AFFIX.get(field_id, ""))
+	for a in GameData.affixes:
+		if String(a.get("stat", "")) == stat or String(a.get("id", "")) == stat:
+			return String(a.get("name", stat))
+	return stat
+
+
 func _refresh_tailoring() -> void:
 	for c in _tailor_vbox.get_children():
 		c.queue_free()
 
-	var recipes := CRAFT_SYS.get_stage3_tailoring_recipes(GameData)
+	var recipes := CRAFT_SYS.get_tailoring_recipes(GameData, CONTENT.stage())
 	for rec in recipes:
 		var rid: String = String(rec.get("id", ""))
 		var ings := CRAFT_SYS.get_basting_ingredients(rec)
@@ -947,7 +956,7 @@ func _refresh_tailoring() -> void:
 		vb.add_theme_constant_override("separation", 3)
 		hb.add_child(vb)
 
-		var mark_lbl := "最大HP%" if String(rec.get("mark_affix", "")) == "max_hp_pct" else "倒すと回復"
+		var mark_lbl := _mark_name(String(rec.get("field_id", rec.get("field", ""))))
 		var t_lbl := Label.new()
 		t_lbl.text = "【仮縫い・上質】%s（%s ／ Lv.%dで制作 ／ 印：%s）" % [
 			String(rec.get("name", "")), String(rec.get("slot", "")), _state.level, mark_lbl,

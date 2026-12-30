@@ -6,7 +6,8 @@ signal enemy_defeated(enemy_id: String, world_pos: Vector2)
 signal enemy_defeated_detail(enemy: Node, enemy_id: String, world_pos: Vector2)
 
 const ENEMY_SCENE := preload("res://scenes/enemy/enemy.tscn")
-const POOL_SIZE := 32
+const POOL_SIZE := 48
+const MOVES := preload("res://scripts/systems/content.gd")
 const SPAWN_MIN_DIST := 760.0   # 画面外から出現
 const SPAWN_MAX_DIST := 1080.0
 const DESPAWN_DIST := 1650.0    # 主人公から大きく離れた敵を回収
@@ -20,7 +21,12 @@ var _attack_slots: Array[Node] = []
 var _spawn_check_timer: float = 0.0
 var _max_enemies: int = 20
 var _max_attackers: int = 3
+var paused: bool = false                 # 法廷の中では、群れを出さない
+var extra_groups: Array = []             # 呼び戻しなどで、順番に出す群れ [{data, dist, setup: Callable}]
 var _active_field_override: String = ""  # 前半の小さな応接間テスト用
+
+
+var natural: bool = true              # いつもの湧き。false なら、呼ばれた群れだけを出す(確認用)
 
 
 func _ready() -> void:
@@ -105,7 +111,10 @@ func _physics_process(delta: float) -> void:
 	_spawn_check_timer -= delta
 	if _spawn_check_timer <= 0.0:
 		_spawn_check_timer = 0.5
-		_maintain_population()
+		if not paused:
+			if natural:
+				_maintain_population()
+			_process_extra_groups()
 
 	var player_lv: int = 1
 	if player_ref.get("player_state") != null:
@@ -116,7 +125,7 @@ func _physics_process(delta: float) -> void:
 	for e in _pool:
 		if e.is_active():
 			if has_night_fn:
-				e.is_on_night_ground = world_query_provider.is_local_pos_night(e.global_position)
+				e.is_on_night_ground = world_query_provider.is_local_pos_night(e.global_position) or world_query_provider.is_world_dark()
 			if e.visual != null and e.visual.has_method("set_level_danger"):
 				e.visual.set_level_danger(int(e.enemy_level), int(e.enemy_level) >= player_lv + 3)
 
@@ -153,6 +162,9 @@ func spawn_group_around_player(custom_angle: float = -999.0) -> int:
 	var dist := randf_range(SPAWN_MIN_DIST, SPAWN_MAX_DIST)
 	var center := player_ref.global_position + Vector2.from_angle(angle) * dist
 
+	# 街の中には出現させない
+	if world_query_provider != null and world_query_provider.has_method("is_spawn_blocked") and world_query_provider.is_spawn_blocked(center):
+		return 0
 	# 世界の円の外側には出現させない
 	if world_query_provider != null and world_query_provider.has_method("clamp_local_pos_inside_world"):
 		center = world_query_provider.clamp_local_pos_inside_world(center, 180.0)
@@ -187,6 +199,11 @@ func spawn_specific_group(
 	var eid := String(enemy_data.get("id", ""))
 	var fid := field_id if field_id != "" else String(enemy_data.get("field", "parlor"))
 	var spawned := 0
+	var mates: Array = []
+	var mv: Dictionary = MOVES.move(eid)
+	var hp_k := 1.0
+	if world_query_provider != null and world_query_provider.has_method("get_enemy_hp_mult"):
+		hp_k = float(world_query_provider.get_enemy_hp_mult())
 	for i in range(count):
 		var slot := _acquire_pooled()
 		if slot == null:
@@ -195,11 +212,20 @@ func spawn_specific_group(
 		if eid == "parlor_01":
 			# 通勤浴槽は列を作って出勤している
 			offset = Vector2(float(i - count / 2) * 42.0, randf_range(-14.0, 14.0))
+		elif bool(mv.get("line_formation", false)):
+			offset = Vector2(float(i - count / 2) * 62.0, 0.0)
 		else:
 			var a := float(i) * (TAU / float(max(count, 1))) + randf_range(-0.25, 0.25)
 			offset = Vector2.from_angle(a) * randf_range(28.0, 88.0)
 		slot.activate(enemy_data, center + offset, player_ref, self, combat_provider, enemy_level, fid)
+		if hp_k != 1.0:
+			slot.scale_hp(hp_k)
+		mates.append(slot)
 		spawned += 1
+	for m in mates:
+		m.group = mates
+	if mates.size() > 0:
+		mates[0].is_leader = true
 	return spawned
 
 
@@ -228,6 +254,15 @@ func _pick_enemy_for_local_pos(local_pos: Vector2) -> Dictionary:
 	if candidates.is_empty():
 		return {}
 
+	# 時間帯で、2種類の割合を7対3に変える(段階4)。朝は、段階1〜3と同じ割合になる。
+	if world_query_provider != null and world_query_provider.has_method("get_day_part_at"):
+		var part := String(world_query_provider.get_day_part_at(local_pos, chosen_field))
+		var ratios: Array = GameData.get_spawn_setting("main_enemy_ratio", [0.7, 0.3])
+		for c in candidates:
+			var more: Array = c["data"].get("more_in", [])
+			if more.size() > 0 and part != "":
+				c["weight"] = float(ratios[0]) if more.has(part) else float(ratios[1])
+
 	var total_w := 0.0
 	for c in candidates:
 		total_w += float(c.get("weight", 1.0))
@@ -250,3 +285,44 @@ func _acquire_pooled() -> Node:
 func _on_enemy_defeated(enemy: Node, enemy_id: String, world_pos: Vector2) -> void:
 	enemy_defeated.emit(enemy_id, world_pos)
 	enemy_defeated_detail.emit(enemy, enemy_id, world_pos)
+
+
+## 呼び戻しや出来事の群れを、いつもの上限(20体)と別に、少しずつ出す。
+func queue_group(enemy_data: Dictionary, count: int, setup_fn: Callable = Callable(), dist: float = 620.0) -> void:
+	extra_groups.append({"data": enemy_data, "count": count, "setup": setup_fn, "dist": dist})
+
+
+func _process_extra_groups() -> void:
+	if extra_groups.is_empty() or player_ref == null or bool(player_ref.get("in_safe_zone")):
+		return
+	var g: Dictionary = extra_groups[0]
+	var free := 0
+	for e in _pool:
+		if e.state == e.State.POOLED:
+			free += 1
+	if free < int(g["count"]):
+		return
+	var c := Vector2.ZERO
+	var ok := false
+	for i in range(12):
+		c = player_ref.global_position + Vector2.from_angle(randf() * TAU) * float(g["dist"])
+		if world_query_provider == null or not world_query_provider.has_method("is_spawn_blocked") or not world_query_provider.is_spawn_blocked(c):
+			ok = true
+			break
+	if not ok:
+		return
+	extra_groups.pop_front()
+	var lv := 1
+	var fid := String(g["data"].get("field", ""))
+	if world_query_provider != null:
+		lv = int(world_query_provider.get_enemy_level_at_local_pos(c))
+		if fid == "":
+			fid = String(world_query_provider.sample_field_at_local_pos(c).get("primary", "parlor"))
+	var before := {}
+	for e in _pool:
+		before[e] = e.state != e.State.POOLED
+	spawn_specific_group(g["data"], c, int(g["count"]), lv, fid)
+	if g["setup"].is_valid():
+		for e in _pool:
+			if e.state != e.State.POOLED and not before[e]:
+				g["setup"].call(e)

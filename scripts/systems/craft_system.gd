@@ -13,6 +13,14 @@ const RARITY_RANK := {
 const FIELD_MARK_AFFIX := {
 	"parlor": "max_hp_pct",
 	"seabed": "heal_on_kill",
+	"ceiling": "crit_damage_pct",
+	"valley": "skill_damage_pct",
+	"receiver": "cooldown_pct",
+	"ear": "pickup_range_pct",
+	"sleep": "damage_reduce_pct",
+	"mail": "material_pct",
+	"sewn": "crit_chance_pct",
+	"desert": "move_speed_pct",
 }
 
 
@@ -173,6 +181,11 @@ static func upgrade_item(uid: int, player_state: RefCounted, game_data: Node) ->
 # 3. 仕立て「仮縫い」（応接間の野・乾いた海底の6個）＆上げ直し
 # ============================================================
 static func get_stage3_tailoring_recipes(game_data: Node) -> Array[Dictionary]:
+	return get_tailoring_recipes(game_data, 3)
+
+
+## できているフィールドの仮縫いを、指定した段階まで返す(段階4以降はこちらを使う)
+static func get_tailoring_recipes(game_data: Node, max_stage: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var active_fields: Array[String] = game_data.get_active_field_ids()
 	var gear_list: Array = game_data.tailoring_data.get("gear", [])
@@ -186,7 +199,7 @@ static func get_stage3_tailoring_recipes(game_data: Node) -> Array[Dictionary]:
 		if steps.is_empty():
 			continue
 		var step0: Dictionary = steps[0]
-		if int(step0.get("stage", 99)) <= 3:
+		if int(step0.get("stage", 99)) <= max_stage:
 			out.append(g)
 	return out
 
@@ -527,3 +540,45 @@ static func _roll_specific_affix_by_stat(stat_key: String, game_data: Node, rng:
 				"value": val,
 			}
 	return {}
+
+
+# ============================================================
+# 5. 特別な敵の素材の使い道(段階6)
+# ============================================================
+## 金の着信履歴3個: 伝説装備の追加性能1つを、12種類から選んで付け直す
+static func reroll_legendary_affix(uid: int, affix_index: int, stat: String, player_state: RefCounted, game_data: Node, need: int = 3) -> Dictionary:
+	var item: Dictionary = find_item_ref_by_uid(uid, player_state)
+	if item.is_empty() or String(item.get("rarity", "")) != "伝説":
+		return {"ok": false, "reason": "not_legendary"}
+	var affs: Array = item.get("affixes", [])
+	if affix_index < 0 or affix_index >= affs.size():
+		return {"ok": false, "reason": "no_affix"}
+	var new_affix := _roll_specific_affix_by_stat(stat, game_data, null)
+	if new_affix.is_empty() or not player_state.consume_material("mat_special_01", need):
+		return {"ok": false, "reason": "insufficient_materials"}
+	affs[affix_index] = new_affix
+	item["affixes"] = affs
+	_notify_gear(item, player_state)
+	return {"ok": true, "new_affix": new_affix}
+
+
+## 割れなかった殻2個: 伝説装備を、今の自分のレベルまで上げる
+static func raise_legendary_level(uid: int, player_state: RefCounted, game_data: Node, need: int = 2) -> Dictionary:
+	var item: Dictionary = find_item_ref_by_uid(uid, player_state)
+	if item.is_empty() or String(item.get("rarity", "")) != "伝説":
+		return {"ok": false, "reason": "not_legendary"}
+	if int(item.get("level", 1)) >= int(player_state.level):
+		return {"ok": false, "reason": "already_at_level"}
+	if not player_state.consume_material("mat_special_02", need):
+		return {"ok": false, "reason": "insufficient_materials"}
+	item["level"] = int(player_state.level)
+	item["base_value"] = _calc_slot_base(String(item.get("slot", "武器")), int(player_state.level), game_data)["value"]
+	_notify_gear(item, player_state)
+	return {"ok": true, "new_level": item["level"]}
+
+
+static func _notify_gear(item: Dictionary, player_state: RefCounted) -> void:
+	if String(item.get("storage_location", "bag")) == "equipped":
+		player_state.equipment_changed.emit(String(item.get("slot", "武器")))
+	player_state.inventory_changed.emit()
+	player_state.state_changed.emit()

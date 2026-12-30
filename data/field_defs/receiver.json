@@ -1,0 +1,199 @@
+{
+  "id": "receiver",
+  "name": "受話器の森",
+  "order": 6,
+  "stage": 5,
+  "sphere": 5,
+  "ambient_sound": "ambient_parlor_loop",
+  "bgm": "bgm_parlor",
+  "has_day_night_split": false,
+  "colors": { "ground": "#5f7466", "ground_alt": "#566a5e", "prop": "#34313f", "accent": "#e0b64e" },
+  "grounds": [
+    { "id": "receiver_g1", "texture": "res://assets/placeholder/ground_receiver_1.png", "is_night": false },
+    { "id": "receiver_g2", "texture": "res://assets/placeholder/ground_receiver_2.png", "is_night": false }
+  ],
+  "large_props": [
+    { "id": "phone_tree", "texture": "res://assets/placeholder/phone_tree.png", "display_height": 168, "collider_radius": 26, "weight": 4 },
+    { "id": "phonebook_stump", "texture": "res://assets/placeholder/phonebook_stump.png", "display_height": 104, "collider_radius": 32, "weight": 2 },
+    { "id": "cord_arch", "texture": "res://assets/placeholder/cord_arch.png", "display_height": 150, "collider_radius": 0, "weight": 2 },
+    { "id": "phone_booth", "texture": "res://assets/placeholder/phone_booth.png", "display_height": 150, "collider_radius": 28, "weight": 1 }
+  ],
+  "small_props": [
+    { "id": "receiver_s1", "name": "文字盤", "shape": "ring", "color": "#e0b64e", "size": 24 },
+    { "id": "receiver_s2", "name": "切れたコード", "shape": "stitch", "color": "#34313f", "size": 26 },
+    { "id": "receiver_s3", "name": "伝言の紙", "shape": "letter", "color": "#f4f1ea", "size": 22 },
+    { "id": "receiver_s4", "name": "硬貨", "shape": "button", "color": "#c69c6d", "size": 20 },
+    { "id": "receiver_s5", "name": "苔", "shape": "grass", "color": "#7d9a86", "size": 28 },
+    { "id": "receiver_s6", "name": "受話器の芽", "shape": "key", "color": "#34313f", "size": 30 },
+    { "id": "receiver_s7", "name": "番号帳", "shape": "book", "color": "#e0b64e", "size": 24 },
+    { "id": "receiver_s8", "name": "呼び鈴の紐", "shape": "bell_cord", "color": "#a8434b", "size": 26 }
+  ],
+  "border_props": [],
+  "vignettes": [
+    {
+      "id": "receiver_v1",
+      "name": "電話帳の切り株",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "phonebook_stump",
+          "offset": [ 0, -10 ]
+        },
+        {
+          "kind": "large",
+          "ref": "phone_tree",
+          "offset": [ -110, 24 ]
+        },
+        {
+          "kind": "small",
+          "ref": "receiver_s1",
+          "offset": [ 58, 44 ]
+        },
+        {
+          "kind": "small",
+          "ref": "receiver_s2",
+          "offset": [ -34, 58 ]
+        }
+      ]
+    },
+    {
+      "id": "receiver_v2",
+      "name": "向かい合わせ",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "cord_arch",
+          "offset": [ -84, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "cord_arch",
+          "offset": [ 84, 0 ]
+        },
+        {
+          "kind": "small",
+          "ref": "receiver_s3",
+          "offset": [ 0, 30 ]
+        },
+        {
+          "kind": "small",
+          "ref": "receiver_s4",
+          "offset": [ 0, -34 ]
+        }
+      ]
+    },
+    {
+      "id": "receiver_v3",
+      "name": "行列",
+      "items": [
+        {
+          "kind": "small",
+          "ref": "receiver_s5",
+          "offset": [ -120, 40 ]
+        },
+        {
+          "kind": "small",
+          "ref": "receiver_s5",
+          "offset": [ -60, 46 ]
+        },
+        {
+          "kind": "small",
+          "ref": "receiver_s5",
+          "offset": [ 0, 40 ]
+        },
+        {
+          "kind": "small",
+          "ref": "receiver_s5",
+          "offset": [ 60, 46 ]
+        },
+        {
+          "kind": "large",
+          "ref": "phone_booth",
+          "offset": [ 130, 0 ]
+        }
+      ]
+    },
+    {
+      "id": "receiver_v4",
+      "name": "輪",
+      "items": [
+        {
+          "kind": "small",
+          "ref": "receiver_s6",
+          "offset": [ 0, -62 ]
+        },
+        {
+          "kind": "small",
+          "ref": "receiver_s7",
+          "offset": [ 62, 0 ]
+        },
+        {
+          "kind": "small",
+          "ref": "receiver_s6",
+          "offset": [ 0, 62 ]
+        },
+        {
+          "kind": "small",
+          "ref": "receiver_s7",
+          "offset": [ -62, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "phone_tree",
+          "offset": [ 0, 0 ]
+        }
+      ]
+    },
+    {
+      "id": "receiver_v5",
+      "name": "置き去り",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "phone_booth",
+          "offset": [ 0, 0 ]
+        },
+        {
+          "kind": "small",
+          "ref": "receiver_s8",
+          "offset": [ 96, 54 ]
+        },
+        {
+          "kind": "small",
+          "ref": "receiver_s8",
+          "offset": [ 128, 72 ]
+        }
+      ]
+    },
+    {
+      "id": "receiver_v6",
+      "name": "ひとつだけ逆の並び",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "phone_tree",
+          "offset": [ -120, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "phone_tree",
+          "offset": [ 0, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "cord_arch",
+          "offset": [ 122, 14 ]
+        },
+        {
+          "kind": "small",
+          "ref": "receiver_s2",
+          "offset": [ 0, 60 ]
+        }
+      ]
+    }
+  ],
+  "enemies": [
+    { "id": "receiver_01", "weight": 0.7 },
+    { "id": "receiver_02", "weight": 0.3 }
+  ]
+}

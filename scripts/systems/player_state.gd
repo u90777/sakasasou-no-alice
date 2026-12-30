@@ -39,6 +39,11 @@ var favorite_materials: Dictionary = {}     # material_id -> true
 var skill_ranks: Dictionary = {}            # int(1..10) -> int(0..2)
 var skill_branches: Dictionary = {}         # int(6..9) -> int(0|1)
 
+# 段階4追加状態：倉庫(引き出しの間借り)と、天気の飲み物などの一時的な補正
+var storage: Array[Dictionary] = []
+var storage_slots: int = 100
+var temp_mods: Dictionary = {}              # 出どころ -> { 性能名: 値 } (保存しない)
+
 var pity_counter: int = 0
 var total_gear_drops: int = 0
 var total_legendary_drops: int = 0
@@ -57,6 +62,9 @@ func reset(game_data: Node = null) -> void:
 	favorite_materials.clear()
 	skill_ranks.clear()
 	skill_branches.clear()
+	storage.clear()
+	storage_slots = 100
+	temp_mods.clear()
 	pity_counter = 0
 	total_gear_drops = 0
 	total_legendary_drops = 0
@@ -323,6 +331,11 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 	mods["max_hp_pct"] = float(mods["max_hp_pct"]) + float(tree_mods["max_hp_pct"])
 	mods["cooldown_pct"] = float(mods["cooldown_pct"]) + float(tree_mods["all_cooldown_pct"])
 
+	for src in temp_mods.values():
+		for st in src.keys():
+			if mods.has(st):
+				mods[st] = float(mods[st]) + float(src[st])
+
 	for slot_key in SLOTS:
 		var item: Variant = eq.get(slot_key, null)
 		if item == null or not (item is Dictionary) or item.is_empty():
@@ -412,9 +425,55 @@ func preview_equip_diff(candidate: Dictionary, game_data: Node) -> Dictionary:
 	}
 
 
+# ---------------- 倉庫(引き出しの間借り)
+func deposit_gear(uid: int) -> bool:
+	if storage.size() >= storage_slots:
+		return false
+	for i in range(inventory.size()):
+		if int(inventory[i].get("uid", -1)) == uid:
+			var item: Dictionary = inventory[i]
+			inventory.remove_at(i)
+			item["storage_location"] = "storage"
+			storage.append(item)
+			inventory_changed.emit()
+			state_changed.emit()
+			return true
+	return false
+
+
+func withdraw_gear(uid: int) -> bool:
+	if is_inventory_full():
+		return false
+	for i in range(storage.size()):
+		if int(storage[i].get("uid", -1)) == uid:
+			var item: Dictionary = storage[i]
+			storage.remove_at(i)
+			item["storage_location"] = "bag"
+			inventory.append(item)
+			inventory_changed.emit()
+			state_changed.emit()
+			return true
+	return false
+
+
+## 伝説とお気に入りをまとめて預ける。預けた数を返す。
+func deposit_precious() -> int:
+	var uids: Array[int] = []
+	for it in inventory:
+		if String(it.get("rarity", "")) == "伝説" or bool(it.get("is_favorite", false)):
+			uids.append(int(it["uid"]))
+	var n := 0
+	for u in uids:
+		if deposit_gear(u):
+			n += 1
+	return n
+
+
 func to_dict() -> Dictionary:
 	return {
-		"schema_version": 3,
+		"schema_version": 4,
+		"storage": storage.duplicate(true),
+		"storage_slots": storage_slots,
 		"level": level,
 		"exp": exp,
 		"equipment": equipment.duplicate(true),
@@ -460,6 +519,13 @@ func from_dict(d: Dictionary) -> void:
 				if not cp.has("is_favorite"):
 					cp["is_favorite"] = false
 				inventory.append(cp)
+	storage.clear()
+	var sto_in: Variant = d.get("storage", [])
+	if sto_in is Array:
+		for item in sto_in:
+			if item is Dictionary:
+				storage.append(item.duplicate(true))
+	storage_slots = maxi(100, int(d.get("storage_slots", 100)))
 	materials = d.get("materials", {}).duplicate(true)
 	dust = int(d.get("dust", 0))
 	auto_dismantle_max_rarity = String(d.get("auto_dismantle_max_rarity", ""))

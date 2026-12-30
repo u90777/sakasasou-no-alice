@@ -10,10 +10,18 @@ signal pause_requested
 signal inventory_requested(initial_tab: String)
 signal skill_tree_requested
 
+const SETTINGS := preload("res://scripts/systems/settings_store.gd")
 const STICK_RADIUS := 74.0
 const STICK_KNOB_RADIUS := 30.0
 const ATTACK_RADIUS := 54.0
 const SKILL_RADIUS := 36.0
+
+signal laid_out
+
+# 押すボタンの上では、スティックや技を反応させない
+var blocking_controls: Array[Control] = []
+var _k: float = 1.0                  # 設定のボタンの大きさ
+var _left: bool = false              # 左利き用の配置
 
 var _root: Control
 var _safe_container: Control
@@ -386,18 +394,36 @@ func _layout_controls() -> void:
 	_toast_panel.position = Vector2((_safe_container.size.x - 360.0) * 0.5, _safe_container.size.y - 68.0)
 	_toast_panel.custom_minimum_size = Vector2(360, 38)
 
+	# 設定: 左右の入れ替え、ボタンの大きさと高さ
+	_left = bool(SETTINGS.fetch("left_handed"))
+	_k = clampf(float(SETTINGS.fetch("button_size")), 0.8, 1.4)
+	margin_b += float(SETTINGS.fetch("button_raise")) * 90.0
 	# 仮想スティック（左下）と攻撃・技ボタン（右下）をセーフエリア内へ配置
 	_stick_center = Vector2(margin_l + 118.0, vp_size.y - margin_b - 118.0)
-	_attack_center = Vector2(vp_size.x - margin_r - 108.0, vp_size.y - margin_b - 108.0)
+	_attack_center = Vector2(vp_size.x - margin_r - 108.0 * _k, vp_size.y - margin_b - 108.0 * _k)
+	if _left:
+		_stick_center.x = vp_size.x - margin_r - 118.0
+		_attack_center.x = margin_l + 108.0 * _k
 
 	# 攻撃ボタンの周りに4つの技ボタンを扇状に配置
-	var ring_dist := 116.0
+	var ring_dist := 116.0 * _k
 	var angles := [deg_to_rad(-165.0), deg_to_rad(-130.0), deg_to_rad(-95.0), deg_to_rad(-55.0)]
 	for i in range(_skill_ids.size()):
 		var sid := _skill_ids[i]
-		_skill_centers[sid] = _attack_center + Vector2.from_angle(angles[i]) * ring_dist
+		var dir := Vector2.from_angle(angles[i])
+		if _left:
+			dir.x = -dir.x
+		_skill_centers[sid] = _attack_center + dir * ring_dist
 
 	_touch_layer.queue_redraw()
+	laid_out.emit()
+
+
+func _on_blocking(pos: Vector2) -> bool:
+	for c in blocking_controls:
+		if is_instance_valid(c) and c.is_visible_in_tree() and c.get_global_rect().has_point(pos):
+			return true
+	return false
 
 
 func _process(delta: float) -> void:
@@ -427,22 +453,24 @@ func _input(event: InputEvent) -> void:
 
 func _handle_touch(ev: InputEventScreenTouch) -> void:
 	var pos := ev.position
+	if ev.pressed and _on_blocking(pos):
+		return
 	if ev.pressed:
 		# 1. 技ボタン判定（先にチェック）
 		for sid in _skill_ids:
 			var sc: Vector2 = _skill_centers.get(sid, Vector2.ZERO)
-			if pos.distance_to(sc) <= SKILL_RADIUS + 10.0:
+			if pos.distance_to(sc) <= SKILL_RADIUS * _k + 10.0:
 				skill_pressed.emit(sid)
 				_touch_layer.queue_redraw()
 				return
 		# 2. 攻撃ボタン判定
-		if pos.distance_to(_attack_center) <= ATTACK_RADIUS + 16.0:
+		if pos.distance_to(_attack_center) <= ATTACK_RADIUS * _k + 16.0:
 			_attack_touch_id = ev.index
 			_set_attack_held(true)
 			return
 		# 3. 左下スティック領域（画面左半分・下半分）
 		var vp := get_viewport().get_visible_rect().size
-		if _stick_touch_id == -1 and pos.x < vp.x * 0.45 and pos.y > vp.y * 0.35:
+		if _stick_touch_id == -1 and (pos.x > vp.x * 0.55 if _left else pos.x < vp.x * 0.45) and pos.y > vp.y * 0.35:
 			_stick_touch_id = ev.index
 			_update_stick(pos)
 	else:
@@ -465,14 +493,16 @@ func _handle_mouse_button(ev: InputEventMouseButton) -> void:
 	if ev.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var pos := ev.position
+	if ev.pressed and _on_blocking(pos):
+		return
 	if ev.pressed:
 		for sid in _skill_ids:
 			var sc: Vector2 = _skill_centers.get(sid, Vector2.ZERO)
-			if pos.distance_to(sc) <= SKILL_RADIUS + 8.0:
+			if pos.distance_to(sc) <= SKILL_RADIUS * _k + 8.0:
 				skill_pressed.emit(sid)
 				_touch_layer.queue_redraw()
 				return
-		if pos.distance_to(_attack_center) <= ATTACK_RADIUS + 12.0:
+		if pos.distance_to(_attack_center) <= ATTACK_RADIUS * _k + 12.0:
 			_mouse_attack_active = true
 			_set_attack_held(true)
 			return
@@ -596,8 +626,8 @@ func _draw_touch_controls() -> void:
 
 	# 2. 右下：大きい攻撃ボタン
 	var atk_col := Color("#e0b64e", 0.95) if _attack_held else Color("#a63e48", 0.88)
-	_touch_layer.draw_circle(_attack_center, ATTACK_RADIUS, atk_col)
-	_touch_layer.draw_arc(_attack_center, ATTACK_RADIUS, 0.0, TAU, 36, Color("#f4e4bf", 0.94), 3.5)
+	_touch_layer.draw_circle(_attack_center, ATTACK_RADIUS * _k, atk_col)
+	_touch_layer.draw_arc(_attack_center, ATTACK_RADIUS * _k, 0.0, TAU, 36, Color("#f4e4bf", 0.94), 3.5)
 	_touch_layer.draw_string(
 		font,
 		_attack_center + Vector2(-22, 8),
@@ -615,17 +645,17 @@ func _draw_touch_controls() -> void:
 		var tot: float = float(_skill_cd_tot.get(sid, 1.0))
 		var ready := rem <= 0.01
 
-		_touch_layer.draw_circle(sc, SKILL_RADIUS, Color(0.14, 0.12, 0.20, 0.86) if ready else Color(0.08, 0.08, 0.11, 0.74))
+		_touch_layer.draw_circle(sc, SKILL_RADIUS * _k, Color(0.14, 0.12, 0.20, 0.86) if ready else Color(0.08, 0.08, 0.11, 0.74))
 		var tex: Texture2D = _skill_icons.get(sid, null)
 		if tex != null:
 			var r := Rect2(sc - Vector2(24, 24), Vector2(48, 48))
 			_touch_layer.draw_texture_rect(tex, r, false, Color.WHITE if ready else Color(0.5, 0.5, 0.5, 0.65))
-		_touch_layer.draw_arc(sc, SKILL_RADIUS, 0.0, TAU, 28, Color("#e8c373", 0.94) if ready else Color("#777282", 0.7), 3.0)
+		_touch_layer.draw_arc(sc, SKILL_RADIUS * _k, 0.0, TAU, 28, Color("#e8c373", 0.94) if ready else Color("#777282", 0.7), 3.0)
 
 		var sname := String(GameData.skills_by_id.get(sid, {}).get("name", ""))
 		if not ready:
 			var ratio := clampf(rem / tot, 0.0, 1.0)
-			_touch_layer.draw_arc(sc, SKILL_RADIUS - 3.0, -PI * 0.5, -PI * 0.5 + TAU * ratio, 24, Color("#e4484d", 0.9), 4.0)
+			_touch_layer.draw_arc(sc, SKILL_RADIUS * _k - 3.0, -PI * 0.5, -PI * 0.5 + TAU * ratio, 24, Color("#e4484d", 0.9), 4.0)
 			_touch_layer.draw_string(
 				font,
 				sc + Vector2(-24, 7),
@@ -638,7 +668,7 @@ func _draw_touch_controls() -> void:
 		elif sname != "":
 			_touch_layer.draw_string(
 				font,
-				sc + Vector2(-34, SKILL_RADIUS + 16),
+				sc + Vector2(-34, SKILL_RADIUS * _k + 16),
 				sname,
 				HORIZONTAL_ALIGNMENT_CENTER,
 				68,
