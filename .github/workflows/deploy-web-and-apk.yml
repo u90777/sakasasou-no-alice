@@ -44,6 +44,14 @@ jobs:
             ~/.local/share/godot/export_templates
           key: godot-${{ env.GODOT_VERSION }}-linux-templates-v1
 
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-godot-${{ env.GODOT_VERSION }}-v1
+
       - name: Download Godot 4.8-stable & Export Templates
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
@@ -56,9 +64,12 @@ jobs:
           mv /tmp/templates_raw/templates/* ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}/
           rm -rf /tmp/godot.zip /tmp/templates.tpz /tmp/templates_raw
 
-      - name: Generate ephemeral debug keystore & export APK
+      - name: Prepare Android Gradle Build Template, Debug Keystore & Export APK
         run: |
-          mkdir -p ~/.config/godot ~/.android build
+          mkdir -p ~/.config/godot ~/.android build android/build
+          unzip -o -q ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}/android_source.zip -d android/build
+          echo "${GODOT_TEMPLATE_DIR}" > android/.build_version
+          chmod +x android/build/gradlew || true
           keytool -genkeypair -v \
             -keystore ~/.android/debug.keystore \
             -storepass android -alias androiddebugkey -keypass android \
@@ -76,9 +87,16 @@ jobs:
           EOF
           /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --import --quit
           /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --export-debug "Android" build/sakasasou-no-alice.apk
-          python3 tools/fix_android_apk.py build/sakasasou-no-alice.apk ~/.android/debug.keystore android androiddebugkey android
 
-      - name: Assemble GitHub Pages site (HP + Direct APK + OTA files)
+      - name: Verify Gradle-built APK with aapt2, zipalign, and apksigner
+        run: |
+          BUILD_TOOLS=$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -n 1)
+          "${BUILD_TOOLS}/aapt2" dump badging build/sakasasou-no-alice.apk | grep -v "application-label-"
+          "${BUILD_TOOLS}/aapt2" dump xmltree build/sakasasou-no-alice.apk --file AndroidManifest.xml | grep -E "provider|authorities"
+          "${BUILD_TOOLS}/apksigner" verify --verbose --print-certs build/sakasasou-no-alice.apk
+          ls -lh build/sakasasou-no-alice.apk
+
+      - name: Assemble GitHub Pages site (HP + Clean Single APK + OTA files)
         run: |
           mkdir -p _site/downloads _site/ota/data _site/ota/assets
           cp -r website/* _site/
@@ -96,10 +114,10 @@ jobs:
           txt = txt.replace("__HP_BUILD_NUM__", os.environ["HP_BUILD_NUM"])
           p.write_text(txt, encoding="utf-8")
           '
-          cp build/sakasasou-no-alice.apk _site/downloads/sakasasou-no-alice.apk
-          (cd build && zip -9 -q ../_site/downloads/sakasasou-no-alice-apk.zip sakasasou-no-alice.apk)
-          zip -9 -q -r _site/downloads/sakasasou-no-alice-godot.zip . \
-            -x ".git/*" ".godot/*" ".github/*" "build/*" "_site/*" "website/*" "*.apk"
+          cp build/sakasasou-no-alice.apk "_site/downloads/sakasasou-no-alice-${HP_VERSION}.apk"
+          cp build/sakasasou-no-alice.apk "_site/downloads/sakasasou-no-alice.apk"
+          zip -9 -q -r "_site/downloads/sakasasou-no-alice-godot-${HP_VERSION}.zip" . \
+            -x ".git/*" ".godot/*" ".github/*" "android/*" "build/*" "_site/*" "website/*" "*.apk"
           cp data_manifest.json code_patch.pck _site/ota/
           cp -r data/* _site/ota/data/
           cp -r assets/placeholder assets/sounds assets/title _site/ota/assets/

@@ -27,7 +27,7 @@ jobs:
             exit 1
           fi
 
-      - name: Set up Java 17 (for Android APK signing)
+      - name: Set up Java 17 (for Android Gradle & APK signing)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -42,6 +42,14 @@ jobs:
             ~/.local/share/godot/export_templates
           key: godot-${{ env.GODOT_VERSION }}-linux-templates-v1
 
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-godot-${{ env.GODOT_VERSION }}-v1
+
       - name: Download Godot 4.8-stable and Export Templates
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
@@ -54,13 +62,16 @@ jobs:
           mv /tmp/templates_raw/templates/* ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}/
           rm -rf /tmp/godot.zip /tmp/templates.tpz /tmp/templates_raw
 
-      - name: Generate ephemeral debug keystore & configure Godot editor settings
+      - name: Prepare Gradle Build Template & ephemeral debug keystore
         run: |
-          mkdir -p ~/.config/godot ~/.android build
+          mkdir -p ~/.config/godot ~/.android build android/build
+          unzip -o -q ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}/android_source.zip -d android/build
+          echo "${GODOT_TEMPLATE_DIR}" > android/.build_version
+          chmod +x android/build/gradlew || true
           keytool -genkeypair -v \
             -keystore ~/.android/debug.keystore \
             -storepass android -alias androiddebugkey -keypass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
+            -keyalg RSA -keysize 2048 -startdate "2024/01/01 00:00:00" -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=JP"
           cat > ~/.config/godot/editor_settings-4.8.tres <<EOF
           [gd_resource type="EditorSettings" format=3]
@@ -78,10 +89,11 @@ jobs:
           /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --import --quit
           timeout 40 /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --script res://tests/verify_stage1.gd
 
-      - name: Export Android Debug APK (arm64)
+      - name: Export Android Debug APK (arm64, Gradle Build)
         run: |
           /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --export-debug "Android" build/sakasasou-no-alice-debug-arm64.apk
-          python3 tools/fix_android_apk.py build/sakasasou-no-alice-debug-arm64.apk ~/.android/debug.keystore android androiddebugkey android
+          BUILD_TOOLS=$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -n 1)
+          "${BUILD_TOOLS}/apksigner" verify --verbose build/sakasasou-no-alice-debug-arm64.apk
           ls -lh build/sakasasou-no-alice-debug-arm64.apk
 
       - name: Upload Debug APK Artifact
