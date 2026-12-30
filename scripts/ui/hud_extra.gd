@@ -8,6 +8,7 @@ signal action_pressed
 signal bed_pressed
 signal emote_pressed
 signal map_pressed
+signal warp_pressed
 
 const MAP_R := 62.0
 
@@ -18,6 +19,7 @@ var tracker_panel: PanelContainer
 var action_btn: Button
 var bed_btn: Button
 var emote_btn: Button
+var warp_btn: Button
 var map_area: Control
 var phone: Control
 var _t: float = 0.0
@@ -43,6 +45,8 @@ func setup(p_hub: Node2D) -> void:
 	add_child(bed_btn)
 	emote_btn = PANEL.make_button("身ぶり", func() -> void: emote_pressed.emit(), 78, 44)
 	add_child(emote_btn)
+	warp_btn = PANEL.make_button("ワープ", func() -> void: warp_pressed.emit(), 78, 44, true, Color("#ffd34d"))
+	add_child(warp_btn)
 	map_area = Control.new()
 	map_area.custom_minimum_size = Vector2(MAP_R * 2, MAP_R * 2)
 	map_area.size = Vector2(MAP_R * 2, MAP_R * 2)
@@ -56,7 +60,7 @@ func setup(p_hub: Node2D) -> void:
 	phone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	phone.draw.connect(_draw_phone)
 	add_child(phone)
-	main.hud.blocking_controls.append_array([action_btn, bed_btn, emote_btn, map_area])
+	main.hud.blocking_controls.append_array([action_btn, bed_btn, emote_btn, warp_btn, map_area])
 
 
 func layout() -> void:
@@ -66,6 +70,7 @@ func layout() -> void:
 	map_area.position = Vector2(s.x - MAP_R * 2 - 14, 150)
 	bed_btn.position = Vector2(s.x - 92, 150 + MAP_R * 2 + 8)
 	emote_btn.position = Vector2(s.x - 180, 150 + MAP_R * 2 + 8)
+	warp_btn.position = Vector2(s.x - 268, 150 + MAP_R * 2 + 8)
 	phone.position = Vector2(s.x - MAP_R * 2 - 64, 154)
 	action_btn.position = Vector2(s.x - 520, s.y - 136) if not left_handed else Vector2(290, s.y - 136)
 

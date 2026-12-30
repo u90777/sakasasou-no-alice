@@ -74,6 +74,18 @@ func _sphere_doors() -> Array[Dictionary]:
 	return out
 
 
+## 遠くの場所の真ん中にある扉は、最初から開いている(歩いて探さなくても遠出できる)
+func open_far_doors() -> void:
+	if not bool(C.cfg("door/far_open_from_start", true)):
+		return
+	var active := GameData.get_active_field_ids()
+	for s in main.layout.get_spheres():
+		if int(s["sphere"]) <= 1 or not active.has(String(s["canonical_field"])):
+			continue
+		var p := Vector2(s["center"]) + Vector2(0, 150)
+		ws.d["doors"]["door_s%d" % int(s["sphere"])] = {"name": "%sの真ん中" % GameData.get_field_name(String(s["canonical_field"])), "pos": [p.x, p.y]}
+
+
 ## お忘れ物の場所。1つにつき1か所、いつも同じ所にある。
 func lost_spot(it: Dictionary) -> Vector2:
 	var id := String(it["id"])

@@ -25,7 +25,7 @@
   ],
   "font_scales": [1.0, 1.12, 1.25],
   "map": { "cell_px": 4096 },
-  "door": { "every_landmarks": 3, "discover_px": 190 },
+  "door": { "every_landmarks": 3, "discover_px": 190, "far_open_from_start": true, "warn_level_gap": 2 },
   "lost_item": { "bell_px": 1700, "bell_every_sec": 4, "min_px": 2600, "max_px": 11000 },
   "quest_active_limit": 3,
   "call_back": { "main_need": 20, "main_groups": 3, "rare_need": 3 },

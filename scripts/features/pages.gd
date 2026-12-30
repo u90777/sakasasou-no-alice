@@ -513,21 +513,39 @@ func mirror(first: bool = false, done: Callable = Callable()) -> void:
 # ================ 扉と地図
 func doors(from_key: String = "") -> void:
 	panel.open("扉の行き先", func(p: CanvasLayer) -> void:
-		p.text("見つけた扉どうしは、一瞬で行き来できます。", 16, SUB)
+		p.text("遠くの場所の扉は、最初から開いています。歩いて見つけた扉も、ここに増えます。", 16, SUB)
 		if not hub.in_town:
-			p.row("受付の街", "出発点", [["行く", func() -> void: panel.close(); hub.warp(Vector2(0, 430))]], HEAD)
-		var keys: Array = ws.d["doors"].keys()
+			p.row("受付の街", "出発点", [["行く", func() -> void: panel.close(); hub.warp_from_list(Vector2(0, 430))]], HEAD)
 		var here: Vector2 = main.get_player_world_pos()
-		keys.sort_custom(func(a: String, b: String) -> bool: return _door_pos(a).length() < _door_pos(b).length())
-		for k in keys:
-			if k == from_key:
+		if ws.d.has("warp_back"):
+			var back: Vector2 = ws.vec("warp_back")
+			if back.distance_to(here) > 600.0:
+				p.row("さっきの場所へ戻る", _door_note(back), [["戻る", func() -> void: panel.close(); hub.warp_from_list(back)]], HEAD)
+		var far: Array = []
+		var found: Array = []
+		for k in ws.d["doors"].keys():
+			if k != from_key:
+				(far if String(k).begins_with("door_s") else found).append(k)
+		var nearer := func(a: String, b: String) -> bool: return _door_pos(a).length() < _door_pos(b).length()
+		far.sort_custom(nearer)
+		found.sort_custom(nearer)
+		for list in [["遠くの場所", far], ["歩いて見つけた扉", found]]:
+			if list[1].is_empty():
 				continue
-			var pos := _door_pos(k)
-			var fid: String = hub.objects.field_at(pos)
-			var hour: int = main.WORLD_LAYOUT_SCRIPT.vector_to_clock_hour(pos)
-			p.row("%s" % ws.d["doors"][k]["name"], "%s、街から%d時のほう、歩いて%d分" % [GameData.get_field_name(fid), hour, int(round(pos.length() / 10800.0))], [["行く", func() -> void: panel.close(); hub.warp(pos + Vector2(0, 60)), pos.distance_to(here) > 200.0]])
-		if keys.is_empty():
-			p.text("まだ、街の外の扉を見つけていません。目印のそばや、遠くの場所の真ん中にあります。"))
+			p.text(String(list[0]), 18, HEAD)
+			for k in list[1]:
+				var pos := _door_pos(k)
+				p.row(String(ws.d["doors"][k]["name"]), _door_note(pos), [["行く", func() -> void: panel.close(); hub.warp_from_list(pos + Vector2(0, 60)), pos.distance_to(here) > 200.0]]))
+
+
+## 行き先の説明: 場所の名前、敵のレベル、街からの方角と時間
+func _door_note(pos: Vector2) -> String:
+	var fid: String = hub.objects.field_at(pos)
+	var lv: Array = C.field_of(fid).get("level", [1, 4])
+	var t := "%s  敵 Lv.%d〜%d、街から%d時のほう、歩いて%d分" % [GameData.get_field_name(fid), int(lv[0]), int(lv[1]), main.WORLD_LAYOUT_SCRIPT.vector_to_clock_hour(pos), int(round(pos.length() / 10800.0))]
+	if int(lv[0]) > int(main.player_state.level) + int(C.num("door/warn_level_gap", 2)):
+		t += "。今は、敵が強めです"
+	return t
 
 
 func _door_pos(k: String) -> Vector2:
