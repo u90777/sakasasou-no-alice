@@ -162,7 +162,8 @@ func _run_all() -> void:
 	_check(mem_growth_mb < 16.0, "5分歩行(1倍+2.5倍速)でメモリーが増え続けない (増減=%.2f MB)" % mem_growth_mb)
 
 	# 8. フィールドの設定ファイルを1つ足すだけで新しいフィールドが出る（確かめたら外す）
-	var test_field_path := ProjectSettings.globalize_path("res://data/field_defs/zz_temp_new_field.json")
+	var test_field_path := ProjectSettings.globalize_path("user://ota/data/field_defs/_temp_new_field.json")
+	DirAccess.make_dir_recursive_absolute(test_field_path.get_base_dir())
 	var tf := FileAccess.open(test_field_path, FileAccess.WRITE)
 	tf.store_string('{"id":"iron","name":"試験用の第三の野","order":11,"stage":1,"sphere":10,"ambient_sound":"ambient_parlor_loop","colors":{"ground":"#efe9dc","prop":"#7da35c","accent":"#d6b25e"},"grounds":[{"id":"g1","is_night":false}],"large_props":[{"id":"p1","color":"#7da35c","display_height":110,"weight":1}],"small_props":[{"id":"s1","shape":"teacup","color":"#d6b25e","size":22}],"vignettes":[],"enemies":[{"id":"parlor_01","weight":1.0}]}')
 	tf.close()
