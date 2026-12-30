@@ -17,6 +17,9 @@
       <a class="brand" href="#top" aria-label="逆さ葬のアリス トップへ">
         <img src="assets/a_sakasa_512.png" alt="逆さ葬のアリス アイコン" width="36" height="36">
         <span>逆さ葬のアリス</span>
+        <!-- DEV_VERSION_BADGE_START (最終的に削除予定) -->
+        <span class="dev-version-badge" data-dev-version-badge title="開発確認用の自動更新バージョン">__HP_VERSION__</span>
+        <!-- DEV_VERSION_BADGE_END -->
       </a>
       <nav class="site-nav" aria-label="館内案内メニュー">
         <a href="#guide">館内案内</a>
@@ -36,6 +39,9 @@
       <div class="hero-scrim"></div>
       <div class="hero-content">
         <p class="hero-notice">館内ご案内 — 本日、空は裏返して干してあります</p>
+        <!-- DEV_VERSION_BADGE_START (最終的に削除予定) -->
+        <p class="hero-dev-version" data-dev-version-badge>ホームページ版：<strong>__HP_VERSION__</strong>（更新：__HP_UPDATED_AT__）</p>
+        <!-- DEV_VERSION_BADGE_END -->
         <h1 class="hero-title">
           <img src="assets/logo_light.png" alt="逆さ葬のアリス（さかさそうのアリス）" class="hero-logo">
           <span class="sr-only">逆さ葬のアリス</span>
@@ -63,7 +69,7 @@
           </div>
         </dl>
         <div class="hero-actions">
-          <a href="downloads/sakasasou-no-alice.apk?v=2" download="sakasasou-no-alice.apk" class="btn btn-primary" id="hero-apk-download">Android版 APK を直接ダウンロード（arm64）</a>
+          <a href="downloads/sakasasou-no-alice.apk?v=__HP_BUILD_NUM__" download="sakasasou-no-alice.apk" class="btn btn-primary" id="hero-apk-download">Android版 APK を直接ダウンロード（__HP_VERSION__）</a>
           <a href="#install" class="btn btn-secondary">スマホへの入れ方・自動更新</a>
         </div>
       </div>

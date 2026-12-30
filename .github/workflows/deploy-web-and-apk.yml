@@ -84,11 +84,27 @@ jobs:
           cp -r website/* _site/
           rm -f _site/.gdignore
           touch _site/.nojekyll
+          HP_BUILD_NUM="${{ github.run_number }}"
+          HP_VERSION="v0.1.${HP_BUILD_NUM}"
+          export HP_UPDATED_AT="$(TZ=Asia/Tokyo date '+%Y/%m/%d %H:%M JST')"
+          python3 -c '
+          import os, pathlib
+          p = pathlib.Path("_site/index.html")
+          txt = p.read_text(encoding="utf-8")
+          txt = txt.replace("__HP_VERSION__", os.environ["HP_VERSION"])
+          txt = txt.replace("__HP_UPDATED_AT__", os.environ["HP_UPDATED_AT"])
+          txt = txt.replace("__HP_BUILD_NUM__", os.environ["HP_BUILD_NUM"])
+          p.write_text(txt, encoding="utf-8")
+          '
           cp build/sakasasou-no-alice.apk _site/downloads/sakasasou-no-alice.apk
           cp data_manifest.json code_patch.pck _site/ota/
           cp -r data/* _site/ota/data/
           cp -r assets/placeholder assets/sounds assets/title _site/ota/assets/
+          echo "Stamped HP version: ${HP_VERSION} (${HP_UPDATED_AT})"
           ls -lh _site/downloads/sakasasou-no-alice.apk
+        env:
+          HP_BUILD_NUM: ${{ github.run_number }}
+          HP_VERSION: v0.1.${{ github.run_number }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

@@ -98,6 +98,30 @@ img {
   border: 1.5px solid var(--ink);
 }
 
+/* 開発確認用のバージョン表示（最終的に削除予定） */
+.dev-version-badge {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--brass);
+  vertical-align: middle;
+}
+
+.hero-dev-version {
+  margin: 0 auto 14px;
+  font-size: 0.84rem;
+  color: rgba(247, 244, 236, 0.88);
+  letter-spacing: 0.06em;
+}
+
+.hero-dev-version strong {
+  color: var(--brass);
+}
+
 .site-nav {
   display: flex;
   align-items: center;
