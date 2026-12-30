@@ -1,0 +1,91 @@
+name: Build Android Debug APK (arm64)
+
+on:
+  push:
+    branches: [ main, "stage-*" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.8-stable"
+      GODOT_TEMPLATE_DIR: "4.8.stable"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate game data (tools/check_data.py)
+        run: python3 tools/check_data.py
+
+      - name: Verify export_presets.cfg contains no secrets
+        run: |
+          if grep -E "keystore/release|password" export_presets.cfg; then
+            echo "ERROR: export_presets.cfg must not contain release keystore or passwords!"
+            exit 1
+          fi
+
+      - name: Set up Java 17 (for Android APK signing)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache Godot 4.8-stable & Export Templates
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/godot-bin
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-linux-templates-v1
+
+      - name: Download Godot 4.8-stable and Export Templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /tmp/godot-bin ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}
+          curl -fSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -o /tmp/godot.zip -d /tmp/godot-bin
+          chmod +x /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64
+          curl -fSL -o /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -o /tmp/templates.tpz -d /tmp/templates_raw
+          mv /tmp/templates_raw/templates/* ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}/
+          rm -rf /tmp/godot.zip /tmp/templates.tpz /tmp/templates_raw
+
+      - name: Generate ephemeral debug keystore & configure Godot editor settings
+        run: |
+          mkdir -p ~/.config/godot ~/.android build
+          keytool -genkeypair -v \
+            -keystore ~/.android/debug.keystore \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=JP"
+          cat > ~/.config/godot/editor_settings-4.8.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/android_sdk_path = "${ANDROID_HOME}"
+          export/android/debug_keystore = "${HOME}/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Import project assets and run Stage 1 verification
+        run: |
+          /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --import --quit
+          timeout 40 /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --script res://tests/verify_stage1.gd
+
+      - name: Export Android Debug APK (arm64)
+        run: |
+          /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --export-debug "Android" build/sakasasou-no-alice-debug-arm64.apk
+          ls -lh build/sakasasou-no-alice-debug-arm64.apk
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakasasou-no-alice-debug-arm64-apk
+          path: build/sakasasou-no-alice-debug-arm64.apk
+          retention-days: 30

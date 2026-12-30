@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""
+逆さ葬のアリス OTA自動更新用パック生成スクリプト。
+- scripts/**/*.gd, scenes/**/*.tscn|.tres を Godot 4 PCK v2 形式の code_patch.pck にまとめる
+- code_patch.pck, data/**/*.json, assets/(placeholder|sounds|title) の SHA-256 を data_manifest.json に記録する
+"""
+import datetime
+import hashlib
+import json
+import os
+import struct
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT_MANIFEST = os.path.join(ROOT, "data_manifest.json")
+OUT_PCK = os.path.join(ROOT, "code_patch.pck")
+
+
+def sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(65536)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def align_up(n: int, align: int) -> int:
+    rem = n % align
+    return n if rem == 0 else n + (align - rem)
+
+
+def build_code_patch_pck() -> int:
+    entries = []
+    for top in ("scripts", "scenes"):
+        base = os.path.join(ROOT, top)
+        if not os.path.isdir(base):
+            continue
+        for dp, dns, fns in os.walk(base):
+            dns.sort()
+            for fn in sorted(fns):
+                low = fn.lower()
+                if low.endswith((".gd", ".tscn", ".tres")):
+                    full = os.path.join(dp, fn)
+                    rel = os.path.relpath(full, ROOT).replace("\\", "/")
+                    with open(full, "rb") as f:
+                        data = f.read()
+                    entries.append((rel, data))
+
+    dir_size = 0
+    prepared = []
+    for rel, data in entries:
+        raw_path = rel.encode("utf-8")
+        padded_len = align_up(len(raw_path), 4)
+        padded_path = raw_path + b"\x00" * (padded_len - len(raw_path))
+        md5 = hashlib.md5(data).digest()
+        dir_size += 4 + padded_len + 8 + 8 + 16 + 4
+        prepared.append((padded_path, data, md5))
+
+    header_plus_dir = 100 + dir_size
+    file_base = align_up(header_plus_dir, 16)
+
+    buf = bytearray()
+    buf.extend(b"GDPC")
+    # Format v2, Engine 4.8.0, flags=0, file_base, 16 reserved uint32s, file_count
+    buf.extend(struct.pack("<IIIIIQ", 2, 4, 8, 0, 0, file_base))
+    buf.extend(b"\x00" * 64)
+    buf.extend(struct.pack("<I", len(prepared)))
+
+    rel_offset = 0
+    blobs = bytearray()
+    for padded_path, data, md5 in prepared:
+        buf.extend(struct.pack("<I", len(padded_path)))
+        buf.extend(padded_path)
+        buf.extend(struct.pack("<QQ", rel_offset, len(data)))
+        buf.extend(md5)
+        buf.extend(struct.pack("<I", 0))
+        blobs.extend(data)
+        pad = align_up(len(data), 16) - len(data)
+        if pad:
+            blobs.extend(b"\x00" * pad)
+        rel_offset += len(data) + pad
+
+    if len(buf) < file_base:
+        buf.extend(b"\x00" * (file_base - len(buf)))
+    buf.extend(blobs)
+
+    new_bytes = bytes(buf)
+    if os.path.isfile(OUT_PCK):
+        with open(OUT_PCK, "rb") as f:
+            if f.read() == new_bytes:
+                return len(prepared)
+    with open(OUT_PCK, "wb") as f:
+        f.write(new_bytes)
+    return len(prepared)
+
+
+def collect_files() -> dict:
+    files = {}
+    if os.path.isfile(OUT_PCK):
+        files["code_patch.pck"] = {
+            "sha256": sha256_file(OUT_PCK),
+            "size": os.path.getsize(OUT_PCK),
+        }
+
+    # data/**/*.json
+    data_dir = os.path.join(ROOT, "data")
+    if os.path.isdir(data_dir):
+        for dp, dns, fns in os.walk(data_dir):
+            dns.sort()
+            for fn in sorted(fns):
+                if fn.lower().endswith(".json"):
+                    full = os.path.join(dp, fn)
+                    rel = os.path.relpath(full, ROOT).replace("\\", "/")
+                    files[rel] = {
+                        "sha256": sha256_file(full),
+                        "size": os.path.getsize(full),
+                    }
+
+    # assets/(placeholder|sounds|title) の実ファイル（.import や svg は除く）
+    for sub, exts in (
+        ("assets/placeholder", (".png",)),
+        ("assets/sounds", (".wav", ".ogg")),
+        ("assets/title", (".png",)),
+    ):
+        base = os.path.join(ROOT, sub)
+        if not os.path.isdir(base):
+            continue
+        for fn in sorted(os.listdir(base)):
+            full = os.path.join(base, fn)
+            if os.path.isfile(full) and fn.lower().endswith(exts):
+                rel = os.path.relpath(full, ROOT).replace("\\", "/")
+                files[rel] = {
+                    "sha256": sha256_file(full),
+                    "size": os.path.getsize(full),
+                }
+    return files
+
+
+def main() -> None:
+    count = build_code_patch_pck()
+    files = collect_files()
+
+    # 既存マニフェストとファイル内容が完全に同じならタイムスタンプを変えない
+    if os.path.isfile(OUT_MANIFEST):
+        try:
+            with open(OUT_MANIFEST, "r", encoding="utf-8") as f:
+                old = json.load(f)
+            if old.get("files") == files:
+                print(f"OTA manifest up to date ({len(files)} entries, {count} code/scene files in PCK).")
+                return
+        except Exception:
+            pass
+
+    now = datetime.datetime.now(datetime.timezone.utc)
+    manifest = {
+        "schema_version": 1,
+        "version": now.strftime("stage1-%Y%m%d-%H%M%S"),
+        "updated_at": now.isoformat(),
+        "files": files,
+    }
+    with open(OUT_MANIFEST, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print(f"Generated data_manifest.json ({len(files)} entries) and code_patch.pck ({count} files).")
+
+
+if __name__ == "__main__":
+    main()

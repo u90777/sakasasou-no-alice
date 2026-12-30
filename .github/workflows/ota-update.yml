@@ -1,0 +1,41 @@
+name: Update OTA Manifest & Code Patch
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'data/**'
+      - 'assets/**'
+      - 'scripts/**'
+      - 'scenes/**'
+      - 'tools/update_manifest.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-ota:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Validate data and build OTA patch
+        run: |
+          python3 tools/check_data.py
+          python3 tools/update_manifest.py
+
+      - name: Commit updated OTA files if changed
+        run: |
+          if git diff --quiet data_manifest.json code_patch.pck; then
+            echo "No OTA changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data_manifest.json code_patch.pck
+          git commit -m "自動更新用マニフェストとパッチを更新 [skip ci]"
+          git push

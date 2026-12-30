@@ -1,0 +1,131 @@
+{
+  "id": "parlor",
+  "name": "応接間の野",
+  "order": 1,
+  "stage": 1,
+  "sphere": 1,
+  "ambient_sound": "ambient_parlor_loop",
+  "has_day_night_split": true,
+  "colors": {
+    "ground": "#8fae72",
+    "ground_alt": "#354057",
+    "prop": "#a8434b",
+    "accent": "#d9b77a"
+  },
+  "grounds": [
+    {
+      "id": "parlor_day",
+      "texture": "res://assets/placeholder/ground_parlor_day.png",
+      "is_night": false
+    },
+    {
+      "id": "parlor_night",
+      "texture": "res://assets/placeholder/ground_parlor_night.png",
+      "is_night": true
+    }
+  ],
+  "large_props": [
+    {
+      "id": "sofa",
+      "texture": "res://assets/placeholder/sofa.png",
+      "display_height": 118,
+      "collider_radius": 34,
+      "weight": 3
+    },
+    {
+      "id": "clock",
+      "texture": "res://assets/placeholder/clock.png",
+      "display_height": 132,
+      "collider_radius": 24,
+      "weight": 2
+    },
+    {
+      "id": "door",
+      "texture": "res://assets/placeholder/door.png",
+      "display_height": 136,
+      "collider_radius": 26,
+      "weight": 2
+    },
+    {
+      "id": "chandelier_shadow",
+      "shape": "chandelier_shadow",
+      "display_height": 180,
+      "collider_radius": 0,
+      "weight": 2
+    }
+  ],
+  "small_props": [
+    { "id": "rug_tassel", "shape": "tassel", "color": "#d9b77a", "size": 24 },
+    { "id": "teacup", "shape": "teacup", "color": "#f4f1ea", "size": 22 },
+    { "id": "cushion", "shape": "cushion", "color": "#a8434b", "size": 28 },
+    { "id": "bell_cord", "shape": "bell_cord", "color": "#d9b77a", "size": 26 },
+    { "id": "lamp_base", "shape": "lamp_base", "color": "#c9a567", "size": 24 },
+    { "id": "coaster", "shape": "coaster", "color": "#e8dec8", "size": 20 },
+    { "id": "slipper", "shape": "slipper", "color": "#8f3b44", "size": 24 },
+    { "id": "brass_key", "shape": "key", "color": "#d9b77a", "size": 22 }
+  ],
+  "border_props": [
+    {
+      "id": "sofa_in_wet_shirt",
+      "texture": "res://assets/placeholder/sofa_in_wet_shirt.png",
+      "display_height": 124,
+      "collider_radius": 34
+    }
+  ],
+  "vignettes": [
+    {
+      "id": "parlor_waiting_sofa",
+      "items": [
+        { "kind": "large", "ref": "sofa", "offset": [0, 0] },
+        { "kind": "small", "ref": "teacup", "offset": [56, 26] },
+        { "kind": "small", "ref": "coaster", "offset": [56, 30] },
+        { "kind": "small", "ref": "cushion", "offset": [-48, 22] }
+      ]
+    },
+    {
+      "id": "parlor_clock_corner",
+      "items": [
+        { "kind": "large", "ref": "clock", "offset": [0, -18] },
+        { "kind": "large", "ref": "sofa", "offset": [-88, 24] },
+        { "kind": "small", "ref": "slipper", "offset": [42, 34] }
+      ]
+    },
+    {
+      "id": "parlor_closed_door",
+      "items": [
+        { "kind": "large", "ref": "door", "offset": [0, 0] },
+        { "kind": "small", "ref": "brass_key", "offset": [-34, 48] },
+        { "kind": "small", "ref": "rug_tassel", "offset": [28, 52] }
+      ]
+    },
+    {
+      "id": "parlor_chandelier_salon",
+      "items": [
+        { "kind": "large", "ref": "chandelier_shadow", "offset": [0, 0] },
+        { "kind": "large", "ref": "sofa", "offset": [-90, -12] },
+        { "kind": "large", "ref": "sofa", "offset": [92, 16] },
+        { "kind": "small", "ref": "teacup", "offset": [0, 12] }
+      ]
+    },
+    {
+      "id": "parlor_twin_clocks",
+      "items": [
+        { "kind": "large", "ref": "clock", "offset": [-54, 0] },
+        { "kind": "large", "ref": "clock", "offset": [54, 10] },
+        { "kind": "small", "ref": "bell_cord", "offset": [0, 36] }
+      ]
+    },
+    {
+      "id": "parlor_door_and_lamp",
+      "items": [
+        { "kind": "large", "ref": "door", "offset": [-42, -10] },
+        { "kind": "small", "ref": "lamp_base", "offset": [44, 24] },
+        { "kind": "small", "ref": "cushion", "offset": [12, 48] }
+      ]
+    }
+  ],
+  "enemies": [
+    { "id": "parlor_01", "weight": 0.7 },
+    { "id": "parlor_02", "weight": 0.3 }
+  ]
+}
