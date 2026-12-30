@@ -62,7 +62,7 @@ jobs:
           keytool -genkeypair -v \
             -keystore ~/.android/debug.keystore \
             -storepass android -alias androiddebugkey -keypass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
+            -keyalg RSA -keysize 2048 -startdate "2024/01/01 00:00:00" -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=JP"
           cat > ~/.config/godot/editor_settings-4.8.tres <<EOF
           [gd_resource type="EditorSettings" format=3]
@@ -97,11 +97,12 @@ jobs:
           p.write_text(txt, encoding="utf-8")
           '
           cp build/sakasasou-no-alice.apk _site/downloads/sakasasou-no-alice.apk
+          (cd build && zip -9 -q ../_site/downloads/sakasasou-no-alice-apk.zip sakasasou-no-alice.apk)
           cp data_manifest.json code_patch.pck _site/ota/
           cp -r data/* _site/ota/data/
           cp -r assets/placeholder assets/sounds assets/title _site/ota/assets/
           echo "Stamped HP version: ${HP_VERSION} (${HP_UPDATED_AT})"
-          ls -lh _site/downloads/sakasasou-no-alice.apk
+          ls -lh _site/downloads/sakasasou-no-alice.apk _site/downloads/sakasasou-no-alice-apk.zip
         env:
           HP_BUILD_NUM: ${{ github.run_number }}
           HP_VERSION: v0.1.${{ github.run_number }}
