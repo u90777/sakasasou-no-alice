@@ -1,0 +1,377 @@
+extends CharacterBody2D
+## 主人公（剣士のアリス）の移動・自動狙い攻撃・4つの技・復活を管理する。
+## 数値はすべて GameData (balance.json / skills.json) から読み込み、直接書かない。
+
+signal hp_changed(current_hp: int, max_hp: int)
+signal skill_cooldown_changed(skill_id: String, remaining: float, total: float)
+signal player_died
+signal player_respawned(world_pos: Vector2)
+signal attack_performed(hit_count: int)
+
+const VISUAL_SCRIPT := preload("res://scripts/player/player_visual.gd")
+
+var max_hp: int = 100
+var current_hp: int = 100
+var attack_power: float = 10.0
+var move_speed: float = 180.0
+var attack_interval: float = 0.4
+var attack_range: float = 90.0
+var heal_skill_hp: int = 30
+var crit_chance: float = 0.05
+var crit_multiplier: float = 1.5
+var respawn_seconds: float = 2.0
+
+var facing: Vector2 = Vector2.RIGHT
+var is_dead: bool = false
+var is_on_night_ground: bool = false
+
+# 外部入力（仮想スティック・攻撃ボタン）
+var touch_move_vec: Vector2 = Vector2.ZERO
+var touch_attack_held: bool = false
+
+# クールダウンと内部タイマー
+var skill_cooldowns: Dictionary = {}
+var skill_totals: Dictionary = {}
+var _attack_timer: float = 0.0
+var _respawn_timer: float = 0.0
+var _invuln_timer: float = 0.0
+var _dash_timer: float = 0.0
+var _dash_dir: Vector2 = Vector2.RIGHT
+var _dash_speed: float = 1080.0
+var _dash_hit_ids: Dictionary = {}
+var _post_dash_bonus_timer: float = 0.0
+
+var visual: Node2D
+var combat_provider: Node = null  # main.gd を参照（敵一覧・ダメージ数字・復活位置）
+
+
+func _ready() -> void:
+	collision_layer = 1
+	collision_mask = 4  # 障害物レイヤーのみと衝突（敵には引っかからない）
+	if not has_node("CollisionShape2D"):
+		var col := CollisionShape2D.new()
+		col.name = "CollisionShape2D"
+		var shape := CircleShape2D.new()
+		shape.radius = 18.0
+		col.shape = shape
+		add_child(col)
+
+	visual = VISUAL_SCRIPT.new()
+	visual.name = "Visual"
+	add_child(visual)
+
+	reload_stats()
+	GameData.data_reloaded.connect(reload_stats)
+
+
+func reload_stats() -> void:
+	var prev_ratio := float(current_hp) / float(max(max_hp, 1))
+	max_hp = int(GameData.get_player_stat("hp", 100))
+	if current_hp <= 0 and not is_dead:
+		current_hp = max_hp
+	else:
+		current_hp = clampi(int(round(prev_ratio * max_hp)), 1 if not is_dead else 0, max_hp)
+	attack_power = float(GameData.get_player_stat("attack", 10))
+	move_speed = float(GameData.get_player_stat("speed", 180))
+	attack_interval = float(GameData.get_player_stat("attack_interval", 0.4))
+	attack_range = float(GameData.get_player_stat("attack_range", 90))
+	heal_skill_hp = int(GameData.get_player_stat("heal_skill_hp", 30))
+	crit_chance = float(GameData.get_player_stat("crit_chance_pct", 5)) / 100.0
+	crit_multiplier = float(GameData.get_player_stat("crit_multiplier", 1.5))
+	respawn_seconds = float(GameData.get_player_stat("respawn_seconds", 2.0))
+
+	for s in GameData.skills:
+		var sid := String(s["id"])
+		var cd := float(s.get("cooldown", 4.0))
+		skill_totals[sid] = cd
+		if not skill_cooldowns.has(sid):
+			skill_cooldowns[sid] = 0.0
+	hp_changed.emit(current_hp, max_hp)
+
+
+func reset_full_hp() -> void:
+	is_dead = false
+	current_hp = max_hp
+	_invuln_timer = 0.5
+	hp_changed.emit(current_hp, max_hp)
+
+
+func _physics_process(delta: float) -> void:
+	_tick_cooldowns(delta)
+
+	if is_dead:
+		_respawn_timer -= delta
+		velocity = Vector2.ZERO
+		if _respawn_timer <= 0.0:
+			_finish_respawn()
+		visual.update_state(delta, false, facing, 0.0, is_on_night_ground)
+		return
+
+	if _invuln_timer > 0.0:
+		_invuln_timer = maxf(0.0, _invuln_timer - delta)
+	if _attack_timer > 0.0:
+		_attack_timer = maxf(0.0, _attack_timer - delta)
+	if _post_dash_bonus_timer > 0.0:
+		_post_dash_bonus_timer = maxf(0.0, _post_dash_bonus_timer - delta)
+
+	# 突進中
+	if _dash_timer > 0.0:
+		_dash_timer -= delta
+		velocity = _dash_dir * _dash_speed
+		move_and_slide()
+		_check_dash_hits()
+		visual.update_state(delta, true, _dash_dir, float(current_hp) / float(max(max_hp, 1)), is_on_night_ground)
+		return
+
+	var input_vec := _get_move_vector()
+	if input_vec.length_squared() > 0.001:
+		facing = input_vec.normalized()
+	var effective_speed := move_speed * GameData.debug_speed_multiplier
+	velocity = input_vec * effective_speed
+	move_and_slide()
+
+	# 攻撃ボタン長押しまたはキーボードでの連続攻撃
+	var want_attack := touch_attack_held or Input.is_key_pressed(KEY_J) or Input.is_key_pressed(KEY_SPACE)
+	if want_attack and _attack_timer <= 0.0:
+		perform_basic_attack()
+
+	visual.update_state(
+		delta,
+		input_vec.length() > 0.05,
+		facing,
+		float(current_hp) / float(max(max_hp, 1)),
+		is_on_night_ground
+	)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if is_dead:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_1:
+				use_skill("skill_01")
+			KEY_2:
+				use_skill("skill_02")
+			KEY_3:
+				use_skill("skill_03")
+			KEY_4:
+				use_skill("skill_04")
+
+
+func _get_move_vector() -> Vector2:
+	if touch_move_vec.length() > 0.05:
+		return touch_move_vec.limit_length(1.0)
+	var v := Vector2.ZERO
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+		v.x -= 1.0
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+		v.x += 1.0
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		v.y -= 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		v.y += 1.0
+	if v.length_squared() > 0.001:
+		v = v.normalized()  # 斜め移動でも速さが変わらないように正規化
+	return v
+
+
+func _tick_cooldowns(delta: float) -> void:
+	for sid in skill_cooldowns.keys():
+		var cur: float = float(skill_cooldowns[sid])
+		if cur > 0.0:
+			var next_v := maxf(0.0, cur - delta)
+			skill_cooldowns[sid] = next_v
+			skill_cooldown_changed.emit(String(sid), next_v, float(skill_totals.get(sid, 1.0)))
+
+
+func perform_basic_attack() -> int:
+	if is_dead:
+		return 0
+	_attack_timer = attack_interval
+
+	var enemies := _get_active_enemies()
+	var nearest := _find_nearest_enemy(enemies, attack_range + 40.0)
+	if nearest != null:
+		var to_target: Vector2 = nearest.global_position - global_position
+		if to_target.length_squared() > 0.001:
+			facing = to_target.normalized()
+
+	visual.play_attack_anim(facing)
+	AudioManager.play_sfx("swing", 0.08)
+
+	# 剣の届く範囲（前方扇形＋至近距離）にいる敵すべてに当たる
+	var targets: Array = []
+	for e in enemies:
+		var diff: Vector2 = e.global_position - global_position
+		var dist := diff.length()
+		if dist <= attack_range + 28.0:
+			if dist <= 46.0 or diff.normalized().dot(facing) >= 0.15:
+				targets.append(e)
+
+	var is_wide := targets.size() >= 3
+	var is_dash_bonus := _post_dash_bonus_timer > 0.0
+	for e in targets:
+		_apply_damage_to_enemy(e, 1.0, false, is_wide, is_dash_bonus, 150.0)
+
+	attack_performed.emit(targets.size())
+	return targets.size()
+
+
+func use_skill(skill_id: String) -> bool:
+	if is_dead or not GameData.skills_by_id.has(skill_id):
+		return false
+	if float(skill_cooldowns.get(skill_id, 0.0)) > 0.0:
+		return false
+
+	var s: Dictionary = GameData.skills_by_id[skill_id]
+	var mult := float(s.get("mult", 1.0))
+	var cd := float(s.get("cooldown", 4.0))
+	skill_cooldowns[skill_id] = cd
+	skill_totals[skill_id] = cd
+	skill_cooldown_changed.emit(skill_id, cd, cd)
+
+	var enemies := _get_active_enemies()
+	match skill_id:
+		"skill_01":
+			# 強斬り：前方へ踏切の遮断機を振り下ろす
+			var nearest := _find_nearest_enemy(enemies, 210.0)
+			if nearest != null:
+				facing = (nearest.global_position - global_position).normalized()
+			visual.play_skill_fx("skill_01", facing)
+			AudioManager.play_sfx("skill_strong", 0.05)
+			var hits: Array = []
+			for e in enemies:
+				var diff: Vector2 = e.global_position - global_position
+				var forward := diff.dot(facing)
+				var side := absf(diff.cross(facing))
+				if forward >= -20.0 and forward <= 185.0 and side <= 62.0:
+					hits.append(e)
+			for e in hits:
+				_apply_damage_to_enemy(e, mult, true, hits.size() >= 3, _post_dash_bonus_timer > 0.0, 240.0)
+
+		"skill_02":
+			# 回転斬り：白い皿が周囲へ飛び散り、周囲すべてにダメージ
+			visual.play_skill_fx("skill_02", facing)
+			AudioManager.play_sfx("skill_spin", 0.05)
+			var hits: Array = []
+			for e in enemies:
+				if e.global_position.distance_to(global_position) <= 185.0:
+					hits.append(e)
+			for e in hits:
+				_apply_damage_to_enemy(e, mult, false, true, _post_dash_bonus_timer > 0.0, 210.0)
+
+		"skill_03":
+			# 突進：足元に廊下が敷かれ前へ素早く移動、当たった敵にダメージ
+			var nearest := _find_nearest_enemy(enemies, 280.0)
+			if touch_move_vec.length() > 0.2:
+				_dash_dir = touch_move_vec.normalized()
+			elif nearest != null:
+				_dash_dir = (nearest.global_position - global_position).normalized()
+			else:
+				_dash_dir = facing
+			facing = _dash_dir
+			_dash_timer = 0.24
+			_post_dash_bonus_timer = 1.0
+			_dash_hit_ids.clear()
+			visual.play_skill_fx("skill_03", _dash_dir)
+			AudioManager.play_sfx("skill_dash", 0.05)
+			_check_dash_hits()
+
+		"skill_04":
+			# 回復：胸の引き出しから牛乳を注いで飲む
+			visual.play_skill_fx("skill_04", facing)
+			AudioManager.play_sfx("skill_milk", 0.03)
+			var before := current_hp
+			current_hp = mini(max_hp, current_hp + heal_skill_hp)
+			hp_changed.emit(current_hp, max_hp)
+			if combat_provider != null and combat_provider.has_method("spawn_damage_number"):
+				combat_provider.spawn_damage_number(global_position + Vector2(0, -68), current_hp - before, "heal")
+
+	return true
+
+
+func _check_dash_hits() -> void:
+	var s: Dictionary = GameData.skills_by_id.get("skill_03", {})
+	var mult := float(s.get("mult", 1.2))
+	for e in _get_active_enemies():
+		var eid: int = e.get_instance_id()
+		if _dash_hit_ids.has(eid):
+			continue
+		if e.global_position.distance_to(global_position) <= 68.0:
+			_dash_hit_ids[eid] = true
+			_apply_damage_to_enemy(e, mult, false, false, true, 190.0)
+
+
+func _apply_damage_to_enemy(
+	enemy: Node,
+	skill_mult: float,
+	is_heavy: bool,
+	is_wide: bool,
+	is_dash_hit: bool,
+	knockback: float
+) -> void:
+	var raw_dmg := attack_power * skill_mult
+	var hit_weakness := false
+	if enemy.has_method("check_weakness"):
+		hit_weakness = enemy.check_weakness(global_position, skill_mult, is_heavy, is_wide, is_dash_hit)
+
+	var is_crit := false
+	if hit_weakness:
+		raw_dmg *= GameData.get_weakness_multiplier()
+	elif randf() < crit_chance:
+		is_crit = true
+		raw_dmg *= crit_multiplier
+
+	var final_dmg := maxi(1, int(round(raw_dmg)))
+	var kb_dir: Vector2 = (enemy.global_position - global_position).normalized()
+	if kb_dir.length_squared() < 0.001:
+		kb_dir = facing
+	enemy.take_damage(final_dmg, kb_dir * knockback, hit_weakness, is_crit)
+
+
+func take_damage(amount: int) -> void:
+	if is_dead or _invuln_timer > 0.0:
+		return
+	var dmg := maxi(1, amount)
+	current_hp = maxi(0, current_hp - dmg)
+	_invuln_timer = 0.35
+	visual.play_hurt_flash()
+	AudioManager.play_sfx("player_hurt", 0.06)
+	hp_changed.emit(current_hp, max_hp)
+
+	if combat_provider != null and combat_provider.has_method("spawn_damage_number"):
+		combat_provider.spawn_damage_number(global_position + Vector2(0, -64), dmg, "player_hurt")
+
+	if current_hp <= 0:
+		is_dead = true
+		_respawn_timer = respawn_seconds
+		player_died.emit()
+
+
+func _finish_respawn() -> void:
+	is_dead = false
+	current_hp = max_hp
+	_invuln_timer = 1.2
+	var respawn_world := Vector2.ZERO
+	if combat_provider != null and combat_provider.has_method("get_respawn_world_pos"):
+		respawn_world = combat_provider.get_respawn_world_pos()
+	hp_changed.emit(current_hp, max_hp)
+	player_respawned.emit(respawn_world)
+
+
+func _get_active_enemies() -> Array:
+	if combat_provider != null and combat_provider.has_method("get_active_enemies"):
+		return combat_provider.get_active_enemies()
+	return []
+
+
+func _find_nearest_enemy(enemies: Array, max_dist: float) -> Node:
+	var best: Node = null
+	var best_d2 := max_dist * max_dist
+	for e in enemies:
+		var d2 := global_position.distance_squared_to(e.global_position)
+		if d2 <= best_d2:
+			best_d2 = d2
+			best = e
+	return best

@@ -1,0 +1,134 @@
+{
+  "id": "seabed",
+  "name": "乾いた海底",
+  "order": 2,
+  "stage": 1,
+  "sphere": 1,
+  "ambient_sound": "ambient_seabed_loop",
+  "has_day_night_split": false,
+  "colors": {
+    "ground": "#e2cfa4",
+    "ground_alt": "#c6b186",
+    "prop": "#ef8f86",
+    "accent": "#9cc3d8"
+  },
+  "grounds": [
+    {
+      "id": "seabed_sand",
+      "texture": "res://assets/placeholder/ground_seabed_sand.png",
+      "is_night": false
+    },
+    {
+      "id": "seabed_deck",
+      "texture": "res://assets/placeholder/ground_seabed_deck.png",
+      "is_night": false
+    }
+  ],
+  "large_props": [
+    {
+      "id": "laundry",
+      "texture": "res://assets/placeholder/laundry.png",
+      "display_height": 124,
+      "collider_radius": 28,
+      "weight": 3
+    },
+    {
+      "id": "coral",
+      "texture": "res://assets/placeholder/coral.png",
+      "display_height": 116,
+      "collider_radius": 28,
+      "weight": 3
+    },
+    {
+      "id": "rock_shirt_tag",
+      "texture": "res://assets/placeholder/rock_shirt_tag.png",
+      "display_height": 112,
+      "collider_radius": 32,
+      "weight": 2
+    },
+    {
+      "id": "shipwreck",
+      "texture": "res://assets/placeholder/shipwreck.png",
+      "display_height": 152,
+      "collider_radius": 44,
+      "weight": 1
+    }
+  ],
+  "small_props": [
+    { "id": "shell", "shape": "shell", "color": "#f4ede0", "size": 22 },
+    { "id": "clothespin", "shape": "clothespin", "color": "#9cc3d8", "size": 20 },
+    { "id": "dry_kelp", "shape": "kelp", "color": "#8c9c78", "size": 28 },
+    { "id": "lost_sock", "shape": "sock", "color": "#ef8f86", "size": 24 },
+    { "id": "soap_bar", "shape": "soap", "color": "#f7f3ea", "size": 20 },
+    { "id": "care_tag", "shape": "care_tag", "color": "#ffffff", "size": 22 },
+    { "id": "coral_twig", "shape": "coral_twig", "color": "#ef8f86", "size": 24 },
+    { "id": "driftwood", "shape": "driftwood", "color": "#9d8364", "size": 30 }
+  ],
+  "border_props": [
+    {
+      "id": "sofa_in_wet_shirt",
+      "texture": "res://assets/placeholder/sofa_in_wet_shirt.png",
+      "display_height": 124,
+      "collider_radius": 34
+    }
+  ],
+  "vignettes": [
+    {
+      "id": "seabed_shipwreck_sheets",
+      "items": [
+        { "kind": "large", "ref": "shipwreck", "offset": [0, -10] },
+        { "kind": "large", "ref": "laundry", "offset": [72, 22] },
+        { "kind": "small", "ref": "clothespin", "offset": [-48, 36] },
+        { "kind": "small", "ref": "shell", "offset": [18, 56] }
+      ]
+    },
+    {
+      "id": "seabed_coral_laundry",
+      "items": [
+        { "kind": "large", "ref": "coral", "offset": [-64, 0] },
+        { "kind": "large", "ref": "laundry", "offset": [16, -8] },
+        { "kind": "large", "ref": "coral", "offset": [92, 10] },
+        { "kind": "small", "ref": "lost_sock", "offset": [24, 42] }
+      ]
+    },
+    {
+      "id": "seabed_tagged_boulders",
+      "items": [
+        { "kind": "large", "ref": "rock_shirt_tag", "offset": [-44, -12] },
+        { "kind": "large", "ref": "rock_shirt_tag", "offset": [52, 18] },
+        { "kind": "small", "ref": "care_tag", "offset": [0, 38] },
+        { "kind": "small", "ref": "soap_bar", "offset": [-18, 52] }
+      ]
+    },
+    {
+      "id": "seabed_dry_tidepool",
+      "items": [
+        { "kind": "large", "ref": "coral", "offset": [0, -24] },
+        { "kind": "small", "ref": "shell", "offset": [-42, 20] },
+        { "kind": "small", "ref": "coral_twig", "offset": [42, 18] },
+        { "kind": "small", "ref": "dry_kelp", "offset": [6, 44] }
+      ]
+    },
+    {
+      "id": "seabed_washday_line",
+      "items": [
+        { "kind": "large", "ref": "laundry", "offset": [-52, 0] },
+        { "kind": "large", "ref": "laundry", "offset": [52, 8] },
+        { "kind": "small", "ref": "clothespin", "offset": [0, 40] },
+        { "kind": "small", "ref": "driftwood", "offset": [-68, 46] }
+      ]
+    },
+    {
+      "id": "seabed_wreck_and_tag",
+      "items": [
+        { "kind": "large", "ref": "shipwreck", "offset": [-24, 0] },
+        { "kind": "large", "ref": "rock_shirt_tag", "offset": [82, 26] },
+        { "kind": "small", "ref": "lost_sock", "offset": [40, 52] }
+      ]
+    }
+  ],
+  "enemies": [
+    { "id": "seabed_01", "weight": 0.7 },
+    { "id": "seabed_02", "weight": 0.3 }
+  ]
+}
