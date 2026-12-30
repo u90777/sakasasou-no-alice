@@ -1,1 +1,98 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs><circle cx="128" cy="78" r="76" fill="url(#glow)"/><ellipse cx="128" cy="238" rx="52" ry="11" fill="#000" opacity=".22" stroke="none"/><g><path d="M150 222 C190 232 178 246 214 240 S240 232 252 236" fill="none" stroke="#3b3548" stroke-width="6"/></g><g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M112 196 L96 232 l-14 4" fill="none" stroke-width="13"/><path d="M142 196 L164 232 l14 4" fill="none" stroke-width="13"/><path d="M98 128 L158 128 L184 204 Q128 222 72 204 Z" fill="#2f5d8c" /><path d="M128 128 V212" fill="none" stroke-width="3"/><rect x="108" y="150" width="40" height="20" rx="3" fill="#c98f4e" /><circle cx="128" cy="160" r="3" fill="#f3d9a0" stroke-width="2"/><path d="M102 134 L84 172" fill="none" stroke-width="14"/><g transform="translate(158 148) rotate(-105)"><path d="M-6 -26 L0 -4" fill="none" stroke-width="14"/><rect x="-13" y="-2" width="26" height="7" rx="2" fill="#c9a54a" /><path d="M-6 6 L-5 66 L0 78 L5 66 L6 6Z" fill="#e8eef2" /></g><rect x="123" y="98" width="10" height="32" rx="3" fill="#c9a54a" /><path d="M94 100 L108 34 H148 L162 100 Z" fill="#ffe9a8" /><path d="M90 100 H166" fill="none" stroke-width="7"/><path d="M128 100 v14" fill="none" stroke-width="2"/><circle cx="128" cy="117" r="4" fill="#c9a54a" stroke-width="2"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#fff4c2" stop-opacity="0.72"/>
+      <stop offset="52%" stop-color="#ffe285" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#ffe285" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff3be" stop-opacity="0.44"/>
+      <stop offset="65%" stop-color="#ffe285" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#ffe285" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shadeFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eed492"/>
+      <stop offset="48%" stop-color="#ffe9a6"/>
+      <stop offset="100%" stop-color="#fff8d6"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b88e42"/>
+      <stop offset="45%" stop-color="#f3d98c"/>
+      <stop offset="100%" stop-color="#b48638"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft radial lamp aura & downward light cone -->
+  <circle cx="128" cy="76" r="88" fill="url(#glow)"/>
+  <path d="M90 100 L166 100 L194 188 L62 188 Z" fill="url(#cone)"/>
+
+  <!-- Ground shadow & trailing cord stub -->
+  <ellipse cx="128" cy="238" rx="52" ry="11" fill="#1d1a26" opacity="0.22"/>
+  <path d="M150 222 C190 232 178 246 214 240 S240 232 252 236" fill="none" stroke="#1d1a26" stroke-width="7" stroke-linecap="round"/>
+  <path d="M150 222 C190 232 178 246 214 240 S240 232 252 236" fill="none" stroke="#4c455d" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Body, Coat, Drawer & Sword -->
+  <g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M112 196 L96 232 l-14 4" fill="none" stroke-width="13"/><path d="M142 196 L164 232 l14 4" fill="none" stroke-width="13"/>
+    <path d="M98 128 L158 128 L184 204 Q128 222 72 204 Z" fill="#2f5d8c"/>
+    <path d="M128 128 V212" fill="none" stroke-width="3"/>
+    <!-- Collar accent -->
+    <path d="M106 128 L128 140 L150 128" fill="#1f3e5e" stroke-width="4"/>
+    <!-- Chest milk drawer -->
+    <rect x="108" y="150" width="40" height="20" rx="3" fill="#c98f4e"/>
+    <circle cx="128" cy="160" r="3" fill="#f3d9a0" stroke-width="2"/>
+    <!-- Left arm -->
+    <path d="M102 134 L84 172" fill="none" stroke-width="14"/>
+    <!-- Right arm & sword -->
+    <g transform="translate(158 148) rotate(-105)">
+      <path d="M-6 -26 L0 -4" fill="none" stroke-width="14"/>
+      <rect x="-13" y="-2" width="26" height="7" rx="2" fill="url(#brass)"/>
+      <path d="M-6 6 L-5 66 L0 78 L5 66 L6 6 Z" fill="#e8eef2"/>
+    </g>
+  </g>
+
+  <!-- Upgraded Antique Brass & Pleated Lamp Head -->
+  <g transform="rotate(5.5 128 118)" stroke="#1d1a26" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Turned brass pedestal neck -->
+    <rect x="122" y="102" width="12" height="28" rx="3" fill="url(#brass)"/>
+    <ellipse cx="128" cy="126" rx="13" ry="4.5" fill="url(#brass)" stroke-width="3.5"/>
+    <ellipse cx="128" cy="115" rx="9" ry="3.5" fill="url(#brass)" stroke-width="3"/>
+
+    <!-- Beaded brass pull-chain & tassel -->
+    <path d="M145 102 Q141.5 114 139.0 126" fill="none" stroke="#1d1a26" stroke-width="4.5"/>
+    <path d="M145 102 Q141.5 114 139.0 126" fill="none" stroke="#f0d384" stroke-width="2"/>
+    <path d="M139.0 124 L134.5 135 Q139.0 140 143.5 135 Z" fill="#a8434b" stroke-width="3"/>
+    <circle cx="139.0" cy="124" r="3.2" fill="#f3d98c" stroke-width="2.5"/>
+
+    <!-- Underside depth & glowing vintage bulb -->
+    <ellipse cx="128" cy="99" rx="41" ry="8" fill="#6f4d2d" stroke-width="4"/>
+    <path d="M120 96 C119 109 124 114 128 114 C132 114 137 109 136 96 Z" fill="#fffef2" stroke-width="3"/>
+    <path d="M125 101 Q128 108 131 101" fill="none" stroke="#e8a938" stroke-width="2.2"/>
+
+    <!-- Flared empire pleated shade -->
+    <path d="M104 36 C100 62 93 82 82 98 Q128 106 174 98 C163 82 156 62 152 36 Q128 32 104 36 Z" fill="url(#shadeFill)"/>
+
+    <!-- Crimson velvet upper & lower accent trims -->
+    <path d="M103 42 Q128 38.5 153 42 L152 36 Q128 32 104 36 Z" fill="#a8434b" stroke-width="3.2"/>
+    <path d="M84 93 Q128 100 172 93 L174 98 Q128 106 82 98 Z" fill="#a8434b" stroke-width="3.2"/>
+
+    <!-- Crisp architectural shade pleats -->
+    <path d="M114 39 C110 62 105 80 99 95" fill="none" stroke="#1d1a26" stroke-width="2.4" opacity="0.58"/>
+    <path d="M128 38 V98" fill="none" stroke="#1d1a26" stroke-width="2.4" opacity="0.58"/>
+    <path d="M142 39 C146 62 151 80 157 95" fill="none" stroke="#1d1a26" stroke-width="2.4" opacity="0.58"/>
+
+    <!-- Warm specular highlight stripe on left panel -->
+    <path d="M106 49 C103 64 98 76 92 88" fill="none" stroke="#ffffff" stroke-width="3.5" opacity="0.55"/>
+
+    <!-- Outer bold silhouette & brass rim corners -->
+    <path d="M104 36 C100 62 93 82 82 98 Q128 106 174 98 C163 82 156 62 152 36 Q128 32 104 36 Z" fill="none" stroke="#1d1a26" stroke-width="5"/>
+    <circle cx="82" cy="98" r="3.2" fill="#f3d98c" stroke-width="2.8"/>
+    <circle cx="174" cy="98" r="3.2" fill="#f3d98c" stroke-width="2.8"/>
+
+    <!-- Sculpted antique brass finial crown on top -->
+    <rect x="103" y="30" width="50" height="7" rx="3.5" fill="url(#brass)" stroke-width="4"/>
+    <ellipse cx="128" cy="27" rx="11" ry="4.5" fill="url(#brass)" stroke-width="3.8"/>
+    <path d="M128 10 L134 22 Q128 26 122 22 Z" fill="url(#brass)" stroke-width="3.8"/>
+    <circle cx="128" cy="11" r="2.2" fill="#fff8d6" stroke-width="2"/>
+  </g>
+</svg>

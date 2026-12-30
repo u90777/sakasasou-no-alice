@@ -193,17 +193,32 @@ func _draw() -> void:
 	draw_polyline(cord_pts, Color("#1d1a26"), 5.5, true)
 	draw_polyline(cord_pts, cord_color.lightened(0.18), 2.5, true)
 
-	# 3. 頭の電気スタンドの明かり（HP割合に応じて明るさが変わる）
-	var head_pos := Vector2(0, -64)
-	var brightness := lerpf(0.18, 1.0, _hp_ratio)
-	# 夜地面では周囲を広く照らす温かい光輪
+	# 3. 頭の電気スタンドの明かり（HP割合に応じて明るさが変わる・激しい点滅は使わず穏やかに息づく）
+	var head_pos := Vector2(0, -60)
+	var breathe := 1.0 + sin(_cord_phase * 0.7) * 0.035
+	var brightness := lerpf(0.18, 1.0, _hp_ratio) * breathe
+
+	# かさの下から足元へ落ちる温かい光の円錐（昼はほのかに、夜はくっきり）
+	var cone_alpha := (0.20 if _is_night else 0.09) * brightness
+	var cone_w := lerpf(42.0, 88.0, _hp_ratio)
+	var cone_poly := PackedVector2Array([
+		head_pos + Vector2(-18.0, 12.0),
+		head_pos + Vector2(18.0, 12.0),
+		Vector2(cone_w, 20.0),
+		Vector2(-cone_w, 20.0),
+	])
+	draw_colored_polygon(cone_poly, Color(light_color.r, light_color.g, light_color.b, cone_alpha))
+
+	# 夜地面では周囲を広く照らす多層の温かい光輪
 	if _is_night:
-		var outer_r := lerpf(95.0, 210.0, _hp_ratio)
-		draw_circle(head_pos, outer_r, Color(light_color.r, light_color.g, light_color.b, 0.12 * brightness))
-		draw_circle(head_pos, outer_r * 0.62, Color(light_color.r, light_color.g, light_color.b, 0.18 * brightness))
-	# 昼でもわかる頭の明かり本体
-	draw_circle(head_pos, 32.0 * brightness + 10.0, Color(light_color.r, light_color.g, light_color.b, 0.24 * brightness))
-	draw_circle(head_pos, 10.0, Color(light_color.r, light_color.g, light_color.b, 0.55 + 0.45 * brightness))
+		var outer_r := lerpf(105.0, 235.0, _hp_ratio) * breathe
+		draw_circle(head_pos, outer_r, Color(light_color.r, light_color.g, light_color.b, 0.09 * brightness))
+		draw_circle(head_pos, outer_r * 0.66, Color(light_color.r, light_color.g, light_color.b, 0.14 * brightness))
+		draw_circle(head_pos, outer_r * 0.36, Color(1.0, 0.96, 0.82, 0.20 * brightness))
+
+	# 昼でも映えるアンティーク電球の柔らかな後光と芯の輝き
+	draw_circle(head_pos + Vector2(0, 6), 34.0 * brightness + 10.0, Color(light_color.r, light_color.g, light_color.b, 0.20 * brightness))
+	draw_circle(head_pos + Vector2(0, 14), 7.5 * lerpf(0.7, 1.0, _hp_ratio), Color(1.0, 0.99, 0.92, 0.65 + 0.35 * clampf(_hp_ratio, 0.0, 1.0)))
 
 	# 4. 攻撃・技の演出（デペイズマン表現）
 	if _skill_fx_timer > 0.0:

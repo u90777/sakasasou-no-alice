@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "version": "stage1-20261230-110611",
-  "updated_at": "2026-12-30T11:06:11.840737+00:00",
+  "version": "stage1-20261230-112521",
+  "updated_at": "2026-12-30T11:25:21.552117+00:00",
   "files": {
     "code_patch.pck": {
-      "sha256": "9ae4beafbdd47ddb942f5957d2b0af386fdb7575dda2eb9fdae3cec164bed7a8",
-      "size": 146576
+      "sha256": "4fd442d6755303e1cac8e53f6d8b774fb5afbe1bba9a8bee0323b7fcfbb8140d",
+      "size": 147648
     },
     "data/achievements.json": {
       "sha256": "bb8e5cc018fda4824984221b85735f0c22e59d95c99e3bebb7eedc310d75ac78",
@@ -280,20 +280,20 @@
       "size": 14897
     },
     "assets/placeholder/hero_attack.png": {
-      "sha256": "3d06293dd9da77155bb648ac76c591b4a02613bf953a8d2635f2b8a0a01be0dd",
-      "size": 30891
+      "sha256": "0e5e68eb63bd59654e135210b46edbc3e541e784799a707b85cfde12c92a76ac",
+      "size": 46930
     },
     "assets/placeholder/hero_idle.png": {
-      "sha256": "6f308d96e2ea899da6ca3028a1af9fd356a8b823523c7e36ed6e6cfb89f50fcb",
-      "size": 31470
+      "sha256": "ff9ad426fe5861635c00724fdf4da0f1490a57068e9b02370297d5a4ac74d174",
+      "size": 46304
     },
     "assets/placeholder/hero_walk1.png": {
-      "sha256": "6933cb03b97738cb7880ee9d7418181e8d6c8294af17ed40463ede8e5a3489c0",
-      "size": 31714
+      "sha256": "c484af233a5e03a0e85306758026b9ee8dd8b87ede494045b2291b5ea18b6b13",
+      "size": 47933
     },
     "assets/placeholder/hero_walk2.png": {
-      "sha256": "a9bf5f91056292a7129222971e8c07bba81f35abd2e6d0d490d497c2db670b44",
-      "size": 30151
+      "sha256": "a697ec77ac139808d65c292c2dc5b1e59d8e82687b379b7813507441b0883dc3",
+      "size": 46677
     },
     "assets/placeholder/landmark_crossing.png": {
       "sha256": "9449b3330818ce2e24cfe0567084f6691a9b8c14fc3db0f312fb5fc33887b15a",

@@ -11,7 +11,8 @@ const OTA_DIR := "user://ota"
 const LOCAL_MANIFEST_PATH := "user://ota/local_manifest.json"
 const PCK_PATH := "user://ota/code_patch.pck"
 const PCK_BAK_PATH := "user://ota/code_patch.pck.bak"
-const DEFAULT_BASE_URL := "https://raw.githubusercontent.com/u90777/sakasasou-no-alice/main/"
+const DEFAULT_BASE_URL := "https://u90777.github.io/sakasasou-no-alice/ota/"
+const FALLBACK_BASE_URL := "https://raw.githubusercontent.com/u90777/sakasasou-no-alice/main/"
 const REQUEST_TIMEOUT_SEC := 6.0
 
 var base_url: String = DEFAULT_BASE_URL
@@ -79,7 +80,11 @@ func check_and_update() -> void:
 	is_checking = true
 	status_changed.emit("更新を確認しております…")
 
-	var manifest_bytes := await _http_get(base_url + "data_manifest.json")
+	var active_base := base_url
+	var manifest_bytes := await _http_get(active_base + "data_manifest.json")
+	if manifest_bytes.is_empty() and active_base != FALLBACK_BASE_URL:
+		active_base = FALLBACK_BASE_URL
+		manifest_bytes = await _http_get(active_base + "data_manifest.json")
 	if manifest_bytes.is_empty():
 		is_checking = false
 		last_status = "オフラインのため、端末内の最新版で開始します"
@@ -129,7 +134,7 @@ func check_and_update() -> void:
 		progress_changed.emit(done, total)
 		status_changed.emit("更新を取得しております (%d / %d)…" % [done, total])
 		var expected_hash := String(remote_files[rel_path].get("sha256", ""))
-		var data := await _http_get(base_url + rel_path)
+		var data := await _http_get(active_base + rel_path)
 		if data.is_empty():
 			any_failed = true
 			break

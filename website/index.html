@@ -63,8 +63,8 @@
           </div>
         </dl>
         <div class="hero-actions">
-          <a href="#install" class="btn btn-primary">Androidでの遊び方・更新案内</a>
-          <a href="#fields" class="btn btn-secondary">館内の景色をのぞく</a>
+          <a href="downloads/sakasasou-no-alice.apk" download="sakasasou-no-alice.apk" class="btn btn-primary" id="hero-apk-download">Android版 APK を直接ダウンロード（arm64）</a>
+          <a href="#install" class="btn btn-secondary">スマホへの入れ方・自動更新</a>
         </div>
       </div>
     </section>
@@ -415,18 +415,20 @@
 
         <div class="install-grid">
           <article class="install-card">
-            <h3>1. GitHubからAPKを取得</h3>
+            <h3>1. ウェブからAPKを直接取得</h3>
             <ol>
-              <li>GitHubリポジトリの <strong>Actions</strong> タブを開きます。</li>
-              <li>最新の <strong>Build Android Debug APK (arm64)</strong> を選びます。</li>
-              <li>画面下部の <strong>Artifacts</strong> から <code>sakasasou-no-alice-debug-arm64-apk</code> をダウンロードして展開します。</li>
+              <li>下のボタン（またはトップのボタン）から <code>sakasasou-no-alice.apk</code> をそのままダウンロードします。</li>
+              <li>ZIPの解凍やGitHubへのログインは不要です。</li>
             </ol>
+            <p style="margin-top:16px;">
+              <a href="downloads/sakasasou-no-alice.apk" download="sakasasou-no-alice.apk" class="btn btn-primary" style="width:100%;">最新 APK をダウンロード</a>
+            </p>
           </article>
           <article class="install-card">
             <h3>2. Androidスマホへ導入</h3>
             <ol>
-              <li>取り出した <code>.apk</code> ファイルをAndroid端末の「ファイル」アプリで開きます。</li>
-              <li>「不明なアプリのインストール」を求められたら、そのアプリからの許可をオンにします。</li>
+              <li>ダウンロードした <code>sakasasou-no-alice.apk</code> を通知または「Files」アプリからタップします。</li>
+              <li>「不明なアプリのインストール」を求められたら、ブラウザまたはFilesの許可をオンにします。</li>
               <li>インストール後、ホーム画面の「逆さ葬のアリス」アイコンから起動します。</li>
             </ol>
           </article>
