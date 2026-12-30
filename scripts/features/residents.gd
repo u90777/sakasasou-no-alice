@@ -143,20 +143,30 @@ func nearest(wp: Vector2) -> Dictionary:
 	var bd := 96.0
 	if wp.length() < 2600.0:
 		for p in people:
-			if in_party(String(p["id"])):
-				continue
-			var dd := wp.distance_to(p["pos"])
+			var at := where(p)
+			var dd := wp.distance_to(at) + (40.0 if in_party(String(p["id"])) else 0.0)
 			if dd < bd:
 				bd = dd
-				best = {"key": "talk_" + String(p["id"]), "kind": "talk", "who": p["id"], "pos": p["pos"], "label": "%sと話す" % p["name"]}
+				best = {"key": "talk_" + String(p["id"]), "kind": "talk", "who": p["id"], "pos": at, "label": "%sと話す" % p["name"]}
 	return best
+
+
+## 今いる所。狩りに誘っている間は、仲間としている所
+func where(p: Dictionary) -> Vector2:
+	for c in hub.companions:
+		if c.who == String(p["id"]):
+			return c.position
+	return p["pos"]
 
 
 func react_to_gesture(gid: String, wp: Vector2) -> void:
 	var tp := C.dict("config/town_people.json")
 	var part: String = hub.part_name()
 	for p in people:
-		if in_party(String(p["id"])) or Vector2(p["pos"]).distance_to(wp) > 230.0:
+		if where(p).distance_to(wp) > 230.0:
+			continue
+		if in_party(String(p["id"])):
+			hub.quests.on_event("gesture", "%s:%s" % [p["id"], gid])
 			continue
 		var rs: Array = tp.get("gesture_reply", {}).get(part, ["手を振り返しました"])
 		say(p, "(%s)" % rs[(people.find(p) + randi()) % rs.size()], 3.4)
@@ -212,6 +222,8 @@ func _draw() -> void:
 				draw_person(self, String(p["id"]), p["pos"], float(p["face"]), _t, ws.bond_level(String(p["id"])))
 		for p in sorted:
 			if not in_party(String(p["id"])):
+				if ws.d["met"].has(String(p["id"])):
+					hub.FOLK.draw_mark(self, p["pos"], hub.book.mark_for(String(p["id"])), _t)
 				_name_and_bubble(p)
 	if not adventurer.is_empty():
 		var a: Vector2 = adventurer["pos"]

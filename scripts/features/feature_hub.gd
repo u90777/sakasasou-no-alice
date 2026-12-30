@@ -12,6 +12,8 @@ const HAZARDS := preload("res://scripts/features/hazard_layer.gd")
 const OBJECTS := preload("res://scripts/features/world_objects.gd")
 const RULES := preload("res://scripts/features/field_rules.gd")
 const TOWN := preload("res://scripts/features/town.gd")
+const FOLK := preload("res://scripts/features/town_folk.gd")
+const BOOK := preload("res://scripts/systems/story_book.gd")
 const PEOPLE := preload("res://scripts/features/residents.gd")
 const COMPANION := preload("res://scripts/features/companion.gd")
 const EVENTS := preload("res://scripts/features/event_director.gd")
@@ -30,11 +32,13 @@ var main: Node
 var ws: RefCounted
 var quests: RefCounted
 var pages: RefCounted
+var book: RefCounted                   # サイドストーリーと、番号札の判
 var hazards: Node2D
 var objects: Node2D
 var rules: Node
 var town: Node2D
 var residents: Node2D
+var folk: Node2D
 var events: Node2D
 var court: Node2D
 var companions: Array = []
@@ -46,6 +50,7 @@ var weather_layer: CanvasLayer
 var fx: Node2D
 
 var in_town: bool = false
+var town_id: String = ""               # 今いる街。街の外なら空
 var field_id: String = "parlor"
 var action: Dictionary = {}
 var live: bool = false                 # 本編(記録を保存する)。自動テストでは false
@@ -73,7 +78,7 @@ var _start_pos: Vector2 = Vector2.ZERO
 var _used_skill: bool = false
 var _tut_end: float = 14.0
 var _perform_left: float = 0.0
-var _was_town: bool = false
+var _was_town: String = ""
 var _new_game: bool = false
 
 
@@ -102,7 +107,7 @@ func prepare(p_main: Node) -> void:
 		_new_game = true
 	if int(ws.d["tickets"]) < 0:
 		ws.d["tickets"] = int(C.num("ticket/start", 1))
-	CHUNK.town_half = TOWN.half()
+	CHUNK.town_rects = TOWN.rects()
 	CHUNK.keep_clear_world = COURT.POS
 	CHUNK.day_tint = _tint_of(int(ws.d["part"]))
 	main.layout.night_flips = ws.d["night_flips"]
@@ -110,6 +115,8 @@ func prepare(p_main: Node) -> void:
 
 func start() -> void:
 	quests = QUESTS.new(ws, main.player_state)
+	book = BOOK.new(ws, main.player_state)
+	quests.listener = _on_story_event
 	panel = PANEL.new()
 	main.add_child(panel)
 	dialogue = DIALOGUE.new()
@@ -121,10 +128,11 @@ func start() -> void:
 	town = TOWN.new()
 	objects = OBJECTS.new()
 	residents = PEOPLE.new()
+	folk = FOLK.new()
 	events = EVENTS.new()
 	hazards = HAZARDS.new()
 	hazards.main = main
-	for n in [court, town, objects, residents, events, hazards]:
+	for n in [court, town, objects, residents, folk, events, hazards]:
 		add_child(n)
 	rules = RULES.new()
 	add_child(rules)
@@ -133,7 +141,7 @@ func start() -> void:
 	fx.draw.connect(_draw_fx)
 	add_child(fx)
 	pages = PAGES.new(self)
-	for n in [court, town, objects, residents, events, rules]:
+	for n in [court, town, objects, residents, folk, events, rules]:
 		n.setup(self)
 	hud_extra = HUD_EXTRA.new()
 	main.hud._safe_container.add_child(hud_extra)
@@ -177,8 +185,9 @@ func start() -> void:
 		main.teleport_to_world_pos(ws.vec("pos"))
 	sync_origin()
 	_start_pos = main.get_player_world_pos()
-	in_town = TOWN.contains(main.get_player_world_pos())
-	_was_town = in_town
+	town_id = TOWN.at(main.get_player_world_pos())
+	in_town = town_id != ""
+	_was_town = town_id
 	for id in ws.d["party"]:
 		_add_companion(String(id))
 	if live:
@@ -193,7 +202,7 @@ func start() -> void:
 		main.hud.show_banner(load_message, 7.0)
 	if live and _new_game:
 		_begin_new.call_deferred()
-	elif live and not ws.d["story"].has("chapter1") and in_town:
+	elif live and not ws.d["story"].has("chapter1") and town_id == TOWN.MAIN_ID:
 		chapter1.call_deferred()
 
 
@@ -296,9 +305,9 @@ func drink(id: String) -> void:
 
 # ================ 場所の判定(main からも呼ばれる)
 func is_reserved_world(p: Vector2, margin: float = 0.0) -> bool:
-	var h: Vector2 = TOWN.half()
-	if absf(p.x) < h.x + margin and absf(p.y) < h.y + margin:
-		return true
+	for tr in CHUNK.town_rects:
+		if tr.grow(margin).has_point(p):
+			return true
 	var r: Rect2 = court.rect().grow(200.0 + margin)
 	return r.has_point(p)
 
@@ -344,10 +353,11 @@ func tick(delta: float) -> void:
 	ws.d["play_seconds"] = float(ws.d["play_seconds"]) + delta
 	ws.d["session_seconds"] = float(ws.d["session_seconds"]) + delta
 	_combat_t = maxf(0.0, _combat_t - delta)
-	in_town = TOWN.contains(wp)
+	town_id = TOWN.at(wp)
+	in_town = town_id != ""
 	pl.in_safe_zone = in_town and live
-	if in_town != _was_town:
-		_was_town = in_town
+	if town_id != _was_town:
+		_was_town = town_id
 		if in_town:
 			_enter_town()
 	if in_town and not pl.is_dead and pl.current_hp < pl.max_hp:
@@ -356,6 +366,7 @@ func tick(delta: float) -> void:
 
 	town.tick(delta)
 	residents.tick(delta)
+	folk.tick(delta)
 	objects.tick(delta)
 	court.tick(delta)
 	if live or events.enabled:
@@ -417,6 +428,8 @@ func _every_second(wp: Vector2) -> void:
 			main.hud.show_toast("本日のご用件の札が、%d枚増えました" % g, Color("#e7d2a8"), 4.0)
 	if not in_town:
 		quests.on_event("stay", field_id)
+	else:
+		_story_time()
 	if String(ws.d["drink"]) != "":
 		ws.d["drink_left"] = float(ws.d["drink_left"]) - 1.0
 		if float(ws.d["drink_left"]) <= 0.0:
@@ -441,10 +454,14 @@ func _tick_clock(delta: float) -> void:
 
 func _enter_town() -> void:
 	dismount()
-	main.set_respawn_world(TOWN_SPAWN)
-	main.hud.show_toast("受付の街", Color("#ffe7a8"), 2.4)
+	main.set_respawn_world(TOWN.spawn_point(town_id))
+	if town_id == TOWN.MAIN_ID:
+		main.hud.show_toast("受付の街", Color("#ffe7a8"), 2.4)
+	else:
+		main.hud.show_banner(String(TOWN.by_id(town_id).get("arrive", "")), 4.0)
+	quests.on_event("visit", town_id)
 	save("town")
-	if live and not ws.d["story"].has("chapter1"):
+	if town_id == TOWN.MAIN_ID and live and not ws.d["story"].has("chapter1"):
 		chapter1()
 
 
@@ -460,7 +477,7 @@ func set_party(id: String, join: bool) -> bool:
 		for c in companions.duplicate():
 			if c.who == id:
 				var p: Dictionary = residents.person(id)
-				p["pos"] = c.position if in_town else p["home"]
+				p["pos"] = c.position if town_id == TOWN.MAIN_ID else p["home"]
 				companions.erase(c)
 				c.queue_free()
 	return true
@@ -789,6 +806,7 @@ func do_gesture(id: String) -> void:
 	if id == "gesture_05":
 		AudioManager.play_sfx("applause", 0.0, -8.0)
 	residents.react_to_gesture(id, main.get_player_world_pos())
+	folk.react_to_gesture(id, main.get_player_world_pos())
 
 
 func cancel_gesture() -> void:
@@ -859,7 +877,7 @@ func _refresh_action(wp: Vector2) -> void:
 	if main.player.is_dead:
 		hud_extra.set_action("")
 		return
-	for src in [court.nearest(wp), residents.nearest(wp), town.nearest(wp)]:
+	for src in [court.nearest(wp), residents.nearest(wp), folk.nearest(wp), town.nearest(wp)]:
 		if not src.is_empty():
 			if action.is_empty() or wp.distance_to(src["pos"]) < wp.distance_to(action["pos"]):
 				action = src
@@ -880,8 +898,10 @@ func interact(o: Dictionary) -> void:
 	match String(o["kind"]):
 		"town":
 			_station(String(o["station"]))
-		"talk":
+		"talk", "folk":
 			talk(String(o["who"]))
+		"story_spot":
+			look_at_spot(o)
 		"court_in":
 			enter_court()
 		"court_out":
@@ -960,10 +980,10 @@ func open_warp() -> void:
 	pages.doors("")
 
 
-## 行き先を選んで移動する。街の外から移動したときは、戻れるように場所を覚える。
+## 行き先を選んで移動する。受付の街の外から移動したときは、戻れるように場所を覚える。
 func warp_from_list(p: Vector2) -> void:
 	dismount()
-	if not in_town:
+	if town_id != TOWN.MAIN_ID:
 		ws.set_vec("warp_back", main.get_player_world_pos())
 	warp(p)
 
@@ -1030,12 +1050,16 @@ func answer_phone(o: Dictionary) -> void:
 func _station(id: String) -> void:
 	match id:
 		"reception":
-			if not ws.d["story"].has("chapter1"):
+			if town_id != TOWN.MAIN_ID:
+				talk_keeper()
+			elif not ws.d["story"].has("chapter1"):
 				chapter1()
 			elif ws.d["heard"].size() >= 8 and not ws.d["story"].has("chapter2"):
 				dialogue.open("受付係", "receptionist", C.dict("story.json").get("chapter2", []), func() -> void:
 					ws.d["story"]["chapter2"] = true
 					save("story"))
+			elif not book.stamp_scene().is_empty():
+				_stamp_scene()
 			else:
 				pages.reception()
 		"storage":
@@ -1091,26 +1115,156 @@ func chapter1() -> void:
 		save("story"))
 
 
+## 街の人と話す。だれかの話の届け先 → 報告 → いつもの一言(話があれば、聞くかどうかを選ぶ)
 func talk(id: String) -> void:
-	var p: Dictionary = residents.person(id)
-	var had: bool = ws.d["heard"].has(id)
-	var lines: Array = residents.talk_lines(id)
-	quests.on_event("talk", id)
+	var local: bool = not folk.person(id).is_empty()
+	var p: Dictionary = folk.person(id) if local else residents.person(id)
 	p["quiet"] = 20.0
 	p["say_t"] = 0.0
+	var tex := "npc_" + id
+	var nm := String(p["name"])
+	var target: Dictionary = book.talk_target(id)
+	if not target.is_empty():
+		dialogue.open(nm, tex, _script(book.episode(target)["task"]["lines"]), func() -> void:
+			quests.on_event("talk", id)
+			save("side"))
+		return
+	quests.on_event("talk", id)
+	var own: Dictionary = book.story_of(id)
+	var met: bool = local or ws.d["met"].has(id)
+	if met and not own.is_empty() and book.ready(own):
+		_finish_episode(own, nm, tex)
+		return
+	var had: bool = ws.d["heard"].has(id)
+	var lines: Array = [folk.next_line(p)] if local else residents.talk_lines(id)
 	if not had and ws.d["heard"].has(id):
 		save("story")
-	var tp := C.dict("config/town_people.json")
-	if id in ["nemu", "kado"]:
-		var pick := {"v": 1}
-		lines = lines + [{"choices": ["誘う", "また今度"]}]
-		dialogue.open(String(p["name"]), "npc_" + id, lines, func() -> void:
-			if int(pick["v"]) == 0:
-				set_party(id, true)
-				dialogue.open(String(p["name"]), "npc_" + id, [String(tp.get("invite", {}).get(id, ""))])
-				save("party"), func(i: int) -> void: pick["v"] = i)
-	else:
-		dialogue.open(String(p["name"]), "npc_" + id, lines)
+	if met and not own.is_empty():
+		if book.is_on(own):
+			lines = [String(book.episode(own)["wait"])]
+		elif book.finished(own) and randi() % 2 == 0:
+			lines = [String(own["end"])]
+	var opts: Array = []
+	var can_join := id in ["nemu", "kado"]
+	if can_join and not ws.d["party"].has(id):
+		opts.append("誘う")
+	if met and not own.is_empty() and not book.is_on(own) and not book.finished(own):
+		opts.append("話を聞く")
+	if opts.is_empty():
+		dialogue.open(nm, tex, lines)
+		return
+	opts.append("また今度")
+	var pick := {"v": opts.size() - 1}
+	dialogue.open(nm, tex, lines + [{"choices": opts}], func() -> void:
+		var what := String(opts[int(pick["v"])])
+		if what == "誘う":
+			set_party(id, true)
+			dialogue.open(nm, tex, [String(C.dict("config/town_people.json").get("invite", {}).get(id, ""))])
+			save("party")
+		elif what == "話を聞く":
+			_start_episode(own, nm, tex),
+		func(i: int) -> void: pick["v"] = i)
+
+
+# ================ サイドストーリー
+func _script(src: Array) -> Array:
+	return BOOK.script_lines(src, FOLK.display_name)
+
+
+func _start_episode(s: Dictionary, nm: String, tex: String) -> void:
+	var e: Dictionary = book.episode(s)
+	dialogue.open(nm, tex, _script(e["intro"]), func() -> void:
+		book.accept(s)
+		# 今いる街や、今の時間帯で済むものは、すぐに数える
+		if town_id != "":
+			quests.on_event("visit", town_id)
+			_story_time()
+		main.hud.show_banner("「%s」第%d話 %s\n%s" % [s["title"], int(book.state(String(s["id"]))["ep"]) + 1, e["title"], e["task"]["text"]], 6.0)
+		objects.rebuild()
+		save("side"))
+
+
+func _finish_episode(s: Dictionary, nm: String, tex: String) -> void:
+	var e: Dictionary = book.episode(s)
+	dialogue.open(nm, tex, _script(e["done"]), func() -> void:
+		var rw: Dictionary = book.complete(s)
+		if rw.is_empty():
+			return
+		var got := "ほこり+%d" % int(rw.get("dust", 0))
+		if rw.has("gear"):
+			drop_gear(String(rw["gear"]))
+			got += "、%s以上の装備1個" % rw["gear"]
+		if rw.has("ticket"):
+			got += "、縮尺の切符1枚"
+		AudioManager.play_sfx("quest_done", 0.0)
+		var head := "「%s」が終わりました" % s["title"] if book.finished(s) else "「%s」第%d話が終わりました" % [s["title"], int(book.state(String(s["id"]))["ep"])]
+		main.hud.show_banner("%s\n%s" % [head, got], 5.0)
+		save("side"))
+
+
+## 倒した、着いた、話した、などを物語の本へ伝える
+## 方角と、歩いてかかる時間
+func way_to(p: Vector2) -> String:
+	var d: Vector2 = p - main.get_player_world_pos()
+	var sec := d.length() / 180.0
+	return "%d時のほう、歩いて%s" % [main.WORLD_LAYOUT_SCRIPT.vector_to_clock_hour(d), "%d秒" % maxi(1, int(sec)) if sec < 60.0 else "%d分" % int(round(sec / 60.0))]
+
+
+func nearest_town(wp: Vector2) -> String:
+	var best := TOWN.MAIN_ID
+	var bd := wp.length()
+	for tw in TOWN.list():
+		var dd := wp.distance_to(TOWN.center(tw))
+		if dd < bd:
+			bd = dd
+			best = String(tw["id"])
+	return best
+
+
+func _on_story_event(kind: String, key: String, n: int) -> void:
+	if book == null:
+		return
+	for s in book.on_event(kind, key, n):
+		if book.ready(s):
+			AudioManager.play_sfx("quest_done", 0.0, -6.0)
+			main.hud.show_toast("「%s」 %sに知らせましょう" % [s["title"], FOLK.display_name(String(s["giver"]))], Color("#ffe7a8"), 3.6)
+
+
+## 「夜に、その街にいる」の話
+func _story_time() -> void:
+	for s in book.active():
+		var home := String(s["town"]) if String(s["town"]) != "" else TOWN.MAIN_ID
+		if String(book.episode(s)["task"]["type"]) == "part" and home == town_id and not book.ready(s):
+			quests.on_event("part", part_name())
+
+
+func look_at_spot(o: Dictionary) -> void:
+	var s: Dictionary = o["story"]
+	dialogue.open("", "", _script(book.episode(s)["task"]["lines"]), func() -> void:
+		quests.on_event("spot", String(s["id"]))
+		objects.rebuild()
+		save("side"))
+
+
+# ================ 遠くの街の窓口と、番号札の判
+func talk_keeper() -> void:
+	var tw: Dictionary = TOWN.by_id(town_id)
+	var tex := "npc_" + String(tw["keeper"]["id"])
+	var ls: Array = [] if not ws.d["story"].has("chapter1") else book.take_stamp(tw)
+	if ls.is_empty():
+		pages.reception()
+		return
+	dialogue.open(String(tw["keeper"]["name"]), tex, ls, func() -> void:
+		AudioManager.play_sfx("stitch", 0.0)
+		main.hud.show_banner("番号札に、%sの判をもらいました(%d/%d)" % [tw["name"], book.stamp_count(), TOWN.list().size()], 4.5)
+		save("stamp"))
+
+
+func _stamp_scene() -> void:
+	var x: Dictionary = book.stamp_scene()
+	dialogue.open("受付係", "receptionist", _script(x["lines"]), func() -> void:
+		ws.d["scenes"][String(x["id"])] = true
+		save("story"))
 
 
 func enter_court() -> void:
@@ -1222,6 +1376,14 @@ func tracker_lines() -> Array:
 		out.append("満潮 のこり%d秒" % int(ceil(rules.tide_left)))
 	if ticket_left > 0.0:
 		out.append("縮尺の切符 のこり%d秒" % int(ceil(ticket_left)))
+	for s in book.active():
+		var t: Dictionary = book.episode(s)["task"]
+		if book.ready(s):
+			out.append("「%s」 %sに話す" % [s["title"], FOLK.display_name(String(s["giver"]))])
+		elif String(t["type"]) == "spot":
+			out.append("「%s」 %s" % [s["title"], way_to(BOOK.spot_pos(t))])
+		else:
+			out.append("「%s」 %d/%d" % [s["title"], book.progress(s), book.need(s)])
 	out.append_array(quests.tracker_lines())
 	var b := String(ws.d["drink"])
 	if b != "":

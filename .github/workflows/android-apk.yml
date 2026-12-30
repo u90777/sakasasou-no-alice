@@ -93,10 +93,10 @@ jobs:
         run: |
           G=/tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64
           run() { timeout 240 "$G" --headless --fixed-fps 60 --path . --script "res://tests/verify_$1.gd" > "/tmp/$1.log" 2>&1; echo $? > "/tmp/$1.code"; }
-          for n in stage2 stage3 stage4 stage5 stage6 touch; do run $n & done
+          for n in stage2 stage3 stage4 stage5 stage6 touch towns; do run $n & done
           wait
           fail=0
-          for n in stage2 stage3 stage4 stage5 stage6 touch; do
+          for n in stage2 stage3 stage4 stage5 stage6 touch towns; do
             echo "=== $n (exit $(cat /tmp/$n.code)) ==="
             grep -E "OK\]|NG\]|PASS|SCRIPT ERROR" "/tmp/$n.log" || true
             [ "$(cat /tmp/$n.code)" = "0" ] || fail=1

@@ -39,7 +39,7 @@ func _init(p_hub: Node2D) -> void:
 # ================ 受付
 func reception(tab: int = 0) -> void:
 	_tab = tab
-	panel.open("受付", _build_reception)
+	panel.open("受付" if hub.town_id in ["", hub.TOWN.MAIN_ID] else "%sの窓口" % hub.TOWN.name_of(hub.town_id), _build_reception)
 
 
 func _build_reception(p: CanvasLayer) -> void:
@@ -62,7 +62,9 @@ func _build_reception(p: CanvasLayer) -> void:
 func _quests(p: CanvasLayer) -> void:
 	var q: RefCounted = hub.quests
 	p.text("3件まで同時に受けられます(今 %d件)。報告は、どこからでもできます。何度でも受け直せます。" % q.active_count(), 16, SUB)
-	for row in C.array("quests.json"):
+	var here: String = hub.town_id if hub.town_id != "" else hub.TOWN.MAIN_ID
+	var rows: Array = C.array("quests.json").filter(func(r: Dictionary) -> bool: return String(r.get("town", hub.TOWN.MAIN_ID)) == here or q.is_active(String(r["id"])))
+	for row in rows:
 		var id := String(row["id"])
 		var act: bool = q.is_active(id)
 		var pr: int = q.progress(row)
@@ -79,7 +81,7 @@ func _quests(p: CanvasLayer) -> void:
 func quest_list() -> void:
 	panel.open("受けている依頼", func(p: CanvasLayer) -> void:
 		var q: RefCounted = hub.quests
-		var any := false
+		var any := _side_active(p)
 		for row in C.array("quests.json"):
 			var id := String(row["id"])
 			if q.is_active(id):
@@ -87,7 +89,7 @@ func quest_list() -> void:
 				p.row("%s  %s %d/%d" % [row["name"], row["target"], q.progress(row), q.need(row)], "ほこり %d" % int(row["reward_dust"]), [["報告する", func() -> void: hub.report_quest(id); p.refresh(), q.can_report(row)]])
 		any = _daily_active(p) or any
 		if not any:
-			p.text("受けている依頼はありません。街の受付で受けられます。"))
+			p.text("受けている依頼はありません。どの街の窓口でも受けられます。"))
 
 
 # ================ 呼び戻し
@@ -221,7 +223,7 @@ func _misc(p: CanvasLayer) -> void:
 		["大きくなる", func() -> void: panel.close(); hub.use_ticket(true), tk > 0],
 		["小さくなる", func() -> void: panel.close(); hub.use_ticket(false), tk > 0],
 		["1枚 ほこり%d" % cost, func() -> void: hub.buy_ticket(); p.refresh(), ps.dust >= cost]])
-	p.row("記録", "装備の記録、敵の履歴書、お知らせ、お忘れ物", [["見る", func() -> void: records(0)]])
+	p.row("記録", "物語、敵の履歴書、装備の記録、お知らせ、お忘れ物", [["見る", func() -> void: records(0)]])
 	p.row("演奏を街で流す", "録音 %d件。この端末の中だけに残っています" % ws.d["recordings"].size(), [["流す", func() -> void: panel.close(); hub.play_recording(ws.d["recordings"].size() - 1), ws.d["recordings"].size() > 0]])
 	var pss: Array = ws.d["past_selves"]
 	p.row("前の方  %d人" % pss.size(), "倒れるたびに、1人ずつ働き始めます(20人まで)", [["会う", func() -> void: past_selves(), pss.size() > 0]])
@@ -240,9 +242,11 @@ func records(tab: int = 0) -> void:
 
 
 func _build_records(p: CanvasLayer) -> void:
-	p.tabs(["敵の履歴書", "装備の記録", "お知らせ", "お忘れ物"], _rec_tab, func(i: int) -> void: _rec_tab = i)
+	p.tabs(["物語", "敵の履歴書", "装備の記録", "お知らせ", "お忘れ物"], _rec_tab, func(i: int) -> void: _rec_tab = i)
 	match _rec_tab:
 		0:
+			_story(p)
+		1:
 			var steps: Array = C.cfg("records/resume_steps", [10, 100, 1000])
 			var es: Array = C.main_enemies()
 			for x in ["special_01", "special_02"]:
@@ -256,7 +260,7 @@ func _build_records(p: CanvasLayer) -> void:
 						next = "次の1行まで あと%d体" % (int(s) - n)
 						break
 				p.row("%s  %d体" % [e["name"] if n > 0 else "？？？", n], "\n".join(PackedStringArray(ls + ([next] if next != "" else []))))
-		1:
+		2:
 			p.text("分解しても、ここには残ります。", 16, SUB)
 			var keys: Array = ws.d["gear_log"].keys()
 			if keys.is_empty():
@@ -264,13 +268,90 @@ func _build_records(p: CanvasLayer) -> void:
 			for k in keys:
 				var g: Dictionary = ws.d["gear_log"][k]
 				p.row("%s  %d個" % [k, int(g["n"])], "いちばん良い物: %s Lv.%d" % [g["r"], int(g["lv"])], [], LOOT.get_rarity_color(String(g["r"])))
-		2:
+		3:
 			p.text("%d/%d枚" % [ws.d["notices"].size(), hub.NOTICE_MAX], 18, HEAD)
 			for i in range(hub.NOTICE_MAX):
 				var row: Dictionary = C.array("notices.json")[i]
 				p.text(("・" + String(row["text"])) if ws.d["notices"].has(row["id"]) else "・(まだ読んでいない)", 17, Color("#f4f1ea") if ws.d["notices"].has(row["id"]) else Color("#8d8798"))
-		3:
+		4:
 			_lost(p)
+
+
+# ================ 物語
+## 受けている話を並べる(依頼の画面と、物語の画面で使う)
+func _side_active(p: CanvasLayer) -> bool:
+	var act: Array = hub.book.active()
+	for s in act:
+		var e: Dictionary = hub.book.episode(s)
+		var who: String = hub.FOLK.display_name(String(s["giver"]))
+		var town: String = hub.TOWN.name_of(hub.FOLK.town_of(String(s["giver"])))
+		var sub := "%s(%d/%d)" % [e["task"]["text"], hub.book.progress(s), hub.book.need(s)]
+		if hub.book.ready(s):
+			sub = "%sの「%s」に話すと、続きが聞けます" % [town, who]
+		p.row("物語「%s」 第%d話 %s" % [s["title"], int(hub.book.state(String(s["id"]))["ep"]) + 1, e["title"]], sub, [], Color("#ffd870"))
+	return act.size() > 0
+
+
+## 次に何をすると本編が進むか。まだ作られていない章のことは書かない。
+func main_hint() -> String:
+	var st: Dictionary = ws.d["story"]
+	if not st.has("chapter1"):
+		return "受付の街で、受付係に話す"
+	if not st.has("chapter2"):
+		var n: int = ws.d["heard"].size()
+		return "受付の街の8人に話しかける(%d/8。時間帯が変わるたびに、1人ずつ聞けます)" % n if n < 8 else "受付係に話す"
+	if not hub.book.stamp_scene().is_empty():
+		return "受付の街の、受付係に話す"
+	if not st.has("chapter3"):
+		return "街から5時のほうにある、浴室の法廷へ行く(歩いて約12分)"
+	var need: int = hub.book.next_stamp_need()
+	if need > 0:
+		return "遠くの街の窓口で、番号札に判をもらう(%d/%d)" % [hub.book.stamp_count(), need]
+	return ""
+
+
+func _story(p: CanvasLayer) -> void:
+	var hint := main_hint()
+	p.text("本編", 20, HEAD)
+	if hint != "":
+		p.row("次は: " + hint, "番号札の判 %d/%d" % [hub.book.stamp_count(), hub.TOWN.list().size()], [], Color("#ffd870"))
+	var sj := C.dict("story.json")
+	for x in C.dict("story_extra.json").get("chapters", []):
+		var id := String(x["id"])
+		if ws.d["story"].has(id):
+			var src: Array = sj.get({"chapter3": "court"}.get(id, id), [])
+			var who: Array = ["裁判長", "judge_wig"] if id == "chapter3" else ["受付係", "receptionist"]
+			p.row(String(x["title"]), "", [["読み返す", func() -> void: _reread(who[0], who[1], src)]])
+	for x in C.dict("story_extra.json").get("stamps", []):
+		if ws.d["scenes"].has(String(x["id"])):
+			p.row("合間 " + String(x["title"]), "", [["読み返す", func() -> void: _reread("受付係", "receptionist", x["lines"])]])
+	p.text("サイドストーリー  %d/%d" % [hub.book.finished_count(), hub.book.stories().size()], 20, HEAD)
+	p.text("頭の上に「話」の札が出ている人に話しかけると、始まります。いくつでも同時に受けられ、期限はありません。", 16, SUB)
+	_side_active(p)
+	for s in hub.book.stories():
+		var id := String(s["id"])
+		var ep := int(hub.book.state(id)["ep"])
+		var place: String = hub.TOWN.name_of(hub.FOLK.town_of(String(s["giver"])))
+		var who: String = hub.FOLK.display_name(String(s["giver"]))
+		var btn: Array = [["読み返す", func() -> void: _side_reread(s)]] if ep > 0 else []
+		var title := "「%s」" % s["title"] if hub.book.started(id) else "(まだ聞いていない話)"
+		p.row("%s  %s" % [title, "終わり" if hub.book.finished(s) else "%d/%d話" % [ep, s["episodes"].size()]], "%s、%s  目安 Lv.%d" % [place, who, int(s["level"])], btn, Color("#c7f5d9") if hub.book.finished(s) else Color("#fff6e0"))
+
+
+func _side_reread(s: Dictionary) -> void:
+	panel.open("「%s」" % s["title"], func(p: CanvasLayer) -> void:
+		var ep := int(hub.book.state(String(s["id"]))["ep"])
+		var g := String(s["giver"])
+		for i in range(mini(ep, s["episodes"].size())):
+			var e: Dictionary = s["episodes"][i]
+			p.row("第%d話 %s" % [i + 1, e["title"]], "", [["読む", func() -> void: _reread(hub.FOLK.display_name(g), "npc_" + g, e["intro"] + e["done"])]])
+		if hub.book.finished(s):
+			p.text(String(s["end"]), 17, SUB))
+
+
+func _reread(who: String, tex: String, lines: Array) -> void:
+	panel.close()
+	hub.dialogue.open(who, tex, hub._script(lines))
 
 
 static func resume_lines(e: Dictionary, n: int) -> Array:
@@ -513,8 +594,8 @@ func mirror(first: bool = false, done: Callable = Callable()) -> void:
 # ================ 扉と地図
 func doors(from_key: String = "") -> void:
 	panel.open("扉の行き先", func(p: CanvasLayer) -> void:
-		p.text("遠くの場所の扉は、最初から開いています。歩いて見つけた扉も、ここに増えます。", 16, SUB)
-		if not hub.in_town:
+		p.text("遠くの街の扉は、最初から開いています。どの街でも、依頼を受けたり、休んだりできます。歩いて見つけた扉も、ここに増えます。", 16, SUB)
+		if hub.town_id != hub.TOWN.MAIN_ID:
 			p.row("受付の街", "出発点", [["行く", func() -> void: panel.close(); hub.warp_from_list(Vector2(0, 430))]], HEAD)
 		var here: Vector2 = main.get_player_world_pos()
 		if ws.d.has("warp_back"):
@@ -529,7 +610,7 @@ func doors(from_key: String = "") -> void:
 		var nearer := func(a: String, b: String) -> bool: return _door_pos(a).length() < _door_pos(b).length()
 		far.sort_custom(nearer)
 		found.sort_custom(nearer)
-		for list in [["遠くの場所", far], ["歩いて見つけた扉", found]]:
+		for list in [["遠くの街と場所", far], ["歩いて見つけた扉", found]]:
 			if list[1].is_empty():
 				continue
 			p.text(String(list[0]), 18, HEAD)
@@ -571,7 +652,13 @@ func map() -> void:
 		h.add_child(v)
 		var wp: Vector2 = main.get_player_world_pos()
 		v.add_child(PANEL.make_label("今いる所: %s" % GameData.get_field_name(hub.field_id), 18, HEAD))
-		v.add_child(PANEL.make_label("街は%d時のほう、歩いて%d分" % [main.WORLD_LAYOUT_SCRIPT.vector_to_clock_hour(-wp), int(round(wp.length() / 10800.0))] if not hub.in_town else "街の中です", 17))
+		if hub.in_town:
+			v.add_child(PANEL.make_label("%sの中です" % hub.TOWN.name_of(hub.town_id), 17))
+		else:
+			var tid: String = hub.nearest_town(wp)
+			v.add_child(PANEL.make_label("いちばん近い街: %s  %s" % [hub.TOWN.name_of(tid), hub.way_to(hub.TOWN.spawn_point(tid))], 17))
+			if tid != hub.TOWN.MAIN_ID:
+				v.add_child(PANEL.make_label("受付の街: %s" % hub.way_to(Vector2.ZERO), 17))
 		v.add_child(PANEL.make_label("行った場所", 18, HEAD))
 		for fid in GameData.get_active_field_ids():
 			if ws.d["spheres"].has(fid):
@@ -586,7 +673,8 @@ func menu() -> void:
 	panel.open("館内のご案内", func(p: CanvasLayer) -> void:
 		p.row("受けている依頼", "報告も、ここからできます", [["開く", func() -> void: quest_list()]])
 		p.row("地図", "歩いた所と、見つけた扉", [["開く", func() -> void: map()]])
-		p.row("記録", "敵の履歴書、装備の記録、お知らせ、お忘れ物", [["開く", func() -> void: records(0)]])
+		p.row("物語", "次に進む所、受けている話、読み返し", [["開く", func() -> void: records(0)]])
+		p.row("記録", "敵の履歴書、装備の記録、お知らせ、お忘れ物", [["開く", func() -> void: records(1)]])
 		p.row("技の樹と確率", "画面の右上のボタンからも開けます", [["確率を見る", func() -> void: panel.close(); main.pause_menu.close_pause(); main._open_inventory("probability")]])
 		p.row("仲間", "今 %d人" % ws.d["party"].size(), [["開く", func() -> void: party()]]))
 

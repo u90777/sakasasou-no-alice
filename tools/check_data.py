@@ -62,5 +62,24 @@ check({p["name"] for p in data["partners"]["partners"]} == people - {"初心者"
 check(len(data["reputation"]["groups"]) == 6 and all(len(g["lines"]) == 5 for g in data["reputation"]["groups"]), "評判の集まりか言葉が足りません")
 check(set(data["character"]["choices"]) and len(data["character"]["default"]) == len(data["character"]["choices"]), "見た目の最初の値がそろっていません")
 check(len(data["achievements"]) == 38, "実績が38個ではありません")
+# 街と、サイドストーリー
+folk = {f["id"] for t in data["towns"] for f in t["folks"]} | {r["id"] for r in data["residents"]}
+town_ids = {t["id"] for t in data["towns"]}
+enemy_ids = {e["id"] for e in data["enemies"]}
+gestures = {g["id"] for g in data["emotes"]["gestures"]}
+for t in data["towns"]:
+    f = next((f for f in data["fields"] if f["id"] == t["field"]), None)
+    check(f and f["center_px"] == t["center"], f"{t['name']}: 場所の中心とそろっていません")
+    check(len([q for q in data["quests"] if q.get("town") == t["id"]]) >= 3, f"{t['name']}: 依頼が3件ありません")
+names = {e["name"] for e in data["enemies"]} | {m["name"] for m in data["materials"]}
+for q in data["quests"]:
+    check(q["target"] in names and q.get("town", "") in town_ids | {""}, f"{q['name']}: 相手か街がありません")
+for s in data["side_stories"]:
+    check(s["giver"] in folk, f"{s['title']}: 話す人がいません")
+    for e in s["episodes"]:
+        t = e["task"]
+        ok = {"kill": lambda: t["target"] in enemy_ids, "mat": lambda: t["target"] in mats, "talk": lambda: t["target"] in folk and t["lines"], "gesture": lambda: t["target"] in folk and t["gesture"] in gestures, "visit": lambda: set(t["targets"]) <= town_ids, "spot": lambda: t["field"] in fields and t["lines"], "part": lambda: t["target"] in ("朝", "昼", "夕", "夜")}.get(t["type"], lambda: False)
+        check(ok(), f"{s['title']} {e['title']}: 頼みごとの相手がありません")
+        check(e["intro"] and e["done"] and e["wait"] and t["text"], f"{s['title']} {e['title']}: 文が足りません")
 print("\n".join(errors) if errors else f"問題ありません({len(data)}個のファイル)")
 sys.exit(bool(errors))

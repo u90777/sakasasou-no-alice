@@ -9,8 +9,8 @@ const OUTLINE_COL := Color("#1d1a26")
 
 # 時間帯の色(段階4)。夜の側の地面には掛けず、二重に暗くしない。
 static var day_tint: Color = Color.WHITE
-# 街の範囲(段階4)。この中には部品を置かない。
-static var town_half: Vector2 = Vector2.ZERO
+# 街の範囲(世界の座標)。この中には部品も目印も置かない。
+static var town_rects: Array[Rect2] = []
 # これより近くには部品を置かない(景色が入れ替わる時に、挟まれないため)
 static var keep_clear_world: Vector2 = Vector2(1e12, 1e12)
 
@@ -149,6 +149,8 @@ func configure(cx: int, cy: int, layout: RefCounted, world_origin: Vector2, visi
 
 	# 3. 6x6区画に1つの目立つ目印（300px以上）
 	landmark_info = layout.get_landmark_for_chunk(cx, cy)
+	if not landmark_info.is_empty() and _is_reserved(Vector2(_chunk_size, _chunk_size) * 0.5, 170.0):
+		landmark_info = {}
 	landmark_visited = (not landmark_info.is_empty()) and visited_landmarks.has(landmark_info["key"])
 
 	var col_idx := 0
@@ -225,8 +227,9 @@ func _page_salt(layout: RefCounted, cx: int, cy: int) -> int:
 
 func _is_reserved(pos: Vector2, margin: float) -> bool:
 	var w := _chunk_world_origin + pos
-	if absf(w.x) < town_half.x + margin and absf(w.y) < town_half.y + margin:
-		return true
+	for r in town_rects:
+		if r.grow(margin).has_point(w):
+			return true
 	return w.distance_to(keep_clear_world) < 90.0 + margin
 
 

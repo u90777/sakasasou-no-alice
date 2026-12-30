@@ -69,8 +69,8 @@ func _sphere_doors() -> Array[Dictionary]:
 		var n := int(s["sphere"])
 		if n <= 1:
 			continue
-		var p := Vector2(s["center"]) + Vector2(0, 150)
-		out.append({"key": "door_s%d" % n, "kind": "door", "pos": p, "tex": "door", "label": "扉を開ける", "size": 150.0, "name": "%sの真ん中" % GameData.get_field_name(field_at(Vector2(s["center"]))), "sphere": n})
+		var p := _door_spot(s)
+		out.append({"key": "door_s%d" % n, "kind": "door", "pos": p, "tex": "door", "label": "扉を開ける", "size": 150.0, "name": _door_name(field_at(Vector2(s["center"])), s), "sphere": n})
 	return out
 
 
@@ -82,8 +82,20 @@ func open_far_doors() -> void:
 	for s in main.layout.get_spheres():
 		if int(s["sphere"]) <= 1 or not active.has(String(s["canonical_field"])):
 			continue
-		var p := Vector2(s["center"]) + Vector2(0, 150)
-		ws.d["doors"]["door_s%d" % int(s["sphere"])] = {"name": "%sの真ん中" % GameData.get_field_name(String(s["canonical_field"])), "pos": [p.x, p.y]}
+		var p := _door_spot(s)
+		ws.d["doors"]["door_s%d" % int(s["sphere"])] = {"name": _door_name(String(s["canonical_field"]), s), "pos": [p.x, p.y]}
+
+
+## 街のある場所では、扉は街の中に立つ
+func _door_spot(s: Dictionary) -> Vector2:
+	var c := Vector2(s["center"])
+	var id: String = hub.TOWN.at(c)
+	return c + (hub.TOWN.DOOR_OFFSET if id != "" else Vector2(0, 150))
+
+
+func _door_name(fid: String, s: Dictionary) -> String:
+	var id: String = hub.TOWN.at(Vector2(s["center"]))
+	return hub.TOWN.name_of(id) if id != "" else "%sの真ん中" % GameData.get_field_name(fid)
 
 
 ## お忘れ物の場所。1つにつき1か所、いつも同じ所にある。
@@ -131,6 +143,10 @@ func rebuild() -> void:
 	for d in _sphere_doors():
 		if Vector2(d["pos"]).distance_to(wp) < 5000.0:
 			items.append(d)
+	for x in hub.book.spots():
+		var t: Dictionary = x["task"]
+		if Vector2(x["pos"]).distance_to(wp) < 5000.0:
+			items.append({"key": "spot_" + String(x["story"]["id"]), "kind": "story_spot", "pos": x["pos"], "tex": String(t["tex"]), "label": String(t["label"]), "size": float(t["size"]), "story": x["story"]})
 	for it in lost_remaining():
 		var p := lost_spot(it)
 		if p.distance_to(wp) < 5000.0:
@@ -265,6 +281,6 @@ func _draw() -> void:
 				draw_texture_rect(tx, Rect2(p + Vector2(-sz * 0.5 + sway, -sz * 0.93), Vector2(sz, sz)), false, m)
 			else:
 				draw_rect(Rect2(p + Vector2(-20, -50), Vector2(40, 50)), Color("#d6b25e"))
-			if kind == "lost":
+			if kind in ["lost", "story_spot"]:
 				var a := 0.5 + 0.4 * sin(_t * 3.0)
 				draw_arc(p + Vector2(0, -sz * 0.4), sz * 0.55, 0.0, TAU, 28, Color(1.0, 0.92, 0.6, a), 3.0)

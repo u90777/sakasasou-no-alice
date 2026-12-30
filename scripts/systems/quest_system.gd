@@ -6,6 +6,7 @@ const LOOT := preload("res://scripts/systems/loot_roller.gd")
 
 var ws: RefCounted
 var ps: RefCounted
+var listener: Callable                # 物語の本にも、同じ出来事を伝える
 
 
 func _init(p_ws: RefCounted, p_ps: RefCounted) -> void:
@@ -214,6 +215,8 @@ static func make_gear(min_rarity: String, p_ps: RefCounted, field_id: String, le
 
 # ---------------- 出来事を受け取る
 func on_event(kind: String, key: String = "", n: int = 1) -> void:
+	if listener.is_valid():
+		listener.call(kind, key, n)
 	if kind == "kill":
 		var nm := String(GameData.enemies_by_id.get(key, {}).get("name", ""))
 		for q in C.array("quests.json"):
