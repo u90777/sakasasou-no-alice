@@ -1,5 +1,5 @@
 extends "res://tests/live_base.gd"
-## 会話の画面が、指の操作だけで最後まで進むことの確認。
+## 会話の画面が指の操作だけで最後まで進むことと、ワープのボタンの確認。
 ## 端末と同じ「指の操作」を送り、画面の中の関数は直接呼ばない。
 
 const TEXT_AT := Vector2(640, 560)
@@ -17,6 +17,7 @@ func run() -> Variant:
 	await _guards()
 	await _big_font()
 	await _continue()
+	await _warp()
 	return true
 
 
@@ -189,3 +190,50 @@ func _continue() -> void:
 	await rest()
 	var n := await go_through()
 	check(done_ok(n), "続きからでも、最後まで進む(%d回)" % n)
+
+
+## 「ワープ」のボタンで、始めたばかりの人が遠くへ行き、街へ帰り、元の場所へ戻る
+func _warp() -> void:
+	var hx: Control = h.hud_extra
+	var fields: Array = GD.get_active_field_ids().filter(func(f: String) -> bool: return Vector2(C.field_of(f)["center_px"][0], C.field_of(f)["center_px"][1]).length() > 1.0)
+	var spots: Array = h.ws.d["doors"].keys().filter(func(k: String) -> bool: return k.begins_with("door_s"))
+	check(spots.size() == fields.size() and fields.size() >= 8, "遠くの場所%dか所の扉が、最初から開いている" % spots.size())
+	for b in [hx.bed_btn, hx.emote_btn, hx.map_area]:
+		check(not b.get_global_rect().intersects(hx.warp_btn.get_global_rect()), "ワープのボタンが、ほかと重ならない")
+	var bad: Array = []
+	for f in fields:
+		await tap(mid(hx.warp_btn))
+		var row: Button = null
+		for l in h.panel.find_children("*", "Label", true, false):
+			if l.is_visible_in_tree() and l.text == "%sの真ん中" % C.field_of(f)["name"]:
+				row = _find(l.get_parent().get_parent(), "行く")
+		if row == null:
+			bad.append(f)
+			h.panel.close()
+			continue
+		if row.disabled:
+			bad.append(f + "(押せない)")
+			h.panel.close()
+			continue
+		row.pressed.emit()
+		await frames(4)
+		if h.field_id != f or paused or main.player.is_dead:
+			bad.append("%s→%s" % [f, h.field_id])
+	check(bad.is_empty(), "どこからでも、%dか所すべてへ行ける %s" % [fields.size(), bad])
+	var p0: Vector2 = main.get_player_world_pos()
+	await tap(mid(hx.warp_btn))
+	await tap(mid(_find(h.panel, "行く")))
+	await frames(4)
+	check(h.in_town, "指で「受付の街」を押すと、街へ帰れる")
+	await tap(mid(hx.warp_btn))
+	await tap(mid(_find(h.panel, "戻る")))
+	await frames(4)
+	check(main.get_player_world_pos().distance_to(p0) < 200.0, "「さっきの場所へ戻る」で、元の場所へ戻る")
+	h.save("test")
+	var raw: Dictionary = SAVE.read()["data"]["world"]
+	check(raw.has("warp_back") and raw["doors"].size() >= fields.size(), "戻る場所と扉が、記録に残る")
+	# 裁判の中身は作らず、印だけを立てて確かめる(同じコマのうちに戻す)
+	h.court.running = true
+	h.open_warp()
+	h.court.running = false
+	check(not h.panel.is_open(), "裁判の間は、扉を呼べない")

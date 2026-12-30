@@ -147,6 +147,8 @@ func start() -> void:
 	hud_extra.bed_pressed.connect(toggle_bed)
 	hud_extra.emote_pressed.connect(func() -> void: emote.close() if emote.visible else emote.open())
 	hud_extra.map_pressed.connect(func() -> void: pages.map())
+	hud_extra.warp_pressed.connect(open_warp)
+	objects.open_far_doors()
 	panel.closed.connect(func() -> void:
 		main.hud.reset_inputs()
 		apply_settings())
@@ -945,6 +947,25 @@ func open_chest(p: Vector2) -> void:
 	if not m.is_empty():
 		main.player_state.add_material(String(m["id"]), 3)
 		main.hud.show_toast("宝箱: 装備1個と、%s +3" % m["name"], Color("#ffe7a8"), 3.0)
+
+
+## どこからでも扉を呼び、行き先を選ぶ。裁判の間と、倒れている間は呼べない。
+func open_warp() -> void:
+	if court.running or main.player.is_dead:
+		main.hud.show_toast("今は、扉を呼べません", Color("#d8ccb4"), 2.4)
+		return
+	main.hud.reset_inputs()
+	cancel_gesture()
+	AudioManager.play_sfx("door_open", 0.02)
+	pages.doors("")
+
+
+## 行き先を選んで移動する。街の外から移動したときは、戻れるように場所を覚える。
+func warp_from_list(p: Vector2) -> void:
+	dismount()
+	if not in_town:
+		ws.set_vec("warp_back", main.get_player_world_pos())
+	warp(p)
 
 
 func warp(p: Vector2) -> void:
