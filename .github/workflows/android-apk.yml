@@ -81,6 +81,7 @@ jobs:
       - name: Export Android Debug APK (arm64)
         run: |
           /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --export-debug "Android" build/sakasasou-no-alice-debug-arm64.apk
+          python3 tools/fix_android_apk.py build/sakasasou-no-alice-debug-arm64.apk ~/.android/debug.keystore android androiddebugkey android
           ls -lh build/sakasasou-no-alice-debug-arm64.apk
 
       - name: Upload Debug APK Artifact

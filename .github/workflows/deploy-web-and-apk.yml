@@ -76,6 +76,7 @@ jobs:
           EOF
           /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --import --quit
           /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --export-debug "Android" build/sakasasou-no-alice.apk
+          python3 tools/fix_android_apk.py build/sakasasou-no-alice.apk ~/.android/debug.keystore android androiddebugkey android
 
       - name: Assemble GitHub Pages site (HP + Direct APK + OTA files)
         run: |
