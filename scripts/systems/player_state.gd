@@ -1,13 +1,15 @@
 extends RefCounted
-## 段階2で扱う「将来保存される主人公データ」を一箇所にまとめる状態オブジェクト。
-## レベル・経験値・装備中3部位・持ち物(最大60)・素材(上限なし)・天井カウンタを保持する。
-## （保存機能自体は段階4で追加するため、このクラスは保存・復元しやすい純粋データ構造に保つ）
+## 段階2〜3で扱う「将来保存される主人公データ」を一箇所にまとめる状態オブジェクト。
+## レベル・経験値・装備中3部位・持ち物(最大60)・素材(上限なし)・ほこり・お気に入り・自動分解設定・技の樹・天井カウンタを保持する。
+## （段階2の記録辞書からも欠損なく復元できる後方互換設計）
 
 signal state_changed
 signal leveled_up(new_level: int, levels_gained: int)
 signal equipment_changed(slot: String)
 signal inventory_changed
 signal materials_changed(material_id: String, new_count: int)
+
+const SKILL_TREE_SYS := preload("res://scripts/systems/skill_tree_system.gd")
 
 const INVENTORY_CAPACITY: int = 60
 const SLOTS: Array[String] = ["武器", "防具", "飾り"]
@@ -30,6 +32,13 @@ var equipment: Dictionary = {
 var inventory: Array[Dictionary] = []
 var materials: Dictionary = {}  # material_id -> int (上限なし)
 
+# 段階3追加状態
+var dust: int = 0
+var auto_dismantle_max_rarity: String = ""  # "" | "普通" | "上質" | "希少"
+var favorite_materials: Dictionary = {}     # material_id -> true
+var skill_ranks: Dictionary = {}            # int(1..10) -> int(0..2)
+var skill_branches: Dictionary = {}         # int(6..9) -> int(0|1)
+
 var pity_counter: int = 0
 var total_gear_drops: int = 0
 var total_legendary_drops: int = 0
@@ -43,6 +52,11 @@ func reset(game_data: Node = null) -> void:
 	equipment = {"武器": null, "防具": null, "飾り": null}
 	inventory.clear()
 	materials.clear()
+	dust = 0
+	auto_dismantle_max_rarity = ""
+	favorite_materials.clear()
+	skill_ranks.clear()
+	skill_branches.clear()
 	pity_counter = 0
 	total_gear_drops = 0
 	total_legendary_drops = 0
@@ -112,11 +126,45 @@ func add_gear(item: Dictionary) -> bool:
 		copy["uid"] = allocate_uid()
 	if not copy.has("sockets"):
 		copy["sockets"] = []
+	if not copy.has("upgrade_level"):
+		copy["upgrade_level"] = 0
+	if not copy.has("is_favorite"):
+		copy["is_favorite"] = false
 	copy["storage_location"] = "bag"
 	inventory.append(copy)
 	inventory_changed.emit()
 	state_changed.emit()
 	return true
+
+
+func toggle_gear_favorite(uid: int) -> bool:
+	for s in SLOTS:
+		var eq: Variant = equipment.get(s, null)
+		if eq is Dictionary and int(eq.get("uid", -1)) == uid:
+			eq["is_favorite"] = not bool(eq.get("is_favorite", false))
+			state_changed.emit()
+			return bool(eq["is_favorite"])
+	for item in inventory:
+		if int(item.get("uid", -1)) == uid:
+			item["is_favorite"] = not bool(item.get("is_favorite", false))
+			inventory_changed.emit()
+			state_changed.emit()
+			return bool(item["is_favorite"])
+	return false
+
+
+func is_material_favorite(material_id: String) -> bool:
+	return bool(favorite_materials.get(material_id, false))
+
+
+func toggle_material_favorite(material_id: String) -> bool:
+	var next_v: bool = not is_material_favorite(material_id)
+	if next_v:
+		favorite_materials[material_id] = true
+	else:
+		favorite_materials.erase(material_id)
+	state_changed.emit()
+	return next_v
 
 
 func equip_gear(uid: int) -> bool:
@@ -173,6 +221,19 @@ func add_material(material_id: String, count: int = 1) -> int:
 	return next_v
 
 
+func consume_material(material_id: String, count: int) -> bool:
+	if count <= 0:
+		return true
+	var cur: int = int(materials.get(material_id, 0))
+	if cur < count:
+		return false
+	var next_v: int = cur - count
+	materials[material_id] = next_v
+	materials_changed.emit(material_id, next_v)
+	state_changed.emit()
+	return true
+
+
 func get_material_count(material_id: String) -> int:
 	return int(materials.get(material_id, 0))
 
@@ -217,7 +278,6 @@ func get_sorted_inventory(sort_mode: String = "newest") -> Array[Dictionary]:
 				return int(a.get("uid", 0)) > int(b.get("uid", 0))
 			)
 		_:
-			# newest
 			arr.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 				return int(a.get("uid", 0)) > int(b.get("uid", 0))
 			)
@@ -237,6 +297,7 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 	var base_crit_pct: float = float(game_data.get_player_stat("crit_chance_pct", 5)) if game_data != null else 5.0
 	var base_crit_mult: float = float(game_data.get_player_stat("crit_multiplier", 1.5)) if game_data != null else 1.5
 	var respawn_sec: float = float(game_data.get_player_stat("respawn_seconds", 2.0)) if game_data != null else 2.0
+	var upg_pct_per_lv: float = float(game_data.upgrade_data.get("bonus_per_level_pct", 8.0)) / 100.0 if game_data != null else 0.08
 
 	var flat_hp: float = base_hp_0 + hp_per_lv * float(level - 1)
 	var flat_atk: float = base_atk_0 + atk_per_lv * float(level - 1)
@@ -257,12 +318,18 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 		"material_pct": 0.0,
 	}
 
+	# 技の樹からの基本補正（節1: 最大HP+5%/+10%、節10: 全技待機時間-10%/-20%）
+	var tree_mods: Dictionary = SKILL_TREE_SYS.evaluate_modifiers(self)
+	mods["max_hp_pct"] = float(mods["max_hp_pct"]) + float(tree_mods["max_hp_pct"])
+	mods["cooldown_pct"] = float(mods["cooldown_pct"]) + float(tree_mods["all_cooldown_pct"])
+
 	for slot_key in SLOTS:
 		var item: Variant = eq.get(slot_key, null)
 		if item == null or not (item is Dictionary) or item.is_empty():
 			continue
 		var base_stat: String = String(item.get("base_stat", ""))
-		var base_val: float = float(item.get("base_value", 0.0))
+		var upg_lv: int = int(item.get("upgrade_level", 0))
+		var base_val: float = float(item.get("base_value", 0.0)) * (1.0 + upg_pct_per_lv * float(upg_lv))
 		match base_stat:
 			"attack":
 				flat_atk += base_val
@@ -284,11 +351,12 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 	var final_crit_mult: float = 1.0 + total_crit_dmg_pct / 100.0
 	var final_atk_interval: float = maxf(0.15, base_interval / (1.0 + float(mods["attack_speed_pct"]) / 100.0))
 	var final_skill_mult: float = 1.0 + float(mods["skill_damage_pct"]) / 100.0
-	var final_cd_mult: float = clampf(1.0 - float(mods["cooldown_pct"]) / 100.0, 0.35, 1.0)
+	var final_cd_mult: float = clampf(1.0 - float(mods["cooldown_pct"]) / 100.0, 0.30, 1.0)
 	var final_dmg_reduce_pct: float = clampf(float(mods["damage_reduce_pct"]), 0.0, 65.0)
 	var final_move_speed: float = base_speed * (1.0 + float(mods["move_speed_pct"]) / 100.0)
 	var final_heal_on_kill: int = int(round(float(mods["heal_on_kill"])))
 	var final_pickup_mult: float = 1.0 + float(mods["pickup_range_pct"]) / 100.0
+	var final_heal_skill: int = int(round(float(base_heal) * float(tree_mods["skill_04_heal_mult"])))
 
 	return {
 		"level": level,
@@ -297,7 +365,7 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 		"move_speed": final_move_speed,
 		"attack_interval": final_atk_interval,
 		"attack_range": base_range,
-		"heal_skill_hp": base_heal,
+		"heal_skill_hp": final_heal_skill,
 		"crit_chance": crit_chance_pct / 100.0,
 		"crit_chance_pct": crit_chance_pct,
 		"crit_multiplier": final_crit_mult,
@@ -314,6 +382,7 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 		"pickup_range_pct": float(mods["pickup_range_pct"]),
 		"material_pct": float(mods["material_pct"]),
 		"respawn_seconds": respawn_sec,
+		"tree": tree_mods,
 	}
 
 
@@ -345,11 +414,17 @@ func preview_equip_diff(candidate: Dictionary, game_data: Node) -> Dictionary:
 
 func to_dict() -> Dictionary:
 	return {
+		"schema_version": 3,
 		"level": level,
 		"exp": exp,
 		"equipment": equipment.duplicate(true),
 		"inventory": inventory.duplicate(true),
 		"materials": materials.duplicate(true),
+		"dust": dust,
+		"auto_dismantle_max_rarity": auto_dismantle_max_rarity,
+		"favorite_materials": favorite_materials.duplicate(true),
+		"skill_ranks": skill_ranks.duplicate(true),
+		"skill_branches": skill_branches.duplicate(true),
 		"pity_counter": pity_counter,
 		"total_gear_drops": total_gear_drops,
 		"total_legendary_drops": total_legendary_drops,
@@ -358,19 +433,47 @@ func to_dict() -> Dictionary:
 
 
 func from_dict(d: Dictionary) -> void:
+	# 段階2形式の記録辞書も欠損なく読み込める後方互換ロード
 	level = int(d.get("level", 1))
 	exp = int(d.get("exp", 0))
 	var eq_in: Variant = d.get("equipment", {})
 	if eq_in is Dictionary:
 		for s in SLOTS:
-			equipment[s] = eq_in.get(s, null)
+			var it: Variant = eq_in.get(s, null)
+			if it is Dictionary:
+				var cp: Dictionary = it.duplicate(true)
+				if not cp.has("upgrade_level"):
+					cp["upgrade_level"] = 0
+				if not cp.has("is_favorite"):
+					cp["is_favorite"] = false
+				equipment[s] = cp
+			else:
+				equipment[s] = null
 	inventory.clear()
 	var inv_in: Variant = d.get("inventory", [])
 	if inv_in is Array:
 		for item in inv_in:
 			if item is Dictionary:
-				inventory.append(item.duplicate(true))
+				var cp: Dictionary = item.duplicate(true)
+				if not cp.has("upgrade_level"):
+					cp["upgrade_level"] = 0
+				if not cp.has("is_favorite"):
+					cp["is_favorite"] = false
+				inventory.append(cp)
 	materials = d.get("materials", {}).duplicate(true)
+	dust = int(d.get("dust", 0))
+	auto_dismantle_max_rarity = String(d.get("auto_dismantle_max_rarity", ""))
+	favorite_materials = d.get("favorite_materials", {}).duplicate(true)
+	skill_ranks.clear()
+	var sr_in: Variant = d.get("skill_ranks", {})
+	if sr_in is Dictionary:
+		for k in sr_in.keys():
+			skill_ranks[int(k)] = int(sr_in[k])
+	skill_branches.clear()
+	var sb_in: Variant = d.get("skill_branches", {})
+	if sb_in is Dictionary:
+		for k in sb_in.keys():
+			skill_branches[int(k)] = int(sb_in[k])
 	pity_counter = int(d.get("pity_counter", 0))
 	total_gear_drops = int(d.get("total_gear_drops", 0))
 	total_legendary_drops = int(d.get("total_legendary_drops", 0))

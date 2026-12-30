@@ -30,6 +30,15 @@ var materials: Array = []
 var materials_by_id: Dictionary = {}
 var materials_by_enemy: Dictionary = {}
 
+# 段階3：分解強化・仕立て・余り素材・技の樹・手ごたえ設定
+var upgrade_data: Dictionary = {}
+var tailoring_data: Dictionary = {}
+var tailoring_by_id: Dictionary = {}
+var material_sinks: Dictionary = {}
+var skill_tree_data: Dictionary = {}
+var skill_tree_nodes_by_id: Dictionary = {}
+var combat_feel: Dictionary = {}
+
 var app_title: String = ""
 var app_package: String = ""
 var debug_speed_multiplier: float = 1.0
@@ -50,6 +59,11 @@ func reload_all() -> void:
 	affixes = _load_json_array("affixes.json")
 	legendaries = _load_json_array("legendaries.json")
 	materials = _load_json_array("materials.json")
+	upgrade_data = _load_json_dict("upgrade.json")
+	tailoring_data = _load_json_dict("tailoring.json")
+	material_sinks = _load_json_dict("material_sinks.json")
+	skill_tree_data = _load_json_dict("skill_tree.json")
+	combat_feel = _load_json_dict("config/combat_feel.json")
 
 	var skills_doc: Dictionary = _load_json_dict("skills.json")
 	skills = skills_doc.get("skills", [])
@@ -110,6 +124,18 @@ func reload_all() -> void:
 			var enemy_key := String(m.get("enemy", ""))
 			if enemy_key != "":
 				materials_by_enemy[enemy_key] = m
+
+	tailoring_by_id.clear()
+	var t_gear: Array = tailoring_data.get("gear", [])
+	for tg in t_gear:
+		if tg is Dictionary and tg.has("id"):
+			tailoring_by_id[String(tg["id"])] = tg
+
+	skill_tree_nodes_by_id.clear()
+	var st_nodes: Array = skill_tree_data.get("nodes", [])
+	for sn in st_nodes:
+		if sn is Dictionary and sn.has("id"):
+			skill_tree_nodes_by_id[int(sn["id"])] = sn
 
 	load_field_defs()
 	data_reloaded.emit()

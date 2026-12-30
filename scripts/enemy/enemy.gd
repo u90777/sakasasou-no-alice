@@ -43,6 +43,7 @@ var is_on_night_ground: bool = false
 
 var _state_timer: float = 0.0
 var _cooldown_timer: float = 0.0
+var _stun_timer: float = 0.0
 var _wander_dir: Vector2 = Vector2.ZERO
 var _knockback_vel: Vector2 = Vector2.ZERO
 var _has_attack_slot: bool = false
@@ -116,6 +117,7 @@ func activate(
 	state = State.WANDER
 	_state_timer = randf_range(0.8, 2.2)
 	_cooldown_timer = randf_range(0.2, 0.8)
+	_stun_timer = 0.0
 	_wander_dir = Vector2.from_angle(randf() * TAU)
 	_knockback_vel = Vector2.ZERO
 	_has_attack_slot = false
@@ -135,7 +137,21 @@ func deactivate() -> void:
 	visible = false
 	set_physics_process(false)
 	velocity = Vector2.ZERO
+	_stun_timer = 0.0
 	_speech_text = ""
+
+
+func apply_stun(duration: float) -> void:
+	if not is_active() or duration <= 0.0:
+		return
+	_stun_timer = maxf(_stun_timer, duration)
+	if state == State.WINDUP or state == State.ATTACK:
+		_release_slot()
+		state = State.CHASE
+
+
+func is_stunned() -> bool:
+	return _stun_timer > 0.0
 
 
 func is_active() -> bool:
@@ -150,7 +166,7 @@ func shift_origin(offset: Vector2) -> void:
 func check_weakness(attacker_pos: Vector2, skill_mult: float, is_heavy: bool, is_wide: bool, is_dash_hit: bool) -> bool:
 	match weakness_tag:
 		"隙":
-			return state == State.RECOVER
+			return state == State.RECOVER or _stun_timer > 0.0
 		"重い一撃":
 			return is_heavy or skill_mult >= 1.8
 		"広い攻撃":
@@ -189,12 +205,15 @@ func _begin_death() -> void:
 	_release_slot()
 	state = State.DYING
 	_state_timer = 0.45
+	_stun_timer = 0.0
 	_speech_text = ""
+	var vol_db: float = float(GameData.combat_feel.get("kill_sfx_volume_db", 1.5))
+	var jitter: float = float(GameData.combat_feel.get("kill_sfx_pitch_jitter", 0.06))
 	match enemy_id:
 		"parlor_01":
-			AudioManager.play_sfx("bathtub_drain", 0.05)
+			AudioManager.play_sfx("bathtub_drain", jitter, vol_db)
 		"parlor_02":
-			AudioManager.play_sfx("phone_defeated", 0.05)
+			AudioManager.play_sfx("phone_defeated", jitter, vol_db)
 	defeated.emit(self, enemy_id, global_position)
 
 
@@ -221,6 +240,18 @@ func _physics_process(delta: float) -> void:
 		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 950.0 * delta)
 	else:
 		_knockback_vel = Vector2.ZERO
+
+	# 足止め中（警報・長い廊下など）
+	if _stun_timer > 0.0:
+		_stun_timer = maxf(0.0, _stun_timer - delta)
+		velocity = _knockback_vel
+		move_and_slide()
+		if visual != null:
+			visual.update_visual(
+				delta, false, facing, float(current_hp) / float(max(max_hp, 1)),
+				is_on_night_ground, false, 0.0, true, attack_dir, "！", false, 0.0
+			)
+		return
 
 	var move_vel := Vector2.ZERO
 	var player_valid: bool = player_ref != null and is_instance_valid(player_ref) and not bool(player_ref.get("is_dead"))

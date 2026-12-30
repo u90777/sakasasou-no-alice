@@ -157,7 +157,7 @@ def main() -> None:
     now = datetime.datetime.now(datetime.timezone.utc)
     manifest = {
         "schema_version": 1,
-        "version": now.strftime("stage2-%Y%m%d-%H%M%S"),
+        "version": now.strftime("stage3-%Y%m%d-%H%M%S"),
         "updated_at": now.isoformat(),
         "files": files,
     }

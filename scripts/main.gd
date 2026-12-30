@@ -1,36 +1,42 @@
 extends Node2D
-## ゲーム本編の統括シーン（段階1＋段階2：円形世界・レベル成長・装備＆素材ドロップ・持ち物UI・ステレオBGM・環境演出）。
+## ゲーム本編の統括シーン（段階1〜3：円形世界・レベル成長・装備＆素材・分解強化・仮縫い・伝説6効果・技の樹・手ごたえ調整・ステレオBGM）。
 ## フローティング原点（原点シフト）により、世界の端(半径524,288px)でも描画や動きが一切震えない。
 
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 const HUD_SCENE := preload("res://scenes/ui/hud.tscn")
 const PAUSE_SCENE := preload("res://scenes/ui/pause_menu.tscn")
 const INVENTORY_SCENE := preload("res://scenes/ui/inventory_ui.tscn")
+const SKILL_TREE_SCENE := preload("res://scenes/ui/skill_tree_ui.tscn")
 const WORLD_LAYOUT_SCRIPT := preload("res://scripts/world/world_layout.gd")
 const CHUNK_MANAGER_SCRIPT := preload("res://scripts/world/chunk_manager.gd")
 const SPAWNER_SCRIPT := preload("res://scripts/world/enemy_spawner.gd")
 const DMG_NUM_SCRIPT := preload("res://scripts/effects/damage_number.gd")
 const HIT_SPARKS_SCRIPT := preload("res://scripts/effects/hit_sparks.gd")
+const STAGE3_FX_SCRIPT := preload("res://scripts/effects/stage3_combat_effects.gd")
 const ATMOSPHERE_SCRIPT := preload("res://scripts/world/atmosphere_layer.gd")
 const LOOT_DROP_SCRIPT := preload("res://scripts/world/loot_drop.gd")
 const PLAYER_STATE_SCRIPT := preload("res://scripts/systems/player_state.gd")
 const LOOT_ROLLER_SCRIPT := preload("res://scripts/systems/loot_roller.gd")
+const CRAFT_SYS_SCRIPT := preload("res://scripts/systems/craft_system.gd")
+const SKILL_TREE_SYS_SCRIPT := preload("res://scripts/systems/skill_tree_system.gd")
 const DEBUG_OVERLAY_SCRIPT := preload("res://scripts/ui/debug_overlay.gd")
 
 const DMG_POOL_SIZE := 32
 const LOOT_POOL_SIZE := 48
-const ORIGIN_SHIFT_THRESHOLD := 4096.0  # これを超えたら原点シフトし、GPU座標を常に±4096以内に保つ
+const ORIGIN_SHIFT_THRESHOLD := 4096.0
 
 var layout: RefCounted
 var player_state: RefCounted
 var chunk_manager: Node2D
 var loot_layer: Node2D
+var stage3_fx: Node2D
 var player: CharacterBody2D
 var camera: Camera2D
 var spawner: Node2D
 var hud: CanvasLayer
 var pause_menu: CanvasLayer
 var inventory_ui: CanvasLayer
+var skill_tree_ui: CanvasLayer
 var debug_overlay: CanvasLayer
 var atmosphere_layer: CanvasLayer
 var effects_layer: Node2D
@@ -48,6 +54,7 @@ var _compass_timer: float = 0.0
 var _step_dust_timer: float = 0.0
 var _shake_timer: float = 0.0
 var _shake_strength: float = 0.0
+var _hitstop_timer: float = 0.0
 var _dmg_pool: Array[Node2D] = []
 var _loot_pool: Array[Node2D] = []
 
@@ -91,6 +98,11 @@ func _ready() -> void:
 	add_child(player)
 	player.bind_player_state(player_state)
 
+	stage3_fx = STAGE3_FX_SCRIPT.new()
+	stage3_fx.name = "Stage3CombatEffects"
+	add_child(stage3_fx)
+	stage3_fx.setup(player, self)
+
 	camera = Camera2D.new()
 	camera.name = "Camera2D"
 	camera.enabled = true
@@ -127,6 +139,14 @@ func _ready() -> void:
 		hud.reset_inputs()
 	)
 
+	skill_tree_ui = SKILL_TREE_SCENE.instantiate()
+	skill_tree_ui.name = "SkillTreeUI"
+	add_child(skill_tree_ui)
+	skill_tree_ui.bind_state(player_state)
+	skill_tree_ui.closed.connect(func() -> void:
+		hud.reset_inputs()
+	)
+
 	pause_menu = PAUSE_SCENE.instantiate()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
@@ -159,10 +179,12 @@ func _ready() -> void:
 	)
 	hud.pause_requested.connect(_open_pause)
 	hud.inventory_requested.connect(_open_inventory)
+	hud.skill_tree_requested.connect(_open_skill_tree)
 	pause_menu.resumed.connect(func() -> void:
 		hud.reset_inputs()
 	)
 	pause_menu.return_to_title.connect(func() -> void:
+		Engine.time_scale = 1.0
 		get_tree().change_scene_to_file("res://scenes/title.tscn")
 	)
 
@@ -175,6 +197,10 @@ func _ready() -> void:
 	AudioManager.start_story_phone()
 
 
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
 func _sync_hud_from_state() -> void:
 	if hud == null or player_state == null:
 		return
@@ -185,6 +211,9 @@ func _sync_hud_from_state() -> void:
 		player_state.max_level
 	)
 	hud.update_bag_count(player_state.inventory.size(), player_state.INVENTORY_CAPACITY)
+	var avail_pts: int = SKILL_TREE_SYS_SCRIPT.get_available_points(player_state)
+	var tree_lbl := "技の樹(+%d)" % avail_pts if avail_pts > 0 else "技の樹"
+	hud.set_skill_tree_button_visible(true, tree_lbl)
 	for ld in _loot_pool:
 		ld.set_pickup_range_multiplier(player.pickup_range_mult)
 
@@ -201,6 +230,9 @@ func _on_data_reloaded() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if skill_tree_ui != null and skill_tree_ui.is_open():
+			skill_tree_ui.close_tree()
+			return
 		if inventory_ui != null and inventory_ui.is_open():
 			inventory_ui.close_inventory()
 			return
@@ -211,7 +243,9 @@ func _notification(what: int) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
-			if inventory_ui != null and inventory_ui.is_open():
+			if skill_tree_ui != null and skill_tree_ui.is_open():
+				skill_tree_ui.close_tree()
+			elif inventory_ui != null and inventory_ui.is_open():
 				inventory_ui.close_inventory()
 			elif get_tree().paused:
 				pause_menu.close_pause()
@@ -223,9 +257,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 					inventory_ui.close_inventory()
 				elif not get_tree().paused:
 					_open_inventory("gear")
+		elif event.keycode == KEY_K:
+			if skill_tree_ui != null:
+				if skill_tree_ui.is_open():
+					skill_tree_ui.close_tree()
+				elif not get_tree().paused:
+					_open_skill_tree()
 
 
 func _open_pause() -> void:
+	Engine.time_scale = 1.0
 	if hud != null:
 		hud.reset_inputs()
 	if pause_menu != null:
@@ -233,10 +274,19 @@ func _open_pause() -> void:
 
 
 func _open_inventory(initial_tab: String = "gear") -> void:
+	Engine.time_scale = 1.0
 	if hud != null:
 		hud.reset_inputs()
 	if inventory_ui != null:
 		inventory_ui.open_inventory(initial_tab)
+
+
+func _open_skill_tree() -> void:
+	Engine.time_scale = 1.0
+	if hud != null:
+		hud.reset_inputs()
+	if skill_tree_ui != null:
+		skill_tree_ui.open_tree()
 
 
 func get_player_world_pos() -> Vector2:
@@ -248,13 +298,14 @@ func teleport_to_world_pos(target_world: Vector2) -> void:
 	if target_world.length() > max_r:
 		target_world = target_world.normalized() * max_r
 
-	# 原点を対象座標の1024倍数へ揃え、ローカル座標を常に小さく保つ
 	var cpx: float = float(layout.chunk_px)
 	var snap_x: float = floorf(target_world.x / cpx) * cpx
 	var snap_y: float = floorf(target_world.y / cpx) * cpx
 	world_origin = Vector2(snap_x, snap_y)
 	player.global_position = target_world - world_origin
 	spawner.clear_all()
+	if stage3_fx != null:
+		stage3_fx.clear_all()
 	for ld in _loot_pool:
 		ld.deactivate()
 	chunk_manager.force_rebuild_all(target_world, world_origin)
@@ -266,18 +317,44 @@ func trigger_camera_shake(strength: float = 4.0, duration: float = 0.14) -> void
 	_shake_timer = maxf(_shake_timer, duration)
 
 
+func trigger_hitstop(duration: float) -> void:
+	if duration <= 0.0 or DisplayServer.get_name() == "headless":
+		return
+	_hitstop_timer = maxf(_hitstop_timer, duration)
+	Engine.time_scale = 0.18
+
+
 func on_hit_impact(local_pos: Vector2, is_heavy: bool) -> void:
 	if hit_sparks != null:
 		hit_sparks.spawn_hit_sparks(local_pos, is_heavy)
 	if is_heavy:
-		trigger_camera_shake(3.8, 0.10)
+		var s: float = float(GameData.combat_feel.get("hit_shake_strength", 3.4))
+		var d: float = float(GameData.combat_feel.get("hit_shake_duration", 0.09))
+		trigger_camera_shake(s, d)
+
+
+func spawn_homing_plates(local_pos: Vector2, damage: int, count: int = 4) -> void:
+	if stage3_fx != null:
+		stage3_fx.spawn_homing_plates(local_pos, damage, count)
+
+
+func spawn_milk_puddle(local_pos: Vector2, duration: float, heal_per_tick: int) -> void:
+	if stage3_fx != null:
+		stage3_fx.spawn_milk_puddle(local_pos, duration, heal_per_tick)
 
 
 func _process(delta: float) -> void:
 	if player == null:
 		return
 
-	# カメラの控えめな揺れ（激しい点滅なし）
+	# 撃破時の短い間（ヒットストップ：combat_feel.jsonで調整可能）
+	if _hitstop_timer > 0.0:
+		var real_dt: float = delta / maxf(Engine.time_scale, 0.05)
+		_hitstop_timer -= real_dt
+		if _hitstop_timer <= 0.0:
+			_hitstop_timer = 0.0
+			Engine.time_scale = 1.0
+
 	if _shake_timer > 0.0:
 		_shake_timer = maxf(0.0, _shake_timer - delta)
 		var mag: float = _shake_strength * (_shake_timer / 0.18)
@@ -286,7 +363,6 @@ func _process(delta: float) -> void:
 			camera.offset = Vector2.ZERO
 			_shake_strength = 0.0
 
-	# 歩いたときの軽い足元砂煙
 	if player.velocity.length() > 35.0 and not player.is_dead:
 		_step_dust_timer -= delta
 		if _step_dust_timer <= 0.0:
@@ -300,7 +376,6 @@ func _process(delta: float) -> void:
 			combo_count = 0
 			hud.update_kills(kill_count, combo_count)
 
-	# 円形世界の端（濃い霧）を超えられないように制限
 	var world_pos := get_player_world_pos()
 	var max_r: float = float(layout.radius_px) - 64.0
 	if world_pos.length() > max_r:
@@ -308,7 +383,6 @@ func _process(delta: float) -> void:
 		player.global_position = clamped - world_origin
 		world_pos = clamped
 
-	# フローティング原点シフト：ローカル座標が4096を超えたら全要素をシフト
 	if absf(player.global_position.x) > ORIGIN_SHIFT_THRESHOLD or absf(player.global_position.y) > ORIGIN_SHIFT_THRESHOLD:
 		var cpx: float = float(layout.chunk_px)
 		var shift_x: float = floorf(player.global_position.x / cpx) * cpx
@@ -319,6 +393,8 @@ func _process(delta: float) -> void:
 			player.global_position -= shift
 			chunk_manager.shift_origin(-shift, world_origin)
 			spawner.shift_origin(-shift)
+			if stage3_fx != null:
+				stage3_fx.shift_origin(-shift)
 			for ld in _loot_pool:
 				if ld.is_active_drop:
 					ld.shift_origin(-shift)
@@ -456,6 +532,13 @@ func _on_loot_picked_up(_drop_node: Node2D, kind: String, payload: Dictionary) -
 		var total: int = player_state.add_material(mid, cnt)
 		hud.show_toast("素材 +%d：%s（計 %d）" % [cnt, String(payload.get("name", "")), total], Color("#e7d2a8"), 2.0)
 	elif kind == "gear":
+		# 段階3：自動分解設定に合致した装備はそのままほこりへ変換
+		if CRAFT_SYS_SCRIPT.should_auto_dismantle(payload, player_state):
+			var d_gain: int = CRAFT_SYS_SCRIPT.get_disassemble_dust(payload, GameData)
+			player_state.dust += d_gain
+			player_state.state_changed.emit()
+			hud.show_toast("自動分解：%s → ほこり +%d（計 %d）" % [String(payload.get("name", "")), d_gain, player_state.dust], Color("#d8ccb4"), 2.1)
+			return
 		if player_state.add_gear(payload):
 			var rar: String = String(payload.get("rarity", "普通"))
 			hud.show_toast(
@@ -484,6 +567,13 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 	hud.update_kills(kill_count, combo_count)
 	player.on_enemy_killed()
 
+	# 段階3：設定ファイル(combat_feel.json)による撃破時の間と揺れ
+	var hitstop_s: float = float(GameData.combat_feel.get("kill_hitstop_sec", 0.042))
+	var k_shake: float = float(GameData.combat_feel.get("kill_shake_strength", 5.4))
+	var k_dur: float = float(GameData.combat_feel.get("kill_shake_duration", 0.14))
+	trigger_hitstop(hitstop_s)
+	trigger_camera_shake(k_shake, k_dur)
+
 	var enemy_lv: int = int(enemy.get("enemy_level")) if enemy != null else 1
 	var enemy_field: String = String(enemy.get("field_id")) if enemy != null else _current_field_id
 	var exp_gain: int = player_state.calc_kill_exp(enemy_lv)
@@ -499,6 +589,12 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 	if not mat_drop.is_empty():
 		spawn_material_drop_at(mat_drop, local_pos)
 
+	# 段階3：伝説装備の寝言（戦いの合間にまれに一言だけ）
+	if player.legendary_fx != null:
+		var murmur: String = player.legendary_fx.try_roll_murmur(player_state, GameData)
+		if murmur != "":
+			hud.show_toast(murmur, Color("#f5d68a"), 3.8)
+
 	if kill_count == 50 and not _fifty_announced:
 		_fifty_announced = true
 		AudioManager.play_sfx("fifty_done", 0.0)
@@ -510,7 +606,7 @@ func _on_player_leveled_up(new_level: int, _gained: int) -> void:
 	if hit_sparks != null:
 		hit_sparks.spawn_levelup_burst(player.global_position)
 	hud.show_banner(
-		"Lv.%d  %s" % [new_level, GameData.get_text("levelup", "一段、上がりました。階段はございません")],
+		"Lv.%d  %s（技の樹 +1点）" % [new_level, GameData.get_text("levelup", "一段、上がりました。階段はございません")],
 		3.8
 	)
 
