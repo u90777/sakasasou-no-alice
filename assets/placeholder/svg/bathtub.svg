@@ -1,1 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs><ellipse cx="128" cy="226" rx="88" ry="14" fill="#000" opacity=".22" stroke="none"/><g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M70 186 q-10 17.0 -4 34 l-12 2" fill="none" stroke-width="11"/><path d="M100 186 q-10 17.0 -4 34 l-12 2" fill="none" stroke-width="11"/><path d="M156 186 q10 17.0 4 34 l12 2" fill="none" stroke-width="11"/><path d="M186 186 q10 17.0 4 34 l12 2" fill="none" stroke-width="11"/><path d="M34 118 Q40 204 92 204 H164 Q216 204 222 118 Z" fill="#f4f1ea" /><ellipse cx="128" cy="116" rx="100" ry="24" fill="#f4f1ea" /><ellipse cx="128" cy="117" rx="84" ry="16" fill="#8fd0dc" /><path d="M206 98 V66 h-22 v12" fill="none" stroke-width="10"/><path d="M118 142 h20 l-5 12 h-10z" fill="#a93040" /><path d="M123 154 h10 l8 34 l-13 13 l-13 -13z" fill="#a93040" /></g><path d="M78 90 q-12 -14 0 -26 t0 -26" fill="none" stroke="#fff" stroke-width="7" opacity=".85" stroke-linecap="round"/><path d="M106 90 q-12 -14 0 -26 t0 -26" fill="none" stroke="#fff" stroke-width="7" opacity=".85" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="porc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#f2ede2"/><stop offset="100%" stop-color="#d4cbb8"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7eb8d6"/><stop offset="50%" stop-color="#a8dcf0"/><stop offset="100%" stop-color="#72acc9"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b5893d"/><stop offset="50%" stop-color="#f5dc8e"/><stop offset="100%" stop-color="#a67a32"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="222" rx="76" ry="15" fill="#1d1a26" opacity="0.24"/>
+  <!-- Soft 42C steam wisps -->
+  <g fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.58">
+    <path d="M84 92 C76 74 92 64 86 46"/>
+    <path d="M128 84 C120 62 138 52 130 32"/>
+    <path d="M170 92 C164 74 178 66 172 48"/>
+  </g>
+  <g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Brass claw feet -->
+    <path d="M72 192 C64 208 58 214 52 218 L70 220 C76 214 82 206 86 196 Z" fill="url(#brass)"/>
+    <path d="M184 192 C192 208 198 214 204 218 L186 220 C180 214 174 206 170 196 Z" fill="url(#brass)"/>
+    <path d="M96 198 L92 222 H106 L108 198 Z" fill="url(#brass)"/>
+    <path d="M160 198 L164 222 H150 L148 198 Z" fill="url(#brass)"/>
+    <!-- Brass faucet on right -->
+    <path d="M188 124 V92 C188 80 172 80 172 94" fill="none" stroke="#1d1a26" stroke-width="11"/>
+    <path d="M188 124 V92 C188 80 172 80 172 94" fill="none" stroke="#f0d384" stroke-width="5"/>
+    <circle cx="196" cy="108" r="7" fill="url(#brass)"/>
+    <!-- Tub body -->
+    <path d="M46 122 C48 178 72 202 128 202 C184 202 208 178 210 122 Z" fill="url(#porc)"/>
+    <!-- Subtle inner shading -->
+    <path d="M58 158 C78 186 178 186 198 158" fill="none" stroke="#c8beaa" stroke-width="4" opacity="0.7"/>
+    <!-- Water surface -->
+    <ellipse cx="128" cy="122" rx="80" ry="17" fill="url(#water)"/>
+    <path d="M84 122 Q106 116 128 122 T172 122" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.75"/>
+    <!-- Rolled porcelain rim -->
+    <path d="M40 122 C40 108 216 108 216 122 C216 135 40 135 40 122 Z" fill="none" stroke="#1d1a26" stroke-width="6"/>
+    <path d="M44 122 C44 112 212 112 212 122" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.8"/>
+    <!-- Commuter necktie (crimson silk with gold stripe) -->
+    <path d="M118 134 L138 134 L134 148 L122 148 Z" fill="#a8434b"/>
+    <path d="M122 148 L134 148 L142 184 L128 198 L114 184 Z" fill="#a8434b"/>
+    <path d="M120 162 L137 156 M117 176 L140 169" fill="none" stroke="#f0d384" stroke-width="3"/>
+    <!-- Brass briefcase clasp hint -->
+    <circle cx="80" cy="154" r="4" fill="#d9b77a" stroke-width="2.5"/>
+  </g>
+</svg>

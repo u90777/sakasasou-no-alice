@@ -19,6 +19,17 @@ var skills_by_id: Dictionary = {}
 var system_text: Dictionary = {}
 var character_data: Dictionary = {}
 
+# 段階2：装備・追加効果・伝説・素材データ
+var affixes: Array = []
+var affixes_by_id: Dictionary = {}
+var affixes_by_slot: Dictionary = {}
+var legendaries: Array = []
+var legendaries_by_id: Dictionary = {}
+var legendaries_by_slot: Dictionary = {}
+var materials: Array = []
+var materials_by_id: Dictionary = {}
+var materials_by_enemy: Dictionary = {}
+
 var app_title: String = ""
 var app_package: String = ""
 var debug_speed_multiplier: float = 1.0
@@ -36,6 +47,9 @@ func reload_all() -> void:
 	enemy_types = _load_json_dict("enemy_types.json")
 	system_text = _load_json_dict("system_text.json")
 	character_data = _load_json_dict("character.json")
+	affixes = _load_json_array("affixes.json")
+	legendaries = _load_json_array("legendaries.json")
+	materials = _load_json_array("materials.json")
 
 	var skills_doc: Dictionary = _load_json_dict("skills.json")
 	skills = skills_doc.get("skills", [])
@@ -65,6 +79,37 @@ func reload_all() -> void:
 			if not enemies_by_field.has(fid):
 				enemies_by_field[fid] = []
 			enemies_by_field[fid].append(e)
+
+	affixes_by_id.clear()
+	affixes_by_slot = {"武器": [], "防具": [], "飾り": []}
+	for a in affixes:
+		if a is Dictionary and a.has("id"):
+			var aid := String(a["id"])
+			affixes_by_id[aid] = a
+			var slot_str := String(a.get("slot", ""))
+			for slot_key in ["武器", "防具", "飾り"]:
+				if slot_str.find(slot_key) != -1:
+					affixes_by_slot[slot_key].append(a)
+
+	legendaries_by_id.clear()
+	legendaries_by_slot = {"武器": [], "防具": [], "飾り": []}
+	for leg in legendaries:
+		if leg is Dictionary and leg.has("id"):
+			var lid := String(leg["id"])
+			legendaries_by_id[lid] = leg
+			var lslot := String(leg.get("slot", "武器"))
+			if legendaries_by_slot.has(lslot):
+				legendaries_by_slot[lslot].append(leg)
+
+	materials_by_id.clear()
+	materials_by_enemy.clear()
+	for m in materials:
+		if m is Dictionary and m.has("id"):
+			var mid := String(m["id"])
+			materials_by_id[mid] = m
+			var enemy_key := String(m.get("enemy", ""))
+			if enemy_key != "":
+				materials_by_enemy[enemy_key] = m
 
 	load_field_defs()
 	data_reloaded.emit()
@@ -147,6 +192,21 @@ func get_world_setting(key: String, default_val: Variant = 0) -> Variant:
 func get_spawn_setting(key: String, default_val: Variant = 0) -> Variant:
 	var s: Dictionary = balance.get("spawn", {})
 	return s.get(key, default_val)
+
+
+func get_loot_setting(key: String, default_val: Variant = 0) -> Variant:
+	var l: Dictionary = balance.get("loot", {})
+	return l.get(key, default_val)
+
+
+func get_exp_setting(key: String, default_val: Variant = 0) -> Variant:
+	var e: Dictionary = balance.get("exp", {})
+	return e.get(key, default_val)
+
+
+func get_enemy_growth_setting(key: String, default_val: Variant = 0) -> Variant:
+	var g: Dictionary = balance.get("enemy_growth", {})
+	return g.get(key, default_val)
 
 
 func get_weakness_multiplier() -> float:

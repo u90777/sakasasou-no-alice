@@ -1,1 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs><ellipse cx="128" cy="232" rx="100" ry="12" fill="#000" opacity=".22" stroke="none"/><g stroke="#1d1a26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><rect x="30" y="200" width="196" height="30" rx="2" fill="#e8dcc4" /><rect x="62" y="172" width="164" height="30" rx="2" fill="#dccdb0" /><rect x="94" y="144" width="132" height="30" rx="2" fill="#e8dcc4" /><rect x="126" y="116" width="100" height="30" rx="2" fill="#dccdb0" /><rect x="158" y="88" width="68" height="30" rx="2" fill="#e8dcc4" /><rect x="190" y="60" width="36" height="30" rx="2" fill="#dccdb0" /><path d="M34 166 L214 24 M34 200 V166 M214 60 V24" fill="none" stroke="#7a4b2c" stroke-width="8"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+
+  <defs>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7e2a0"/>
+      <stop offset="45%" stop-color="#d4a94f"/>
+      <stop offset="100%" stop-color="#8c6323"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c5236"/>
+      <stop offset="55%" stop-color="#5a3822"/>
+      <stop offset="100%" stop-color="#3a2214"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffaf0"/>
+      <stop offset="100%" stop-color="#dfd3be"/>
+    </linearGradient>
+    <linearGradient id="velvet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b84a4a"/>
+      <stop offset="100%" stop-color="#6e2328"/>
+    </linearGradient>
+    <linearGradient id="slate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5b6e82"/>
+      <stop offset="100%" stop-color="#2c3847"/>
+    </linearGradient>
+    <linearGradient id="coralGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f29b88"/>
+      <stop offset="60%" stop-color="#d46b5c"/>
+      <stop offset="100%" stop-color="#933c36"/>
+    </linearGradient>
+    <linearGradient id="sandRock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cbbba2"/>
+      <stop offset="60%" stop-color="#9c8a72"/>
+      <stop offset="100%" stop-color="#6b5d4b"/>
+    </linearGradient>
+    <linearGradient id="tealGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a8e6e2"/>
+      <stop offset="100%" stop-color="#3f8f96"/>
+    </linearGradient>
+    <linearGradient id="milkGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e3eef2"/>
+    </linearGradient>
+    <radialGradient id="iconBg" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#322826"/>
+      <stop offset="100%" stop-color="#171214"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="128" cy="226" rx="86" ry="18" fill="#000" fill-opacity="0.22"/>
+  <path d="M52 214 L52 176 L92 176 L92 138 L132 138 L132 100 L172 100 L172 62 L212 62 L212 214 Z" fill="url(#cream)" stroke="#1e1718" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M58 180 L94 180 M98 142 L134 142 M138 104 L174 104 M178 66 L208 66" stroke="url(#velvet)" stroke-width="8" stroke-linecap="round"/>
+  <line x1="60" y1="156" x2="196" y2="40" stroke="url(#brass)" stroke-width="10" stroke-linecap="round"/>
+  <line x1="60" y1="156" x2="196" y2="40" stroke="#1e1718" stroke-width="3" stroke-linecap="round"/>
+</svg>
