@@ -5,6 +5,7 @@ extends Node2D
 signal picked_up(drop_node: Node2D, kind: String, payload: Dictionary)
 signal inventory_full_touched(drop_node: Node2D, payload: Dictionary)
 
+const CRAFT := preload("res://scripts/systems/craft_system.gd")
 const LOOT_ROLLER := preload("res://scripts/systems/loot_roller.gd")
 
 const BASE_GEAR_PICKUP_RADIUS: float = 54.0
@@ -142,7 +143,7 @@ func _process(delta: float) -> void:
 			# 装備は触れると拾う。満杯(60/60)のときは地面に残して案内を出す
 			var pick_r: float = BASE_GEAR_PICKUP_RADIUS * _pickup_range_mult
 			if _age >= 0.25 and dist <= pick_r:
-				if _state_ref != null and _state_ref.is_inventory_full():
+				if _state_ref != null and _state_ref.is_inventory_full() and not CRAFT.should_auto_dismantle(payload, _state_ref):
 					if _full_msg_cooldown <= 0.0:
 						_full_msg_cooldown = 2.6
 						inventory_full_touched.emit(self, payload)

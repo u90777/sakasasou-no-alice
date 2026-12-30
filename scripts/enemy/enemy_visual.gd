@@ -2,6 +2,13 @@ extends Node2D
 ## 敵の見た目・予備動作合図・頭上HPバー・撃破演出を担当する分離コンポーネント。
 ## 音がなくても、色が見分けにくくても、形・動き・マークで攻撃の合図が伝わるように描く。
 
+const C := preload("res://scripts/systems/content.gd")
+# 放送12「館内の影を、順番にお返ししております」: 影が濃くなり、合図が見やすくなる
+static var shadow_boost: bool = false
+
+var mv: Dictionary = {}
+var attack_point_local: Vector2 = Vector2.ZERO
+var lean: float = 0.0
 var enemy_id: String = ""
 var enemy_level: int = 1
 var is_danger_level: bool = false
@@ -85,7 +92,18 @@ func setup_enemy(p_enemy_id: String, p_attack_range: float, p_level: int = 1) ->
 	_tex_normal = null
 	_tex_alt = null
 	_tex_signal = null
-	match enemy_id:
+	mv = C.move(enemy_id)
+	lean = 0.0
+	attack_point_local = Vector2.ZERO
+	match enemy_id if mv.is_empty() else "段階4以降":
+		"段階4以降":
+			var tn := String(mv.get("texture", "bathtub"))
+			if enemy_id == "special_01":
+				_tex_normal = C.tex(tn + "_1")
+				_tex_alt = C.tex(tn + "_2")
+			else:
+				_tex_normal = C.tex(tn)
+				_tex_signal = C.tex(tn + "_signal")
 		"parlor_01":
 			_tex_normal = GameData.load_texture("res://assets/placeholder/bathtub.png")
 			_tex_signal = GameData.load_texture("res://assets/placeholder/bathtub_signal.png")
@@ -207,7 +225,28 @@ func _apply_sprite_state() -> void:
 				base_scale = Vector2(0.38, 0.38) * (1.0 - death_progress * 0.5)
 		_sprite.modulate = Color(1, 1, 1, 1.0 - death_progress)
 	else:
-		if is_windup:
+		if not mv.is_empty():
+			rot = lean
+			if is_windup:
+				match String(mv.get("style", "")):
+					"drop":
+						base_pos.y -= 120.0 * smoothstep(0.0, 0.5, windup_progress)
+						base_pos += attack_point_local * smoothstep(0.3, 1.0, windup_progress)
+					"radial":
+						base_scale *= 1.0 + (float(mv.get("swell", 1.15)) - 1.0) * windup_progress
+					"sway":
+						rot = -attack_dir.x * 0.5 * windup_progress
+					_:
+						base_pos.x += sin(windup_progress * 50.0) * 3.0
+			elif is_recover:
+				base_scale = Vector2(0.41, 0.33)
+			else:
+				base_pos.y += sin(_walk_phase) * 3.0
+				if bool(mv.get("roll", false)):
+					rot = sin(_walk_phase * 0.5) * 0.3
+				if bool(mv.get("burrow", false)):
+					base_pos.y += 12.0
+		elif is_windup:
 			# 敵ごとに音なしでもひと目で分かる形状変化
 			match enemy_id:
 				"parlor_01":
@@ -273,14 +312,19 @@ func _draw() -> void:
 		return
 
 	draw_set_transform(Vector2(0, 6), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, 22.0, Color(0.114, 0.102, 0.149, 0.28))
+	draw_circle(Vector2.ZERO, 26.0 if shadow_boost else 22.0, Color(0.114, 0.102, 0.149, 0.62 if shadow_boost else 0.28))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if bool(mv.get("burrow", false)) and not is_windup and not is_recover:
+		# しおり魚: 地面の行にもぐっている
+		draw_line(Vector2(-34, 4), Vector2(34, 4), Color("#6d4a3a"), 6.0)
 
 	# 2. 予備動作の地面ガイド＆頭上合図（音なし・色覚特性でも識別できる形＋線＋文字）
 	if is_windup:
 		var sig_col := Color("#e4484d")
 		var bright_col := Color("#fff5d6")
 		var ang := attack_dir.angle()
+		if not mv.is_empty():
+			_draw_telegraph(bright_col if is_night else sig_col, sig_col)
 		match enemy_id:
 			"parlor_01":
 				# 前方に湯をかける扇形予告
@@ -321,3 +365,44 @@ func _draw() -> void:
 	draw_rect(Rect2(bar_pos - Vector2(2, 2), Vector2(bar_w + 4, bar_h + 4)), Color("#ffffff", 0.85 if is_night else 0.35), true)
 	draw_rect(Rect2(bar_pos, Vector2(bar_w, bar_h)), Color("#1d1a26", 0.9), true)
 	draw_rect(Rect2(bar_pos + Vector2(1, 1), Vector2((bar_w - 2) * hp_ratio, bar_h - 2)), Color("#e4484d"), true)
+
+
+## 攻撃する場所を、色だけでなく形でも示す。実際に当たる範囲と同じ大きさで描く。
+func _draw_telegraph(edge: Color, sig: Color) -> void:
+	var fill := Color(sig.r, sig.g, sig.b, 0.42 if shadow_boost else 0.26)
+	var w := 5.0 if shadow_boost else 3.0
+	match String(mv.get("telegraph", "")):
+		"target_circle":
+			draw_circle(attack_point_local, attack_range, Color(0.114, 0.102, 0.149, 0.12 + 0.34 * windup_progress))
+			draw_arc(attack_point_local, attack_range, 0.0, TAU, 32, edge, w)
+			draw_arc(attack_point_local, attack_range * (1.0 - windup_progress) + 4.0, 0.0, TAU, 24, edge, 2.0)
+		"self_circle":
+			draw_circle(Vector2.ZERO, attack_range * windup_progress, fill)
+			draw_arc(Vector2.ZERO, attack_range, 0.0, TAU, 36, edge, w)
+		"front":
+			var a := attack_dir.angle()
+			var pts := PackedVector2Array([Vector2.ZERO])
+			for i in range(13):
+				pts.append(Vector2.from_angle(a - 1.21 + 2.42 * float(i) / 12.0) * (attack_range + 14.0))
+			draw_colored_polygon(pts, fill)
+			pts.append(Vector2.ZERO)
+			draw_polyline(pts, edge, w)
+		"line":
+			draw_set_transform(Vector2.ZERO, attack_dir.angle(), Vector2.ONE)
+			draw_rect(Rect2(0, -24, attack_range * windup_progress, 48), fill, true)
+			draw_rect(Rect2(0, -24, attack_range, 48), edge, false, w)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		"aim":
+			for i in range(3):
+				var d := attack_dir.rotated((float(i) - 1.0) * 0.24)
+				draw_dashed_line(d * 24.0, d * attack_range, edge, w, 14.0)
+		"underline":
+			var p := attack_point_local
+			draw_rect(Rect2(p - Vector2(78, 24), Vector2(156, 48)), fill, true)
+			draw_line(p + Vector2(-78, 24), p + Vector2(-78 + 156 * windup_progress, 24), edge, 8.0)
+			draw_rect(Rect2(p - Vector2(78, 24), Vector2(156, 48)), edge, false, 2.0)
+		"side":
+			var sx := attack_dir.x
+			draw_rect(Rect2(Vector2(0.0 if sx > 0.0 else -attack_range, -46), Vector2(attack_range, 92)), fill, true)
+			draw_line(Vector2(sx * 14.0, 0), Vector2(sx * attack_range, 0), edge, w + 2.0)
+			draw_colored_polygon(PackedVector2Array([Vector2(sx * attack_range, -12), Vector2(sx * (attack_range + 18.0), 0), Vector2(sx * attack_range, 12)]), edge)

@@ -2,6 +2,7 @@ extends CanvasLayer
 ## 現代的な空気感を加える環境エフェクト層（光の粒・シャンデリアの斜光・繊細なビネット）。
 ## 激しい点滅は一切使わず、応接間の野と乾いた海底で色調と粒子の動きを滑らかに切り替える。
 
+var light: float = 1.0          # 設定の「光の強さ」
 var _canvas: Control
 var _field_id: String = "parlor"
 var _is_night: bool = false
@@ -64,7 +65,7 @@ func _on_draw() -> void:
 		return
 
 	# 1. やわらかな斜光（昼の応接間はシャンデリアの暖光、乾いた海底は白い日差し）
-	var ray_alpha: float = (1.0 - _blend_night * 0.72) * 0.055
+	var ray_alpha: float = (1.0 - _blend_night * 0.72) * 0.055 * light
 	var ray_col: Color = Color(1.0, 0.92, 0.72, ray_alpha).lerp(Color(0.86, 0.95, 1.0, ray_alpha * 0.85), _blend_seabed)
 	for i in range(3):
 		var bx: float = sz.x * (0.18 + float(i) * 0.31) + sin(_time * 0.25 + float(i)) * 28.0
@@ -82,7 +83,7 @@ func _on_draw() -> void:
 	for m in _motes:
 		var x: float = float(m["nx"]) * sz.x
 		var y: float = float(m["ny"]) * sz.y
-		var a: float = 0.22 + 0.24 * (0.5 + 0.5 * sin(_time * float(m["speed"]) + float(m["phase"])))
+		var a: float = 0.22 + 0.24 * (0.5 + 0.5 * sin(_time * float(m["speed"]) + float(m["phase"]))) * light
 		var r: float = float(m["r"])
 		_canvas.draw_circle(Vector2(x, y), r * 1.9, Color(mote_col.r, mote_col.g, mote_col.b, a * 0.26))
 		_canvas.draw_circle(Vector2(x, y), r, Color(mote_col.r, mote_col.g, mote_col.b, a))
@@ -91,7 +92,14 @@ func _on_draw() -> void:
 	var vig_base := Color(0.07, 0.05, 0.09, 0.26 + _blend_night * 0.16)
 	var edge_h: float = sz.y * 0.14
 	var edge_w: float = sz.x * 0.07
-	_canvas.draw_rect(Rect2(0, 0, sz.x, edge_h), Color(vig_base.r, vig_base.g, vig_base.b, vig_base.a * 0.55), true)
-	_canvas.draw_rect(Rect2(0, sz.y - edge_h, sz.x, edge_h), Color(vig_base.r, vig_base.g, vig_base.b, vig_base.a * 0.65), true)
-	_canvas.draw_rect(Rect2(0, 0, edge_w, sz.y), Color(vig_base.r, vig_base.g, vig_base.b, vig_base.a * 0.35), true)
-	_canvas.draw_rect(Rect2(sz.x - edge_w, 0, edge_w, sz.y), Color(vig_base.r, vig_base.g, vig_base.b, vig_base.a * 0.35), true)
+	# 端から内側へ、だんだん薄くする(帯の境目が見えないように)
+	_fade_edge(Vector2(0, 0), Vector2(sz.x, 0), Vector2(0, edge_h), vig_base, 0.55)
+	_fade_edge(Vector2(0, sz.y), Vector2(sz.x, sz.y), Vector2(0, -edge_h), vig_base, 0.65)
+	_fade_edge(Vector2(0, 0), Vector2(0, sz.y), Vector2(edge_w, 0), vig_base, 0.35)
+	_fade_edge(Vector2(sz.x, 0), Vector2(sz.x, sz.y), Vector2(-edge_w, 0), vig_base, 0.35)
+
+
+func _fade_edge(a: Vector2, b: Vector2, inward: Vector2, col: Color, k: float) -> void:
+	var c0 := Color(col.r, col.g, col.b, minf(1.0, col.a * k * 1.6))
+	var c1 := Color(col.r, col.g, col.b, 0.0)
+	_canvas.draw_polygon(PackedVector2Array([a, b, b + inward * 1.5, a + inward * 1.5]), PackedColorArray([c0, c0, c1, c1]))

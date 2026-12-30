@@ -2,6 +2,15 @@ extends Node2D
 ## 主人公（アリス）の見た目専用コンポーネント。
 ## 動きのプログラム(player.gd)と分離しており、頭(かさ・明かり)・体・電源コードを個別に差し替えられる。
 
+const LOOK := preload("res://scripts/player/hero_look.gd")
+const C := preload("res://scripts/systems/content.gd")
+
+var look: Dictionary = {}              # 空なら、最初の版の絵のまま
+var gesture_id: String = ""            # 身ぶりの間だけ入る
+var gesture_time: float = 0.0
+var mounted: bool = false
+var light_strength: float = 1.0        # 設定の「光の強さ」
+
 var shade_color: Color = Color("#f2ead7")
 var light_color: Color = Color("#ffe7a8")
 var cord_color: Color = Color("#2d2738")
@@ -18,30 +27,16 @@ var _skill_fx_type: String = ""
 var _skill_fx_timer: float = 0.0
 var _skill_fx_dir: Vector2 = Vector2.RIGHT
 
-var _tex_idle: Texture2D
-var _tex_walk1: Texture2D
-var _tex_walk2: Texture2D
-var _tex_attack: Texture2D
 
 var _cord_node: Node2D
 var _body_node: Node2D
-var _body_sprite: Sprite2D
-var _outline_sprite: Sprite2D
 var _head_node: Node2D
 var _fx_node: Node2D
 var _cord_phase: float = 0.0
 
 
 func _ready() -> void:
-	_load_textures()
 	_build_layers()
-
-
-func _load_textures() -> void:
-	_tex_idle = GameData.load_texture("res://assets/placeholder/hero_idle.png")
-	_tex_walk1 = GameData.load_texture("res://assets/placeholder/hero_walk1.png")
-	_tex_walk2 = GameData.load_texture("res://assets/placeholder/hero_walk2.png")
-	_tex_attack = GameData.load_texture("res://assets/placeholder/hero_attack.png")
 
 
 func _build_layers() -> void:
@@ -56,20 +51,7 @@ func _build_layers() -> void:
 	_body_node.name = "BodyPart"
 	add_child(_body_node)
 
-	_outline_sprite = Sprite2D.new()
-	_outline_sprite.name = "NightOutline"
-	_outline_sprite.texture = _tex_idle
-	_outline_sprite.scale = Vector2(0.43, 0.43)
-	_outline_sprite.position = Vector2(0, -34)
-	_outline_sprite.modulate = Color(1.0, 0.98, 0.88, 0.0)
-	_body_node.add_child(_outline_sprite)
-
-	_body_sprite = Sprite2D.new()
-	_body_sprite.name = "BodySprite"
-	_body_sprite.texture = _tex_idle
-	_body_sprite.scale = Vector2(0.40, 0.40)
-	_body_sprite.position = Vector2(0, -34)
-	_body_node.add_child(_body_sprite)
+	_body_node.draw.connect(_draw_body)
 
 	# 3. 頭（電気スタンドの明かり・かさ差し替え用ノード）
 	_head_node = Node2D.new()
@@ -82,6 +64,13 @@ func _build_layers() -> void:
 	_fx_node.name = "FxLayer"
 	_fx_node.z_index = 5
 	add_child(_fx_node)
+
+
+func set_look(p_look: Dictionary) -> void:
+	look = p_look
+	light_color = LOOK.light_color(look) if not look.is_empty() else Color("#ffe7a8")
+	cord_color = LOOK.cord_color(look) if not look.is_empty() else Color("#2d2738")
+	queue_redraw()
 
 
 func set_appearance(p_shade_color: Color, p_light_color: Color, p_body_tint: Color, p_cord_color: Color) -> void:
@@ -152,27 +141,54 @@ func play_hurt_flash() -> void:
 
 
 func _update_body_sprite() -> void:
-	if _body_sprite == null:
-		return
-	var tex: Texture2D = _tex_idle
-	if _attack_anim_timer > 0.0 and _tex_attack != null:
-		tex = _tex_attack
-	elif _is_moving:
-		var step := int(floor(_walk_timer)) % 2
-		tex = _tex_walk1 if step == 0 and _tex_walk1 != null else (_tex_walk2 if _tex_walk2 != null else _tex_idle)
+	if _body_node != null:
+		_body_node.queue_redraw()
+	if gesture_id != "":
+		gesture_time += 1.0 / 60.0
 
-	_body_sprite.texture = tex
-	_outline_sprite.texture = tex
-	var flip_x := _facing.x < -0.1
-	_body_sprite.flip_h = flip_x
-	_outline_sprite.flip_h = flip_x
 
+func _draw_body() -> void:
+	var pose := "idle"
+	if _attack_anim_timer > 0.0:
+		pose = "attack"
+	elif _is_moving and not mounted:
+		pose = "walk1" if int(floor(_walk_timer)) % 2 == 0 else "walk2"
+	var flip := _facing.x < -0.1
+	var at := Vector2.ZERO
+	var tilt := 0.0
+	if mounted:
+		# 走る寝台に横たわる
+		var bed := C.tex("running_bed_%d" % (1 + int(floor(_walk_timer * 1.6)) % 2))
+		if bed != null:
+			_body_node.draw_set_transform(Vector2(0, -22), 0.0, Vector2(-0.62 if flip else 0.62, 0.62))
+			_body_node.draw_texture(bed, Vector2(-128, -128))
+			_body_node.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		at = Vector2(0, -26 + sin(_walk_timer * 3.0) * 2.0)
+	match gesture_id:
+		"gesture_02":
+			tilt = 0.7 * smoothstep(0.0, 0.5, gesture_time) * (1.0 - smoothstep(1.4, 2.0, gesture_time))
+		"gesture_03", "sit":
+			at.y += 8.0
+		"gesture_04":
+			at.y += 16.0
+		"gesture_06":
+			tilt = 0.45 * smoothstep(0.0, 0.4, gesture_time)
+		"gesture_08":
+			at.y -= absf(sin(gesture_time * 6.0)) * 10.0
+			tilt = sin(gesture_time * 6.0) * 0.25
+			flip = int(gesture_time * 2.0) % 2 == 1
+		"gesture_12":
+			flip = not flip
+			tilt = -0.2
 	# 夜の地面では明るい縁取りを出して視認性を保つ
-	_outline_sprite.modulate = Color(1.0, 0.98, 0.85, 0.72 if _is_night else 0.0)
-	if _hurt_flash_timer > 0.0:
-		_body_sprite.modulate = Color(1.0, 0.55, 0.55, 1.0)
-	else:
-		_body_sprite.modulate = body_tint
+	if _is_night:
+		for o in [Vector2(-3, 0), Vector2(3, 0), Vector2(0, -3), Vector2(0, 3)]:
+			LOOK.draw(_body_node, at + o, look, pose, flip, 0.4, Color(4.0, 3.9, 3.4, 0.5), tilt, false)
+	var m := Color(1.0, 0.55, 0.55) if _hurt_flash_timer > 0.0 else body_tint
+	LOOK.draw(_body_node, at, look, pose, flip, 0.4, m, tilt)
+	if gesture_id == "gesture_04":
+		_body_node.draw_colored_polygon(PackedVector2Array([Vector2(-44, -8), Vector2(44, -8), Vector2(52, 22), Vector2(-52, 22)]), Color("#c98f8f"))
+		_body_node.draw_polyline(PackedVector2Array([Vector2(-44, -8), Vector2(44, -8), Vector2(52, 22), Vector2(-52, 22), Vector2(-44, -8)]), Color("#1d1a26"), 3.0)
 
 
 func _draw() -> void:
@@ -183,11 +199,12 @@ func _draw() -> void:
 
 	# 2. 足元から6時方向（+Y）へ長く伸びて画面外へ続く電源コード
 	var cord_pts := PackedVector2Array()
+	var dance := 3.0 if gesture_id == "gesture_08" else 1.0
 	var segs := 14
 	var total_len := 840.0
 	for i in range(segs + 1):
 		var t := float(i) / float(segs)
-		var sway := sin(_cord_phase + t * 4.5) * (10.0 + 18.0 * t)
+		var sway := sin(_cord_phase + t * 4.5) * (10.0 + 18.0 * t) * dance
 		var lag_x := -_facing.x * 16.0 * sin(t * PI)
 		cord_pts.append(Vector2(sway + lag_x, 4.0 + t * total_len))
 	draw_polyline(cord_pts, Color("#1d1a26"), 5.5, true)
@@ -196,7 +213,7 @@ func _draw() -> void:
 	# 3. 頭の電気スタンドの明かり（HP割合に応じて明るさが変わる・激しい点滅は使わず穏やかに息づく）
 	var head_pos := Vector2(0, -60)
 	var breathe := 1.0 + sin(_cord_phase * 0.7) * 0.035
-	var brightness := lerpf(0.18, 1.0, _hp_ratio) * breathe
+	var brightness := lerpf(0.18, 1.0, _hp_ratio) * breathe * light_strength
 
 	# かさの下から足元へ落ちる温かい光の円錐（昼はほのかに、夜はくっきり）
 	var cone_alpha := (0.20 if _is_night else 0.09) * brightness

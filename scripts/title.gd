@@ -1,6 +1,13 @@
 extends Control
 ## 題名画面。assets/title/ の背景とロゴ、ステレオBGMワルツ、舞う光の粒、および balance.json の app.title を使用する。
 
+const SAVE := preload("res://scripts/systems/save_system.gd")
+const SETTINGS := preload("res://scripts/systems/settings_store.gd")
+const PANEL := preload("res://scripts/ui/panel_ui.gd")
+const SETTINGS_PAGE := preload("res://scripts/ui/settings_page.gd")
+
+var _panel: CanvasLayer
+var _menu: VBoxContainer
 var _mote_layer: Control
 var _motes: Array[Dictionary] = []
 var _time: float = 0.0
@@ -8,7 +15,12 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	_ensure_autoloads_upgraded()
+	SETTINGS.load_all()
 	_build_ui()
+	_panel = PANEL.new()
+	_panel.pause_game = false
+	add_child(_panel)
+	_panel.closed.connect(_fill_menu)
 	AudioManager.play_bgm("bgm_title")
 	AudioManager.play_ambient("ambient_parlor_loop")
 
@@ -82,7 +94,7 @@ func _build_ui() -> void:
 	if logo_tex != null:
 		var logo := TextureRect.new()
 		logo.texture = logo_tex
-		logo.custom_minimum_size = Vector2(460, 260)
+		logo.custom_minimum_size = Vector2(420, 230)
 		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		vbox.add_child(logo)
@@ -102,26 +114,11 @@ func _build_ui() -> void:
 	sub.add_theme_constant_override("outline_size", 4)
 	vbox.add_child(sub)
 
-	var start_btn := Button.new()
-	start_btn.text = "館内へ入る"
-	start_btn.custom_minimum_size = Vector2(260, 58)
-	start_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	start_btn.add_theme_font_size_override("font_size", 22)
-	start_btn.add_theme_color_override("font_color", Color("#fff6e0"))
-	var btn_sb := StyleBoxFlat.new()
-	btn_sb.bg_color = Color(0.16, 0.12, 0.21, 0.90)
-	btn_sb.border_color = Color("#e0bc72")
-	btn_sb.set_border_width_all(2)
-	btn_sb.set_corner_radius_all(12)
-	start_btn.add_theme_stylebox_override("normal", btn_sb)
-	var btn_hover := btn_sb.duplicate()
-	btn_hover.bg_color = Color(0.24, 0.18, 0.30, 0.95)
-	start_btn.add_theme_stylebox_override("hover", btn_hover)
-	start_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx("ui_tap", 0.02)
-		get_tree().change_scene_to_file("res://scenes/main.tscn")
-	)
-	vbox.add_child(start_btn)
+	_menu = VBoxContainer.new()
+	_menu.add_theme_constant_override("separation", 10)
+	_menu.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vbox.add_child(_menu)
+	_fill_menu()
 
 	var ver := Label.new()
 	var ver_str := OtaUpdater.applied_version if OtaUpdater.applied_version != "" else String(ProjectSettings.get_setting("application/config/version", "0.2.0"))
@@ -130,6 +127,38 @@ func _build_ui() -> void:
 	ver.add_theme_font_size_override("font_size", 13)
 	ver.add_theme_color_override("font_color", Color("#d9d0bd", 0.9))
 	vbox.add_child(ver)
+
+
+func _fill_menu() -> void:
+	for c in _menu.get_children():
+		_menu.remove_child(c)
+		c.queue_free()
+	var has := SAVE.exists()
+	if has:
+		_menu.add_child(PANEL.make_button("続きから", func() -> void: _go("continue"), 340, 60, true, Color("#ffd34d")))
+	_menu.add_child(PANEL.make_button("新しく始める", _ask_new, 340, 50 if has else 60, true, Color("#e0bc72") if has else Color("#ffd34d")))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_menu.add_child(row)
+	row.add_child(PANEL.make_button("設定", func() -> void: _panel.open("設定", func(p: CanvasLayer) -> void: SETTINGS_PAGE.build(p)), 165, 48))
+	row.add_child(PANEL.make_button("記録の控え", func() -> void: _panel.open("記録の書き出しと読み込み", func(p: CanvasLayer) -> void: SETTINGS_PAGE.build_records(p, _fill_menu)), 165, 48))
+	SETTINGS.apply_font(_menu)
+
+
+func _ask_new() -> void:
+	if not SAVE.exists():
+		_go("new")
+		return
+	_panel.open("新しく始める", func(p: CanvasLayer) -> void:
+		p.text("今ある記録は、新しい記録に置き換わります。残したい時は、先に「記録の控え」から書き出してください。", 19)
+		p.buttons([["新しく始める", func() -> void: p.confirm("今の記録は消えます。新しく始めますか。", "始める", func() -> void:
+			SAVE.keep_before_new()
+			_go("new"))], ["やめる", func() -> void: p.close(), true, "#ffd34d"]]))
+
+
+func _go(mode: String) -> void:
+	SAVE.start_mode = mode
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
 func _draw_motes() -> void:

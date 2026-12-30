@@ -1,0 +1,199 @@
+{
+  "id": "ceiling",
+  "name": "天井の草原",
+  "order": 3,
+  "stage": 4,
+  "sphere": 4,
+  "ambient_sound": "ambient_parlor_loop",
+  "bgm": "bgm_parlor",
+  "has_day_night_split": false,
+  "colors": { "ground": "#efe9dc", "ground_alt": "#d9dfc2", "prop": "#7da35c", "accent": "#d6b25e" },
+  "grounds": [
+    { "id": "ceiling_g1", "texture": "res://assets/placeholder/ground_ceiling_1.png", "is_night": false },
+    { "id": "ceiling_g2", "texture": "res://assets/placeholder/ground_ceiling_2.png", "is_night": false }
+  ],
+  "large_props": [
+    { "id": "upside_tree", "texture": "res://assets/placeholder/upside_tree.png", "display_height": 150, "collider_radius": 24, "weight": 3 },
+    { "id": "ceiling_lamp", "texture": "res://assets/placeholder/ceiling_lamp.png", "display_height": 140, "collider_radius": 0, "weight": 3 },
+    { "id": "upside_table", "texture": "res://assets/placeholder/upside_table.png", "display_height": 132, "collider_radius": 34, "weight": 2 },
+    { "id": "drop_wardrobe", "texture": "res://assets/placeholder/drop_wardrobe.png", "display_height": 140, "collider_radius": 28, "weight": 2 }
+  ],
+  "small_props": [
+    { "id": "ceiling_s1", "name": "逆さの本", "shape": "book", "color": "#a8434b", "size": 24 },
+    { "id": "ceiling_s2", "name": "吊り輪", "shape": "ring", "color": "#d6b25e", "size": 26 },
+    { "id": "ceiling_s3", "name": "伏せた茶碗", "shape": "teacup", "color": "#f4f1ea", "size": 22 },
+    { "id": "ceiling_s4", "name": "天井の釘", "shape": "button", "color": "#8a7a5c", "size": 20 },
+    { "id": "ceiling_s5", "name": "落ちた献立", "shape": "letter", "color": "#fbf7ea", "size": 28 },
+    { "id": "ceiling_s6", "name": "紐", "shape": "stitch", "color": "#c69c6d", "size": 30 },
+    { "id": "ceiling_s7", "name": "天井草", "shape": "grass", "color": "#7da35c", "size": 24 },
+    { "id": "ceiling_s8", "name": "外れた引き手", "shape": "key", "color": "#d6b25e", "size": 26 }
+  ],
+  "border_props": [],
+  "vignettes": [
+    {
+      "id": "ceiling_v1",
+      "name": "逆さの食卓",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "upside_table",
+          "offset": [ 0, -10 ]
+        },
+        {
+          "kind": "large",
+          "ref": "upside_tree",
+          "offset": [ -110, 24 ]
+        },
+        {
+          "kind": "small",
+          "ref": "ceiling_s1",
+          "offset": [ 58, 44 ]
+        },
+        {
+          "kind": "small",
+          "ref": "ceiling_s2",
+          "offset": [ -34, 58 ]
+        }
+      ]
+    },
+    {
+      "id": "ceiling_v2",
+      "name": "向かい合わせ",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "ceiling_lamp",
+          "offset": [ -84, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "ceiling_lamp",
+          "offset": [ 84, 0 ]
+        },
+        {
+          "kind": "small",
+          "ref": "ceiling_s3",
+          "offset": [ 0, 30 ]
+        },
+        {
+          "kind": "small",
+          "ref": "ceiling_s4",
+          "offset": [ 0, -34 ]
+        }
+      ]
+    },
+    {
+      "id": "ceiling_v3",
+      "name": "行列",
+      "items": [
+        {
+          "kind": "small",
+          "ref": "ceiling_s5",
+          "offset": [ -120, 40 ]
+        },
+        {
+          "kind": "small",
+          "ref": "ceiling_s5",
+          "offset": [ -60, 46 ]
+        },
+        {
+          "kind": "small",
+          "ref": "ceiling_s5",
+          "offset": [ 0, 40 ]
+        },
+        {
+          "kind": "small",
+          "ref": "ceiling_s5",
+          "offset": [ 60, 46 ]
+        },
+        {
+          "kind": "large",
+          "ref": "drop_wardrobe",
+          "offset": [ 130, 0 ]
+        }
+      ]
+    },
+    {
+      "id": "ceiling_v4",
+      "name": "輪",
+      "items": [
+        {
+          "kind": "small",
+          "ref": "ceiling_s6",
+          "offset": [ 0, -62 ]
+        },
+        {
+          "kind": "small",
+          "ref": "ceiling_s7",
+          "offset": [ 62, 0 ]
+        },
+        {
+          "kind": "small",
+          "ref": "ceiling_s6",
+          "offset": [ 0, 62 ]
+        },
+        {
+          "kind": "small",
+          "ref": "ceiling_s7",
+          "offset": [ -62, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "upside_tree",
+          "offset": [ 0, 0 ]
+        }
+      ]
+    },
+    {
+      "id": "ceiling_v5",
+      "name": "置き去り",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "drop_wardrobe",
+          "offset": [ 0, 0 ]
+        },
+        {
+          "kind": "small",
+          "ref": "ceiling_s8",
+          "offset": [ 96, 54 ]
+        },
+        {
+          "kind": "small",
+          "ref": "ceiling_s8",
+          "offset": [ 128, 72 ]
+        }
+      ]
+    },
+    {
+      "id": "ceiling_v6",
+      "name": "ひとつだけ逆の並び",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "upside_tree",
+          "offset": [ -120, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "upside_tree",
+          "offset": [ 0, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "ceiling_lamp",
+          "offset": [ 122, 14 ]
+        },
+        {
+          "kind": "small",
+          "ref": "ceiling_s2",
+          "offset": [ 0, 60 ]
+        }
+      ]
+    }
+  ],
+  "enemies": [
+    { "id": "ceiling_01", "weight": 0.7 },
+    { "id": "ceiling_02", "weight": 0.3 }
+  ]
+}

@@ -1,9 +1,16 @@
 extends CanvasLayer
 ## 一時停止画面。スマホの「戻る」操作や電話での切り替え時に自動で開く。
-## 音楽・効果音・遠くの電話の3系統の音量調整と、OTA自動更新の手動確認を備える。
+## 案内、設定、OTA自動更新の手動確認、お忘れ物の確認(やめる時)を備える。
 
 signal resumed
 signal return_to_title
+signal quit_app
+signal menu_requested
+signal settings_requested
+
+var _main_box: VBoxContainer
+var _quit_box: VBoxContainer
+var _quit_label: Label
 
 var _panel: Control
 var _ota_label: Label
@@ -30,7 +37,7 @@ func _build_ui() -> void:
 	add_child(center)
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(480, 420)
+	card.custom_minimum_size = Vector2(480, 330)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color("#1d1a26")
 	sb.border_color = Color("#d9b77a")
@@ -44,6 +51,7 @@ func _build_ui() -> void:
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 14)
 	card.add_child(vbox)
+	_main_box = vbox
 
 	var title := Label.new()
 	title.text = GameData.get_text("pause", "ただいま、床を停止しております")
@@ -52,16 +60,12 @@ func _build_ui() -> void:
 	title.add_theme_color_override("font_color", Color("#f8f5ec"))
 	vbox.add_child(title)
 
-	# 3系統の音量スライダー（設定画面の文言は正直で分かりやすく）
-	vbox.add_child(_make_volume_row("環境音・音楽の音量", AudioManager.music_volume, func(v: float) -> void:
-		AudioManager.music_volume = v
-	))
-	vbox.add_child(_make_volume_row("効果音の音量", AudioManager.sfx_volume, func(v: float) -> void:
-		AudioManager.sfx_volume = v
-	))
-	vbox.add_child(_make_volume_row("遠くの電話の音量", AudioManager.phone_volume, func(v: float) -> void:
-		AudioManager.phone_volume = v
-	))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_child(row)
+	row.add_child(_btn("館内のご案内", func() -> void: menu_requested.emit()))
+	row.add_child(_btn("設定", func() -> void: settings_requested.emit()))
 
 	# 自動更新（OTA）の確認欄
 	var sep := HSeparator.new()
@@ -106,36 +110,53 @@ func _build_ui() -> void:
 	title_btn.add_theme_font_size_override("font_size", 18)
 	title_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_tap", 0.02)
-		get_tree().paused = false
-		visible = false
-		return_to_title.emit()
+		_ask_quit()
 	)
 	btn_row.add_child(title_btn)
 
+	# お忘れ物の確認。1回だけ出し、やめるボタンはすぐ押せる
+	_quit_box = VBoxContainer.new()
+	_quit_box.add_theme_constant_override("separation", 22)
+	_quit_box.visible = false
+	card.add_child(_quit_box)
+	_quit_label = Label.new()
+	_quit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_quit_label.add_theme_font_size_override("font_size", 24)
+	_quit_label.add_theme_color_override("font_color", Color("#f8f5ec"))
+	_quit_box.add_child(_quit_label)
+	var qr := HBoxContainer.new()
+	qr.alignment = BoxContainer.ALIGNMENT_CENTER
+	qr.add_theme_constant_override("separation", 12)
+	_quit_box.add_child(qr)
+	qr.add_child(_btn("やめて題名へ", func() -> void:
+		get_tree().paused = false
+		visible = false
+		return_to_title.emit()))
+	qr.add_child(_btn("アプリを終える", func() -> void: quit_app.emit()))
+	qr.add_child(_btn("遊びに戻る", func() -> void: close_pause()))
 
-func _make_volume_row(label_text: String, initial: float, callback: Callable) -> VBoxContainer:
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
-	var lbl := Label.new()
-	lbl.text = "%s: %d%%" % [label_text, int(round(initial * 100.0))]
-	lbl.add_theme_font_size_override("font_size", 15)
-	lbl.add_theme_color_override("font_color", Color("#f4f1ea"))
-	box.add_child(lbl)
 
-	var slider := HSlider.new()
-	slider.min_value = 0.0
-	slider.max_value = 1.0
-	slider.step = 0.05
-	slider.value = initial
-	slider.value_changed.connect(func(v: float) -> void:
-		lbl.text = "%s: %d%%" % [label_text, int(round(v * 100.0))]
-		callback.call(v)
-	)
-	box.add_child(slider)
-	return box
+func _btn(text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(170, 52)
+	b.add_theme_font_size_override("font_size", 18)
+	b.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_tap", 0.02)
+		cb.call())
+	return b
+
+
+func _ask_quit() -> void:
+	var t: Variant = GameData.system_text.get("quit_check", ["お忘れ物は、ございませんか。"])
+	_quit_label.text = String(t[randi() % t.size()]) if t is Array and t.size() > 0 else "お忘れ物は、ございませんか。"
+	_main_box.visible = false
+	_quit_box.visible = true
 
 
 func open_pause() -> void:
+	_main_box.visible = true
+	_quit_box.visible = false
 	visible = true
 	get_tree().paused = true
 	_ota_label.text = "自動更新の状態: %s" % OtaUpdater.last_status

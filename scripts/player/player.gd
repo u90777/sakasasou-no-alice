@@ -6,6 +6,11 @@ signal skill_cooldown_changed(skill_id: String, remaining: float, total: float)
 signal player_died
 signal player_respawned(world_pos: Vector2)
 signal attack_performed(hit_count: int)
+# 段階4以降: 依頼、身ぶり、寝台、耳の森などが聞く知らせ
+signal acted(kind: String)                 # attack / skill / hurt / move
+signal skill_used(skill_id: String)
+signal hit_landed(weak: bool)
+signal multi_hit(count: int)
 
 const VISUAL_SCRIPT := preload("res://scripts/player/player_visual.gd")
 const LEGENDARY_FX_SCRIPT := preload("res://scripts/systems/legendary_effects.gd")
@@ -31,6 +36,12 @@ var respawn_seconds: float = 2.0
 var facing: Vector2 = Vector2.RIGHT
 var is_dead: bool = false
 var is_on_night_ground: bool = false
+var in_safe_zone: bool = false             # 街の中。敵は追ってこない
+var body_scale: float = 1.0                # 縮尺の切符。見た目と当たる範囲を同じ倍率で変える
+var speed_mults: Dictionary = {}           # 出どころ -> 倍率(寝台、追い風など)
+var damage_taken_mult: float = 1.0         # 難しさの設定
+var input_locked: bool = false             # 座る、寝転ぶ、演奏の間
+var _slow_timer: float = 0.0
 
 # 外部入力（仮想スティック・攻撃ボタン）
 var touch_move_vec: Vector2 = Vector2.ZERO
@@ -153,6 +164,28 @@ func reload_stats(heal_to_full: bool = false) -> void:
 	hp_changed.emit(current_hp, max_hp)
 
 
+## 敵に席を押し付けられた時など。短い間、歩く速さが半分になる。
+func apply_slow(sec: float) -> void:
+	_slow_timer = maxf(_slow_timer, sec)
+
+
+func set_body_scale(k: float) -> void:
+	body_scale = k
+	var col: CollisionShape2D = get_node_or_null("CollisionShape2D")
+	if col != null and col.shape is CircleShape2D:
+		col.shape = col.shape.duplicate()
+		col.shape.radius = 18.0 * k
+	if visual != null:
+		visual.scale = Vector2(k, k)
+
+
+func ext_speed_mult() -> float:
+	var k := 0.5 if _slow_timer > 0.0 else 1.0
+	for v in speed_mults.values():
+		k *= float(v)
+	return k
+
+
 func on_enemy_killed() -> void:
 	if is_dead:
 		return
@@ -201,6 +234,8 @@ func _physics_process(delta: float) -> void:
 
 	if _invuln_timer > 0.0:
 		_invuln_timer = maxf(0.0, _invuln_timer - delta)
+	if _slow_timer > 0.0:
+		_slow_timer -= delta
 	if _attack_timer > 0.0:
 		_attack_timer = maxf(0.0, _attack_timer - delta)
 	if _post_dash_bonus_timer > 0.0:
@@ -233,7 +268,9 @@ func _physics_process(delta: float) -> void:
 	var input_vec := _get_move_vector()
 	if input_vec.length_squared() > 0.001:
 		facing = input_vec.normalized()
-	var effective_speed := move_speed * GameData.debug_speed_multiplier
+	if input_vec.length_squared() > 0.04 and input_locked:
+		acted.emit("move")
+	var effective_speed := move_speed * GameData.debug_speed_multiplier * ext_speed_mult()
 	velocity = input_vec * effective_speed
 	move_and_slide()
 
@@ -304,10 +341,11 @@ func _start_skill_cooldown(skill_id: String) -> void:
 func perform_basic_attack() -> int:
 	if is_dead:
 		return 0
+	acted.emit("attack")
 	_attack_timer = attack_interval
 
 	var enemies := _get_active_enemies()
-	var nearest := _find_nearest_enemy(enemies, attack_range + 40.0)
+	var nearest := _find_nearest_enemy(enemies, (attack_range + 40.0) * body_scale)
 	if nearest != null:
 		var to_target: Vector2 = nearest.global_position - global_position
 		if to_target.length_squared() > 0.001:
@@ -320,7 +358,7 @@ func perform_basic_attack() -> int:
 	for e in enemies:
 		var diff: Vector2 = e.global_position - global_position
 		var dist := diff.length()
-		if dist <= attack_range + 28.0:
+		if dist <= (attack_range + 28.0) * body_scale:
 			if dist <= 46.0 or diff.normalized().dot(facing) >= 0.15:
 				targets.append(e)
 
@@ -330,6 +368,8 @@ func perform_basic_attack() -> int:
 		_apply_damage_to_enemy(e, 1.0, false, false, is_wide, is_dash_bonus, 150.0)
 
 	attack_performed.emit(targets.size())
+	if targets.size() >= 2:
+		multi_hit.emit(targets.size())
 	return targets.size()
 
 
@@ -343,6 +383,8 @@ func use_skill(skill_id: String) -> bool:
 	var mult := float(s.get("mult", 1.0))
 	var enemies := _get_active_enemies()
 
+	acted.emit("skill")
+	skill_used.emit(skill_id)
 	match skill_id:
 		"skill_01":
 			# 強斬り：節2威力、節6枝（通過=縦長範囲 / 警報=1秒〜1.5秒足止め）、伝説leg_05半減CD
@@ -350,7 +392,7 @@ func use_skill(skill_id: String) -> bool:
 			var reach_mult: float = float(tree_mods.get("strong_reach_mult", 1.0))
 			var stun_sec: float = float(tree_mods.get("strong_stun_sec", 0.0))
 			var tree_mult: float = float(tree_mods.get("skill_01_mult", 1.0))
-			var max_forward: float = 185.0 * reach_mult
+			var max_forward: float = 185.0 * reach_mult * body_scale
 			var nearest := _find_nearest_enemy(enemies, max_forward + 30.0)
 			if nearest != null:
 				facing = (nearest.global_position - global_position).normalized()
@@ -361,8 +403,9 @@ func use_skill(skill_id: String) -> bool:
 				var diff: Vector2 = e.global_position - global_position
 				var forward := diff.dot(facing)
 				var side := absf(diff.cross(facing))
-				if forward >= -20.0 and forward <= max_forward and side <= 62.0:
+				if forward >= -20.0 and forward <= max_forward and side <= 62.0 * body_scale:
 					hits.append(e)
+			multi_hit.emit(hits.size())
 			for e in hits:
 				_apply_damage_to_enemy(e, mult * tree_mult, true, true, hits.size() >= 3, _post_dash_bonus_timer > 0.0, 240.0)
 				if stun_sec > 0.0 and e.has_method("apply_stun"):
@@ -437,7 +480,7 @@ func use_skill(skill_id: String) -> bool:
 
 
 func _execute_spin_strike(effective_mult: float, is_encore: bool) -> void:
-	var radius: float = 185.0 * float(tree_mods.get("spin_radius_mult", 1.0))
+	var radius: float = 185.0 * float(tree_mods.get("spin_radius_mult", 1.0)) * body_scale
 	visual.play_skill_fx("skill_02", facing)
 	AudioManager.play_sfx("skill_spin", 0.05)
 	var enemies := _get_active_enemies()
@@ -445,6 +488,7 @@ func _execute_spin_strike(effective_mult: float, is_encore: bool) -> void:
 	for e in enemies:
 		if e.global_position.distance_to(global_position) <= radius:
 			hits.append(e)
+	multi_hit.emit(hits.size())
 	for e in hits:
 		_apply_damage_to_enemy(e, effective_mult, true, false, true, _post_dash_bonus_timer > 0.0, 210.0)
 
@@ -463,7 +507,7 @@ func _check_dash_hits() -> void:
 		var eid: int = e.get_instance_id()
 		if _dash_hit_ids.has(eid):
 			continue
-		if e.global_position.distance_to(global_position) <= 68.0:
+		if e.global_position.distance_to(global_position) <= 68.0 * body_scale:
 			_dash_hit_ids[eid] = true
 			_apply_damage_to_enemy(e, mult, true, false, false, true, 190.0)
 			if stun_sec > 0.0 and e.has_method("apply_stun"):
@@ -486,6 +530,8 @@ func _apply_damage_to_enemy(
 		counter_mult = legendary_fx.consume_next_hit_multiplier(player_state)
 
 	var raw_dmg := attack_power * crowd_mult * counter_mult * skill_mult * (skill_damage_mult if is_skill else 1.0)
+	if combat_provider != null and combat_provider.has_method("get_damage_mult_for"):
+		raw_dmg *= float(combat_provider.get_damage_mult_for(enemy))
 	var hit_weakness := false
 	if enemy.has_method("check_weakness"):
 		hit_weakness = enemy.check_weakness(global_position, skill_mult, is_heavy, is_wide, is_dash_hit)
@@ -502,6 +548,7 @@ func _apply_damage_to_enemy(
 	if kb_dir.length_squared() < 0.001:
 		kb_dir = facing
 	enemy.take_damage(final_dmg, kb_dir * knockback, hit_weakness, is_crit)
+	hit_landed.emit(hit_weakness)
 	if combat_provider != null and combat_provider.has_method("on_hit_impact"):
 		combat_provider.on_hit_impact(enemy.global_position, hit_weakness or is_crit or counter_mult > 1.5)
 
@@ -517,7 +564,8 @@ func take_damage(amount: int) -> void:
 	if legendary_fx != null and legendary_fx.is_heal_invulnerable():
 		return
 
-	var reduced: float = float(amount) * (1.0 - damage_reduce)
+	acted.emit("hurt")
+	var reduced: float = float(amount) * (1.0 - damage_reduce) * damage_taken_mult
 	# 技の枝「特濃」: 回復後3秒〜4.5秒は受けるダメージ半分
 	if _milk_shield_timer > 0.0:
 		reduced *= 0.5

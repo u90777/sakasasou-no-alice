@@ -1,0 +1,169 @@
+extends Control
+## 段階4以降の画面表示。依頼の残り、時間帯、小さな地図、遠くの電話の印、話す・寝台・身ぶりのボタン。
+
+const C := preload("res://scripts/systems/content.gd")
+const PANEL := preload("res://scripts/ui/panel_ui.gd")
+
+signal action_pressed
+signal bed_pressed
+signal emote_pressed
+signal map_pressed
+
+const MAP_R := 62.0
+
+var hub: Node2D
+var main: Node
+var tracker: Label
+var tracker_panel: PanelContainer
+var action_btn: Button
+var bed_btn: Button
+var emote_btn: Button
+var map_area: Control
+var phone: Control
+var _t: float = 0.0
+var left_handed: bool = false
+
+
+func setup(p_hub: Node2D) -> void:
+	hub = p_hub
+	main = hub.main
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tracker_panel = PanelContainer.new()
+	tracker_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tracker_panel.add_theme_stylebox_override("panel", PANEL.style(Color(0.11, 0.09, 0.15, 0.72), Color(0.85, 0.72, 0.48, 0.5), 8, 1))
+	add_child(tracker_panel)
+	tracker = PANEL.make_label("", 14)
+	tracker.autowrap_mode = TextServer.AUTOWRAP_OFF
+	tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tracker_panel.add_child(tracker)
+	action_btn = PANEL.make_button("", func() -> void: action_pressed.emit(), 230, 56, true, Color("#ffd34d"))
+	add_child(action_btn)
+	action_btn.visible = false
+	bed_btn = PANEL.make_button("寝台", func() -> void: bed_pressed.emit(), 78, 44)
+	add_child(bed_btn)
+	emote_btn = PANEL.make_button("身ぶり", func() -> void: emote_pressed.emit(), 78, 44)
+	add_child(emote_btn)
+	map_area = Control.new()
+	map_area.custom_minimum_size = Vector2(MAP_R * 2, MAP_R * 2)
+	map_area.size = Vector2(MAP_R * 2, MAP_R * 2)
+	map_area.draw.connect(_draw_map)
+	map_area.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed:
+			map_pressed.emit())
+	add_child(map_area)
+	phone = Control.new()
+	phone.size = Vector2(44, 44)
+	phone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	phone.draw.connect(_draw_phone)
+	add_child(phone)
+	main.hud.blocking_controls.append_array([action_btn, bed_btn, emote_btn, map_area])
+
+
+func layout() -> void:
+	var s: Vector2 = get_parent().size
+	size = s
+	tracker_panel.position = Vector2(14, 134)
+	map_area.position = Vector2(s.x - MAP_R * 2 - 14, 150)
+	bed_btn.position = Vector2(s.x - 92, 150 + MAP_R * 2 + 8)
+	emote_btn.position = Vector2(s.x - 180, 150 + MAP_R * 2 + 8)
+	phone.position = Vector2(s.x - MAP_R * 2 - 64, 154)
+	action_btn.position = Vector2(s.x - 520, s.y - 136) if not left_handed else Vector2(290, s.y - 136)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if hub == null:
+		return
+	map_area.queue_redraw()
+	phone.queue_redraw()
+
+
+func set_action(label: String) -> void:
+	action_btn.visible = label != ""
+	if label != "":
+		action_btn.text = label
+
+
+func set_tracker(lines: Array) -> void:
+	var t := "\n".join(PackedStringArray(lines))
+	if t != tracker.text:
+		tracker.text = t
+		tracker_panel.reset_size()
+	tracker_panel.visible = t != ""
+
+
+## 遠くの電話。レベルが上がるほど、揺れも小さくなる。
+func _draw_phone() -> void:
+	var lv: float = hub.phone_level()
+	if float(preload("res://scripts/systems/settings_store.gd").fetch("phone")) <= 0.0 and lv <= 0.0:
+		return
+	var ring := 1.0 if fmod(_t, 4.0) < 1.6 else 0.0
+	phone.draw_set_transform(Vector2(22, 22), sin(_t * 22.0) * 0.28 * lv * ring, Vector2.ONE)
+	var a := 0.35 + 0.55 * lv
+	phone.draw_arc(Vector2(0, 6), 13.0, PI, TAU, 14, Color(0.11, 0.1, 0.15, a), 10.0)
+	phone.draw_arc(Vector2(0, 6), 13.0, PI, TAU, 14, Color(0.91, 0.82, 0.62, a), 6.0)
+	phone.draw_circle(Vector2(-13, 8), 6.0, Color(0.91, 0.82, 0.62, a))
+	phone.draw_circle(Vector2(13, 8), 6.0, Color(0.91, 0.82, 0.62, a))
+	phone.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_map() -> void:
+	var c := Vector2(MAP_R, MAP_R)
+	map_area.draw_circle(c, MAP_R, Color(0.11, 0.09, 0.15, 0.82))
+	draw_cells(map_area, c, MAP_R - 4.0, main.get_player_world_pos(), 26000.0, 5.0)
+	map_area.draw_arc(c, MAP_R, 0.0, TAU, 44, Color("#d9b77a"), 3.0)
+	map_area.draw_string(ThemeDB.fallback_font, c + Vector2(-MAP_R + 6, MAP_R + 2), hub.part_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#fff6e0"))
+
+
+## 行った場所だけ絵が浮かぶ。range_px は、円の端までの世界の長さ。
+func draw_cells(ci: Control, c: Vector2, r: float, center_world: Vector2, range_px: float, dot: float) -> void:
+	var cell := C.num("map/cell_px", 4096)
+	var k := r / range_px
+	var cs := maxf(2.5, cell * k)
+	var cells: Dictionary = hub.ws.d["cells"]
+	var span := int(ceil(range_px / cell)) + 1
+	var cc := Vector2i(int(floorf(center_world.x / cell)), int(floorf(center_world.y / cell)))
+	if cells.size() < span * span * 4:
+		for key in cells.keys():
+			var a: PackedStringArray = String(key).split("_")
+			_cell(ci, c, r, k, cs, Vector2i(int(a[0]), int(a[1])), String(cells[key]), center_world, cell)
+	else:
+		for y in range(-span, span + 1):
+			for x in range(-span, span + 1):
+				var q := cc + Vector2i(x, y)
+				var key := "%d_%d" % [q.x, q.y]
+				if cells.has(key):
+					_cell(ci, c, r, k, cs, q, String(cells[key]), center_world, cell)
+	for key in hub.ws.d["doors"].keys():
+		var p: Array = hub.ws.d["doors"][key]["pos"]
+		var q2 := c + (Vector2(float(p[0]), float(p[1])) - center_world) * k
+		if q2.distance_to(c) < r - 3.0:
+			ci.draw_rect(Rect2(q2 - Vector2(2.5, 4), Vector2(5, 8)), Color("#ffd34d"))
+	for key in hub.companions_near():
+		var q3: Vector2 = c + (Vector2(key) - center_world) * k
+		if q3.distance_to(c) < r:
+			ci.draw_circle(q3, 2.5, Color("#8fd6a8"))
+	var home := c + (Vector2.ZERO - center_world) * k
+	if home.distance_to(c) < r - 4.0:
+		ci.draw_rect(Rect2(home - Vector2(5, 3), Vector2(10, 6)), Color("#fff6e0"))
+	else:
+		var dir := (home - c).normalized()
+		ci.draw_colored_polygon(PackedVector2Array([c + dir * (r - 1), c + dir * (r - 9) + dir.orthogonal() * 5, c + dir * (r - 9) - dir.orthogonal() * 5]), Color("#fff6e0"))
+	var f: Vector2 = main.player.facing
+	ci.draw_circle(c + (main.get_player_world_pos() - center_world) * k, dot, Color("#1d1a26"))
+	ci.draw_circle(c + (main.get_player_world_pos() - center_world) * k, dot - 1.5, Color("#ff9e44"))
+	ci.draw_line(c + (main.get_player_world_pos() - center_world) * k, c + (main.get_player_world_pos() - center_world) * k + f * (dot + 5.0), Color("#ff9e44"), 2.0)
+
+
+func _cell(ci: Control, c: Vector2, r: float, k: float, cs: float, q: Vector2i, fid: String, center_world: Vector2, cell: float) -> void:
+	var p := c + ((Vector2(q) + Vector2(0.5, 0.5)) * cell - center_world) * k
+	if p.distance_to(c) > r - cs * 0.6:
+		return
+	if fid == "hole":
+		return   # 穴のまま
+	var def := GameData.get_field_def(fid)
+	var col := Color(String(def.get("colors", {}).get("ground", "#8fae72")))
+	var cols := {"parlor": "#8fae72", "seabed": "#d9c69a", "ceiling": "#efe9dc", "valley": "#c9a878", "sleep": "#b8a7d6", "receiver": "#4f7f63", "ear": "#e0a798", "mail": "#93b0c4", "sewn": "#5f86c0", "desert": "#e2b85e"}
+	if cols.has(fid):
+		col = Color(String(cols[fid]))
+	ci.draw_rect(Rect2(p - Vector2(cs, cs) * 0.52, Vector2(cs, cs) * 1.04), col)

@@ -155,17 +155,17 @@ func _run_all() -> void:
 	_check(max_enemies_seen <= 20 and min_enemies_after_warmup > 0, "5分歩行中、敵が増えすぎずいなくならない (最小=%d, 最大=%d)" % [min_enemies_after_warmup, max_enemies_seen])
 	_check(mem_growth_mb < 16.0, "5分歩行(1倍+2.5倍速)でメモリーが増え続けない (増減=%.2f MB)" % mem_growth_mb)
 
-	# 8. フィールドの設定ファイルを1つ足すだけで3つ目のフィールドが出る（確かめたら外す）
-	var test_field_path := ProjectSettings.globalize_path("res://data/field_defs/_temp_third_field.json")
+	# 8. フィールドの設定ファイルを1つ足すだけで新しいフィールドが出る（確かめたら外す）
+	var test_field_path := ProjectSettings.globalize_path("res://data/field_defs/_temp_new_field.json")
 	var tf := FileAccess.open(test_field_path, FileAccess.WRITE)
-	tf.store_string('{"id":"_temp_third_field","name":"試験用の第三の野","order":3,"stage":1,"sphere":3,"ambient_sound":"ambient_parlor_loop","colors":{"ground":"#efe9dc","prop":"#7da35c","accent":"#d6b25e"},"grounds":[{"id":"g1","is_night":false}],"large_props":[{"id":"p1","color":"#7da35c","display_height":110,"weight":1}],"small_props":[{"id":"s1","shape":"teacup","color":"#d6b25e","size":22}],"vignettes":[],"enemies":[{"id":"parlor_01","weight":1.0}]}')
+	tf.store_string('{"id":"iron","name":"試験用の第三の野","order":11,"stage":1,"sphere":10,"ambient_sound":"ambient_parlor_loop","colors":{"ground":"#efe9dc","prop":"#7da35c","accent":"#d6b25e"},"grounds":[{"id":"g1","is_night":false}],"large_props":[{"id":"p1","color":"#7da35c","display_height":110,"weight":1}],"small_props":[{"id":"s1","shape":"teacup","color":"#d6b25e","size":22}],"vignettes":[],"enemies":[{"id":"parlor_01","weight":1.0}]}')
 	tf.close()
 	game_data.reload_all()
-	var s3: Dictionary = layout.sample_field(Vector2(43200, 49680))  # 球3の中心
-	_check(String(s3["primary"]) == "_temp_third_field", "フィールド設定ファイルを1つ足すだけで3つ目のフィールドが出現する (active=%s, s3=%s)" % [str(game_data.field_def_order), str(s3)])
+	var s3: Dictionary = layout.sample_field(Vector2(0, 168480))  # 球10の中心(まだ作っていないアイロンの雪原)
+	_check(String(s3["primary"]) == "iron", "フィールド設定ファイルを1つ足すだけで新しいフィールドが出現する (active=%s, s10=%s)" % [str(game_data.field_def_order), str(s3)])
 	DirAccess.remove_absolute(test_field_path)
 	game_data.reload_all()
-	_check(not game_data.field_defs.has("_temp_third_field"), "確認後に3つ目のテスト用フィールド設定ファイルをきれいに外せた")
+	_check(not game_data.field_defs.has("iron"), "確認後にテスト用フィールド設定ファイルをきれいに外せた")
 
 	# 9. 設定ファイルの数値を変えるとゲームに反映される（user://ota/data/balance.json 経由で安全に検証）
 	var ota_bal_path := ProjectSettings.globalize_path("user://ota/data/balance.json")

@@ -89,6 +89,20 @@ jobs:
           /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --import --quit
           timeout 40 /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --script res://tests/verify_stage1.gd
 
+      - name: Run Stage 2-6 verification (in parallel)
+        run: |
+          G=/tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64
+          run() { timeout 240 "$G" --headless --fixed-fps 60 --path . --script "res://tests/verify_stage$1.gd" > "/tmp/stage$1.log" 2>&1; echo $? > "/tmp/stage$1.code"; }
+          for n in 2 3 4 5 6; do run $n & done
+          wait
+          fail=0
+          for n in 2 3 4 5 6; do
+            echo "=== stage $n (exit $(cat /tmp/stage$n.code)) ==="
+            grep -E "OK\]|NG\]|PASS|SCRIPT ERROR" "/tmp/stage$n.log" || true
+            [ "$(cat /tmp/stage$n.code)" = "0" ] || fail=1
+          done
+          exit $fail
+
       - name: Export Android Debug APK (arm64, Gradle Build)
         run: |
           /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --export-debug "Android" build/sakasasou-no-alice-debug-arm64.apk
@@ -102,3 +116,19 @@ jobs:
           name: sakasasou-no-alice-debug-arm64-apk
           path: build/sakasasou-no-alice-debug-arm64.apk
           retention-days: 30
+
+      # 公開用のAPKを、テスト版とは別に作れることだけを確かめる。
+      # 鍵はこの場で作って捨てる使い捨てなので、できたAPKは配らない(アップロードもしない)。
+      - name: Check that a release APK can be built (throwaway key)
+        run: |
+          K="$(mktemp -d)/throwaway.keystore"
+          PW="$(openssl rand -hex 16)"
+          echo "::add-mask::$PW"
+          keytool -genkeypair -keystore "$K" -storepass "$PW" -keypass "$PW" -alias throwaway \
+            -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Throwaway" >/dev/null 2>&1
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$K" GODOT_ANDROID_KEYSTORE_RELEASE_USER=throwaway GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$PW"
+          /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --export-release "Android" build/release-check.apk
+          BUILD_TOOLS=$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -n 1)
+          "${BUILD_TOOLS}/apksigner" verify --verbose build/release-check.apk
+          echo "求める権限:"; "${BUILD_TOOLS}/aapt2" dump permissions build/release-check.apk
+          rm -f "$K" build/release-check.apk

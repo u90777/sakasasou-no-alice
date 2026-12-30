@@ -147,3 +147,24 @@ func _check_landmark_discovery(player_world_pos: Vector2) -> void:
 			c.mark_landmark_visited()
 			AudioManager.play_sfx("landmark_found", 0.0)
 			landmark_discovered.emit(String(lm["name"]), lm_world)
+
+
+func get_active_coords() -> Array:
+	return _active.keys()
+
+
+func redraw_all() -> void:
+	for c in _active.values():
+		c.queue_redraw()
+
+
+## 条件に合う区画だけを、その場で作り直す(照明やページめくり)。地面はゆっくり入れ替わる。
+func rebuild_where(filter: Callable) -> int:
+	var n := 0
+	for coord in _active.keys():
+		if filter.call(coord):
+			var c: Node2D = _active[coord]
+			c.fade_from_current()
+			c.configure(coord.x, coord.y, layout, world_origin, visited_landmarks)
+			n += 1
+	return n

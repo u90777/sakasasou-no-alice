@@ -1,0 +1,199 @@
+{
+  "id": "desert",
+  "name": "満員の砂漠",
+  "order": 10,
+  "stage": 6,
+  "sphere": 9,
+  "ambient_sound": "ambient_seabed_loop",
+  "bgm": "bgm_seabed",
+  "has_day_night_split": false,
+  "colors": { "ground": "#d9a866", "ground_alt": "#cfa066", "prop": "#5b7f86", "accent": "#e9e3d3" },
+  "grounds": [
+    { "id": "desert_g1", "texture": "res://assets/placeholder/ground_desert_1.png", "is_night": false },
+    { "id": "desert_g2", "texture": "res://assets/placeholder/ground_desert_2.png", "is_night": false }
+  ],
+  "large_props": [
+    { "id": "train_seat", "texture": "res://assets/placeholder/train_seat.png", "display_height": 132, "collider_radius": 42, "weight": 4 },
+    { "id": "strap_rack", "texture": "res://assets/placeholder/strap_rack.png", "display_height": 146, "collider_radius": 0, "weight": 2 },
+    { "id": "station_sign", "texture": "res://assets/placeholder/station_sign.png", "display_height": 124, "collider_radius": 12, "weight": 2 },
+    { "id": "ticket_gate", "texture": "res://assets/placeholder/ticket_gate.png", "display_height": 116, "collider_radius": 34, "weight": 2 }
+  ],
+  "small_props": [
+    { "id": "desert_s1", "name": "落ちたつり革", "shape": "ring", "color": "#f4f1ea", "size": 24 },
+    { "id": "desert_s2", "name": "切符", "shape": "cushion", "color": "#f7f3e6", "size": 26 },
+    { "id": "desert_s3", "name": "路線図", "shape": "letter", "color": "#e9e3d3", "size": 22 },
+    { "id": "desert_s4", "name": "乗車印", "shape": "button", "color": "#5b7f86", "size": 20 },
+    { "id": "desert_s5", "name": "忘れた手袋", "shape": "sock", "color": "#d97f4e", "size": 28 },
+    { "id": "desert_s6", "name": "定規", "shape": "key", "color": "#7fa5ab", "size": 30 },
+    { "id": "desert_s7", "name": "白線", "shape": "stitch", "color": "#f4f1ea", "size": 24 },
+    { "id": "desert_s8", "name": "枯れ草", "shape": "grass", "color": "#b98d52", "size": 26 }
+  ],
+  "border_props": [],
+  "vignettes": [
+    {
+      "id": "desert_v1",
+      "name": "次の駅の表示",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "station_sign",
+          "offset": [ 0, -10 ]
+        },
+        {
+          "kind": "large",
+          "ref": "train_seat",
+          "offset": [ -110, 24 ]
+        },
+        {
+          "kind": "small",
+          "ref": "desert_s1",
+          "offset": [ 58, 44 ]
+        },
+        {
+          "kind": "small",
+          "ref": "desert_s2",
+          "offset": [ -34, 58 ]
+        }
+      ]
+    },
+    {
+      "id": "desert_v2",
+      "name": "向かい合わせ",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "strap_rack",
+          "offset": [ -84, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "strap_rack",
+          "offset": [ 84, 0 ]
+        },
+        {
+          "kind": "small",
+          "ref": "desert_s3",
+          "offset": [ 0, 30 ]
+        },
+        {
+          "kind": "small",
+          "ref": "desert_s4",
+          "offset": [ 0, -34 ]
+        }
+      ]
+    },
+    {
+      "id": "desert_v3",
+      "name": "行列",
+      "items": [
+        {
+          "kind": "small",
+          "ref": "desert_s5",
+          "offset": [ -120, 40 ]
+        },
+        {
+          "kind": "small",
+          "ref": "desert_s5",
+          "offset": [ -60, 46 ]
+        },
+        {
+          "kind": "small",
+          "ref": "desert_s5",
+          "offset": [ 0, 40 ]
+        },
+        {
+          "kind": "small",
+          "ref": "desert_s5",
+          "offset": [ 60, 46 ]
+        },
+        {
+          "kind": "large",
+          "ref": "ticket_gate",
+          "offset": [ 130, 0 ]
+        }
+      ]
+    },
+    {
+      "id": "desert_v4",
+      "name": "輪",
+      "items": [
+        {
+          "kind": "small",
+          "ref": "desert_s6",
+          "offset": [ 0, -62 ]
+        },
+        {
+          "kind": "small",
+          "ref": "desert_s7",
+          "offset": [ 62, 0 ]
+        },
+        {
+          "kind": "small",
+          "ref": "desert_s6",
+          "offset": [ 0, 62 ]
+        },
+        {
+          "kind": "small",
+          "ref": "desert_s7",
+          "offset": [ -62, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "train_seat",
+          "offset": [ 0, 0 ]
+        }
+      ]
+    },
+    {
+      "id": "desert_v5",
+      "name": "置き去り",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "ticket_gate",
+          "offset": [ 0, 0 ]
+        },
+        {
+          "kind": "small",
+          "ref": "desert_s8",
+          "offset": [ 96, 54 ]
+        },
+        {
+          "kind": "small",
+          "ref": "desert_s8",
+          "offset": [ 128, 72 ]
+        }
+      ]
+    },
+    {
+      "id": "desert_v6",
+      "name": "ひとつだけ逆の並び",
+      "items": [
+        {
+          "kind": "large",
+          "ref": "train_seat",
+          "offset": [ -120, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "train_seat",
+          "offset": [ 0, 0 ]
+        },
+        {
+          "kind": "large",
+          "ref": "strap_rack",
+          "offset": [ 122, 14 ]
+        },
+        {
+          "kind": "small",
+          "ref": "desert_s2",
+          "offset": [ 0, 60 ]
+        }
+      ]
+    }
+  ],
+  "enemies": [
+    { "id": "desert_01", "weight": 0.7 },
+    { "id": "desert_02", "weight": 0.3 }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "note": "段階4〜6の敵の動き。styleは攻撃の型、telegraphは地面の予告の形。強さと速さは enemies.json から読む。",
+  "ceiling_01": { "texture": "falling_chair", "style": "drop", "telegraph": "target_circle", "recover": 1.0, "chair": true },
+  "ceiling_02": { "texture": "chandelier_sheep", "style": "lunge", "telegraph": "line", "recover": 0.5, "group_rage": true, "ignore_slots": true },
+  "valley_01": { "texture": "full_dictionary", "style": "melee", "telegraph": "front", "recover": 0.6, "lighten_every_hits": 3, "words": ["「それ」", "「あす」", "「だいじょうぶ」"] },
+  "valley_02": { "texture": "bookmark_fish", "style": "underline", "telegraph": "underline", "recover": 0.6, "burrow": true },
+  "receiver_01": { "texture": "answering_voice", "style": "radial", "telegraph": "self_circle", "recover": 1.0, "recover_text": "発信音の後に" },
+  "receiver_02": { "texture": "hold_bird", "style": "drop", "telegraph": "target_circle", "recover": 1.1, "instant_kill_windup_after": 0.7 },
+  "ear_01": { "texture": "price_moth", "style": "lunge", "telegraph": "line", "recover": 0.35, "hit_text": "¥98" },
+  "ear_02": { "texture": "breathing_chest", "style": "radial", "telegraph": "self_circle", "recover": 0.9, "burst_on_windup_death": true, "swell": 1.5 },
+  "sleep_01": { "texture": "turning_pillow", "style": "charge", "telegraph": "line", "recover": 0.9, "roll": true, "slope": true },
+  "sleep_02": { "texture": "walking_rail", "style": "radial", "telegraph": "self_circle", "recover": 0.6, "leader_scatter": 2.0, "ignore_slots": true },
+  "mail_01": { "texture": "envelope_frog", "style": "tongue", "telegraph": "line", "recover": 0.8 },
+  "mail_02": { "texture": "postmark_stamp", "style": "drop", "telegraph": "target_circle", "recover": 1.2, "leave_date": 3.0 },
+  "sewn_01": { "texture": "frame_guard", "style": "melee", "telegraph": "front", "recover": 0.6, "front_guard": 0.5, "line_formation": true, "end_stop": 1.5 },
+  "sewn_02": { "texture": "umbrella_singer", "style": "shoot", "telegraph": "aim", "recover": 0.6, "bow": 1.6, "keep_px": 210 },
+  "desert_01": { "texture": "yielding_shadow", "style": "melee", "telegraph": "front", "recover": 0.4, "slow_player": 2.0, "miss_recover": 2.0, "miss_text": "(座っている)" },
+  "desert_02": { "texture": "strap_swarm", "style": "sway", "telegraph": "side", "recover": 0.4, "ignore_slots": true },
+  "special_01": { "texture": "golden_phone", "style": "flee", "telegraph": "none" }
+}

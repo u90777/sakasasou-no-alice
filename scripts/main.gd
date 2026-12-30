@@ -19,6 +19,7 @@ const PLAYER_STATE_SCRIPT := preload("res://scripts/systems/player_state.gd")
 const LOOT_ROLLER_SCRIPT := preload("res://scripts/systems/loot_roller.gd")
 const CRAFT_SYS_SCRIPT := preload("res://scripts/systems/craft_system.gd")
 const SKILL_TREE_SYS_SCRIPT := preload("res://scripts/systems/skill_tree_system.gd")
+const FEATURE_HUB := preload("res://scripts/features/feature_hub.gd")
 const DEBUG_OVERLAY_SCRIPT := preload("res://scripts/ui/debug_overlay.gd")
 
 const DMG_POOL_SIZE := 32
@@ -41,6 +42,10 @@ var debug_overlay: CanvasLayer
 var atmosphere_layer: CanvasLayer
 var effects_layer: Node2D
 var hit_sparks: Node2D
+
+var features: Node2D                 # 段階4〜6の遊び(街、仲間、出来事、裁判、保存)
+var hazards: Node2D                  # 敵の弾や落ちてくる物の層
+var shake_scale: float = 1.0         # 設定の「画面の揺れ」
 
 var world_origin: Vector2 = Vector2.ZERO
 var kill_count: int = 0
@@ -69,11 +74,16 @@ func _ready() -> void:
 	player_state = PLAYER_STATE_SCRIPT.new()
 	player_state.reset(GameData)
 
+	features = FEATURE_HUB.new()
+	features.name = "Features"
+	features.prepare(self)
+
 	chunk_manager = CHUNK_MANAGER_SCRIPT.new()
 	chunk_manager.name = "ChunkManager"
 	add_child(chunk_manager)
 	chunk_manager.setup(layout)
 	chunk_manager.landmark_discovered.connect(_on_landmark_discovered)
+	add_child(features)
 
 	loot_layer = Node2D.new()
 	loot_layer.name = "LootLayer"
@@ -183,7 +193,14 @@ func _ready() -> void:
 	pause_menu.resumed.connect(func() -> void:
 		hud.reset_inputs()
 	)
+	pause_menu.menu_requested.connect(func() -> void: features.pages.menu())
+	pause_menu.settings_requested.connect(func() -> void: features.pages.settings())
+	pause_menu.quit_app.connect(func() -> void:
+		features.save("quit")
+		get_tree().quit()
+	)
 	pause_menu.return_to_title.connect(func() -> void:
+		features.save("title")
 		Engine.time_scale = 1.0
 		get_tree().change_scene_to_file("res://scenes/title.tscn")
 	)
@@ -195,6 +212,8 @@ func _ready() -> void:
 	chunk_manager.update_around(Vector2.ZERO, world_origin, true)
 	_update_field_and_compass(true)
 	AudioManager.start_story_phone()
+	features.start()
+	hazards = features.hazards
 
 
 func _exit_tree() -> void:
@@ -229,7 +248,12 @@ func _on_data_reloaded() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if features != null and features.quests != null:
+			features.save("background")
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if _close_feature_ui(what == NOTIFICATION_WM_GO_BACK_REQUEST):
+			return
 		if skill_tree_ui != null and skill_tree_ui.is_open():
 			skill_tree_ui.close_tree()
 			return
@@ -240,10 +264,25 @@ func _notification(what: int) -> void:
 			_open_pause()
 
 
+## 段階4〜6の画面が開いているとき、戻る操作で閉じる。何か開いていたら true。
+func _close_feature_ui(back: bool) -> bool:
+	if features == null or features.panel == null:
+		return false
+	if features.dialogue.is_open():
+		return true
+	if features.panel.is_open():
+		if back:
+			features.panel.back()
+		return true
+	return false
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
-			if skill_tree_ui != null and skill_tree_ui.is_open():
+			if _close_feature_ui(true):
+				pass
+			elif skill_tree_ui != null and skill_tree_ui.is_open():
 				skill_tree_ui.close_tree()
 			elif inventory_ui != null and inventory_ui.is_open():
 				inventory_ui.close_inventory()
@@ -251,6 +290,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				pause_menu.close_pause()
 			else:
 				_open_pause()
+		elif event.keycode == KEY_E and not get_tree().paused:
+			features.interact(features.action)
 		elif event.keycode == KEY_I or event.keycode == KEY_TAB:
 			if inventory_ui != null:
 				if inventory_ui.is_open():
@@ -294,6 +335,10 @@ func get_player_world_pos() -> Vector2:
 
 
 func teleport_to_world_pos(target_world: Vector2) -> void:
+	# 落ちている物は、移動の前に拾っておく(持ち物がいっぱいの装備だけは残せない)
+	for ld in _loot_pool:
+		if ld.is_active_drop and (ld.drop_kind == "material" or not player_state.is_inventory_full()):
+			_on_loot_picked_up(ld, ld.drop_kind, ld.payload)
 	var max_r: float = float(layout.radius_px) - 64.0
 	if target_world.length() > max_r:
 		target_world = target_world.normalized() * max_r
@@ -310,10 +355,16 @@ func teleport_to_world_pos(target_world: Vector2) -> void:
 		ld.deactivate()
 	chunk_manager.force_rebuild_all(target_world, world_origin)
 	_update_field_and_compass(true)
+	if features != null and features.objects != null:
+		features.on_teleported()
+
+
+func set_respawn_world(p: Vector2) -> void:
+	_last_landmark_world_pos = p
 
 
 func trigger_camera_shake(strength: float = 4.0, duration: float = 0.14) -> void:
-	_shake_strength = maxf(_shake_strength, strength)
+	_shake_strength = maxf(_shake_strength, strength * shake_scale)
 	_shake_timer = maxf(_shake_timer, duration)
 
 
@@ -393,6 +444,7 @@ func _process(delta: float) -> void:
 			player.global_position -= shift
 			chunk_manager.shift_origin(-shift, world_origin)
 			spawner.shift_origin(-shift)
+			features.sync_origin()
 			if stage3_fx != null:
 				stage3_fx.shift_origin(-shift)
 			for ld in _loot_pool:
@@ -417,7 +469,8 @@ func _update_field_and_compass(force_field_update: bool) -> void:
 	var sample: Dictionary = layout.sample_field(wpos)
 	var fid := String(sample["primary"])
 	var is_night: bool = bool(sample.get("is_night", false))
-	player.is_on_night_ground = is_night
+	# 夜の側の地面か、時間帯が夜なら、頭の明かりがまわりを照らす
+	player.is_on_night_ground = is_night or is_world_dark()
 	if atmosphere_layer != null:
 		atmosphere_layer.set_environment(fid, is_night)
 
@@ -478,7 +531,45 @@ func clamp_local_pos_inside_world(local_pos: Vector2, margin: float = 180.0) -> 
 
 
 func get_active_enemies() -> Array:
-	return spawner.get_active_enemies() if spawner != null else []
+	var out: Array = spawner.get_active_enemies() if spawner != null else []
+	if features != null and features.events != null:
+		for t in features.events.targets:
+			if is_instance_valid(t) and t.alive:
+				out.append(t)
+		if features.court.running and features.court.judge != null:
+			out.append(features.court.judge)
+	return out
+
+
+# ---------------- 段階4以降: 敵の部品からの問い合わせ
+func is_world_dark() -> bool:
+	return features != null and features.ws != null and features.part_name() == "夜"
+
+
+## 応接間の野は、地面の昼と夜が先。ほかは時間帯のとおり。朝は、元の割合のままにする。
+func get_day_part_at(local_pos: Vector2, field_id: String) -> String:
+	var part: String = features.part_name()
+	if part == "朝":
+		return ""
+	if field_id == "parlor" and is_local_pos_night(local_pos):
+		return "夜"
+	return part
+
+
+func is_spawn_blocked(local_pos: Vector2) -> bool:
+	return features != null and features.court != null and features.is_reserved_world(world_origin + local_pos, 60.0)
+
+
+func get_enemy_hp_mult() -> float:
+	return features.enemy_hp_mult()
+
+
+func get_enemy_speed_mult() -> float:
+	return features.events.enemy_speed_mult() if features.events != null else 1.0
+
+
+func get_damage_mult_for(enemy: Node) -> float:
+	return features.damage_mult_for(enemy)
 
 
 func get_respawn_world_pos() -> Vector2:
@@ -532,6 +623,7 @@ func _on_loot_picked_up(_drop_node: Node2D, kind: String, payload: Dictionary) -
 		var total: int = player_state.add_material(mid, cnt)
 		hud.show_toast("素材 +%d：%s（計 %d）" % [cnt, String(payload.get("name", "")), total], Color("#e7d2a8"), 2.0)
 	elif kind == "gear":
+		features.log_gear(payload)
 		# 段階3：自動分解設定に合致した装備はそのままほこりへ変換
 		if CRAFT_SYS_SCRIPT.should_auto_dismantle(payload, player_state):
 			var d_gain: int = CRAFT_SYS_SCRIPT.get_disassemble_dust(payload, GameData)
@@ -557,6 +649,7 @@ func _on_loot_inventory_full(_drop_node: Node2D, _payload: Dictionary) -> void:
 
 func _on_landmark_discovered(landmark_name: String, world_pos: Vector2) -> void:
 	_last_landmark_world_pos = world_pos
+	features.on_landmark()
 	hud.show_banner("目印を確認いたしました：%s" % landmark_name, 3.6)
 
 
@@ -566,6 +659,7 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 	_combo_timer = _combo_window
 	hud.update_kills(kill_count, combo_count)
 	player.on_enemy_killed()
+	features.on_enemy_defeated(enemy, enemy_id, local_pos)
 
 	# 段階3：設定ファイル(combat_feel.json)による撃破時の間と揺れ
 	var hitstop_s: float = float(GameData.combat_feel.get("kill_hitstop_sec", 0.042))
@@ -585,7 +679,9 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 		spawn_gear_drop_at(gear_item, local_pos)
 
 	# 素材ドロップ抽選（35%）
-	var mat_drop: Dictionary = LOOT_ROLLER_SCRIPT.roll_material_drop(enemy_id, player.material_bonus_pct, GameData)
+	var mat_drop: Dictionary = {}
+	if not bool(enemy.called_back):   # 呼び戻した敵は素材を落とさない
+		mat_drop = LOOT_ROLLER_SCRIPT.roll_material_drop(enemy_id, player.material_bonus_pct, GameData)
 	if not mat_drop.is_empty():
 		spawn_material_drop_at(mat_drop, local_pos)
 
@@ -613,8 +709,10 @@ func _on_player_leveled_up(new_level: int, _gained: int) -> void:
 
 func _on_player_died() -> void:
 	hud.show_banner(GameData.get_text("defeated", "お明かりを交換しております"), 2.2)
+	features.on_player_died()
 
 
 func _on_player_respawned(respawn_world: Vector2) -> void:
 	teleport_to_world_pos(respawn_world)
+	features.on_player_respawned()
 	hud.show_banner("お明かりを交換いたしました", 2.0)

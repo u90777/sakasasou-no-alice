@@ -16,6 +16,7 @@ enum State {
 }
 
 const VISUAL_SCRIPT := preload("res://scripts/enemy/enemy_visual.gd")
+const C := preload("res://scripts/systems/content.gd")
 const CHASE_DETECT_RANGE := 380.0
 const LEASH_DISTANCE := 680.0
 
@@ -50,6 +51,27 @@ var _has_attack_slot: bool = false
 var _attack_hit_applied: bool = false
 var _speech_text: String = ""
 var _snap_sfx_step: int = 0
+
+# 段階4〜6の敵(data/config/enemy_moves.json)
+var mv: Dictionary = {}
+var group: Array = []                 # 同じ群れの仲間
+var is_leader: bool = false
+var attack_point: Vector2 = Vector2.ZERO
+var hits_taken: int = 0
+var called_back: bool = false         # 呼び戻した敵は素材を落とさない
+var event_tag: String = ""            # 点呼などの出来事で出た敵
+var enraged: bool = false
+var hold_attack: float = 0.0          # 放送などで攻撃しない時間
+var slow_timer: float = 0.0
+var life_left: float = -1.0           # 0になると消える(金色の馬脚電話)
+var _taunt_timer: float = 0.0
+var _main_player: Node2D = null
+var _side: float = 1.0
+var _turn_timer: float = 0.0
+var _flee_dir: Vector2 = Vector2.RIGHT
+var _hit_since_song: bool = false
+var _next_flee_dir: Vector2 = Vector2.UP
+var _dying_from_windup: bool = false
 
 var player_ref: Node2D = null
 var spawner_ref: Node = null
@@ -125,6 +147,22 @@ func activate(
 	_speech_text = ""
 	_snap_sfx_step = 0
 
+	mv = C.move(enemy_id)
+	group = []
+	is_leader = false
+	hits_taken = 0
+	called_back = false
+	event_tag = ""
+	enraged = false
+	hold_attack = 0.0
+	slow_timer = 0.0
+	life_left = -1.0
+	_taunt_timer = 0.0
+	_main_player = p_player
+	_side = 1.0 if randf() < 0.5 else -1.0
+	_turn_timer = 0.0
+	_flee_dir = Vector2.from_angle(randf() * TAU)
+
 	visible = true
 	set_physics_process(true)
 	if visual != null:
@@ -139,6 +177,19 @@ func deactivate() -> void:
 	velocity = Vector2.ZERO
 	_stun_timer = 0.0
 	_speech_text = ""
+
+
+## 仲間(カド)が敵を引き付ける。時間が過ぎると主人公へ戻る。
+func taunt(target: Node2D, sec: float) -> void:
+	if not is_active() or String(mv.get("style", "")) == "flee":
+		return
+	player_ref = target
+	_taunt_timer = sec
+
+
+func scale_hp(k: float) -> void:
+	max_hp = maxi(1, int(round(float(max_hp) * k)))
+	current_hp = max_hp
 
 
 func apply_stun(duration: float) -> void:
@@ -183,6 +234,10 @@ func check_weakness(attacker_pos: Vector2, skill_mult: float, is_heavy: bool, is
 func take_damage(amount: int, knockback: Vector2, is_weakness: bool, is_crit: bool) -> void:
 	if not is_active():
 		return
+	hits_taken += 1
+	_hit_since_song = true
+	if not mv.is_empty():
+		amount = _modify_damage(amount, knockback)
 	current_hp = maxi(0, current_hp - amount)
 	_knockback_vel = knockback
 	if visual != null:
@@ -202,6 +257,7 @@ func take_damage(amount: int, knockback: Vector2, is_weakness: bool, is_crit: bo
 
 
 func _begin_death() -> void:
+	_dying_from_windup = state == State.WINDUP
 	_release_slot()
 	state = State.DYING
 	_state_timer = 0.45
@@ -214,6 +270,8 @@ func _begin_death() -> void:
 			AudioManager.play_sfx("bathtub_drain", jitter, vol_db)
 		"parlor_02":
 			AudioManager.play_sfx("phone_defeated", jitter, vol_db)
+	if not mv.is_empty():
+		_on_death_special()
 	defeated.emit(self, enemy_id, global_position)
 
 
@@ -231,6 +289,21 @@ func _physics_process(delta: float) -> void:
 		if _state_timer <= 0.0:
 			deactivate()
 		return
+
+	if hold_attack > 0.0:
+		hold_attack -= delta
+	if slow_timer > 0.0:
+		slow_timer -= delta
+	if _taunt_timer > 0.0:
+		_taunt_timer -= delta
+		if _taunt_timer <= 0.0 or player_ref == null or not is_instance_valid(player_ref) or bool(player_ref.get("is_dead")):
+			_taunt_timer = 0.0
+			player_ref = _main_player
+	if life_left > 0.0:
+		life_left -= delta
+		if life_left <= 0.0:
+			deactivate()
+			return
 
 	if _cooldown_timer > 0.0:
 		_cooldown_timer = maxf(0.0, _cooldown_timer - delta)
@@ -257,6 +330,15 @@ func _physics_process(delta: float) -> void:
 	var player_valid: bool = player_ref != null and is_instance_valid(player_ref) and not bool(player_ref.get("is_dead"))
 	var dist_to_player := global_position.distance_to(player_ref.global_position) if player_valid else 99999.0
 	var dist_from_home := global_position.distance_to(home_pos)
+	# 街の中と、寝転んでいない安全な場所では、敵は主人公を追わない
+	if player_valid and bool(player_ref.get("in_safe_zone")):
+		player_valid = false
+		if state == State.CHASE or state == State.WINDUP:
+			_release_slot()
+			state = State.RETURN
+	if String(mv.get("style", "")) == "flee":
+		_process_flee(delta, player_valid)
+		return
 
 	match state:
 		State.WANDER:
@@ -265,18 +347,18 @@ func _physics_process(delta: float) -> void:
 				_state_timer = randf_range(1.0, 2.6)
 				_wander_dir = Vector2.from_angle(randf() * TAU) if randf() < 0.7 else Vector2.ZERO
 			move_vel = _filter_movement(_wander_dir * (move_speed * 0.45))
-			if player_valid and dist_to_player <= CHASE_DETECT_RANGE:
+			if player_valid and dist_to_player <= CHASE_DETECT_RANGE * (1.6 if enraged or event_tag != "" else 1.0):
 				state = State.CHASE
 
 		State.CHASE:
-			if not player_valid or dist_from_home > LEASH_DISTANCE:
+			if not player_valid or (dist_from_home > LEASH_DISTANCE and event_tag == ""):
 				_release_slot()
 				state = State.RETURN
 			else:
 				var to_p := (player_ref.global_position - global_position)
 				var dir := to_p.normalized()
 				facing = dir
-				if _can_start_attack(to_p) and _cooldown_timer <= 0.0 and _try_claim_slot():
+				if hold_attack <= 0.0 and _can_start_attack(to_p) and _cooldown_timer <= 0.0 and _try_claim_slot():
 					_start_windup(dir)
 				else:
 					move_vel = _compute_chase_velocity(to_p)
@@ -316,7 +398,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				move_vel = _filter_movement(to_home.normalized() * move_speed)
 
-	velocity = move_vel + _knockback_vel
+	velocity = move_vel * _speed_mult() + _knockback_vel
 	if move_vel.length_squared() > 4.0 and state != State.WINDUP and state != State.ATTACK:
 		facing = move_vel.normalized()
 
@@ -329,6 +411,7 @@ func _physics_process(delta: float) -> void:
 		_cooldown_timer = attack_interval
 
 	if visual != null:
+		visual.attack_point_local = attack_point - global_position
 		var wp := 0.0
 		if state == State.WINDUP:
 			wp = 1.0 - clampf(_state_timer / maxf(windup_duration, 0.05), 0.0, 1.0)
@@ -361,6 +444,13 @@ func _compute_chase_velocity(to_player: Vector2) -> Vector2:
 		var vx := signf(to_player.x) * move_speed if absf(to_player.x) > 18.0 else 0.0
 		var vy := signf(to_player.y) * (move_speed * 0.25) if absf(to_player.y) > 26.0 else 0.0
 		return Vector2(vx, vy)
+	var keep := float(mv.get("keep_px", 0.0))
+	if keep > 0.0 and to_player.length() < keep:
+		return -to_player.normalized() * move_speed
+	if keep > 0.0 and to_player.length() < attack_range * 0.9:
+		return Vector2.ZERO
+	if enraged:
+		return to_player.normalized() * move_speed * 1.25
 	return to_player.normalized() * move_speed
 
 
@@ -369,7 +459,11 @@ func _can_start_attack(to_player: Vector2) -> bool:
 	if enemy_id == "seabed_02":
 		# 正面か後ろに立つと当たらない（横位置が近いときだけ挟める）
 		return absf(to_player.x) <= attack_range and absf(to_player.y) <= 34.0
-	return dist <= attack_range
+	if String(mv.get("style", "")) == "drop":
+		return dist <= 230.0
+	if String(mv.get("style", "")) == "underline":
+		return dist <= 190.0
+	return dist <= attack_range + _target_extra()
 
 
 func _start_windup(dir: Vector2) -> void:
@@ -383,6 +477,22 @@ func _start_windup(dir: Vector2) -> void:
 	else:
 		attack_dir = dir.normalized()
 	facing = attack_dir
+	if not mv.is_empty():
+		attack_point = player_ref.global_position if player_ref != null else global_position
+		_hit_since_song = false
+		if String(mv["style"]) == "sway":
+			_side = -_side
+			attack_dir = Vector2(_side, 0.0)
+		if bool(mv.get("group_rage", false)):
+			# 全員がそろって止まり、いっせいに体当たりする
+			for g in group:
+				if g != self and is_instance_valid(g) and g.is_active() and g.group == group and g.state == State.CHASE and g.global_position.distance_to(attack_point) < 260.0:
+					g.state = State.WINDUP
+					g._state_timer = windup_duration
+					g._attack_hit_applied = false
+					g.attack_point = attack_point
+					g.attack_dir = (attack_point - g.global_position).normalized()
+		AudioManager.play_sfx("sig_" + enemy_id, 0.03)
 
 	match enemy_id:
 		"parlor_02":
@@ -395,6 +505,9 @@ func _start_windup(dir: Vector2) -> void:
 
 func _start_attack() -> void:
 	state = State.ATTACK
+	if not mv.is_empty():
+		_start_special_attack()
+		return
 	match enemy_id:
 		"parlor_01":
 			_state_timer = 0.22
@@ -410,38 +523,40 @@ func _start_attack() -> void:
 
 func _process_attack(_delta: float) -> Vector2:
 	var vel := Vector2.ZERO
+	if not mv.is_empty():
+		return _process_special_attack()
 	match enemy_id:
 		"parlor_01":
 			# 熱い湯を前へかける
 			if not _attack_hit_applied and player_ref != null:
 				var diff := player_ref.global_position - global_position
-				if diff.length() <= attack_range + 16.0 and diff.normalized().dot(attack_dir) >= 0.35:
+				if diff.length() <= attack_range + 16.0 + _target_extra() and diff.normalized().dot(attack_dir) >= 0.35:
 					_attack_hit_applied = true
 					player_ref.take_damage(attack_power)
 		"parlor_02":
 			# 跳びかかり
 			vel = attack_dir * (move_speed * 2.8)
 			if not _attack_hit_applied and player_ref != null:
-				if global_position.distance_to(player_ref.global_position) <= 44.0:
+				if global_position.distance_to(player_ref.global_position) <= 44.0 + _target_extra():
 					_attack_hit_applied = true
 					player_ref.take_damage(attack_power)
 		"seabed_01":
 			# 回りながらまっすぐ突っ込む
 			vel = attack_dir * (move_speed * 3.2)
 			if not _attack_hit_applied and player_ref != null:
-				if global_position.distance_to(player_ref.global_position) <= 42.0:
+				if global_position.distance_to(player_ref.global_position) <= 42.0 + _target_extra():
 					_attack_hit_applied = true
 					player_ref.take_damage(attack_power)
 		"seabed_02":
 			# 横から挟む（正面・後ろには当たらない）
 			if not _attack_hit_applied and player_ref != null:
 				var diff := player_ref.global_position - global_position
-				if absf(diff.y) <= 34.0 and diff.x * attack_dir.x > 0.0 and absf(diff.x) <= attack_range + 12.0:
+				if absf(diff.y) <= 34.0 + _target_extra() and diff.x * attack_dir.x > 0.0 and absf(diff.x) <= attack_range + 12.0:
 					_attack_hit_applied = true
 					player_ref.take_damage(attack_power)
 		_:
 			if not _attack_hit_applied and player_ref != null:
-				if global_position.distance_to(player_ref.global_position) <= attack_range:
+				if global_position.distance_to(player_ref.global_position) <= attack_range + _target_extra():
 					_attack_hit_applied = true
 					player_ref.take_damage(attack_power)
 	return vel
@@ -450,6 +565,9 @@ func _process_attack(_delta: float) -> Vector2:
 func _finish_attack() -> void:
 	_release_slot()
 	_cooldown_timer = attack_interval
+	if not mv.is_empty():
+		_finish_special_attack()
+		return
 	match enemy_id:
 		"parlor_01":
 			# 湯をかけた後、1秒だけ空になって遅くなる（隙）
@@ -471,7 +589,7 @@ func _finish_attack() -> void:
 
 
 func _try_claim_slot() -> bool:
-	if _has_attack_slot:
+	if _has_attack_slot or bool(mv.get("ignore_slots", false)):
 		return true
 	if spawner_ref != null and spawner_ref.has_method("try_claim_attack_slot"):
 		_has_attack_slot = spawner_ref.try_claim_attack_slot(self)
@@ -483,3 +601,162 @@ func _release_slot() -> void:
 	if _has_attack_slot and spawner_ref != null and spawner_ref.has_method("release_attack_slot"):
 		spawner_ref.release_attack_slot(self)
 	_has_attack_slot = false
+
+
+# ============================================================
+# 段階4〜6の敵。型ごとに1つの処理で、敵ごとの違いは enemy_moves.json に書く。
+# ============================================================
+## 縮尺の切符で体が大きく(小さく)なった分、当たる範囲も同じだけ変える
+func _target_extra() -> float:
+	if player_ref == null:
+		return 0.0
+	var k: Variant = player_ref.get("body_scale")
+	return 18.0 * (float(k) - 1.0) if k != null else 0.0
+
+
+func _speed_mult() -> float:
+	var k := 1.0
+	if slow_timer > 0.0:
+		k *= 0.45
+	if combat_provider != null and combat_provider.has_method("get_enemy_speed_mult"):
+		k *= float(combat_provider.get_enemy_speed_mult())
+	if mv.has("lighten_every_hits"):
+		k *= 1.0 + 0.2 * float(mini(3, hits_taken / int(mv["lighten_every_hits"])))
+	return k
+
+
+func _modify_damage(amount: int, knockback: Vector2) -> int:
+	if mv.has("front_guard") and knockback.length_squared() > 1.0 and (-knockback.normalized()).dot(facing) > 0.2:
+		amount = maxi(1, int(round(float(amount) * float(mv["front_guard"]))))
+	if state == State.WINDUP and mv.has("instant_kill_windup_after"):
+		if 1.0 - _state_timer / maxf(windup_duration, 0.05) >= float(mv["instant_kill_windup_after"]):
+			amount = maxi(amount, current_hp)
+	if bool(mv.get("group_rage", false)):
+		for g in group:
+			if is_instance_valid(g) and g.is_active() and g.group == group:
+				g.enraged = true
+				if g.state == State.WANDER:
+					g.state = State.CHASE
+	if mv.has("lighten_every_hits") and hits_taken % int(mv["lighten_every_hits"]) == 0:
+		var w: Array = mv.get("words", [])
+		if w.size() > 0:
+			_speech_text = String(w[(hits_taken / int(mv["lighten_every_hits"]) - 1) % w.size()])
+	if mv.has("hit_text"):
+		_speech_text = String(mv["hit_text"])
+	return amount
+
+
+func _start_special_attack() -> void:
+	match String(mv["style"]):
+		"drop":
+			global_position = attack_point
+			_state_timer = 0.14
+		"charge":
+			_state_timer = clampf(attack_range / maxf(move_speed * 5.0, 60.0), 0.35, 1.1)
+		"lunge":
+			_state_timer = 0.26
+		"underline":
+			_state_timer = 0.24
+		"shoot":
+			_state_timer = 0.3
+			if combat_provider != null and combat_provider.get("hazards") != null:
+				for i in range(3):
+					combat_provider.hazards.add_shot(global_position + Vector2(0, -20), attack_dir.rotated((float(i) - 1.0) * 0.24) * 230.0, attack_power, 13.0, 1.7, "note")
+		_:
+			_state_timer = 0.2
+
+
+func _process_special_attack() -> Vector2:
+	var vel := Vector2.ZERO
+	var tgt := player_ref
+	if tgt == null or not is_instance_valid(tgt):
+		return vel
+	var diff := tgt.global_position - global_position
+	var ext := _target_extra()
+	var hit := false
+	match String(mv["style"]):
+		"drop":
+			hit = tgt.global_position.distance_to(attack_point) <= attack_range + ext
+		"radial":
+			hit = diff.length() <= attack_range + ext
+		"melee":
+			hit = diff.length() <= attack_range + 14.0 + ext and diff.normalized().dot(attack_dir) >= 0.35
+		"tongue":
+			var fwd := diff.dot(attack_dir)
+			hit = fwd >= -8.0 and fwd <= attack_range + ext and absf(diff.cross(attack_dir)) <= 26.0 + ext
+		"lunge":
+			vel = attack_dir * maxf(move_speed * 2.8, 330.0)
+			hit = diff.length() <= 42.0 + ext
+		"charge":
+			var k := 1.0
+			if bool(mv.get("slope", false)):
+				k = 1.0 + 0.4 * attack_dir.y   # 下り坂では速く、上り坂では遅い
+			vel = attack_dir * maxf(move_speed * 5.0, 60.0) * k
+			hit = diff.length() <= 48.0 + ext
+		"underline":
+			var dd := tgt.global_position - attack_point
+			vel = (attack_point - global_position) * 8.0
+			hit = absf(dd.y) <= 24.0 + ext and absf(dd.x) <= 78.0 + ext
+		"sway":
+			vel = Vector2(_side * 260.0, 0.0)
+			hit = diff.x * _side > 0.0 and absf(diff.x) <= attack_range + ext and absf(diff.y) <= 46.0 + ext
+	if hit and not _attack_hit_applied and not bool(tgt.get("is_dead")):
+		_attack_hit_applied = true
+		tgt.take_damage(attack_power)
+		if mv.has("slow_player") and tgt.has_method("apply_slow"):
+			tgt.apply_slow(float(mv["slow_player"]))
+	return vel
+
+
+func _finish_special_attack() -> void:
+	state = State.RECOVER
+	_state_timer = float(mv.get("recover", 0.4))
+	_speech_text = String(mv.get("recover_text", ""))
+	if mv.has("miss_recover") and not _attack_hit_applied:
+		_state_timer = float(mv["miss_recover"])
+		_speech_text = String(mv.get("miss_text", ""))
+	if mv.has("bow") and not _hit_since_song:
+		_state_timer = float(mv["bow"])
+		_speech_text = "(おじぎ)"
+	if mv.has("leave_date") and combat_provider != null and combat_provider.get("hazards") != null:
+		combat_provider.hazards.add_date(attack_point, attack_range, float(mv["leave_date"]))
+
+
+func _on_death_special() -> void:
+	AudioManager.play_sfx("hit_critical", 0.1)
+	if bool(mv.get("burst_on_windup_death", false)) and _dying_from_windup:
+		for e in combat_provider.get_active_enemies() if combat_provider != null else []:
+			if e != self and e.global_position.distance_to(global_position) <= 240.0 and e.has_method("push_away"):
+				e.push_away(global_position, 620.0)
+	if is_leader and mv.has("leader_scatter"):
+		for g in group:
+			if is_instance_valid(g) and g != self and g.is_active() and g.group == group:
+				g.apply_stun(float(mv["leader_scatter"]))
+	if mv.has("end_stop") and group.size() > 1 and (group[0] == self or group[group.size() - 1] == self):
+		for g in group:
+			if is_instance_valid(g) and g != self and g.is_active() and g.group == group:
+				g.apply_stun(float(mv["end_stop"]))
+
+
+func push_away(from: Vector2, power: float) -> void:
+	_knockback_vel = (global_position - from).normalized() * power
+
+
+func _process_flee(delta: float, player_valid: bool) -> void:
+	# 金色の馬脚電話: 曲がる前に、受話器が内側へ傾く
+	_turn_timer -= delta
+	var sig := C.num("golden_phone/turn_signal_sec", 0.45)
+	if _turn_timer <= 0.0:
+		_turn_timer = C.num("golden_phone/turn_every_sec", 2.2)
+		_flee_dir = _next_flee_dir
+		var away := (global_position - player_ref.global_position).normalized() if player_valid else _flee_dir
+		_next_flee_dir = away.rotated(randf_range(-1.0, 1.0))
+		AudioManager.play_sfx("phone_signal", 0.02, -4.0)
+	velocity = _flee_dir * move_speed * _speed_mult() + _knockback_vel
+	facing = _flee_dir
+	if move_and_slide():
+		_next_flee_dir = _flee_dir.rotated(PI * 0.6)
+		_turn_timer = minf(_turn_timer, 0.1)
+	if visual != null:
+		visual.lean = signf(_flee_dir.cross(_next_flee_dir)) * 0.4 if _turn_timer < sig else 0.0
+		visual.update_visual(delta, true, facing, float(current_hp) / float(maxi(max_hp, 1)), is_on_night_ground, false, 0.0, false, attack_dir, _speech_text, false, 0.0)
