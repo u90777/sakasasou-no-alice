@@ -278,7 +278,7 @@ func _draw() -> void:
 		draw_line(Vector2(d2["p"]) - Vector2(float(d2["r"]) * 0.9, 0), Vector2(d2["p"]) + Vector2(float(d2["r"]) * 0.9, 0), Color("#a8434b", 0.6 * a), 3.0)
 	for q in patches:
 		var a := clampf(float(q["life"]), 0.0, 1.0)
-		var c := Color(String({"water": "#6fa6c4", "stain": "#8a5a6a", "glue": "#e6e2c8", "grass": "#7f9b6a", "slide": "#a9c4dc", "mat": "#7a9a62", "shirt": "#fbf7ea", "bag": "#a06a3e"}.get(q["kind"], "#fbf7ea")))
+		var c := Color(String({"water": "#6fa6c4", "stain": "#8a5a6a", "glue": "#e6e2c8", "grass": "#7f9b6a", "slide": "#a9c4dc", "mat": "#7a9a62", "shirt": "#fbf7ea", "bag": "#a06a3e", "carpet": "#a8434b", "cards": "#fbf7ea", "dark": "#2a2340", "cut": "#1d1a26", "mist": "#fbf7ea", "coin": "#e8c373", "doorway": "#e8c373"}.get(q["kind"], "#fbf7ea")))
 		if q["kind"] == "slide":
 			draw_line(q["p"], q["b"], Color(c, 0.75 * a), float(q["r"]) * 2.0)
 			draw_dashed_line(q["p"], q["b"], Color(1, 1, 1, 0.9 * a), 4.0, 26.0)

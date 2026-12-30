@@ -10,6 +10,13 @@ const OUTLINE_COL := Color("#1d1a26")
 # 時間帯の色(段階4)。夜の側の地面には掛けず、二重に暗くしない。
 static var day_tint: Color = Color.WHITE
 # 街の範囲(世界の座標)。この中には部品も目印も置かない。
+# 役所に売った言葉(段階8)。景色だけが変わり、当たり判定は変わらない
+static var no_red: bool = false
+static var no_furniture: bool = false
+static var no_shadow: bool = false
+static var no_slope: bool = false
+const GREY := preload("res://scripts/world/red_to_grey.gdshader")
+static var _grey: ShaderMaterial
 static var town_rects: Array[Rect2] = []
 static var clear_rects: Array = []        # 部屋を置く所
 # これより近くには部品を置かない(景色が入れ替わる時に、挟まれないため)
@@ -297,6 +304,10 @@ func _pick_weighted(list: Array, rng: RandomNumberGenerator) -> Dictionary:
 func _draw() -> void:
 	if not is_configured:
 		return
+	if no_red and _grey == null:
+		_grey = ShaderMaterial.new()
+		_grey.shader = GREY
+	material = _grey if no_red else null
 
 	# 1. 地面タイル
 	for t in _tiles:
@@ -323,6 +334,15 @@ func _draw() -> void:
 		var pos: Vector2 = l["pos"]
 		var h: float = float(l["height"])
 		var tex: Texture2D = l["tex"]
+		if no_furniture:
+			# 置いてあった跡だけ
+			draw_set_transform(pos + Vector2(0, h * 0.28), 0.0, Vector2(1.0, 0.42))
+			draw_circle(Vector2.ZERO, h * 0.34, Color(1, 1, 1, 0.16))
+			draw_arc(Vector2.ZERO, h * 0.34, 0.0, TAU, 28, Color(0.114, 0.102, 0.149, 0.4), 4.0)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			continue
+		if no_shadow and String(l["shape"]) == "chandelier_shadow":
+			continue
 		if String(l["shape"]) == "chandelier_shadow":
 			# 応接間の野：空から落ちるシャンデリアの影
 			draw_circle(pos, h * 0.42, Color(0.114, 0.102, 0.149, 0.18))
@@ -334,7 +354,7 @@ func _draw() -> void:
 		elif tex != null:
 			# 足元の丸影
 			draw_set_transform(pos + Vector2(0, h * 0.28), 0.0, Vector2(1.0, 0.42))
-			draw_circle(Vector2.ZERO, h * 0.32, Color(0.114, 0.102, 0.149, 0.22))
+			draw_circle(Vector2.ZERO, h * 0.32, Color(0.114, 0.102, 0.149, 0.0 if no_shadow else 0.22))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			var dst := Rect2(pos - Vector2(h * 0.5, h * 0.65), Vector2(h, h))
 			draw_texture_rect(tex, dst, false, day_tint.lerp(Color.WHITE, 0.35))

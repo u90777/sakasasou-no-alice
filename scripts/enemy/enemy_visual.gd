@@ -9,6 +9,7 @@ static var shadow_boost: bool = false
 var mv: Dictionary = {}
 var attack_point_local: Vector2 = Vector2.ZERO
 var lean: float = 0.0
+var size_k: float = 1.0                 # 絵の大きさだけを変える(当たる範囲の予告は変えない)
 var enemy_id: String = ""
 var enemy_level: int = 1
 var is_danger_level: bool = false
@@ -94,6 +95,8 @@ func setup_enemy(p_enemy_id: String, p_attack_range: float, p_level: int = 1) ->
 	_tex_signal = null
 	mv = C.move(enemy_id)
 	lean = 0.0
+	size_k = 1.0
+	position = Vector2.ZERO
 	attack_point_local = Vector2.ZERO
 	match enemy_id if mv.is_empty() else "段階4以降":
 		"段階4以降":
@@ -281,6 +284,10 @@ func _apply_sprite_state() -> void:
 		else:
 			_sprite.modulate = Color.WHITE
 
+	base_scale *= size_k
+	base_pos.y -= 32.0 * (size_k - 1.0)
+	_level_label.position.y = -96.0 - 60.0 * (size_k - 1.0)
+	_bubble_label.position.y = -124.0 - 60.0 * (size_k - 1.0)
 	_sprite.scale = base_scale
 	_sprite.position = base_pos
 	_sprite.rotation = rot
@@ -312,7 +319,7 @@ func _draw() -> void:
 		return
 
 	draw_set_transform(Vector2(0, 6), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, 26.0 if shadow_boost else 22.0, Color(0.114, 0.102, 0.149, 0.62 if shadow_boost else 0.28))
+	draw_circle(Vector2.ZERO, (26.0 if shadow_boost else 22.0) * size_k, Color(0.114, 0.102, 0.149, 0.62 if shadow_boost else 0.28))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if mv.has("guard_cycle") and not is_windup:
 		var op := bool(get_parent().trk.get("open", false))
@@ -372,7 +379,9 @@ func _draw() -> void:
 	# 4. 頭上HPバー（昼夜どちらの地面でもはっきり見える縁付き）
 	var bar_w := 52.0
 	var bar_h := 7.0
-	var bar_pos := Vector2(-bar_w * 0.5, -74.0)
+	if size_k > 1.5:
+		bar_w = 110.0
+	var bar_pos := Vector2(-bar_w * 0.5, -74.0 - 60.0 * (size_k - 1.0))
 	draw_rect(Rect2(bar_pos - Vector2(2, 2), Vector2(bar_w + 4, bar_h + 4)), Color("#ffffff", 0.85 if is_night else 0.35), true)
 	draw_rect(Rect2(bar_pos, Vector2(bar_w, bar_h)), Color("#1d1a26", 0.9), true)
 	draw_rect(Rect2(bar_pos + Vector2(1, 1), Vector2((bar_w - 2) * hp_ratio, bar_h - 2)), Color("#e4484d"), true)
@@ -392,6 +401,9 @@ func _draw_telegraph(edge: Color, sig: Color) -> void:
 			draw_circle(attack_point_local, attack_range, Color(0.114, 0.102, 0.149, 0.12 + 0.34 * windup_progress))
 			draw_arc(attack_point_local, attack_range, 0.0, TAU, 32, edge, w)
 			draw_arc(attack_point_local, attack_range * (1.0 - windup_progress) + 4.0, 0.0, TAU, 24, edge, 2.0)
+		"none_big":
+			# 弾や地面の予告は、このあとに出る。ここでは、始まることだけを輪で知らせる
+			draw_arc(Vector2.ZERO, 70.0, -PI * 0.5, -PI * 0.5 + TAU * windup_progress, 32, edge, w + 3.0)
 		"target_square":
 			var q := Rect2(attack_point_local - Vector2.ONE * attack_range, Vector2.ONE * attack_range * 2.0)
 			draw_rect(q, Color(0.114, 0.102, 0.149, 0.12 + 0.34 * windup_progress))

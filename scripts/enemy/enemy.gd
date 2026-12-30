@@ -203,6 +203,8 @@ func scale_hp(k: float) -> void:
 func apply_stun(duration: float) -> void:
 	if not is_active() or duration <= 0.0:
 		return
+	if String(trk.get("big_kind", "")) == "boss":
+		duration *= 0.5   # 主は、止まる時間が半分
 	_stun_timer = maxf(_stun_timer, duration)
 	if state == State.WINDUP or state == State.ATTACK:
 		_release_slot()
@@ -262,7 +264,7 @@ func take_damage(amount: int, knockback: Vector2, is_weakness: bool, is_crit: bo
 		if amount <= 0:
 			return
 	current_hp = maxi(0, current_hp - amount)
-	_knockback_vel = knockback
+	_knockback_vel = knockback * (0.12 if String(trk.get("big_kind", "")) == "boss" else 1.0)
 	if visual != null:
 		visual.trigger_hit_flash()
 
@@ -384,7 +386,7 @@ func _physics_process(delta: float) -> void:
 				# 歩き回っていて、街や部屋へ入りそうなら、元の所へ引き返す
 				_wander_dir = (home_pos - global_position).normalized()
 			move_vel = _filter_movement(_wander_dir * (move_speed * 0.45))
-			if player_valid and dist_to_player <= CHASE_DETECT_RANGE * _notice_mult() * (1.6 if enraged or event_tag != "" else 1.0):
+			if player_valid and dist_to_player <= CHASE_DETECT_RANGE * (1.4 if trk.has("big_kind") else 1.0) * _notice_mult() * (1.6 if enraged or event_tag != "" else 1.0):
 				state = State.CHASE
 
 		State.CHASE:

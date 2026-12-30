@@ -14,6 +14,7 @@ signal multi_hit(count: int)
 
 const VISUAL_SCRIPT := preload("res://scripts/player/player_visual.gd")
 const LEGENDARY_FX_SCRIPT := preload("res://scripts/systems/legendary_effects.gd")
+const JOB := preload("res://scripts/systems/job.gd")
 const SKILL_TREE_SYS := preload("res://scripts/systems/skill_tree_system.gd")
 
 var max_hp: int = 100
@@ -77,6 +78,7 @@ var last_foe: String = ""                  # 最後に狙ってきた敵
 var last_foe_pos: Vector2 = Vector2.INF
 var sure_crits: int = 0                    # 必ず会心になる残り回数(拍手の瓶)
 var _skill_k: float = 1.0
+var _cold_t: float = 0.0                   # 冷たい牛乳で速く歩ける残り
 var _dash_from: Vector2 = Vector2.ZERO
 
 
@@ -167,7 +169,7 @@ func reload_stats(heal_to_full: bool = false) -> void:
 
 	for s in GameData.skills:
 		var sid := String(s["id"])
-		var cd: float = float(s.get("cooldown", 4.0)) * cooldown_mult
+		var cd: float = _base_cooldown(sid) * cooldown_mult
 		skill_totals[sid] = cd
 		if not skill_cooldowns.has(sid):
 			skill_cooldowns[sid] = 0.0
@@ -274,7 +276,14 @@ func _physics_process(delta: float) -> void:
 	if _spin_encore_timer > 0.0:
 		_spin_encore_timer -= delta
 		if _spin_encore_timer <= 0.0:
-			_execute_spin_strike(_spin_encore_mult, true)
+			if job() == JOB.SWORD:
+				_execute_spin_strike(_spin_encore_mult, true)
+			else:
+				_job_burst(_spin_encore_mult, true)
+	if _cold_t > 0.0:
+		_cold_t -= delta
+		if _cold_t <= 0.0:
+			speed_mults.erase("cold_milk")
 
 	# 突進中
 	if _dash_timer > 0.0:
@@ -354,10 +363,16 @@ func _tick_cooldowns(delta: float) -> void:
 			skill_cooldown_changed.emit(String(sid), next_v, float(skill_totals.get(sid, 1.0)))
 
 
+## 移動の技の威力の節は、攻撃のない職業では、待ち時間を短くする
+func _base_cooldown(sid: String) -> float:
+	var s: Dictionary = JOB.skill(player_state, sid)
+	var cd := float(s.get("cooldown", 4.0))
+	return cd / float(tree_mods.get("skill_03_mult", 1.0)) if sid == "skill_03" and float(s.get("mult", 0)) <= 0.0 else cd
+
+
 func _start_skill_cooldown(skill_id: String) -> void:
-	var s: Dictionary = GameData.skills_by_id.get(skill_id, {})
 	var leg_mod: float = legendary_fx.get_skill_cooldown_modifier(player_state, skill_id, current_hp, max_hp) if legendary_fx != null else 1.0
-	var cd: float = float(s.get("cooldown", 4.0)) * cooldown_mult * leg_mod * fx.cooldown(skill_id)
+	var cd: float = _base_cooldown(skill_id) * cooldown_mult * leg_mod * fx.cooldown(skill_id)
 	skill_cooldowns[skill_id] = cd
 	skill_totals[skill_id] = cd
 	skill_cooldown_changed.emit(skill_id, cd, cd)
@@ -378,6 +393,8 @@ func perform_basic_attack() -> int:
 
 	visual.play_attack_anim(facing)
 	AudioManager.play_sfx("swing", 0.08)
+	if job() != JOB.SWORD:
+		return _shoot(nearest, enemies)
 
 	var targets: Array = []
 	for e in enemies:
@@ -408,13 +425,16 @@ func use_skill(skill_id: String) -> bool:
 			combat_provider.hud.show_toast("「断れない剣」を持っている間、回復の技は使えません", Color("#ffb3a8"), 2.2)
 		return false
 
-	var s: Dictionary = GameData.skills_by_id[skill_id]
+	var s: Dictionary = JOB.skill(player_state, skill_id)
 	var mult := float(s.get("mult", 1.0))
 	var enemies := _get_active_enemies()
 
 	_skill_k = fx.use_skill(skill_id)
 	acted.emit("skill")
 	skill_used.emit(skill_id)
+	if job() != JOB.SWORD and skill_id != "skill_04":
+		_job_skill(skill_id, mult, enemies)
+		return true
 	match skill_id:
 		"skill_01":
 			# 強斬り：節2威力、節6枝（通過=縦長範囲 / 警報=1秒〜1.5秒足止め）、伝説leg_05半減CD
@@ -499,6 +519,11 @@ func use_skill(skill_id: String) -> bool:
 			fx.on_heal()
 			if legendary_fx != null:
 				legendary_fx.on_player_healed(player_state)
+			if job() == "archer":
+				speed_mults["cold_milk"] = 1.3
+				_cold_t = 3.0
+			elif job() == "mage" and combat_provider != null and combat_provider.has_method("heal_party"):
+				combat_provider.heal_party(0.25 * float(tree_mods.get("skill_04_heal_mult", 1.0)))
 
 			var shield_sec: float = float(tree_mods.get("milk_shield_sec", 0.0))
 			if shield_sec > 0.0:
@@ -509,6 +534,199 @@ func use_skill(skill_id: String) -> bool:
 				combat_provider.spawn_milk_puddle(global_position, puddle_sec, maxi(4, int(round(float(heal_skill_hp) * 0.25))))
 
 	return true
+
+
+func job() -> String:
+	return String(player_state.job) if player_state != null else JOB.SWORD
+
+
+# ---------------- 魔法使いと弓使い
+## 普通の攻撃。魔法使いは狙った敵とそのすぐ周り、弓使いは一直線に貫く
+func _shoot(nearest: Node, enemies: Array) -> int:
+	var cf: Dictionary = JOB.cfg(job())
+	var hits: Array = []
+	var end := global_position + facing * attack_range * body_scale
+	if job() == "mage":
+		if nearest != null:
+			end = nearest.global_position
+			for e in enemies:
+				if e.global_position.distance_to(end) <= float(cf.get("basic_splash", 80)):
+					hits.append(e)
+	else:
+		hits = _in_line(enemies, facing, (attack_range + 28.0) * body_scale, float(cf.get("basic_width", 30)))
+		hits = hits.slice(0, int(cf.get("basic_pierce", 3)))
+		if hits.size() > 0:
+			end = global_position + facing * maxf(120.0, (hits[-1].global_position - global_position).dot(facing) + 30.0)
+	visual.play_shot(job(), end - global_position)
+	for e in hits:
+		_apply_damage_to_enemy(e, float(cf.get("basic_mult", 1.0)), false, false, hits.size() >= 3, _post_dash_bonus_timer > 0.0, 90.0)
+	attack_performed.emit(hits.size())
+	if hits.size() >= 2:
+		multi_hit.emit(hits.size())
+	return hits.size()
+
+
+## 自分から伸びる線の上の敵。近い順
+func _in_line(enemies: Array, dir: Vector2, length: float, half_width: float) -> Array:
+	var out: Array = []
+	for e in enemies:
+		var d: Vector2 = e.global_position - global_position
+		var f := d.dot(dir)
+		if f >= -12.0 and f <= length and absf(d.cross(dir)) <= half_width + 14.0:
+			out.append(e)
+	out.sort_custom(func(a: Node2D, b: Node2D) -> bool: return (a.global_position - global_position).dot(dir) < (b.global_position - global_position).dot(dir))
+	return out
+
+
+func _job_skill(sid: String, mult: float, enemies: Array) -> void:
+	var near := _find_nearest_enemy(enemies, attack_range + 60.0)
+	match sid:
+		"skill_01":
+			_start_skill_cooldown(sid)
+			AudioManager.play_sfx("skill_strong", 0.05)
+			if near != null:
+				facing = (near.global_position - global_position).normalized()
+			var m := mult * float(tree_mods.get("skill_01_mult", 1.0))
+			var hits: Array = []
+			if job() == "mage":
+				var r := 120.0 * (1.0 + (float(tree_mods.get("strong_reach_mult", 1.0)) - 1.0) * 0.5) * body_scale
+				var at: Vector2 = _best_center(enemies, r) if near != null else global_position + facing * 200.0
+				hits = enemies.filter(func(e: Node2D) -> bool: return e.global_position.distance_to(at) <= r)
+				visual.play_job_fx("rain", at - global_position, r)
+			else:
+				var ln := 480.0 * float(tree_mods.get("strong_reach_mult", 1.0)) * body_scale
+				facing = _best_line(enemies, ln) if near != null else facing
+				hits = _in_line(enemies, facing, ln, 40.0)
+				visual.play_job_fx("needle", facing * ln, 40.0)
+			multi_hit.emit(hits.size())
+			for e in hits:
+				_apply_damage_to_enemy(e, m, true, true, hits.size() >= 3, _post_dash_bonus_timer > 0.0, 120.0)
+				if float(tree_mods.get("strong_stun_sec", 0.0)) > 0.0:
+					if e.has_method("apply_stun"):
+						e.apply_stun(float(tree_mods["strong_stun_sec"]))
+		"skill_02":
+			_start_skill_cooldown(sid)
+			var m := mult * float(tree_mods.get("skill_02_mult", 1.0))
+			_job_burst(m, false)
+			var encore := float(tree_mods.get("spin_encore_mult", 0.0))
+			if encore > 0.0:
+				_spin_encore_timer = 1.0
+				_spin_encore_mult = m * encore
+		"skill_03":
+			_use_dash_charge(sid)
+			var dist := (260.0 if job() == "mage" else 210.0) * float(tree_mods.get("dash_distance_mult", 1.0))
+			var dir := facing
+			if touch_move_vec.length() > 0.2 and job() == "mage":
+				dir = touch_move_vec.normalized()
+			elif near != null:
+				dir = (global_position - near.global_position).normalized()   # 敵から離れる向き
+			elif job() == "archer":
+				dir = -facing
+			var from := global_position
+			AudioManager.play_sfx("skill_dash", 0.05)
+			if job() == "archer" and combat_provider != null and combat_provider.get("hazards") != null:
+				var h: Node2D = combat_provider.hazards
+				h.add_patch(h.to_local(from), 95.0, 4.0, "carpet", false, true)
+			global_position = _free_spot(from, dir, dist)
+			_invuln_timer = maxf(_invuln_timer, 0.4)
+			_post_dash_bonus_timer = 1.0
+			visual.play_job_fx("drawer" if job() == "mage" else "hop", from - global_position, 40.0)
+			fx.dash_trail(from, global_position)
+			if float(tree_mods.get("dash_stun_sec", 0.0)) > 0.0:
+				var c := global_position if job() == "mage" else from
+				for e in enemies:
+					if e.global_position.distance_to(c) < 130.0 and e.has_method("apply_stun"):
+						e.apply_stun(float(tree_mods["dash_stun_sec"]))
+
+
+## 停電 / 十二時
+func _job_burst(m: float, is_encore: bool) -> void:
+	var k := float(tree_mods.get("spin_radius_mult", 1.0)) * body_scale
+	var enemies := _get_active_enemies()
+	var hits: Array = []
+	AudioManager.play_sfx("skill_spin", 0.05)
+	if job() == "mage":
+		var r := 230.0 * k
+		hits = enemies.filter(func(e: Node2D) -> bool: return e.global_position.distance_to(global_position) <= r)
+		visual.play_job_fx("blackout", Vector2.ZERO, r)
+	else:
+		var r := 330.0 * k
+		for e in enemies:
+			var d: Vector2 = e.global_position - global_position
+			# 12本の針。どれかの線の上にいる敵に当たる
+			var a := d.angle()
+			var near_a := roundf(a / (TAU / 12.0)) * (TAU / 12.0)
+			if d.length() <= r and absf(sin(a - near_a)) * d.length() <= 34.0:
+				hits.append(e)
+		visual.play_job_fx("twelve", Vector2.ZERO, r)
+	multi_hit.emit(hits.size())
+	for e in hits:
+		_apply_damage_to_enemy(e, m, true, false, true, _post_dash_bonus_timer > 0.0, 60.0 if job() == "mage" else 200.0)
+		if job() == "mage" and e.has_method("apply_stun"):
+			e.apply_stun(2.0)
+	if not is_encore and legendary_fx != null and legendary_fx.should_spawn_homing_plates(player_state) and combat_provider != null:
+		combat_provider.spawn_homing_plates(global_position, maxi(1, int(round(attack_power * 0.65 * skill_damage_mult))), 4)
+
+
+## いちばん多く巻き込める所
+func _best_center(enemies: Array, r: float) -> Vector2:
+	var best := global_position
+	var bn := -1
+	for e in enemies:
+		if e.global_position.distance_to(global_position) > attack_range + 60.0:
+			continue
+		var n := 0
+		for o in enemies:
+			if o.global_position.distance_to(e.global_position) <= r:
+				n += 1
+		if n > bn:
+			bn = n
+			best = e.global_position
+	return best
+
+
+func _best_line(enemies: Array, ln: float) -> Vector2:
+	var best := facing
+	var bn := -1
+	for e in enemies:
+		var d: Vector2 = e.global_position - global_position
+		if d.length() > attack_range + 60.0 or d.length() < 1.0:
+			continue
+		var n := _in_line(enemies, d.normalized(), ln, 40.0).size()
+		if n > bn:
+			bn = n
+			best = d.normalized()
+	return best
+
+
+## 障害物にも、街の外にもはみ出さない、いちばん遠い所
+func _free_spot(from: Vector2, dir: Vector2, dist: float) -> Vector2:
+	var col := move_and_collide(dir * dist, true)
+	if col == null:
+		return from + dir * dist
+	# 間に低い物があっても、その先が空いていれば越えられる
+	var tr2 := global_transform
+	for k in [1.0, 0.85, 0.7]:
+		tr2.origin = from + dir * dist * float(k)
+		if not test_move(tr2, Vector2(0.1, 0.0)):
+			return tr2.origin
+	return from + col.get_travel()
+
+
+## 続けて使える回数(枝)の管理。剣士の突進と同じ決まり
+func _use_dash_charge(sid: String) -> void:
+	var n := int(tree_mods.get("dash_max_charges", 1))
+	if n <= 1:
+		_start_skill_cooldown(sid)
+		return
+	if _dash_chain_remaining <= 0:
+		_dash_chain_remaining = n - 1
+		_dash_chain_window = 2.0
+		return
+	_dash_chain_remaining -= 1
+	_dash_chain_window = 2.0 if _dash_chain_remaining > 0 else 0.0
+	if _dash_chain_remaining <= 0:
+		_start_skill_cooldown(sid)
 
 
 func _execute_spin_strike(effective_mult: float, is_encore: bool) -> void:

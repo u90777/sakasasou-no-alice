@@ -99,6 +99,8 @@ static func weather_index(id: String) -> int:
 
 
 func weather() -> int:
+	if hub.deep != null and hub.deep.words.sold("word_10"):
+		return 0   # 「天気」を売ると、いつも晴れ
 	return weather_index(String(ws.d["drink"])) if String(ws.d["drink"]) != "" else int(ws.d["weather"])
 
 
@@ -338,7 +340,10 @@ func interact(o: Dictionary) -> bool:
 			o["gone"] = true
 			open_box(String(o.get("rarity", "普通")), o["pos"])
 		"room_out":
+			var to: Vector2 = hub.deep.home.door_pos() if hub.deep.home.active() else Vector2.INF
 			rooms.leave()
+			if to != Vector2.INF:
+				hub.warp(to)
 		"room_look":
 			hub.dialogue.open(String(o.get("name", "")), String(o.get("face", "")), o["lines"])
 		"whisper":
@@ -1006,7 +1011,7 @@ func on_player_died() -> void:
 	if rooms.active():
 		rooms.drop()
 	var f := String(main.player.last_foe)
-	if f != "":
+	if GameData.enemies_by_id.has(f):
 		var r: Dictionary = ws.d["foes"].get(f, {"t": 0.0, "hit": 0, "lost": 0})
 		r["lost"] = int(r["lost"]) + 1
 		ws.d["foes"][f] = r

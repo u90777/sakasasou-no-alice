@@ -5,6 +5,7 @@ extends CanvasLayer
 
 signal closed
 
+const JOB := preload("res://scripts/systems/job.gd")
 const SKILL_TREE_SYS := preload("res://scripts/systems/skill_tree_system.gd")
 
 var _state: RefCounted = null
@@ -245,14 +246,14 @@ func refresh_all() -> void:
 	var avail: int = SKILL_TREE_SYS.get_available_points(_state)
 	var spent: int = SKILL_TREE_SYS.get_spent_points(_state)
 	var total: int = SKILL_TREE_SYS.get_total_points_for_level(_state.level) + int(_state.bonus_points)
-	_points_label.text = "　残り %d 点（使用 %d / %d）" % [avail, spent, total]
+	_points_label.text = "　%s　残り %d 点（使用 %d / %d）" % [String(JOB.data(String(_state.job)).get("name", "")), avail, spent, total]
 	_refresh_selected_node()
 	if _tree_canvas != null:
 		_tree_canvas.queue_redraw()
 
 
 func _refresh_selected_node() -> void:
-	var nd: Dictionary = GameData.skill_tree_nodes_by_id.get(_selected_node_id, {})
+	var nd: Dictionary = JOB.node(_state, _selected_node_id)
 	if nd.is_empty():
 		return
 	var cur_rank: int = int(_state.skill_ranks.get(_selected_node_id, 0))
@@ -404,7 +405,7 @@ func _draw_tree() -> void:
 		_tree_canvas.draw_circle(p, r, fill)
 		_tree_canvas.draw_arc(p, r, 0.0, TAU, 28, border, 3.0)
 
-		var nd: Dictionary = GameData.skill_tree_nodes_by_id.get(nid, {})
+		var nd: Dictionary = JOB.node(_state, nid)
 		var nm: String = String(nd.get("name", str(nid)))
 		_tree_canvas.draw_string(font, p + Vector2(-18, 5), "%d/2" % rank, HORIZONTAL_ALIGNMENT_CENTER, 36, 13, Color("#fff6e0"))
 		_tree_canvas.draw_string(font, p + Vector2(-46, r + 15), nm, HORIZONTAL_ALIGNMENT_CENTER, 92, 12, Color("#ebe3d2"))
@@ -418,7 +419,7 @@ func _draw_branch_preview(ctrl: Control, node_id: int, branch_idx: int) -> void:
 	var cy: float = sz.y * 0.56
 	var t: float = fmod(_anim_t, 1.8) / 1.8
 	var col: Color = Color("#8ec8ff") if branch_idx == 0 else Color("#ffd870")
-	var nd: Dictionary = GameData.skill_tree_nodes_by_id.get(node_id, {})
+	var nd: Dictionary = JOB.node(_state, node_id)
 	var r1_arr: Array = nd.get("rank_1", ["", ""])
 	var caption: String = String(r1_arr[branch_idx]).split(":")[0] if branch_idx < r1_arr.size() else ""
 	ctrl.draw_string(font, Vector2(8, 18), ("① " if branch_idx == 0 else "② ") + caption, HORIZONTAL_ALIGNMENT_LEFT, sz.x - 16, 13, col)

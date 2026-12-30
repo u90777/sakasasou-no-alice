@@ -55,6 +55,9 @@ var _attack_touch_id: int = -1
 var _stick_center: Vector2 = Vector2(145, 565)
 var _stick_knob_offset: Vector2 = Vector2.ZERO
 var _attack_center: Vector2 = Vector2(1135, 565)
+const JOB := preload("res://scripts/systems/job.gd")
+const FMT := preload("res://scripts/systems/fmt.gd")
+var skill_names: Dictionary = {}       # 職業を変えた時の、技の名前
 var _skill_centers: Dictionary = {}
 var _skill_ids: Array[String] = ["skill_01", "skill_02", "skill_03", "skill_04"]
 var _skill_icons: Dictionary = {}
@@ -555,7 +558,7 @@ func reset_inputs() -> void:
 func update_hp(cur: int, max_v: int) -> void:
 	_hp_bar.max_value = max(max_v, 1)
 	_hp_bar.value = cur
-	_hp_label.text = "HP %d / %d" % [cur, max_v]
+	_hp_label.text = "HP %s / %s" % [FMT.num(cur), FMT.num(max_v)]
 	var r := float(cur) / float(max(max_v, 1))
 	_lamp_indicator.color = Color("#ffe7a8").darkened((1.0 - r) * 0.7)
 
@@ -594,6 +597,18 @@ func update_compass(has_target: bool, clock_hour: int, angle_rad: float, dist_px
 		_compass_arrow.rotation = angle_rad
 		var sec := int(round(dist_px / maxf(float(GameData.get_player_stat("speed", 180)), 1.0)))
 		_compass_label.text = "%d時の方角に目印（徒歩%d秒）" % [clock_hour, sec]
+
+
+## 職業に合わせて、技の名前と絵を変える
+func set_job(ps: RefCounted) -> void:
+	skill_names.clear()
+	_load_skill_icons()
+	for sid in _skill_ids:
+		skill_names[sid] = String(JOB.skill(ps, sid).get("name", ""))
+		var ic := JOB.icon(ps, sid)
+		if ic != "":
+			_skill_icons[sid] = JOB.C.tex(ic)
+	_touch_layer.queue_redraw()
 
 
 func update_skill_cooldown(skill_id: String, remaining: float, total: float) -> void:
@@ -652,7 +667,7 @@ func _draw_touch_controls() -> void:
 			_touch_layer.draw_texture_rect(tex, r, false, Color.WHITE if ready else Color(0.5, 0.5, 0.5, 0.65))
 		_touch_layer.draw_arc(sc, SKILL_RADIUS * _k, 0.0, TAU, 28, Color("#e8c373", 0.94) if ready else Color("#777282", 0.7), 3.0)
 
-		var sname := String(GameData.skills_by_id.get(sid, {}).get("name", ""))
+		var sname := String(skill_names.get(sid, GameData.skills_by_id.get(sid, {}).get("name", "")))
 		if not ready:
 			var ratio := clampf(rem / tot, 0.0, 1.0)
 			_touch_layer.draw_arc(sc, SKILL_RADIUS * _k - 3.0, -PI * 0.5, -PI * 0.5 + TAU * ratio, 24, Color("#e4484d", 0.9), 4.0)

@@ -622,12 +622,15 @@ static func raise_legendary_level(uid: int, player_state: RefCounted, game_data:
 	var item: Dictionary = find_item_ref_by_uid(uid, player_state)
 	if item.is_empty() or String(item.get("rarity", "")) != "伝説":
 		return {"ok": false, "reason": "not_legendary"}
-	if int(item.get("level", 1)) >= int(player_state.level):
+	if int(item.get("level", 1)) >= int(player_state.level) and int(item.get("depth", 0)) >= int(player_state.depth):
 		return {"ok": false, "reason": "already_at_level"}
 	if not player_state.consume_material("mat_special_02", need):
 		return {"ok": false, "reason": "insufficient_materials"}
 	item["level"] = int(player_state.level)
 	item["base_value"] = _calc_slot_base(String(item.get("slot", "武器")), int(player_state.level), game_data)["value"]
+	item["depth"] = maxi(int(item.get("depth", 0)), int(player_state.depth))
+	if int(item["depth"]) > 0:
+		preload("res://scripts/systems/depth.gd").deepen_item(item, int(item["depth"]))
 	_notify_gear(item, player_state)
 	return {"ok": true, "new_level": item["level"]}
 

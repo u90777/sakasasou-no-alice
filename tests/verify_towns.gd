@@ -64,6 +64,9 @@ func do_task(s: Dictionary) -> void:
 			await go_to(Vector2(who["pos"]) + Vector2(0, 50))
 			h.do_gesture(String(t["gesture"]))
 			h.cancel_gesture()
+		"path", "maze", "word", "cards":
+			for i in range(int(t["count"])):
+				h.quests.on_event(String(t["type"]), "path_01" if String(t["type"]) == "path" else String(t["target"]))
 		"part":
 			for i in range(4):
 				if h.part_name() == String(t["target"]):
@@ -172,8 +175,8 @@ func run() -> Variant:
 				check(false, "「%s」第%d話を報告できる" % [s["title"], i + 1])
 				break
 			eps += 1
-	check(eps == 56, "16本、56話を、最初から最後まで通して遊べる(%d話)" % eps)
-	check(h.book.finished_count() == 16, "全部の話が「終わり」になる")
+	check(eps == 80, "24本、80話を、最初から最後まで通して遊べる(%d話)" % eps)
+	check(h.book.finished_count() == 24, "全部の話が「終わり」になる")
 
 	print("\n--- 狩りに誘っている間")
 	h.ws.d["side"].erase("side_r_nemu")
@@ -231,7 +234,7 @@ func run() -> Variant:
 	h.panel.close()
 	check(h.save("test"), "保存できる")
 	await start("continue")
-	check(h.book.finished_count() == 16 and h.book.stamp_count() == 8 and h.ws.d["scenes"].size() == 3, "閉じて開き直しても、物語の進みが残る")
+	check(h.book.finished_count() == 24 and h.book.stamp_count() == 8 and h.ws.d["scenes"].size() == 3, "閉じて開き直しても、物語の進みが残る")
 	# 前の版の記録(物語の項目がない)でも始められる
 	var r: Dictionary = SAVE.read()["data"]
 	for k in ["side", "stamps", "scenes"]:

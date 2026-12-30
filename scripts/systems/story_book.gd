@@ -67,12 +67,15 @@ func ready(s: Dictionary) -> bool:
 	return is_on(s) and progress(s) >= need(s)
 
 
-## その相手から始まる話。1人に1つ。
+## その相手から始まる話。2つ目以降は、前の話が終わってから
 func story_of(giver: String) -> Dictionary:
+	var last := {}
 	for s in stories():
 		if String(s["giver"]) == giver:
-			return s
-	return {}
+			last = s
+			if not finished(s):
+				return s
+	return last
 
 
 ## 頭の上に出す印: "" なし / "offer" 話がある / "wait" 頼まれている / "ready" 報告できる
@@ -148,7 +151,7 @@ func on_event(kind: String, key: String, n: int = 1) -> Array:
 			"spot":
 				hit = String(s["id"]) == key
 			_:
-				hit = String(t["target"]) == key
+				hit = String(t["target"]) in [key, "any"]
 		if hit:
 			st["got"] = mini(need(s), int(st["got"]) + n)
 			changed.append(s)

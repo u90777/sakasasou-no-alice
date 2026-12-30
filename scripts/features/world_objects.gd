@@ -149,6 +149,9 @@ func rebuild() -> void:
 		if Vector2(x["pos"]).distance_to(wp) < 5000.0:
 			items.append({"key": "spot_" + String(x["story"]["id"]), "kind": "story_spot", "pos": x["pos"], "tex": String(t["tex"]), "label": String(t["label"]), "size": float(t["size"]), "story": x["story"]})
 	items.append_array(hub.life.fixed_objects(wp))
+	if hub.deep != null:
+		items.append_array(hub.deep.fixed_objects(wp))
+		items.append_array(hub.deep.paths.objects(wp))
 	for it in lost_remaining():
 		if bool(it.get("sign", false)):
 			continue   # 背を向けた人のそばにだけ残る

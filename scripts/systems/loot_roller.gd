@@ -2,6 +2,7 @@ extends RefCounted
 ## 段階2の装備ドロップ・珍しさ・天井(120個)・追加効果・素材ドロップの抽選クラス。
 ## すべての確率と係数は GameData (balance.json / affixes.json / legendaries.json / materials.json) から読む。
 
+const DEPTH := preload("res://scripts/systems/depth.gd")
 const SLOTS: Array[String] = ["武器", "防具", "飾り"]
 const RARITY_ORDER: Array[String] = ["普通", "上質", "希少", "伝説"]
 
@@ -168,7 +169,7 @@ static func create_gear_item(
 	var rolled_affixes: Array[Dictionary] = _roll_affixes(slot, rarity, game_data, rng)
 	var uid: int = player_state.allocate_uid() if player_state != null else 0
 
-	return {
+	var out := {
 		"uid": uid,
 		"name": item_name,
 		"slot": slot,
@@ -186,6 +187,9 @@ static func create_gear_item(
 		"sockets": [],
 		"storage_location": "ground",
 	}
+	if player_state != null and lv >= int(player_state.max_level):
+		DEPTH.deepen_item(out, int(player_state.depth))
+	return out
 
 
 static func roll_material_drop(

@@ -1,0 +1,74 @@
+extends RefCounted
+## 深さ(段階8)。レベル20の後に、敵と戦利品の強さを、上限なく上げられる。いつでも下げられる。
+## 数値は data/balance.json の depth と、data/config/stage8.json の depth。
+
+const C := preload("res://scripts/systems/content.gd")
+const MAX_INT := 4.0e18
+
+
+static func cfg(k: String, def: float) -> float:
+	return float(GameData.balance.get("depth", {}).get(k, def))
+
+
+static func own(k: String, def: float) -> float:
+	return float(C.dict("config/stage8.json").get("depth", {}).get(k, def))
+
+
+static func hp_k(d: int) -> float:
+	return pow(1.0 + cfg("enemy_hp_pct", 18.0) / 100.0, float(d))
+
+
+static func attack_k(d: int) -> float:
+	return pow(1.0 + cfg("enemy_attack_pct", 8.0) / 100.0, float(d))
+
+
+static func gear_k(d: int) -> float:
+	return pow(1.0 + cfg("gear_pct", 10.0) / 100.0, float(d))
+
+
+static func unlocked(ps: RefCounted) -> bool:
+	return C.stage() >= 8 and int(ps.level) >= int(ps.max_level)
+
+
+## 今の段で、次の段へ進むまでに倒す数
+static func need() -> int:
+	return int(own("kills_to_next", 30))
+
+
+## 選べるいちばん深い段。着いたことのある段で、決まった数を倒すと、1つ先が開く
+static func deepest(ws: RefCounted) -> int:
+	return int(ws.d["depth_open"])
+
+
+static func current(ws: RefCounted, ps: RefCounted) -> int:
+	return clampi(int(ws.d["depth"]), 0, deepest(ws)) if unlocked(ps) else 0
+
+
+## 倒した時。先の段が開いたら true
+static func on_kill(ws: RefCounted, ps: RefCounted) -> bool:
+	if not unlocked(ps) or current(ws, ps) < deepest(ws):
+		return false
+	ws.d["depth_kills"] = int(ws.d["depth_kills"]) + 1
+	if int(ws.d["depth_kills"]) < need():
+		return false
+	ws.d["depth_kills"] = 0
+	ws.d["depth_open"] = deepest(ws) + 1
+	return true
+
+
+static func big_int(v: float) -> int:
+	return int(round(minf(v, MAX_INT)))
+
+
+static func deepen_enemy(e: Node2D, d: int) -> void:
+	if d <= 0:
+		return
+	e.max_hp = maxi(1, big_int(float(e.max_hp) * hp_k(d)))
+	e.current_hp = e.max_hp
+	e.attack_power = big_int(float(e.attack_power) * attack_k(d)) if e.attack_power > 0 else 0
+
+
+static func deepen_item(it: Dictionary, d: int) -> void:
+	if d > 0:
+		it["depth"] = d
+		it["base_value"] = snappedf(float(it["base_value"]) * gear_k(d), 0.1)

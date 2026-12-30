@@ -9,6 +9,7 @@ const PANEL := preload("res://scripts/ui/panel_ui.gd")
 const SETTINGS_PAGE := preload("res://scripts/ui/settings_page.gd")
 const OBJECTS := preload("res://scripts/features/world_objects.gd")
 
+const FMT := preload("res://scripts/systems/fmt.gd")
 const HEAD := Color("#ffe7a8")
 const SUB := Color("#cfc7bb")
 
@@ -181,6 +182,12 @@ func _sewing(p: CanvasLayer) -> void:
 
 ## そろえた時の効果
 static func set_text(it: Dictionary) -> String:
+	if it.has("odd_id"):
+		var o: Dictionary = C.by_id("odd_gear.json", String(it["odd_id"]))
+		return "かたよった装備  良い所: %s\n欠点: %s" % [o.get("strong", ""), o.get("weak", "")]
+	if it.has("set_id"):
+		var x: Dictionary = C.by_id("sets.json", String(it["set_id"]))
+		return "「%s」 2つで %s / 3つで %s" % [x.get("name", ""), x.get("two_pieces", ""), x.get("three_pieces", "")]
 	for s in GameData.tailoring_data.get("sets", []):
 		if String(s.get("field", "")) == String(it.get("field_id", "")):
 			return "「%s」 2つで %s / 3つで %s" % [s["name"], s["two_pieces"], s["three_pieces"]]
@@ -232,10 +239,10 @@ func _special(p: CanvasLayer) -> void:
 		return
 	for it in list:
 		var uid := int(it["uid"])
-		p.row("%s Lv.%d" % [it["name"], int(it["level"])], _affix_text(it), [
-			["レベルを上げる", func() -> void: p.confirm("「%s」を Lv.%d に上げます。割れなかった殻を%d個使います。" % [it["name"], ps.level, b], "上げる", func() -> void:
+		p.row("%s %s" % [it["name"], FMT.lv(it)], _affix_text(it), [
+			["レベルを上げる", func() -> void: p.confirm("「%s」を Lv.%d%s に上げます。割れなかった殻を%d個使います。" % [it["name"], ps.level, " 深さ%d" % ps.depth if int(ps.depth) > 0 else "", b], "上げる", func() -> void:
 				var r: Dictionary = CRAFT.raise_legendary_level(uid, ps, GameData, b)
-				p.note("上げました" if bool(r["ok"]) else "できませんでした", bool(r["ok"]))), ps.get_material_count("mat_special_02") >= b and int(it["level"]) < int(ps.level)],
+				p.note("上げました" if bool(r["ok"]) else "できませんでした", bool(r["ok"]))), ps.get_material_count("mat_special_02") >= b and (int(it["level"]) < int(ps.level) or int(it.get("depth", 0)) < int(ps.depth))],
 			["性能を選ぶ", func() -> void: _pick_uid = uid if _pick_uid != uid else -1; _pick_affix = 0; p.refresh(), ps.get_material_count("mat_special_01") >= a],
 		], LOOT.get_rarity_color("伝説"))
 		if _pick_uid == uid:
@@ -536,7 +543,7 @@ func _build_storage(p: CanvasLayer) -> void:
 	for it in list.slice(0, 120):
 		var uid := int(it["uid"])
 		var b := ["取り出す", func() -> void: ps.withdraw_gear(uid); hub.save("storage"); p.refresh(), not ps.is_inventory_full()] if _side == 0 else ["預ける", func() -> void: ps.deposit_gear(uid); hub.save("storage"); p.refresh(), ps.storage.size() < ps.storage_slots]
-		p.row("%s【%s】%s  Lv.%d +%d" % ["★" if bool(it.get("is_favorite", false)) else "", it["rarity"], it["name"], int(it["level"]), int(it.get("upgrade_level", 0))], "%s  %s" % [it["slot"], _affix_text(it)], [b], LOOT.get_rarity_color(String(it["rarity"])))
+		p.row("%s【%s】%s  %s +%d" % ["★" if bool(it.get("is_favorite", false)) else "", it["rarity"], it["name"], FMT.lv(it), int(it.get("upgrade_level", 0))], "%s  %s" % [it["slot"], _affix_text(it)], [b], LOOT.get_rarity_color(String(it["rarity"])))
 	if list.size() > 120:
 		p.text("ほかに%d個あります。名前で探せます。" % (list.size() - 120), 15, SUB)
 
@@ -557,6 +564,8 @@ static func sort_items(list: Array, mode: int) -> void:
 	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		match mode:
 			1:
+				if int(a.get("depth", 0)) != int(b.get("depth", 0)):
+					return int(a.get("depth", 0)) > int(b.get("depth", 0))
 				if int(a["level"]) != int(b["level"]):
 					return int(a["level"]) > int(b["level"])
 			2:
@@ -668,8 +677,10 @@ func doors(from_key: String = "") -> void:
 ## 行き先の説明: 場所の名前、敵のレベル、街からの方角と時間
 func _door_note(pos: Vector2) -> String:
 	var fid: String = hub.objects.field_at(pos)
-	var lv: Array = C.field_of(fid).get("level", [1, 4])
-	var t := "%s  敵 Lv.%d〜%d、街から%d時のほう、歩いて%d分" % [GameData.get_field_name(fid), int(lv[0]), int(lv[1]), main.WORLD_LAYOUT_SCRIPT.vector_to_clock_hour(pos), int(round(pos.length() / 10800.0))]
+	var lvr: Vector2i = main.layout.get_enemy_level_range_at(pos)
+	var lv := [lvr.x, lvr.y]
+	var foes := String(main.layout.sample_field(pos).get("foes", ""))
+	var t := "%s%s  敵 Lv.%d〜%d、街から%d時のほう、歩いて%d分" % [GameData.get_field_name(fid), "(敵は%s)" % GameData.get_field_name(foes) if foes != "" and foes != fid else "", int(lv[0]), int(lv[1]), main.WORLD_LAYOUT_SCRIPT.vector_to_clock_hour(pos), int(round(pos.length() / 10800.0))]
 	if int(lv[0]) > int(main.player_state.level) + int(C.num("door/warn_level_gap", 2)):
 		t += "。今は、敵が強めです"
 	return t
@@ -730,6 +741,12 @@ func menu() -> void:
 			p.row("ペット", "好物をあげると、付いてきます", [["開く", func() -> void: L.pets()]])
 			p.row("着せ替え", "頭、武器、防具、飾り。強さは変わりません", [["開く", func() -> void: L.wear()]])
 			p.row("集めた物", "集まり具合とごほうび、肩書き、放送、隠し部屋", [["開く", func() -> void: L.collection()]])
+		if C.stage() >= 8:
+			var D: RefCounted = hub.deep.pages
+			p.row("深さ", "今 %d段。レベル20の後、敵と装備の強さを選べます" % int(ps.depth), [["開く", func() -> void: D.depth_page()]])
+			p.row("職業", "今は「%s」。いつでも無料で変えられます" % D.JOB.data(String(ps.job)).get("name", ""), [["開く", func() -> void: D.jobs()]])
+			p.row("主と珍しい敵", "出る場所と、出る条件", [["開く", func() -> void: D.bigs()]])
+			p.row("合わない鍵", "%d/24本" % ws.d["keys"].size(), [["開く", func() -> void: D.keys()]])
 		p.row("仲間", "今 %d人" % ws.d["party"].size(), [["開く", func() -> void: party()]]))
 
 

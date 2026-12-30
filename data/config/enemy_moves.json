@@ -239,7 +239,8 @@
  },
  "ceiling_06": {
   "texture": "en_ceiling_06",
-  "range": 150, "style": "cast",
+  "range": 150,
+  "style": "cast",
   "cast": "three",
   "cast_radius": 46,
   "cast_tex": "en_ceiling_06",
@@ -400,7 +401,8 @@
  },
  "sleep_06": {
   "texture": "en_sleep_06",
-  "range": 150, "style": "cast",
+  "range": 150,
+  "style": "cast",
   "cast": "three",
   "cast_radius": 44,
   "cast_tex": "en_sleep_06",
@@ -691,5 +693,307 @@
    false
   ],
   "sound": "sig_ear_02"
+ },
+ "parlor_07": {
+  "style": "flee",
+  "telegraph": "none",
+  "big": true,
+  "life": 45,
+  "silent": true,
+  "texture": "en_parlor_07"
+ },
+ "seabed_07": {
+  "style": "flee",
+  "telegraph": "none",
+  "big": true,
+  "life": 40,
+  "silent": true,
+  "texture": "en_seabed_07"
+ },
+ "ceiling_07": {
+  "style": "flee",
+  "telegraph": "none",
+  "big": true,
+  "life": 45,
+  "silent": true,
+  "texture": "en_ceiling_07"
+ },
+ "valley_07": {
+  "style": "flee",
+  "telegraph": "none",
+  "big": true,
+  "life": 45,
+  "silent": true,
+  "texture": "en_valley_07"
+ },
+ "receiver_07": {
+  "style": "flee",
+  "telegraph": "none",
+  "big": true,
+  "life": 40,
+  "silent": true,
+  "texture": "en_receiver_07"
+ },
+ "ear_07": {
+  "style": "flee",
+  "telegraph": "none",
+  "big": true,
+  "life": 45,
+  "silent": true,
+  "texture": "en_ear_07"
+ },
+ "sleep_07": {
+  "style": "flee",
+  "telegraph": "none",
+  "big": true,
+  "life": 45,
+  "silent": true,
+  "texture": "en_sleep_07"
+ },
+ "mail_07": {
+  "style": "flee",
+  "telegraph": "none",
+  "big": true,
+  "life": 45,
+  "silent": true,
+  "texture": "en_mail_07"
+ },
+ "sewn_07": {
+  "style": "flee",
+  "telegraph": "none",
+  "big": true,
+  "life": 45,
+  "silent": true,
+  "texture": "en_sewn_07"
+ },
+ "desert_07": {
+  "style": "flee",
+  "telegraph": "none",
+  "big": true,
+  "life": 45,
+  "silent": true,
+  "texture": "en_desert_07"
+ },
+ "inside_out_07": {
+  "style": "flee",
+  "telegraph": "none",
+  "big": true,
+  "life": 45,
+  "silent": true,
+  "texture": "en_inside_out_07"
+ },
+ "iron_07": {
+  "style": "flee",
+  "telegraph": "none",
+  "big": true,
+  "life": 45,
+  "silent": true,
+  "texture": "en_iron_07"
+ },
+ "parlor_08": {
+  "style": "drop",
+  "telegraph": "target_circle",
+  "recover": 1.2,
+  "sound": "sig_ceiling_01",
+  "half_text": "応接室長が、3脚に分かれました。5秒以内に、3脚とも倒しましょう",
+  "big": true,
+  "ignore_slots": true,
+  "texture": "en_parlor_08"
+ },
+ "seabed_08": {
+  "style": "cast",
+  "telegraph": "none_big",
+  "cast": "tide",
+  "range": 430,
+  "recover": 4.2,
+  "keep_px": 180,
+  "half_text": "波の間に、泡が混じり始めました",
+  "scale": 2.0,
+  "sound": "sig_sleep_01",
+  "big": true,
+  "ignore_slots": true,
+  "texture": "en_seabed_08"
+ },
+ "ceiling_08": {
+  "style": "drop",
+  "telegraph": "target_circle",
+  "recover": 2.0,
+  "range": 120,
+  "half_text": "上の階の人が、走り始めました",
+  "phase2": {
+   "recover": 1.0
+  },
+  "sound": "sig_ceiling_01",
+  "scale": 1.9,
+  "big": true,
+  "ignore_slots": true,
+  "texture": "en_ceiling_08"
+ },
+ "valley_08": {
+  "style": "cast",
+  "telegraph": "none_big",
+  "cast": "preface",
+  "range": 330,
+  "recover": 2.2,
+  "keep_px": 150,
+  "lines": [
+   "はじめに",
+   "本書の成り立ちについて",
+   "謝辞",
+   "凡例"
+  ],
+  "half_text": "前書きが、二周目に入りました",
+  "sound": "sig_valley_01",
+  "big": true,
+  "ignore_slots": true,
+  "texture": "en_valley_08"
+ },
+ "receiver_08": {
+  "style": "cast",
+  "telegraph": "none_big",
+  "cast": "phones",
+  "range": 440,
+  "recover": 1.2,
+  "half_text": "受話器の間に、火花が見えます",
+  "sound": "phone_signal",
+  "scale": 2.0,
+  "big": true,
+  "ignore_slots": true,
+  "texture": "en_receiver_08"
+ },
+ "ear_08": {
+  "style": "melee",
+  "telegraph": "front",
+  "range": 130,
+  "recover": 1.5,
+  "phase2": {
+   "style": "cast",
+   "cast": "heart",
+   "telegraph": "none_big",
+   "range": 260,
+   "recover": 2.0
+  },
+  "half_text": "心音が、床から聞こえます。2回目の後に近づけます",
+  "sound": "sig_ear_01",
+  "big": true,
+  "ignore_slots": true,
+  "texture": "en_ear_08"
+ },
+ "sleep_08": {
+  "style": "cast",
+  "telegraph": "none_big",
+  "cast": "dark",
+  "range": 200,
+  "recover": 1.8,
+  "phase2": {
+   "style": "charge",
+   "telegraph": "line",
+   "range": 300,
+   "recover": 2.0
+  },
+  "half_text": "目が全部、開きました",
+  "sound": "sig_sleep_01",
+  "scale": 2.0,
+  "big": true,
+  "ignore_slots": true,
+  "texture": "en_sleep_08"
+ },
+ "mail_08": {
+  "style": "melee",
+  "telegraph": "front",
+  "range": 130,
+  "recover": 1.3,
+  "phase2": {
+   "style": "cast",
+   "cast": "rain3",
+   "telegraph": "none_big",
+   "range": 300
+  },
+  "half_text": "封筒の雨が始まりました",
+  "sound": "sig_mail_01",
+  "big": true,
+  "ignore_slots": true,
+  "texture": "en_mail_08"
+ },
+ "sewn_08": {
+  "style": "charge",
+  "telegraph": "line",
+  "range": 330,
+  "recover": 1.5,
+  "phase2": {
+   "style": "cast",
+   "cast": "cloth",
+   "telegraph": "none_big",
+   "range": 260
+  },
+  "half_text": "鯨のまわりで、布が波打っています",
+  "sound": "sig_sewn_01",
+  "scale": 2.1,
+  "big": true,
+  "ignore_slots": true,
+  "texture": "en_sewn_08"
+ },
+ "desert_08": {
+  "style": "cast",
+  "telegraph": "none_big",
+  "cast": "crowd",
+  "range": 280,
+  "recover": 1.6,
+  "half_text": "座席が、輪になって近づいてきます",
+  "sound": "sig_desert_01",
+  "scale": 2.0,
+  "big": true,
+  "ignore_slots": true,
+  "texture": "en_desert_08"
+ },
+ "inside_out_08": {
+  "style": "cast",
+  "telegraph": "none_big",
+  "cast": "houses",
+  "range": 320,
+  "recover": 1.7,
+  "half_text": "家が3軒、続けて落ちてきます",
+  "sound": "sig_receiver_01",
+  "big": true,
+  "ignore_slots": true,
+  "texture": "en_inside_out_08"
+ },
+ "iron_08": {
+  "style": "cast",
+  "telegraph": "none_big",
+  "cast": "mist",
+  "range": 300,
+  "recover": 1.5,
+  "keep_px": 130,
+  "half_text": "泡の輪が広がり始めました",
+  "sound": "sig_ear_02",
+  "big": true,
+  "ignore_slots": true,
+  "texture": "en_iron_08"
+ },
+ "minor_sofa": {
+  "texture": "sofa",
+  "style": "lunge",
+  "telegraph": "line",
+  "recover": 0.8,
+  "range": 110,
+  "speed": 110,
+  "sound": "sig_ceiling_01"
+ },
+ "minor_receiver": {
+  "texture": "answering_voice",
+  "style": "radial",
+  "telegraph": "self_circle",
+  "recover": 1.2,
+  "range": 70,
+  "speed": 0.01,
+  "sound": "phone_signal"
+ },
+ "minor_typo": {
+  "texture": "en_valley_07b",
+  "style": "flee",
+  "telegraph": "none",
+  "silent": true,
+  "speed": 140
  }
 }

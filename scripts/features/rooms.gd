@@ -16,6 +16,7 @@ func setup(p_hub: Node2D) -> void:
 	hub = p_hub
 	main = hub.main
 	visible = false
+	z_index = -5          # 主人公と敵より、必ず下に描く
 
 
 func active() -> bool:
@@ -76,7 +77,7 @@ func nearest(wp: Vector2) -> Dictionary:
 			bd = wp.distance_to(o["pos"])
 			best = o
 	var ex := POS + Vector2(0, rect().size.y * 0.5 - 40.0)
-	if best.is_empty() and not bool(spec.get("no_exit", false)) and wp.distance_to(ex) < 110.0:
+	if not bool(spec.get("no_exit", false)) and wp.distance_to(ex) < minf(110.0, bd):
 		best = {"key": "room_out", "kind": "room_out", "pos": ex, "label": "部屋を出る"}
 	return best
 

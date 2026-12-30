@@ -26,6 +26,7 @@ const EMOTE := preload("res://scripts/ui/emote_ui.gd")
 const WEATHER := preload("res://scripts/ui/weather_layer.gd")
 const LOOK := preload("res://scripts/player/hero_look.gd")
 const LIFE := preload("res://scripts/features/life.gd")
+const DEEP := preload("res://scripts/features/deep.gd")
 const TOWN_SPAWN := Vector2(0, 60)
 
 var main: Node
@@ -33,6 +34,7 @@ var ws: RefCounted
 var quests: RefCounted
 var pages: RefCounted
 var life: Node2D                        # 段階7: 釣り、採集、集める物、隠れた街
+var deep: Node2D                        # 段階8: 深さ、道、主、迷宮、市場、家
 var cushion: bool = false              # 温かい座布団に座っている
 var book: RefCounted                   # サイドストーリーと、番号札の判
 var hazards: Node2D
@@ -149,6 +151,9 @@ func start() -> void:
 	add_child(life)
 	move_child(life, town.get_index())
 	life.setup(self)
+	deep = DEEP.new()
+	add_child(deep)
+	deep.setup(self)
 	weather_layer.set_weather(life.weather())
 	hud_extra = HUD_EXTRA.new()
 	main.hud._safe_container.add_child(hud_extra)
@@ -393,6 +398,7 @@ func tick(delta: float) -> void:
 	objects.tick(delta)
 	court.tick(delta)
 	life.tick(delta, in_town or court.running or pl.is_dead or not live)
+	deep.tick(delta, in_town or court.running or pl.is_dead)
 	if live or events.enabled:
 		events.tick(delta, in_town or court.running or life.rooms.active() or pl.is_dead or not live)
 	rules.tick(delta, field_id, in_town or court.running or life.rooms.active() or not live)
@@ -563,6 +569,7 @@ func on_enemy_defeated(enemy: Node2D, enemy_id: String, local_pos: Vector2) -> v
 	quests.on_event("kill", enemy_id)
 	events.on_enemy_defeated(enemy)
 	life.on_enemy_defeated(enemy, enemy_id)
+	deep.on_enemy_defeated(enemy, enemy_id, local_pos)
 	for c in companions:
 		var before: int = ws.bond_level(c.who)
 		ws.d["bonds"][c.who] = int(ws.d["bonds"][c.who]) + 1
@@ -609,6 +616,7 @@ func on_player_died() -> void:
 	dismount()
 	cancel_gesture()
 	_end_ticket()
+	deep.maze.on_died()
 	life.on_player_died()
 	events.clear()
 	var ids: Array = C.array("past_selves.json")
@@ -929,7 +937,7 @@ func interact(o: Dictionary) -> void:
 	dismount()
 	cancel_gesture()
 	var key := String(o.get("key", ""))
-	if life.interact(o):
+	if life.interact(o) or deep.interact(o):
 		return
 	match String(o["kind"]):
 		"town":
@@ -1093,6 +1101,8 @@ func answer_phone(o: Dictionary) -> void:
 
 
 func _station(id: String) -> void:
+	if deep.station(id):
+		return
 	match id:
 		"reception":
 			if town_id != TOWN.MAIN_ID:
@@ -1439,6 +1449,7 @@ func tracker_lines() -> Array:
 			out.append("「%s」 %d/%d" % [s["title"], book.progress(s), book.need(s)])
 	out.append_array(quests.tracker_lines())
 	out.append_array(life.tracker_lines())
+	out.append_array(deep.tracker_lines())
 	var b := String(ws.d["drink"])
 	if b != "":
 		out.append("%s のこり%d分" % [C.by_id("weathers.json", b).get("buff", ""), int(ceil(float(ws.d["drink_left"]) / 60.0))])

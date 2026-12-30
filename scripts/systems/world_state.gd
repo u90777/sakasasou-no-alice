@@ -32,6 +32,11 @@ static func defaults() -> Dictionary:
 		"weather_t": 0.0, "hidden_open": false, "last_point": false, "fish": {}, "gather": {}, "pity": {}, "tools": {}, "furniture": {}, "half": false,
 		"buffs": {}, "bait": "", "pets": {}, "pet": "", "heads": {}, "head": "", "titles": {}, "title": "", "radio": {}, "tune": "", "photos": [], "outfit": {},
 		"swap": "", "signs": {}, "back_wait": {}, "foes": {}, "milestones": {}, "marks": {}, "fight_pos": [0.0, 60.0], "ignored_calls": 0, "questions": {}, "rooms_seen": {}, "told": {},
+		# 段階8
+		"depth": 0, "depth_open": 1, "depth_kills": 0, "coins": 0, "words_sold": {}, "paths": {}, "big_next": {}, "big_best": {},
+		"keys": {}, "keys_opened": {}, "talks": {}, "talk_spot": {}, "talks_done": 0,
+		"maze_bag": [], "maze_best": 0, "maze_clears": 0, "cards": {"won": 0, "lost": 0, "rules": {}},
+		"home": {"items": {}, "floor": 0, "wall": 0, "night": false, "door": "", "savings": 0, "lot_day": -1, "letters": 0, "letter_kills": 0},
 	}
 
 

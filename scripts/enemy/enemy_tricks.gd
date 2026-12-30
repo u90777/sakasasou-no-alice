@@ -3,6 +3,7 @@ extends RefCounted
 ## 覚えておく値は e.trk(出るたびに空になる辞書)に置く。
 
 const C := preload("res://scripts/systems/content.gd")
+const BIG := preload("res://scripts/enemy/big_tricks.gd")
 
 
 static func hz(e: Node2D) -> Node2D:
@@ -33,6 +34,8 @@ static func tick(e: Node2D, delta: float) -> bool:
 		if float(trk["say"]) <= 0.0:
 			trk.erase("say")
 			e._speech_text = ""
+	if trk.has("big_kind") and BIG.tick(e, delta):
+		return true
 	if trk.has("bow_out"):
 		# おじぎをして帰る
 		trk["bow_out"] = float(trk["bow_out"]) - delta
@@ -58,7 +61,8 @@ static func tick(e: Node2D, delta: float) -> bool:
 			e.max_hp = int(float(e.max_hp) * 1.15)
 			e.current_hp = mini(e.max_hp, e.current_hp + int(float(e.max_hp) * 0.15))
 			say(e, "(少し大きくなった)")
-		e.scale = Vector2.ONE * (1.0 + 0.12 * float(g))
+		if e.visual != null:
+			e.visual.size_k = 1.0 + 0.12 * float(g)
 	if mv.has("speed_up_sec"):
 		var cyc: float = fmod(float(trk["t"]), float(mv["speed_up_sec"])) / float(mv["speed_up_sec"])
 		trk["speed"] = 1.0 + 0.5 * cyc
@@ -139,6 +143,8 @@ static func cast(e: Node2D) -> void:
 		return
 	var at: Vector2 = h.to_local(e.attack_point)
 	var me: Vector2 = h.to_local(e.global_position)
+	if BIG.cast(e, String(e.mv["cast"])):
+		return
 	match String(e.mv["cast"]):
 		"rain":
 			h.add_drop(at, e.attack_range if e.attack_range < 120.0 else 74.0, 0.55, e.attack_power, 0, "", func(p: Vector2) -> void: h.add_patch(p, 74.0, 3.0, "grass", true, false))
@@ -200,6 +206,8 @@ static func on_hit_player(e: Node2D, tgt: Node2D) -> void:
 
 
 static func on_finish(e: Node2D) -> void:
+	if e.trk.has("big_kind"):
+		BIG.on_finish(e)
 	var mv: Dictionary = e.mv
 	var h := hz(e)
 	if not e._attack_hit_applied:
@@ -249,6 +257,10 @@ static func modify(e: Node2D, amount: int, knockback: Vector2) -> int:
 	var dash := bool(hit.get("dash", false))
 	trk["hits"] = int(trk["hits"]) + 1
 	trk.erase("carry")
+	if trk.has("big_kind"):
+		amount = BIG.modify(e, amount, knockback)
+		if amount <= 0:
+			return 0
 	if mv.has("guard_cycle"):
 		var front := knockback.length_squared() > 1.0 and (-knockback.normalized()).dot(e.facing) > 0.2
 		if front and not bool(trk.get("open", false)) and e.state != e.State.RECOVER:
@@ -308,6 +320,8 @@ static func guard_off(e: Node2D) -> bool:
 
 # ---------------- 倒した時
 static func on_death(e: Node2D) -> void:
+	if e.trk.has("big_kind") or e.trk.has("fake"):
+		BIG.on_death(e)
 	var mv: Dictionary = e.mv
 	var ms := mates(e)
 	var h := hz(e)

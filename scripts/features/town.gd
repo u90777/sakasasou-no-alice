@@ -15,6 +15,10 @@ const STATIONS := [
 	{"id": "mirror", "pos": [600, -70], "label": "鏡の前に立つ", "tex": "town_mirror", "size": 140, "name": "鏡"},
 	{"id": "daily", "pos": [-470, 190], "label": "本日のご用件", "tex": "quest_board", "size": 130, "name": "本日のご用件"},
 	{"id": "bed", "pos": [470, 190], "label": "休む", "tex": "running_bed_1", "size": 140, "name": "休憩"},
+	{"id": "market", "pos": [-800, 40], "label": "百貨店の昇降機に乗る", "tex": "lift_panel", "size": 150, "name": "市場のない百貨店", "stage": 8},
+	{"id": "home", "pos": [800, 40], "label": "玄関に入る", "tex": "front_door", "size": 150, "name": "自分の家", "stage": 8},
+	{"id": "maze", "pos": [-480, 420], "label": "引き出しをのぞく", "tex": "maze_drawer", "size": 140, "name": "引き出しの迷宮", "stage": 8},
+	{"id": "job", "pos": [470, 370], "label": "職業を選ぶ", "tex": "job_rack", "size": 140, "name": "職業の棚", "stage": 8},
 	{"id": "door", "pos": [0, 500], "label": "扉を開ける", "tex": "door", "size": 140, "name": "扉"},
 ]
 # 遠くの街の設備。4つ目は街ごとに違う(天気、鏡、お忘れ物)
@@ -118,7 +122,7 @@ static func rects() -> Array[Rect2]:
 
 static func stations_of(id: String) -> Array:
 	if id == MAIN_ID:
-		return STATIONS
+		return STATIONS.filter(func(s: Dictionary) -> bool: return int(s.get("stage", 0)) <= C.stage())
 	var tw := by_id(id)
 	var out: Array = []
 	for k in SMALL.keys():
@@ -263,7 +267,7 @@ func _draw_main() -> void:
 	draw_rect(Rect2(-750, -206, 1500, 80), ink, false, 4.0)
 	for i in range(15):
 		draw_line(Vector2(-700 + i * 100, -184), Vector2(-700 + i * 100, -128), Color("#6d4a3a"), 3.0)
-	_draw_stations(STATIONS)
+	_draw_stations(stations_of(MAIN_ID))
 	# 録音した演奏を流している間の印
 	if hub.playing_record():
 		draw_string(_font, Vector2(-40, -310 - absf(sin(_t * 3.0)) * 8.0), "♪ ♪", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("#a8434b"))

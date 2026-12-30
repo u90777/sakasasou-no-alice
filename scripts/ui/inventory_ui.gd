@@ -7,6 +7,7 @@ signal closed
 
 const LOOT_ROLLER := preload("res://scripts/systems/loot_roller.gd")
 const CONTENT := preload("res://scripts/systems/content.gd")
+const FMT := preload("res://scripts/systems/fmt.gd")
 const CRAFT_SYS := preload("res://scripts/systems/craft_system.gd")
 const PAGES := preload("res://scripts/features/pages.gd")
 
@@ -643,9 +644,9 @@ func _refresh_equipped_and_stats() -> void:
 			var fav_s: String = "★" if bool(item.get("is_favorite", false)) else ""
 			b_col = LOOT_ROLLER.get_rarity_color(String(item.get("rarity", "普通")))
 			var eff_v: float = CRAFT_SYS.get_effective_base_value(item, GameData)
-			btn.text = "%s：%s%s%s (Lv.%d)\n %s +%s" % [
+			btn.text = "%s：%s%s%s (%s)\n %s +%s" % [
 				slot_key, fav_s, String(item.get("name", "")), upg_s,
-				int(item.get("level", 1)), String(item.get("base_label", "")),
+				FMT.lv(item), String(item.get("base_label", "")),
 				_fmt_val(eff_v, String(item.get("base_stat", ""))),
 			]
 			btn.add_theme_color_override("font_color", b_col)
@@ -667,7 +668,7 @@ func _refresh_equipped_and_stats() -> void:
 	var exp_line: String = "MAX" if _state.level >= _state.max_level else "%d / %d" % [_state.exp, need]
 	_stats_label.text = (
 		"Lv.%d（EXP %s）\n" % [_state.level, exp_line]
-		+ "攻撃力：%.1f　最大HP：%d\n" % [float(st["attack"]), int(st["max_hp"])]
+		+ "攻撃力：%s　最大HP：%s\n" % [FMT.base(float(st["attack"])), FMT.num(float(st["max_hp"]))]
 		+ "会心：%.1f%% (x%.2f)\n" % [float(st["crit_chance_pct"]), float(st["crit_multiplier"])]
 		+ "攻速：+%.1f%%　技：+%.1f%%\n" % [float(st["attack_speed_pct"]), float(st["skill_damage_pct"])]
 		+ "短縮：-%.1f%%　軽減：%.1f%%\n" % [float(st["cooldown_pct"]), float(st["damage_reduce_pct"])]
@@ -713,9 +714,9 @@ func _refresh_gear_list() -> void:
 			btn.custom_minimum_size = Vector2(0, 40)
 			btn.add_theme_font_size_override("font_size", 13)
 			btn.add_theme_color_override("font_color", rcol)
-			btn.text = " %s[%s] %s%s  Lv.%d (%s)" % [
+			btn.text = " %s[%s] %s%s  %s (%s)" % [
 				fav_s, rarity, String(item.get("name", "")), upg_s,
-				int(item.get("level", 1)), String(item.get("slot", "")),
+				FMT.lv(item), String(item.get("slot", "")),
 			]
 			if uid == _selected_uid:
 				btn.add_theme_stylebox_override("normal", _make_card_style(Color(0.24, 0.20, 0.30, 0.96), rcol, 7, 2))
@@ -758,7 +759,7 @@ func _refresh_detail_panel(item: Dictionary) -> void:
 	_detail_title.add_theme_color_override("font_color", rcol)
 
 	var lines: PackedStringArray = PackedStringArray()
-	lines.append("部位：%s　Lv.%d　%s" % [String(item.get("slot", "")), int(item.get("level", 1)), "（装備中）" if is_eq else ""])
+	lines.append("部位：%s　%s　%s" % [String(item.get("slot", "")), FMT.lv(item), "（装備中）" if is_eq else ""])
 	lines.append("[color=#ffe7a8]基本：%s +%s（強化 +%d / 10）[/color]" % [
 		String(item.get("base_label", "")),
 		_fmt_val(eff_v, String(item.get("base_stat", ""))),
@@ -786,7 +787,13 @@ func _refresh_detail_panel(item: Dictionary) -> void:
 			lines.append("[color=#c9b896]「%s」[/color]" % murmur)
 
 	var set_txt: String = PAGES.set_text(item) if int(item.get("tailor_step", 0)) >= 1 else ""
-	if set_txt != "":
+	if item.has("odd_id"):
+		var od := PAGES.set_text(item).split("\n")
+		lines.append("[color=#ffd870]%s[/color]" % od[0])
+		lines.append("[color=#ff7b7b]%s[/color]" % od[1])
+	elif item.has("set_id"):
+		lines.append("[color=#a9e0c4]そろえた効果：%s[/color]" % PAGES.set_text(item))
+	if set_txt != "" and not item.has("odd_id") and not item.has("set_id"):
 		lines.append("[color=#a9e0c4]そろえた効果%s：%s[/color]" % ["" if int(item.get("tailor_step", 0)) >= 2 else "（本縫いの後に働きます。本縫いは街の受付の「仕立て」）", set_txt])
 	if not is_eq:
 		var preview: Dictionary = _state.preview_equip_diff(item, GameData)

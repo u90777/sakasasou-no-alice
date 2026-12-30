@@ -528,6 +528,8 @@ func sample_field_at_local_pos(local_pos: Vector2) -> Dictionary:
 
 
 func get_enemy_level_at_local_pos(local_pos: Vector2) -> int:
+	if features != null and features.deep != null and features.deep.enemy_level_floor() > 0:
+		return features.deep.enemy_level_floor()
 	return layout.get_enemy_level_at(world_origin + local_pos)
 
 
@@ -652,6 +654,26 @@ func _acquire_loot_drop() -> Node2D:
 
 func _on_loot_picked_up(_drop_node: Node2D, kind: String, payload: Dictionary) -> void:
 	AudioManager.play_sfx("pickup", 0.04)
+	take_loot(kind, payload)
+
+
+## 段階8: 道の上では敵が1.5倍
+func spawn_mult() -> float:
+	return float(GameData.world_tree.get("path_enemy_multiplier", 1.5)) if features != null and features.deep != null and not features.deep.paths.here.is_empty() else 1.0
+
+
+## 仲間も回復する(魔法使いの温かい牛乳)
+func heal_party(pct: float) -> void:
+	for c in features.companions:
+		if not c.is_dead:
+			c.hp = mini(c.max_hp, c.hp + int(float(c.max_hp) * pct))
+
+
+func take_loot(kind: String, payload: Dictionary, direct: bool = false) -> void:
+	if not direct and features.deep != null and features.deep.maze.active():
+		features.deep.maze.put(kind, payload)
+		hud.show_toast("包みに入れました: %s" % String(payload.get("name", "")), Color("#d8ccb4"), 1.6)
+		return
 	if kind == "material":
 		var mid: String = String(payload.get("id", ""))
 		var cnt: int = int(payload.get("count", 1))
@@ -691,6 +713,8 @@ func _on_landmark_discovered(landmark_name: String, world_pos: Vector2) -> void:
 
 
 func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2) -> void:
+	if enemy != null and enemy.trk.has("minor"):
+		return   # 主の手下は、数にも戦利品にも入らない
 	kill_count += 1
 	combo_count = (combo_count + 1) if _combo_timer > 0.0 else 1
 	_combo_timer = _combo_window
@@ -712,7 +736,13 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 
 	# 装備ドロップ抽選（12% + 天井120個）
 	var gear_item: Dictionary = LOOT_ROLLER_SCRIPT.roll_gear_drop(enemy_lv, enemy_field, player_state, GameData)
+	if player.fx.odd.has("odd_05") and randf() < 0.5:   # 借りた手袋: 落ちる装備の数+50%
+		var extra: Dictionary = LOOT_ROLLER_SCRIPT.roll_gear_drop(enemy_lv, enemy_field, player_state, GameData)
+		if not extra.is_empty():
+			features.deep.dress(extra, "drop")
+			spawn_gear_drop_at(extra, local_pos + Vector2(26, 10))
 	if not gear_item.is_empty():
+		features.deep.dress(gear_item, "drop")
 		spawn_gear_drop_at(gear_item, local_pos)
 
 	# 素材ドロップ抽選（35%）
@@ -725,6 +755,7 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 	# 段階3：伝説装備の寝言（戦いの合間にまれに一言だけ）
 	if player.legendary_fx != null:
 		var murmur: String = player.legendary_fx.try_roll_murmur(player_state, GameData)
+		murmur = features.deep.on_murmur(murmur)
 		if murmur != "":
 			hud.show_toast(murmur, Color("#f5d68a"), 3.8)
 

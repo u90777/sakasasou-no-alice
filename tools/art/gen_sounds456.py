@@ -38,9 +38,12 @@ S = {
     "bell_call": seq(tone(1568, 1568, .5, "bell"), tone(1318, 1318, .7, "bell")), "broadcast": seq(*[tone(f, f, .28, "bell") for f in (523, 659, 784, 1046)]),
     "door_open": mix(noise(.3, lp=10), tone(130, 210, .4, "tri")), "drink": seq(*[tone(320 + 60 * i, 420 + 60 * i, .09) for i in range(4)], gap=.04),
     "page_turn": noise(.45, .2, 3), "plate_break": mix(noise(.3, .05, 1), *[tone(f, f, .3, "bell", .06) for f in (2100, 2750, 3300)]), "quest_done": seq(*[tone(f, f, .14, "bell") for f in (659, 784, 988)]),
+    "step": mix(noise(.07, .014, 14), tone(120, 80, .07, "tri", .02) * .5),   # 足音(段階8)
     # 楽器(基準のド。高さは再生の速さで変える)
     "inst_01": mix(tone(1046, 1046, .7, "sin", .8), noise(.7, .4, 1) * .12), "inst_02": tone(523, 523, .8, "bell", .2),
     "inst_03": mix(tone(150, 131, .5, "tri", .12), noise(.06, .02, 5)), "inst_04": tone(523, 523, .9, "tri", .22),
 }
-for k, v in S.items(): save(k, v)
+import sys
+for k, v in S.items():
+    if len(sys.argv) < 2 or k in sys.argv[1:]: save(k, v)
 print(len(S))

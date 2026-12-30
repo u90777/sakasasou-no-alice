@@ -78,7 +78,7 @@ for s in data["side_stories"]:
     check(s["giver"] in folk, f"{s['title']}: 話す人がいません")
     for e in s["episodes"]:
         t = e["task"]
-        ok = {"kill": lambda: t["target"] in enemy_ids, "mat": lambda: t["target"] in mats, "talk": lambda: t["target"] in folk and t["lines"], "gesture": lambda: t["target"] in folk and t["gesture"] in gestures, "visit": lambda: set(t["targets"]) <= town_ids, "spot": lambda: t["field"] in fields and t["lines"], "part": lambda: t["target"] in ("朝", "昼", "夕", "夜")}.get(t["type"], lambda: False)
+        ok = {"kill": lambda: t["target"] in enemy_ids, "mat": lambda: t["target"] in mats, "talk": lambda: t["target"] in folk and t["lines"], "gesture": lambda: t["target"] in folk and t["gesture"] in gestures, "visit": lambda: set(t["targets"]) <= town_ids, "spot": lambda: t["field"] in fields and t["lines"], "path": lambda: t["target"] == "any", "word": lambda: t["target"] == "any", "maze": lambda: t["target"] in ("room", "rest"), "cards": lambda: t["target"] in ("any", "win"), "part": lambda: t["target"] in ("朝", "昼", "夕", "夜")}.get(t["type"], lambda: False)
         check(ok(), f"{s['title']} {e['title']}: 頼みごとの相手がありません")
         check(e["intro"] and e["done"] and e["wait"] and t["text"], f"{s['title']} {e['title']}: 文が足りません")
 print("\n".join(errors) if errors else f"問題ありません({len(data)}個のファイル)")
