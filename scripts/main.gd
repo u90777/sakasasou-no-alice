@@ -269,6 +269,8 @@ func _close_feature_ui(back: bool) -> bool:
 	if features == null or features.panel == null:
 		return false
 	if features.dialogue.is_open():
+		if back:
+			features.dialogue.back()
 		return true
 	if features.panel.is_open():
 		if back:

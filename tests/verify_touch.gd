@@ -1,0 +1,191 @@
+extends "res://tests/live_base.gd"
+## 会話の画面が、指の操作だけで最後まで進むことの確認。
+## 端末と同じ「指の操作」を送り、画面の中の関数は直接呼ばない。
+
+const TEXT_AT := Vector2(640, 560)
+
+
+func run() -> Variant:
+	await _first_start()
+	await _plain("画面を押す", 0)
+	Input.emulate_mouse_from_touch = false
+	await _plain("指からマウスへの変換がない端末", 0)
+	Input.emulate_mouse_from_touch = true
+	await _second_finger()
+	await _next_button()
+	await _back_key()
+	await _guards()
+	await _big_font()
+	await _continue()
+	return true
+
+
+func touch(pos: Vector2, down: bool, idx: int = 0) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = idx
+	e.position = root.get_final_transform() * pos
+	e.pressed = down
+	Input.parse_input_event(e)
+	await frames(2)
+
+
+func tap(pos: Vector2, idx: int = 0) -> void:
+	await touch(pos, true, idx)
+	await touch(pos, false, idx)
+
+
+## 実際の時計で待つ(会話の連打よけは、実際の時計で数えるため)
+func rest(ms: int = 380) -> void:
+	OS.delay_msec(ms)
+	await frames(1)
+
+
+func mid(b: Control) -> Vector2:
+	return b.get_global_rect().get_center()
+
+
+func talk_again() -> void:
+	h.dialogue.close()
+	h.ws.d["story"].erase("chapter1")
+	h.chapter1()
+	await frames(3)
+	await rest()
+
+
+## 指だけで最後まで進める。進んだ回数を返す。
+func go_through(idx: int = 0) -> int:
+	var n := 0
+	while h.dialogue.is_open() and n < 12:
+		var d: CanvasLayer = h.dialogue
+		await tap(mid(d._choices.get_child(1)) if d._waiting else TEXT_AT, idx)
+		await rest()
+		n += 1
+	return n
+
+
+func done_ok(n: int) -> bool:
+	return n == 6 and not h.dialogue.is_open() and not paused and h.ws.d["story"].has("chapter1")
+
+
+func _find(n: Node, t: String) -> Button:
+	if n is Button and n.is_visible_in_tree() and n.text == t:
+		return n
+	for c in n.get_children():
+		var r := _find(c, t)
+		if r != null:
+			return r
+	return null
+
+
+## 新しく始めて、身支度の画面のボタンを指で押し、会話を終えて歩き出すまで
+func _first_start() -> void:
+	SAVE.start_mode = "new"
+	main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await frames(6)
+	h = main.features
+	pl = main.player
+	ps = main.player_state
+	main.spawner.natural = false
+	var b := _find(h.panel, "この姿で始める")
+	check(b != null, "最初に身支度の画面が出る")
+	await tap(mid(b))
+	check(h.dialogue.is_open() and h.dialogue._i == 0, "姿を決めると、受付係の会話が始まる")
+	await rest()
+	var n := await go_through()
+	check(done_ok(n), "会話を指だけで最後まで進め、ゲームが動き出す(%d回)" % n)
+	check(not main.hud._attack_held and main.hud._stick_touch_id == -1, "会話を閉じた指で、攻撃や移動をしない")
+	var p0: Vector2 = main.get_player_world_pos()
+	await touch(main.hud._stick_center + Vector2(60, 0), true)
+	await seconds(0.5)
+	await touch(main.hud._stick_center + Vector2(60, 0), false)
+	check(main.get_player_world_pos().distance_to(p0) > 20.0, "会話の後、指で歩ける")
+
+
+func _plain(label: String, idx: int) -> void:
+	await talk_again()
+	var n := await go_through(idx)
+	check(done_ok(n), "%s: 最後まで進む(%d回)" % [label, n])
+
+
+func _second_finger() -> void:
+	await talk_again()
+	await touch(Vector2(100, 200), true, 0)
+	await rest()
+	var at: int = h.dialogue._i
+	await tap(TEXT_AT, 1)
+	check(h.dialogue._i == at + 1, "1本目の指を置いたままでも、2本目の指で進む")
+	await touch(Vector2(100, 200), false, 0)
+	await rest()
+	await go_through(1)
+	check(not h.dialogue.is_open(), "2本目の指だけで、最後まで進む")
+
+
+func _next_button() -> void:
+	await talk_again()
+	var b: Button = h.dialogue._next_btn
+	check(b.is_visible_in_tree() and root.get_visible_rect().encloses(b.get_global_rect()), "「次へ」のボタンが画面の中に見える")
+	await tap(mid(b))
+	check(h.dialogue._i == 1, "「次へ」のボタンで、1つだけ進む")
+
+
+func _back_key() -> void:
+	await talk_again()
+	for i in 6:
+		main._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+		await rest()
+	check(not h.dialogue.is_open() and h.ws.d["story"].has("chapter1"), "端末の「戻る」でも、最後まで進む")
+
+
+func _guards() -> void:
+	await talk_again()
+	await tap(TEXT_AT)
+	await tap(TEXT_AT)
+	check(h.dialogue._i == 1, "素早い2度押しで、文を飛ばさない")
+	await rest()
+	await tap(TEXT_AT)
+	var d: CanvasLayer = h.dialogue
+	check(d._waiting and d._hint.is_visible_in_tree() and "どれか" in d._hint.text, "選択肢では、選ぶことが文字で分かる")
+	var n: int = d._i
+	await rest()
+	await tap(Vector2(640, 100))
+	check(d._waiting and d._i == n, "選択肢の外を押しても、勝手に選ばない")
+	for c in d._choices.get_children():
+		check(root.get_visible_rect().encloses(c.get_global_rect()), "選択肢「%s」が画面の中にある" % c.text)
+	main._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	await frames(3)
+	await go_through()
+	check(not d.is_open() and not paused, "途中でアプリを離れて戻っても、続きから進む")
+
+
+func _big_font() -> void:
+	SETTINGS.store("font", 99)
+	await talk_again()
+	var ok := true
+	for i in 12:
+		if not h.dialogue.is_open():
+			break
+		await frames(3)
+		ok = ok and root.get_visible_rect().encloses((h.dialogue._root.get_node("Card") as Control).get_global_rect())
+		await tap(mid(h.dialogue._choices.get_child(2)) if h.dialogue._waiting else TEXT_AT)
+		await rest()
+	check(ok and not h.dialogue.is_open(), "文字を一番大きくしても、画面に収まり、最後まで進む")
+	SETTINGS.store("font", 0)
+
+
+## 会話の途中でアプリを閉じた人が「続きから」で始めたとき
+func _continue() -> void:
+	h.dialogue.close()
+	h.ws.d["story"].erase("chapter1")
+	h.save("test")
+	await close_main()
+	SAVE.start_mode = "continue"
+	main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await frames(8)
+	h = main.features
+	main.spawner.natural = false
+	check(h.dialogue.is_open(), "続きから始めると、受付係の会話がもう一度出る")
+	await rest()
+	var n := await go_through()
+	check(done_ok(n), "続きからでも、最後まで進む(%d回)" % n)
