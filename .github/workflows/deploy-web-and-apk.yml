@@ -86,6 +86,7 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
           /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --import --quit
+          GODOT_BIN="/tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64" python3 tools/update_manifest.py
           /tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --export-debug "Android" build/sakasasou-no-alice.apk
 
       - name: Verify Gradle-built APK with aapt2, zipalign, and apksigner

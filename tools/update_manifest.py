@@ -31,7 +31,47 @@ def align_up(n: int, align: int) -> int:
     return n if rem == 0 else n + (align - rem)
 
 
+def _find_godot_bin() -> str:
+    env_bin = os.environ.get("GODOT_BIN", "").strip()
+    if env_bin and os.path.isfile(env_bin):
+        return env_bin
+    for cand in (
+        "/home/antigravity/.local/bin/godot",
+        "/usr/local/bin/godot",
+        "/usr/bin/godot",
+    ):
+        if os.path.isfile(cand):
+            return cand
+    return ""
+
+
 def build_code_patch_pck() -> int:
+    godot_bin = _find_godot_bin()
+    if godot_bin:
+        import subprocess
+        import tempfile
+        tmp_pck = os.path.join(tempfile.gettempdir(), "sakasasou_ota_patch.pck")
+        if os.path.exists(tmp_pck):
+            os.remove(tmp_pck)
+        res = subprocess.run(
+            [godot_bin, "--headless", "--path", ROOT, "--export-pack", "OTA", tmp_pck],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        if res.returncode == 0 and os.path.isfile(tmp_pck) and os.path.getsize(tmp_pck) > 1024:
+            with open(tmp_pck, "rb") as f:
+                new_bytes = f.read()
+            os.remove(tmp_pck)
+            if os.path.isfile(OUT_PCK):
+                with open(OUT_PCK, "rb") as f:
+                    if f.read() == new_bytes:
+                        return 1
+            with open(OUT_PCK, "wb") as f:
+                f.write(new_bytes)
+            return 1
+        print("Warning: Godot --export-pack OTA failed, falling back to Python PCK builder:", res.stdout[-300:])
+
     entries = []
     for top in ("scripts", "scenes"):
         base = os.path.join(ROOT, top)

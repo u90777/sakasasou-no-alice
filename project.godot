@@ -11,16 +11,16 @@ config_version=5
 [application]
 
 config/name="逆さ葬のアリス"
-config/version="0.1.0"
+config/version="0.3.1"
 run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://assets/icon/a_sakasa_512.png"
 
 [autoload]
 
+OtaUpdater="*res://scripts/autoload/ota_updater.gd"
 GameData="*res://scripts/autoload/game_data.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
-OtaUpdater="*res://scripts/autoload/ota_updater.gd"
 
 [display]
 

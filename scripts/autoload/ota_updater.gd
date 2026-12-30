@@ -13,7 +13,7 @@ const PCK_PATH := "user://ota/code_patch.pck"
 const PCK_BAK_PATH := "user://ota/code_patch.pck.bak"
 const DEFAULT_BASE_URL := "https://u90777.github.io/sakasasou-no-alice/ota/"
 const FALLBACK_BASE_URL := "https://raw.githubusercontent.com/u90777/sakasasou-no-alice/main/"
-const REQUEST_TIMEOUT_SEC := 6.0
+const REQUEST_TIMEOUT_SEC := 25.0
 
 var base_url: String = DEFAULT_BASE_URL
 var last_status: String = "未確認"
@@ -25,11 +25,27 @@ var _pck_loaded: bool = false
 func _ready() -> void:
 	_ensure_ota_dir()
 	_load_custom_config()
+	_prune_stale_ota_if_apk_is_newer()
 	mount_cached_patch()
 
 
 func _ensure_ota_dir() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OTA_DIR))
+
+
+func _prune_stale_ota_if_apk_is_newer() -> void:
+	var apk_m := _read_json("res://data_manifest.json")
+	var local_m := _read_json(LOCAL_MANIFEST_PATH)
+	if apk_m.is_empty() or local_m.is_empty():
+		return
+	var apk_at := String(apk_m.get("updated_at", ""))
+	var loc_at := String(local_m.get("updated_at", ""))
+	if apk_at != "" and loc_at != "" and apk_at > loc_at:
+		# 新しいAPKが上書きインストールされた場合は、古いOTAキャッシュを外してAPK同梱版を優先する
+		for stale in [PCK_PATH, PCK_BAK_PATH, LOCAL_MANIFEST_PATH]:
+			var abs_p := ProjectSettings.globalize_path(stale)
+			if FileAccess.file_exists(abs_p):
+				DirAccess.remove_absolute(abs_p)
 
 
 func _load_custom_config() -> void:
@@ -66,6 +82,21 @@ func mount_cached_patch() -> bool:
 			_pck_loaded = true
 			return true
 	return false
+
+
+func upgrade_autoloads_if_needed() -> void:
+	var gd: Node = get_tree().root.get_node_or_null("GameData")
+	if gd != null and (not gd.has_method("get_loot_setting") or not ("combat_feel" in gd)):
+		var gd_sc: Variant = ResourceLoader.load("res://scripts/autoload/game_data.gd", "", ResourceLoader.CACHE_MODE_IGNORE)
+		if gd_sc is Script:
+			gd.set_script(gd_sc)
+			gd.reload_all()
+	var am: Node = get_tree().root.get_node_or_null("AudioManager")
+	if am != null and not am.has_method("play_bgm"):
+		var am_sc: Variant = ResourceLoader.load("res://scripts/autoload/audio_manager.gd", "", ResourceLoader.CACHE_MODE_IGNORE)
+		if am_sc is Script:
+			am.set_script(am_sc)
+			am._ready()
 
 
 func check_and_update() -> void:
@@ -162,6 +193,7 @@ func check_and_update() -> void:
 	if pck_updated:
 		_pck_loaded = false
 		mount_cached_patch()
+		upgrade_autoloads_if_needed()
 	GameData.reload_all()
 
 	is_checking = false

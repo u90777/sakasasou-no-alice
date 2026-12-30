@@ -7,9 +7,24 @@ var _time: float = 0.0
 
 
 func _ready() -> void:
+	_ensure_autoloads_upgraded()
 	_build_ui()
 	AudioManager.play_bgm("bgm_title")
 	AudioManager.play_ambient("ambient_parlor_loop")
+
+
+func _ensure_autoloads_upgraded() -> void:
+	# 旧版APK（例: v0.1.6）からOTA更新で遷移した際、起動済みオートロードを最新スクリプトへ差し替える
+	if not GameData.has_method("get_loot_setting") or not ("combat_feel" in GameData):
+		var gd_sc: Variant = ResourceLoader.load("res://scripts/autoload/game_data.gd", "", ResourceLoader.CACHE_MODE_IGNORE)
+		if gd_sc is Script:
+			GameData.set_script(gd_sc)
+			GameData.reload_all()
+	if not AudioManager.has_method("play_bgm"):
+		var am_sc: Variant = ResourceLoader.load("res://scripts/autoload/audio_manager.gd", "", ResourceLoader.CACHE_MODE_IGNORE)
+		if am_sc is Script:
+			AudioManager.set_script(am_sc)
+			AudioManager._ready()
 
 
 func _process(delta: float) -> void:
