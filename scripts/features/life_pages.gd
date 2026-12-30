@@ -39,7 +39,9 @@ func book(tab: int = 0) -> void:
 
 
 static func enemy_tex(id: String) -> String:
-	return String(C.move(id).get("texture", {"parlor_01": "bathtub", "parlor_02": "phone_horse_run1", "seabed_01": "umbrella", "seabed_02": "clothespin_crab", "special_01": "golden_phone_1", "special_02": "judge_wig"}.get(id, "lost_item")))
+	if id == "special_01":
+		return "golden_phone_1"   # 動く絵が2枚あるので、1枚目を使う
+	return String(C.move(id).get("texture", {"parlor_01": "bathtub", "parlor_02": "phone_horse_run1", "seabed_01": "umbrella", "seabed_02": "clothespin_crab", "special_01": "golden_phone_1", "special_02": "judge_wig", "special_03": "en_special_03", "special_04": "back_figure"}.get(id, "lost_item")))
 
 
 func _entries() -> Array:
@@ -111,10 +113,15 @@ func _detail(p: CanvasLayer, x: Dictionary) -> void:
 	h.add_child(v)
 	v.add_child(PANEL.make_label(String(x["name"]) if on else "？？？", 22, HEAD))
 	var fid := String(x.get("field", ""))
-	var place : String = GameData.get_field_name(fid) if GameData.field_defs.has(fid) else {"upstairs_sea": "民家の二階の海", "blank": "……"}.get(fid, "いろいろな所")
+	var place : String = GameData.get_field_name(fid) if GameData.field_defs.has(fid) else {"upstairs_sea": "民家の二階の海", "blank": "余白"}.get(fid, String(x.get("place", "いろいろな所")) if _book == 0 and String(x.get("place", "")) != "" else "いろいろな所")
 	if fid == "inside_out" and not bool(ws.d["hidden_open"]) and not on:
 		place = "地図に載らない所"
-	if _book == 0:
+	if id == "special_04":
+		v.add_child(PANEL.make_label(place, 17))
+		if on:
+			v.add_child(PANEL.make_label(String(x["feature"]), 17))
+			v.add_child(PANEL.make_label(String(x["description"]), 18))
+	elif _book == 0:
 		var n := int(ws.d["kills"].get(id, 0))
 		var when := COL.hint({"times": x.get("times", ["朝", "昼", "夕", "夜"]), "weathers": x.get("weathers", ["", "", "", "", ""])})
 		v.add_child(PANEL.make_label("%s  出る時: %s" % [place, when], 17))

@@ -339,6 +339,8 @@ func apply_words() -> void:
 	CHUNK.no_furniture = words.sold("word_02")
 	CHUNK.no_shadow = words.sold("word_03")
 	CHUNK.no_slope = words.sold("word_09")
+	CHUNK.no_slant = words.sold("word_06")
+	hub.PEOPLE.nameless = words.sold("word_05")
 	main.chunk_manager.redraw_all()
 	hub.weather_layer.set_weather(hub.life.weather())
 	apply_music()
@@ -352,6 +354,8 @@ func apply_music() -> void:
 	elif paths.hush:
 		k = 0.25
 	k *= home.music_k()
+	if hub.fin != null:
+		k *= hub.fin.music_k()
 	if is_equal_approx(k, 1.0) and is_equal_approx(_music_k, 1.0):
 		return
 	_music_k = k

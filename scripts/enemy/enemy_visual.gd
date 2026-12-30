@@ -9,6 +9,7 @@ static var shadow_boost: bool = false
 var mv: Dictionary = {}
 var attack_point_local: Vector2 = Vector2.ZERO
 var lean: float = 0.0
+var outlined: bool = false
 var size_k: float = 1.0                 # 絵の大きさだけを変える(当たる範囲の予告は変えない)
 var enemy_id: String = ""
 var enemy_level: int = 1
@@ -141,6 +142,22 @@ func setup_enemy(p_enemy_id: String, p_attack_range: float, p_level: int = 1) ->
 	queue_redraw()
 
 
+## 線だけの姿。合図の間は、線が太くなる
+static var _line_mat: Array = []
+
+
+func set_outlined(on: bool) -> void:
+	outlined = on
+	if on and _line_mat.is_empty():
+		for b in [0.0, 1.0]:
+			var m := ShaderMaterial.new()
+			m.shader = preload("res://scripts/enemy/outline.gdshader")
+			m.set_shader_parameter("bold", b)
+			_line_mat.append(m)
+	_sprite.material = _line_mat[0] if on else null
+	_outline_sprite.visible = not on
+
+
 func set_level_danger(p_level: int, danger: bool) -> void:
 	enemy_level = maxi(1, p_level)
 	is_danger_level = danger
@@ -205,6 +222,8 @@ func _apply_sprite_state() -> void:
 		tex = _tex_alt
 
 	_sprite.texture = tex
+	if outlined:
+		_sprite.material = _line_mat[1 if is_windup else 0]
 	_outline_sprite.texture = tex
 	_sprite.flip_h = _facing_left
 	_outline_sprite.flip_h = _facing_left

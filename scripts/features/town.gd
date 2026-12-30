@@ -19,6 +19,8 @@ const STATIONS := [
 	{"id": "home", "pos": [800, 40], "label": "玄関に入る", "tex": "front_door", "size": 150, "name": "自分の家", "stage": 8},
 	{"id": "maze", "pos": [-480, 420], "label": "引き出しをのぞく", "tex": "maze_drawer", "size": 140, "name": "引き出しの迷宮", "stage": 8},
 	{"id": "job", "pos": [470, 370], "label": "職業を選ぶ", "tex": "job_rack", "size": 140, "name": "職業の棚", "stage": 8},
+	{"id": "guild", "pos": [-250, 180], "label": "会の旗を見る", "tex": "guild_flag", "size": 150, "name": "会の旗", "stage": 9},
+	{"id": "festival", "pos": [250, 190], "label": "祭りの札を見る", "tex": "fest_board", "size": 130, "name": "祭りの札", "stage": 9},
 	{"id": "door", "pos": [0, 500], "label": "扉を開ける", "tex": "door", "size": 140, "name": "扉"},
 ]
 # 遠くの街の設備。4つ目は街ごとに違う(天気、鏡、お忘れ物)
@@ -194,7 +196,8 @@ func _draw_small(tw: Dictionary) -> void:
 	draw_rect(Rect2(c - h, h * 2.0), edge, false, 8.0)
 	draw_rect(Rect2(c - h + Vector2(16, 16), h * 2.0 - Vector2(32, 32)), Color("#fbf7ea", 0.8), false, 3.0)
 	# 家並み。大きさと向きを少しずつ変える
-	var house := C.tex(String(tw["house"]))
+	var shut: bool = hub.deep != null and hub.deep.words.sold("word_12")   # 「窓」を売ると、窓が壁になる
+	var house := C.tex(String(tw["house"]) + ("_wall" if shut else ""))
 	if house != null:
 		for i in range(6):
 			var x := -620.0 + float(i) * 248.0
@@ -202,6 +205,9 @@ func _draw_small(tw: Dictionary) -> void:
 			var flip := -1.0 if i % 2 == 1 else 1.0
 			draw_set_transform(c + Vector2(x, -238), 0.0, Vector2(flip, 1))
 			draw_texture_rect(house, Rect2(-s * 0.5, -s * 0.92, s, s), false)
+			if shut and int(_t / 3.0) % 6 == i:
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				draw_string(_font, c + Vector2(x - 38, -300), "(話し声)", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ink)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var keep := C.tex("npc_" + String(tw["keeper"]["id"]))
 	if keep != null:
@@ -268,6 +274,8 @@ func _draw_main() -> void:
 	for i in range(15):
 		draw_line(Vector2(-700 + i * 100, -184), Vector2(-700 + i * 100, -128), Color("#6d4a3a"), 3.0)
 	_draw_stations(stations_of(MAIN_ID))
+	if hub.fin != null:
+		hub.fin.draw_town(self)
 	# 録音した演奏を流している間の印
 	if hub.playing_record():
 		draw_string(_font, Vector2(-40, -310 - absf(sin(_t * 3.0)) * 8.0), "♪ ♪", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("#a8434b"))

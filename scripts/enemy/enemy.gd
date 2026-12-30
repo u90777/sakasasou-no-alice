@@ -73,6 +73,7 @@ var _flee_dir: Vector2 = Vector2.RIGHT
 var _hit_since_song: bool = false
 var _next_flee_dir: Vector2 = Vector2.UP
 var _dying_from_windup: bool = false
+var outlined: bool = false             # 余白の「輪郭」。元の敵の線だけの姿
 var trk: Dictionary = {}               # 段階7以降の敵が覚えておく値
 var last_hit: Dictionary = {}         # 今受けた攻撃の種類
 
@@ -150,6 +151,7 @@ func activate(
 	_speech_text = ""
 	_snap_sfx_step = 0
 
+	outlined = bool(p_data.get("outline", false))
 	mv = C.move(enemy_id)
 	attack_range = float(mv.get("range", attack_range))   # 図鑑の間合いは落ちる物の大きさで、投げ始める距離とは別
 	TR.begin(self)
@@ -175,6 +177,7 @@ func activate(
 	set_physics_process(true)
 	if visual != null:
 		visual.setup_enemy(enemy_id, attack_range, enemy_level)
+		visual.set_outlined(outlined)
 
 
 func deactivate() -> void:
@@ -185,6 +188,11 @@ func deactivate() -> void:
 	velocity = Vector2.ZERO
 	_stun_timer = 0.0
 	_speech_text = ""
+
+
+## 図鑑や依頼に数える時の名前
+func record_id() -> String:
+	return "special_03" if outlined else enemy_id
 
 
 ## 仲間(カド)が敵を引き付ける。時間が過ぎると主人公へ戻る。
@@ -297,7 +305,7 @@ func _begin_death() -> void:
 			AudioManager.play_sfx("phone_defeated", jitter, vol_db)
 	if not mv.is_empty():
 		_on_death_special()
-	defeated.emit(self, enemy_id, global_position)
+	defeated.emit(self, record_id(), global_position)
 
 
 func _physics_process(delta: float) -> void:
@@ -516,7 +524,7 @@ func _start_windup(dir: Vector2) -> void:
 	state = State.WINDUP
 	_state_timer = windup_duration
 	if player_ref == _main_player and player_ref != null:
-		player_ref.last_foe = enemy_id
+		player_ref.last_foe = record_id()
 		player_ref.last_foe_pos = global_position
 	_attack_hit_applied = false
 	_speech_text = ""

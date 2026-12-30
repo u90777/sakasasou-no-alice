@@ -49,7 +49,7 @@ func _appear() -> Variant:
 				never.append(x["name"])
 			if COL.PLACES.has(String(x.get("place", ""))):
 				places[String(x["place"])] = true
-		check(never.is_empty() and list.size() == (57 if kind == "fish" else 60), "%s%d種類は、どれも出る時がある %s" % ["魚" if kind == "fish" else "採集物", list.size(), never])
+		check(never.is_empty() and list.size() == ((57 if C.stage() < 9 else 60) if kind == "fish" else 60), "%s%d種類は、どれも出る時がある %s" % ["魚" if kind == "fish" else "採集物", list.size(), never])
 	check(places.size() >= COL.PLACES.size() - 1, "「○○の後」のような特別な条件が、ゲームの出来事とつながっている (%d)" % places.size())
 	# 同じ時間帯と天気に、採れる物が1つも無い場所はないか
 	var dry := []

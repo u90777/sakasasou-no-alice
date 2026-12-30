@@ -1,6 +1,6 @@
 {
   "note": "段階4〜6で決めた数値。ほかのデータにある数値は、ここに書かない。",
-  "content_stage": 8,
+  "content_stage": 9,
   "save": { "autosave_seconds": 60 },
   "town": {
     "half_size_px": [980, 520],
@@ -45,6 +45,7 @@
   "companion": {
     "nemu": { "hp_ratio": 1.2, "attack_every_sec": 1.1, "reach_px": 210, "keep_px": 130 },
     "kado": { "hp_ratio": 2.4, "attack_every_sec": 0.95, "reach_px": 84, "keep_px": 80, "taunt_every_sec": 10, "taunt_max": 3, "taunt_sec": 4, "taunt_px": 340 },
+    "yoru": { "hp_ratio": 0.9, "attack_every_sec": 0.9, "reach_px": 330, "keep_px": 170, "pin_every_sec": 9, "pin_sec": 1.2, "pin_px": 360, "bond4_pin_every_sec": 6 },
     "speed_mult": 1.12, "down_sec": 10, "recall_px": 620, "stuck_sec": 1.6,
     "bond_points": [0, 40, 140, 360, 800],
     "bond4_nemu_cooldown": 6, "combo_every_sec": 45, "combo_mult": 3.0, "combo_radius": 230

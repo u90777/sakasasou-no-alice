@@ -25,6 +25,7 @@ var valley_page: int = 0
 const CONTENT := preload("res://scripts/systems/content.gd")
 var hidden_open: bool = false
 var hidden_center: Vector2 = Vector2(0, 120960)
+var blank_from: float = INF             # ここより遠くは、余白
 var hidden_radius: float = 0.0
 var hidden_level: Vector2i = Vector2i(16, 20)
 
@@ -97,6 +98,7 @@ func refresh_from_data(game_data: Node = null) -> void:
 	_spheres.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["sphere"]) < int(b["sphere"])
 	)
+	blank_from = float(outside.get("blank_from_px", 432000)) if CONTENT.stage() >= 9 else INF
 	_mixed.clear()
 	_paths.clear()
 	if CONTENT.stage() >= 8:
@@ -182,7 +184,7 @@ func _nearest_key(world_pos: Vector2) -> String:
 ## 球と球をつなぐ道。道の上なら { id, a, b(両端), t(0〜1), side(道の真ん中からのずれ), dir, from, to }
 func path_at(p: Vector2) -> Dictionary:
 	var best := {}
-	if _paths.is_empty() or in_hidden(p):
+	if _paths.is_empty() or in_hidden(p) or p.length() >= blank_from:
 		return best
 	var bd := _path_half
 	var bx := int(round(p.x / _copy_spacing.x))
@@ -205,6 +207,10 @@ func path_at(p: Vector2) -> Dictionary:
 					bd = absf(side)
 					best = {"id": String(q["id"]), "a": a + d * cut, "b": b - d * cut, "t": u / ln, "side": side, "dir": d, "from": int(q["spheres"][0]), "to": int(q["spheres"][1])}
 	return best
+
+
+func in_blank(p: Vector2) -> bool:
+	return p.length() >= blank_from
 
 
 func in_hidden(p: Vector2) -> bool:
@@ -287,6 +293,9 @@ func sample_field(world_pos: Vector2) -> Dictionary:
 			"is_border": false,
 			"is_night": is_parlor_night(world_pos),
 		}
+
+	if dist_origin >= blank_from:
+		return {"primary": "blank", "secondary": "", "blend": 0.0, "is_border": false, "is_night": false}
 
 	if in_hidden(world_pos):
 		return {"primary": "inside_out" if hidden_open else "hole", "secondary": "", "blend": 0.0, "is_border": false, "is_night": false}
@@ -447,6 +456,8 @@ func get_landmark_in_supercell(sx: int, sy: int) -> Dictionary:
 	var world_pos := Vector2((float(lx) + 0.5) * float(chunk_px), (float(ly) + 0.5) * float(chunk_px))
 	if world_pos.length() > radius_px - 2400.0:
 		return {}
+	if world_pos.length() >= blank_from:
+		return _right_thing(h, Vector2i(lx, ly), world_pos)
 	var kind_idx := posmod(h / 73, 3)
 	var kinds := [
 		{"id": "crossing", "name": "線路のない踏切", "texture": "res://assets/placeholder/landmark_crossing.png"},
@@ -462,6 +473,20 @@ func get_landmark_in_supercell(sx: int, sy: int) -> Dictionary:
 		"name": chosen["name"],
 		"texture": chosen["texture"],
 	}
+
+
+## 余白には、何も間違っていない物が、離れて1つずつ置いてある
+func _right_thing(h: int, at: Vector2i, world_pos: Vector2) -> Dictionary:
+	var l: Array = CONTENT.dict("config/stage9.json").get("blank", {}).get("things", [])
+	var all := 0
+	for x in l:
+		all += int(x["w"])
+	var r := posmod(h / 73, maxi(1, all))
+	for x in l:
+		r -= int(x["w"])
+		if r < 0:
+			return {"key": "%d_%d" % [at.x, at.y], "chunk": at, "world_pos": world_pos, "kind": x["id"], "name": x["name"], "texture": "res://assets/placeholder/%s.png" % x["id"], "right": x}
+	return {}
 
 
 func get_landmark_for_chunk(cx: int, cy: int) -> Dictionary:

@@ -41,6 +41,7 @@ var dust: int = 0
 var auto_dismantle_max_rarity: String = ""  # "" | "普通" | "上質" | "希少"
 var favorite_materials: Dictionary = {}     # material_id -> true
 var skill_ranks: Dictionary = {}            # int(1..10) -> int(0..2)
+var respecs: int = 0                         # 技を振り直した回数
 var skill_branches: Dictionary = {}         # int(6..9) -> int(0|1)
 
 # 段階4追加状態：倉庫(引き出しの間借り)と、天気の飲み物などの一時的な補正
@@ -498,7 +499,7 @@ func to_dict() -> Dictionary:
 		"schema_version": 4,
 		"storage": storage.duplicate(true),
 		"storage_slots": storage_slots,
-		"bonus_points": bonus_points,
+		"bonus_points": bonus_points, "respecs": respecs,
 		"level": level,
 		"exp": exp,
 		"equipment": equipment.duplicate(true),
@@ -553,6 +554,7 @@ func from_dict(d: Dictionary) -> void:
 				storage.append(item.duplicate(true))
 	storage_slots = maxi(100, int(d.get("storage_slots", 100)))
 	bonus_points = int(d.get("bonus_points", 0))
+	respecs = int(d.get("respecs", 0))
 	materials = d.get("materials", {}).duplicate(true)
 	dust = int(d.get("dust", 0))
 	auto_dismantle_max_rarity = String(d.get("auto_dismantle_max_rarity", ""))

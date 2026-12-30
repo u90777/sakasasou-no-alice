@@ -549,6 +549,8 @@ func get_active_enemies() -> Array:
 				out.append(t)
 		if features.court.running and features.court.judge != null:
 			out.append(features.court.judge)
+		if features.fin != null:
+			out.append_array(features.fin.targets())
 	return out
 
 

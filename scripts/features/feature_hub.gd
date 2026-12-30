@@ -27,6 +27,8 @@ const WEATHER := preload("res://scripts/ui/weather_layer.gd")
 const LOOK := preload("res://scripts/player/hero_look.gd")
 const LIFE := preload("res://scripts/features/life.gd")
 const DEEP := preload("res://scripts/features/deep.gd")
+const FIN := preload("res://scripts/features/finale.gd")
+const PARTY_IDS := ["nemu", "kado", "yoru"]
 const TOWN_SPAWN := Vector2(0, 60)
 
 var main: Node
@@ -35,6 +37,7 @@ var quests: RefCounted
 var pages: RefCounted
 var life: Node2D                        # 段階7: 釣り、採集、集める物、隠れた街
 var deep: Node2D                        # 段階8: 深さ、道、主、迷宮、市場、家
+var fin: Node2D                         # 段階9: 余白、台所、階段、会、祭り
 var cushion: bool = false              # 温かい座布団に座っている
 var book: RefCounted                   # サイドストーリーと、番号札の判
 var hazards: Node2D
@@ -154,6 +157,10 @@ func start() -> void:
 	deep = DEEP.new()
 	add_child(deep)
 	deep.setup(self)
+	fin = FIN.new()
+	add_child(fin)
+	move_child(fin, hazards.get_index())
+	fin.setup(self)
 	weather_layer.set_weather(life.weather())
 	hud_extra = HUD_EXTRA.new()
 	main.hud._safe_container.add_child(hud_extra)
@@ -212,6 +219,7 @@ func start() -> void:
 	apply_settings()
 	_layout_hud()
 	objects.rebuild()
+	fin.after_start()
 	if load_message != "":
 		main.hud.show_banner(load_message, 7.0)
 	if live and _new_game:
@@ -341,7 +349,7 @@ func is_reserved_world(p: Vector2, margin: float = 0.0) -> bool:
 
 
 func is_busy() -> bool:
-	return court.running or life.rooms.active() or not events.active.is_empty()
+	return court.running or life.rooms.active() or not events.active.is_empty() or (fin != null and fin.busy())
 
 
 func random_main_enemy() -> Dictionary:
@@ -399,8 +407,9 @@ func tick(delta: float) -> void:
 	court.tick(delta)
 	life.tick(delta, in_town or court.running or pl.is_dead or not live)
 	deep.tick(delta, in_town or court.running or pl.is_dead)
+	fin.tick(delta, in_town or court.running or pl.is_dead)
 	if live or events.enabled:
-		events.tick(delta, in_town or court.running or life.rooms.active() or pl.is_dead or not live)
+		events.tick(delta, in_town or court.running or life.rooms.active() or pl.is_dead or not live or fin.busy() or field_id == "blank")
 	rules.tick(delta, field_id, in_town or court.running or life.rooms.active() or not live)
 	weather_layer.wind = field_id == "sleep" and rules.is_exhaling()
 
@@ -500,7 +509,7 @@ func _enter_town() -> void:
 
 # ================ 仲間
 func set_party(id: String, join: bool) -> bool:
-	if not id in ["nemu", "kado"]:
+	if not id in PARTY_IDS or (id == "yoru" and C.stage() < 9):
 		return false
 	if join and not ws.d["party"].has(id):
 		ws.d["party"].append(id)
@@ -570,6 +579,7 @@ func on_enemy_defeated(enemy: Node2D, enemy_id: String, local_pos: Vector2) -> v
 	events.on_enemy_defeated(enemy)
 	life.on_enemy_defeated(enemy, enemy_id)
 	deep.on_enemy_defeated(enemy, enemy_id, local_pos)
+	fin.on_enemy_defeated()
 	for c in companions:
 		var before: int = ws.bond_level(c.who)
 		ws.d["bonds"][c.who] = int(ws.d["bonds"][c.who]) + 1
@@ -617,6 +627,7 @@ func on_player_died() -> void:
 	cancel_gesture()
 	_end_ticket()
 	deep.maze.on_died()
+	fin.on_died()
 	life.on_player_died()
 	events.clear()
 	var ids: Array = C.array("past_selves.json")
@@ -638,6 +649,8 @@ func on_player_respawned() -> void:
 func on_teleported() -> void:
 	sync_origin()
 	hazards.clear()
+	if fin != null:
+		fin.on_teleported()
 	objects.rebuild()
 	rules._last_pos = main.get_player_world_pos()
 	for c in companions:
@@ -919,7 +932,7 @@ func _refresh_action(wp: Vector2) -> void:
 	if main.player.is_dead:
 		hud_extra.set_action("")
 		return
-	for src in [court.nearest(wp), life.rooms.nearest(wp), residents.nearest(wp), folk.nearest(wp), town.nearest(wp)]:
+	for src in [court.nearest(wp), life.rooms.nearest(wp), residents.nearest(wp), folk.nearest(wp), town.nearest(wp), fin.nearest(wp)]:
 		if not src.is_empty():
 			if action.is_empty() or wp.distance_to(src["pos"]) < wp.distance_to(action["pos"]):
 				action = src
@@ -937,7 +950,7 @@ func interact(o: Dictionary) -> void:
 	dismount()
 	cancel_gesture()
 	var key := String(o.get("key", ""))
-	if life.interact(o) or deep.interact(o):
+	if life.interact(o) or deep.interact(o) or fin.interact(o):
 		return
 	match String(o["kind"]):
 		"town":
@@ -1058,7 +1071,7 @@ func read_notice(key: String) -> void:
 	var fresh: bool = not ws.d["notices"].has(id)
 	ws.d["notices"][id] = true
 	AudioManager.play_sfx("page_turn", 0.0)
-	dialogue.open("お知らせ", "notice_paper", [String(C.by_id("notices.json", id)["text"])], func() -> void:
+	dialogue.open("お知らせ", "notice_paper", [deep.words.text(String(C.by_id("notices.json", id)["text"]))], func() -> void:
 		if fresh:
 			main.hud.show_toast("お知らせ %d/%d" % [ws.d["notices"].size(), notice_max()], Color("#e7d2a8"), 2.4))
 
@@ -1101,7 +1114,7 @@ func answer_phone(o: Dictionary) -> void:
 
 
 func _station(id: String) -> void:
-	if deep.station(id):
+	if deep.station(id) or fin.station(id):
 		return
 	match id:
 		"reception":
@@ -1116,6 +1129,10 @@ func _station(id: String) -> void:
 			elif life.signs_found() >= 12 and ws.d["story"].has("chapter3") and not ws.d["story"].has("chapter4"):
 				dialogue.open("受付係", "receptionist", C.dict("story.json").get("chapter4", []), func() -> void:
 					ws.d["story"]["chapter4"] = true
+					save("story"))
+			elif bool(ws.d["answered"]) and not ws.d["story"].has("after"):
+				dialogue.open("受付係", "receptionist", C.dict("story.json").get("after", []), func() -> void:
+					ws.d["story"]["after"] = true
 					save("story"))
 			elif not book.stamp_scene().is_empty():
 				_stamp_scene()
@@ -1189,6 +1206,8 @@ func talk(id: String) -> void:
 			save("side"))
 		return
 	quests.on_event("talk", id)
+	if fin.talk_first(id):
+		return
 	var own: Dictionary = book.story_of(id)
 	var met: bool = local or ws.d["met"].has(id)
 	if met and not own.is_empty() and book.ready(own):
@@ -1207,11 +1226,12 @@ func talk(id: String) -> void:
 		var gs: Array = life.COL.cfg("greets", [])
 		lines = [String(gs[randi() % gs.size()]) % [life.title_name(), ws.d["name"]]] + lines
 	var opts: Array = []
-	var can_join := id in ["nemu", "kado"]
+	var can_join := id in PARTY_IDS and (id != "yoru" or C.stage() >= 9)
 	if can_join and not ws.d["party"].has(id):
 		opts.append("誘う")
 	if met and not own.is_empty() and not book.is_on(own) and not book.finished(own):
 		opts.append("話を聞く")
+	opts.append_array(fin.talk_options(id))
 	if opts.is_empty():
 		dialogue.open(nm, tex, lines)
 		return
@@ -1224,7 +1244,9 @@ func talk(id: String) -> void:
 			dialogue.open(nm, tex, [String(C.dict("config/town_people.json").get("invite", {}).get(id, ""))])
 			save("party")
 		elif what == "話を聞く":
-			_start_episode(own, nm, tex),
+			_start_episode(own, nm, tex)
+		else:
+			fin.talk_pick(what),
 		func(i: int) -> void: pick["v"] = i)
 
 
@@ -1348,6 +1370,7 @@ func _on_court_finished(won: bool) -> void:
 	var lv := int(GameData.balance.get("boss_judge", {}).get("level", 20))
 	var item := QUESTS.LOOT.create_gear_item(lv, "sewn", ps, GameData, null, rar)
 	ws.d["judge_wins"] = int(ws.d["judge_wins"]) + 1
+	fin.on_court_won()
 	if float(ws.d["judge_best"]) <= 0.0 or sec < float(ws.d["judge_best"]):
 		ws.d["judge_best"] = sec
 	ws.bump("kills", "special_02")
@@ -1450,6 +1473,7 @@ func tracker_lines() -> Array:
 	out.append_array(quests.tracker_lines())
 	out.append_array(life.tracker_lines())
 	out.append_array(deep.tracker_lines())
+	out.append_array(fin.tracker_lines())
 	var b := String(ws.d["drink"])
 	if b != "":
 		out.append("%s のこり%d分" % [C.by_id("weathers.json", b).get("buff", ""), int(ceil(float(ws.d["drink_left"]) / 60.0))])
@@ -1460,7 +1484,10 @@ func tracker_lines() -> Array:
 func phone_level() -> float:
 	var lv := float(main.player_state.level)
 	var v := lerpf(C.num("phone/volume_at_lv1", 1.0), C.num("phone/volume_at_max", 0.12), clampf((lv - 1.0) / 19.0, 0.0, 1.0))
-	return minf(1.0, v + life.COL.num("back/phone_step", 0.03) * float(life.signs_found()))
+	v = minf(1.0, v + life.COL.num("back/phone_step", 0.03) * float(life.signs_found()))
+	if fin != null:
+		v = 1.7 if fin.kitchen.active() else maxf(v, fin.phone_near())   # 台所の中では、目の前で鳴っている
+	return v
 
 
 func _apply_phone() -> void:

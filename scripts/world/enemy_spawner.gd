@@ -192,6 +192,8 @@ func spawn_group_around_player(custom_angle: float = -999.0) -> int:
 	if world_query_provider != null and world_query_provider.has_method("sample_field_at_local_pos"):
 		var s: Dictionary = world_query_provider.sample_field_at_local_pos(center)
 		group_field = String(s.get("primary", group_field))
+	if bool(enemy_data.get("outline", false)):
+		group_field = String(enemy_data["field"])
 
 	return spawn_specific_group(enemy_data, center, desired, group_lv, group_field)
 
@@ -269,6 +271,8 @@ func _pick_enemy_for_local_pos(local_pos: Vector2) -> Dictionary:
 
 	if chosen_field == "hole":
 		return {}
+	if chosen_field == "blank":
+		return outline_of(String(world_query_provider.get_day_part_at(local_pos, "blank")))
 	var normal := _pick_normal(local_pos, chosen_field)
 	if not normal.is_empty():
 		return normal
@@ -297,6 +301,15 @@ func _pick_enemy_for_local_pos(local_pos: Vector2) -> Dictionary:
 		if r <= acc:
 			return c["data"]
 	return candidates[0]["data"]
+
+
+## 余白の「輪郭」。主な敵24種類の、線だけの姿。時間帯は、元の敵と同じ
+static func outline_of(part: String) -> Dictionary:
+	var may: Array = GameData.enemies.filter(func(e: Dictionary) -> bool: return String(e["class"]) == "main" and e["times"].has(part if part != "" else "朝"))
+	var d: Dictionary = may[randi() % may.size()].duplicate()
+	d["outline"] = true
+	d["group"] = MOVES.dict("config/stage9.json").get("blank", {}).get("group", [5, 6])
+	return d
 
 
 ## ほかの敵(段階7)。今の時間帯と天気で出られる種類から選ぶ。いなければ主な敵になる

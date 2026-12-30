@@ -39,6 +39,11 @@ S = {
     "door_open": mix(noise(.3, lp=10), tone(130, 210, .4, "tri")), "drink": seq(*[tone(320 + 60 * i, 420 + 60 * i, .09) for i in range(4)], gap=.04),
     "page_turn": noise(.45, .2, 3), "plate_break": mix(noise(.3, .05, 1), *[tone(f, f, .3, "bell", .06) for f in (2100, 2750, 3300)]), "quest_done": seq(*[tone(f, f, .14, "bell") for f in (659, 784, 988)]),
     "step": mix(noise(.07, .014, 14), tone(120, 80, .07, "tri", .02) * .5),   # 足音(段階8)
+    # 段階9。電話の向こうの音は、声の特徴を持たない、短くて静かな音だけにする
+    "drip": mix(tone(1500, 700, .09, "sin", .02), np.pad(tone(900, 1150, .1, "sin", .03) * .5, (int(SR * .05), 0))),
+    "receiver_up": seq(noise(.05, .015, 5), noise(.09, .03, 9), gap=.05), "line_end": mix(tone(330, 330, .22, "sin", .09), tone(660, 660, .22, "sin", .05) * .2),
+    "breath": noise(1.3, 5, 24) * np.hanning(int(SR * 1.3)), "creak": tone(190, 330, .28, "sq", .3) * (.6 + .4 * np.sign(np.sin(2 * np.pi * 34 * t(.28)))),
+    "bed_creak": seq(tone(150, 230, .2, "sq", .2), tone(220, 130, .35, "sq", .3), gap=.06),
     # 楽器(基準のド。高さは再生の速さで変える)
     "inst_01": mix(tone(1046, 1046, .7, "sin", .8), noise(.7, .4, 1) * .12), "inst_02": tone(523, 523, .8, "bell", .2),
     "inst_03": mix(tone(150, 131, .5, "tri", .12), noise(.06, .02, 5)), "inst_04": tone(523, 523, .9, "tri", .22),

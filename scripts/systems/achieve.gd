@@ -1,0 +1,70 @@
+extends RefCounted
+## 実績24個(段階9)。ごほうびは、会の印だけ。強さは変わらない。
+
+const C := preload("res://scripts/systems/content.gd")
+
+var hub: Node2D
+var ws: RefCounted
+var ps: RefCounted
+
+
+func _init(p_hub: Node2D) -> void:
+	hub = p_hub
+	ws = hub.ws
+	ps = hub.main.player_state
+
+
+static func list() -> Array:
+	return C.array("achievements.json").filter(func(x: Dictionary) -> bool: return int(x["stage"]) <= C.stage())
+
+
+func _group(id: String) -> Array:
+	for g in hub.life.col.groups():
+		if String(g["id"]) == id:
+			return [int(g["have"]), int(g["total"])]
+	return [0, 1]
+
+
+## [今の数, 必要な数]
+func progress(id: String) -> Array:
+	var kills := int(hub.main.kill_count)
+	match id:
+		"ach_01": return [kills, 1]
+		"ach_02": return [kills, 1000]
+		"ach_03": return [kills, 10000]
+		"ach_04": return [int(float(ws.d["walked"]) / 10800.0), 480]
+		"ach_05": return [int(ws.d["marks9"].has("edge")), 1]
+		"ach_06": return [int(ws.d["marks9"].has("blank")), 1]
+		"ach_07": return [int(ws.d["judge_wins"]), 1]
+		"ach_08": return [int(ws.d["judge_wins"]), 10]
+		"ach_09": return [int(ws.d["marks9"].has("clean_judge")), 1]
+		"ach_10": return _group("enemy")
+		"ach_11": return _group("fish")
+		"ach_12": return _group("gather")
+		"ach_13": return _group("lost")
+		"ach_14": return _group("notice")
+		"ach_15": return [ws.d["keys_opened"].size(), C.array("keys.json").size()]
+		"ach_16": return [ws.d["heads"].size() + 1, C.array("heads.json").size()]
+		"ach_17": return [maxi(int(ps.depth), int(ws.d["marks9"].get("depth", 0))), 10]
+		"ach_18": return [maxi(int(ps.depth), int(ws.d["marks9"].get("depth", 0))), 50]
+		"ach_19": return [int(ws.d["stairs"]["quiet"]), 1]
+		"ach_20": return [int(ws.d["laters"]), 1]
+		"ach_21": return [int(ws.d["marks9"].has("answered")), 1]
+		"ach_22": return [int(ws.d["walks"]), 1]
+		"ach_23": return [int(ps.respecs), 10]
+		"ach_24": return [ws.d["past_selves"].size(), 20]
+	return [0, 1]
+
+
+## まだ付いていない実績のうち、条件を満たした物に印を付けて返す
+func due() -> Array:
+	var out := []
+	for x in list():
+		var id := String(x["id"])
+		if ws.d["ach"].has(id):
+			continue
+		var p := progress(id)
+		if int(p[0]) >= int(p[1]):
+			ws.d["ach"][id] = true
+			out.append(x)
+	return out

@@ -9,6 +9,8 @@ var main: Node
 var ws: RefCounted
 var people: Array[Dictionary] = []
 var adventurer: Dictionary = {}
+var away: Dictionary = {}              # 街にいない人(並んで歩いている間)
+static var nameless: bool = false       # 「名前」を売っている間、名札が変わる
 var _adv_timer: float = 50.0
 var _t: float = 0.0
 var _remark_cd: float = 4.0
@@ -45,7 +47,7 @@ func on_part_changed() -> void:
 
 
 func in_party(id: String) -> bool:
-	return ws.d["party"].has(id)
+	return ws.d["party"].has(id) or away.has(id)
 
 
 func say(p: Dictionary, text: String, sec: float = 4.0) -> void:
@@ -107,8 +109,10 @@ func next_line(id: String) -> String:
 	for k in extra.keys():
 		if ws.bond_level(id) >= int(k):
 			pool.append(String(extra[k]))
-	if ws.bond_level(id) >= 5 and ls.has("絆5か、物語4章の終わり") and ws.d["bond_seen"].has(id + "_5"):
+	if ls.has("絆5か、物語4章の終わり") and ((ws.bond_level(id) >= 5 and ws.d["bond_seen"].has(id + "_5")) or ws.d["heard4"].size() >= 8):
 		pool.append(ls["絆5か、物語4章の終わり"])
+	if hub.fin != null and hub.fin.circle.fest_on():
+		pool.append_array(C.dict("config/stage9.json")["fest"]["remark"])
 	var last := String(ws.d["last_line"].get(id, ""))
 	pool = pool.filter(func(x: String) -> bool: return x != "" and x != last)
 	var pick: String = pool[randi() % pool.size()] if pool.size() > 0 else last
@@ -135,6 +139,14 @@ func talk_lines(id: String) -> Array:
 		ws.d["heard"][id] = true
 		ws.d["chapter2_part"] = hub.part_serial()
 		return [ls.get("物語2章", "")]
+	# 物語4章の後と、電話に出た後に、1度ずつ話す
+	if ws.d["story"].has("chapter4") and not ws.d["heard4"].has(id) and ls.has("物語4章"):
+		ws.d["heard4"][id] = true
+		return [ls["物語4章"]]
+	var after: Dictionary = C.dict("config/stage9.json").get("after_lines", {})
+	if bool(ws.d["answered"]) and after.has(id) and not ws.d["heard9"].has(id):
+		ws.d["heard9"][id] = true
+		return [String(after[id])]
 	return [next_line(id)]
 
 
@@ -245,7 +257,7 @@ static func draw_person(ci: CanvasItem, id: String, pos: Vector2, face: float, t
 	ci.draw_set_transform(pos + Vector2(0, sin(t * 2.2 + float(hash(id) % 7)) * 1.5), 0.0, Vector2(k * face, k))
 	if tx != null:
 		ci.draw_texture(tx, Vector2(-128, -236), mod)
-	if bond >= 3 and id in ["nemu", "kado"]:
+	if bond >= 3 and id in ["nemu", "kado", "yoru"]:
 		# 絆3からは、おそろいの明かり色のひもを付ける
 		ci.draw_line(Vector2(-34, -120), Vector2(34, -120), Color("#ffe7a8"), 14.0)
 		ci.draw_line(Vector2(20, -120), Vector2(34, -76), Color("#ffe7a8"), 11.0)
@@ -253,7 +265,7 @@ static func draw_person(ci: CanvasItem, id: String, pos: Vector2, face: float, t
 
 
 func _name_and_bubble(p: Dictionary) -> void:
-	draw_label(self, Vector2(p["pos"]) + Vector2(0, 24), String(p["name"]), 14, Color("#fff6e0"), Color(0.11, 0.09, 0.15, 0.7))
+	draw_label(self, Vector2(p["pos"]) + Vector2(0, 24), "どなたか" if nameless else String(p["name"]), 14, Color("#fff6e0"), Color(0.11, 0.09, 0.15, 0.7))
 	if float(p["say_t"]) > 0.0 and String(p["say"]) != "":
 		draw_label(self, Vector2(p["pos"]) + Vector2(0, -112), String(p["say"]), 17, Color("#1d1a26"), Color("#fbf7ea", 0.96), true)
 

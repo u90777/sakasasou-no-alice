@@ -44,6 +44,8 @@ func object_in_chunk(cx: int, cy: int) -> Array[Dictionary]:
 	if hub.is_reserved_world(mid, 200.0):
 		return out
 	var fid := field_at(mid)
+	if fid == "blank":
+		return out   # 余白には、普通の物だけ
 	var h: int = main.layout.hash_coords(cx, cy, 6006)
 	var by_field := {"receiver": ["phone", "phone_tree", "電話に出る", 150.0], "mail": ["mailbox", "great_mailbox", "郵便受けに入る", 170.0], "sewn": ["seam", "", "縫い目をほどく", 90.0], "desert": ["seat", "train_seat", "座る", 120.0], "parlor": ["switch", "lamp_switch", "照明を切り替える", 120.0]}
 	if by_field.has(fid):
@@ -137,7 +139,9 @@ func rebuild() -> void:
 			var cy := _center.y + y
 			items.append_array(object_in_chunk(cx, cy))
 			var lm: Dictionary = main.layout.get_landmark_for_chunk(cx, cy)
-			if not lm.is_empty():
+			if lm.has("right"):
+				items.append(hub.fin.right_object(lm))
+			elif not lm.is_empty():
 				var d := door_for_landmark(lm)
 				if not d.is_empty() and not hub.is_reserved_world(d["pos"], 60.0):
 					items.append(d)
@@ -152,6 +156,8 @@ func rebuild() -> void:
 	if hub.deep != null:
 		items.append_array(hub.deep.fixed_objects(wp))
 		items.append_array(hub.deep.paths.objects(wp))
+	if hub.fin != null:
+		items.append_array(hub.fin.fixed_objects(wp))
 	for it in lost_remaining():
 		if bool(it.get("sign", false)):
 			continue   # 背を向けた人のそばにだけ残る

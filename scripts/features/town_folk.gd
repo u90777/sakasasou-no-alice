@@ -55,6 +55,11 @@ static func town_of(id: String) -> String:
 
 
 func next_line(p: Dictionary) -> String:
+	var after: Dictionary = C.dict("config/stage9.json").get("after_lines", {})
+	var id := String(p["id"])
+	if hub != null and bool(hub.ws.d["answered"]) and after.has(id) and not hub.ws.d["heard9"].has(id):
+		hub.ws.d["heard9"][id] = true
+		return String(after[id])
 	var ls: Array = p["lines"]
 	var s := String(ls[int(p["i"]) % ls.size()])
 	p["i"] = int(p["i"]) + 1
@@ -115,7 +120,7 @@ func _draw() -> void:
 			continue
 		PEOPLE.draw_person(self, String(p["id"]), pos, float(p["face"]), _t, 1)
 		draw_mark(self, pos, hub.book.mark_for(String(p["id"])), _t)
-		PEOPLE.draw_label(self, pos + Vector2(0, 24), String(p["name"]), 14, Color("#fff6e0"), Color(0.11, 0.09, 0.15, 0.7))
+		PEOPLE.draw_label(self, pos + Vector2(0, 24), "どなたか" if PEOPLE.nameless else String(p["name"]), 14, Color("#fff6e0"), Color(0.11, 0.09, 0.15, 0.7))
 		if float(p["say_t"]) > 0.0:
 			PEOPLE.draw_label(self, pos + Vector2(0, -124), String(p["say"]), 17, Color("#1d1a26"), Color("#fbf7ea", 0.96), true)
 

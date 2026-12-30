@@ -134,6 +134,8 @@ func _build_ui() -> void:
 	respec_btn.add_theme_font_size_override("font_size", 15)
 	respec_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_tap", 0.02)
+		if not _state.skill_ranks.is_empty():
+			_state.respecs += 1
 		SKILL_TREE_SYS.respec_free(_state)
 		refresh_all()
 	)

@@ -14,7 +14,7 @@ var _name: Label
 var _text: Label
 var _hint: Label
 var _portrait: TextureRect
-var _choices: HBoxContainer
+var _choices: HFlowContainer
 var _lines: Array = []
 var _i: int = 0
 var _speaker: Array = ["", ""]
@@ -61,8 +61,9 @@ func _ready() -> void:
 	_text = PANEL.make_label("", 23)
 	_text.custom_minimum_size = Vector2(0, 68)
 	v.add_child(_text)
-	_choices = HBoxContainer.new()
-	_choices.add_theme_constant_override("separation", 14)
+	_choices = HFlowContainer.new()      # 入り切らない時は、次の行へ送る
+	_choices.add_theme_constant_override("h_separation", 14)
+	_choices.add_theme_constant_override("v_separation", 10)
 	v.add_child(_choices)
 	_hint = PANEL.make_label("画面を押すと次へ", 14, Color("#a9a1b3"))
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -236,7 +236,6 @@ func _special(p: CanvasLayer) -> void:
 			list.append(it)
 	if list.is_empty():
 		p.text("伝説の装備を持っていません。")
-		return
 	for it in list:
 		var uid := int(it["uid"])
 		p.row("%s %s" % [it["name"], FMT.lv(it)], _affix_text(it), [
@@ -257,6 +256,7 @@ func _special(p: CanvasLayer) -> void:
 					var r: Dictionary = CRAFT.reroll_legendary_affix(uid, _pick_affix, String(af["stat"]), ps, GameData, a)
 					p.note("付け直しました" if bool(r["ok"]) else "できませんでした", bool(r["ok"])))])
 			p.buttons(cs)
+	hub.fin.pages.trade(p)
 
 
 static func _affix_text(it: Dictionary) -> String:
@@ -300,7 +300,7 @@ func _build_records(p: CanvasLayer) -> void:
 		1:
 			var steps: Array = C.cfg("records/resume_steps", [10, 100, 1000])
 			var es: Array = C.main_enemies()
-			for x in ["special_01", "special_02"]:
+			for x in ["special_01", "special_02"] + (["special_03"] if C.stage() >= 9 else []):
 				es.append(GameData.enemies_by_id[x])
 			for e in es:
 				var n := int(ws.d["kills"].get(String(e["id"]), 0))
@@ -323,7 +323,7 @@ func _build_records(p: CanvasLayer) -> void:
 			p.text("%d/%d枚" % [ws.d["notices"].size(), hub.notice_max()], 18, HEAD)
 			for i in range(hub.notice_max()):
 				var row: Dictionary = C.array("notices.json")[i]
-				p.text(("・" + String(row["text"])) if ws.d["notices"].has(row["id"]) else "・(まだ読んでいない)", 17, Color("#f4f1ea") if ws.d["notices"].has(row["id"]) else Color("#8d8798"))
+				p.text(("・" + hub.deep.words.text(String(row["text"]))) if ws.d["notices"].has(row["id"]) else "・(まだ読んでいない)", 17, Color("#f4f1ea") if ws.d["notices"].has(row["id"]) else Color("#8d8798"))
 		4:
 			_lost(p)
 
@@ -348,6 +348,8 @@ func main_hint() -> String:
 	var st: Dictionary = ws.d["story"]
 	if not st.has("chapter1"):
 		return "受付の街で、受付係に話す"
+	if hub.fin.hint() != "":
+		return hub.fin.hint()
 	if not st.has("chapter2"):
 		var n: int = ws.d["heard"].size()
 		return "受付の街の8人に話しかける(%d/8。時間帯が変わるたびに、1人ずつ聞けます)" % n if n < 8 else "受付係に話す"
@@ -360,7 +362,7 @@ func main_hint() -> String:
 	var need: int = hub.book.next_stamp_need()
 	if need > 0:
 		return "遠くの街の窓口で、番号札に判をもらう(%d/%d)" % [hub.book.stamp_count(), need]
-	return ""
+	return hub.fin.last_hint()
 
 
 func _story(p: CanvasLayer) -> void:
@@ -372,8 +374,14 @@ func _story(p: CanvasLayer) -> void:
 	for x in C.dict("story_extra.json").get("chapters", []):
 		var id := String(x["id"])
 		if ws.d["story"].has(id):
-			var src: Array = sj.get({"chapter3": "court"}.get(id, id), [])
-			var who: Array = ["裁判長", "judge_wig"] if id == "chapter3" else ["受付係", "receptionist"]
+			var src: Array = sj["listen_quest"]["lines"] if id == "listen" else sj.get({"chapter3": "court"}.get(id, id), [])
+			if id == "kitchen":
+				src = src.filter(func(l: Variant) -> bool: return l is String)
+				for f in ws.d["said"].keys():
+					src.append(String(sj["answer_lines"][f]))
+				if bool(ws.d["answered"]):
+					src.append("「%s」" % sj["answer_end"])
+			var who: Array = {"chapter3": ["裁判長", "judge_wig"], "kitchen": ["", ""], "listen": ["初心者", "npc_beginner"]}.get(id, ["受付係", "receptionist"])
 			p.row(String(x["title"]), "", [["読み返す", func() -> void: _reread(who[0], who[1], src)]])
 	for x in C.dict("story_extra.json").get("stamps", []):
 		if ws.d["scenes"].has(String(x["id"])):
@@ -747,13 +755,16 @@ func menu() -> void:
 			p.row("職業", "今は「%s」。いつでも無料で変えられます" % D.JOB.data(String(ps.job)).get("name", ""), [["開く", func() -> void: D.jobs()]])
 			p.row("主と珍しい敵", "出る場所と、出る条件", [["開く", func() -> void: D.bigs()]])
 			p.row("合わない鍵", "%d/24本" % ws.d["keys"].size(), [["開く", func() -> void: D.keys()]])
+		if C.stage() >= 9:
+			var F: RefCounted = hub.fin.pages
+			p.row("会の旗と実績", "会、入っている人、働き手。実績は %d/%d" % [ws.d["ach"].size(), hub.fin.achieve.list().size()], [["実績", func() -> void: F.achievements()], ["開く", func() -> void: F.guild()]])
 		p.row("仲間", "今 %d人" % ws.d["party"].size(), [["開く", func() -> void: party()]]))
 
 
 func party() -> void:
 	panel.open("仲間と絆", func(p: CanvasLayer) -> void:
 		p.text("一緒に敵を倒すと、絆が上がります。下がることはありません。仲間がいても、戦利品は減りません。", 16, SUB)
-		for id in ["nemu", "kado"]:
+		for id in (hub.PARTY_IDS if C.stage() >= 9 else ["nemu", "kado"]):
 			var nm := String(C.by_id("residents.json", id)["name"])
 			var lv: int = ws.bond_level(id)
 			var steps: Array = C.cfg("companion/bond_points", [0, 40, 140, 360, 800])
@@ -763,10 +774,10 @@ func party() -> void:
 
 
 static func perks(id: String, lv: int) -> String:
-	var a: Array = ["体力が60%を下回ると回復する"] if id == "nemu" else ["10秒ごとに、敵を3体まで引き付ける"]
+	var a: Array = ["体力が60%を下回ると回復する"] if id == "nemu" else (["9秒ごとに、いちばん遠い敵の影を1.2秒縫い止める"] if id == "yoru" else ["10秒ごとに、敵を3体まで引き付ける"])
 	a.append("絆2: 新しい会話" + ("" if lv >= 2 else "(まだ)"))
 	a.append("絆3: ひもを付ける" + ("" if lv >= 3 else "(まだ)"))
-	a.append(("絆4: 回復の待ち時間が6秒になる" if id == "nemu" else "絆4: 引き付ける時間が1秒延びる") + ("" if lv >= 4 else "(まだ)"))
+	a.append(("絆4: 回復の待ち時間が6秒になる" if id == "nemu" else ("絆4: 縫い止めるのが6秒ごとになる" if id == "yoru" else "絆4: 引き付ける時間が1秒延びる")) + ("" if lv >= 4 else "(まだ)"))
 	a.append("絆5: 合体技" + ("" if lv >= 5 else "(まだ)"))
 	return "、".join(PackedStringArray(a))
 

@@ -14,7 +14,8 @@ static var day_tint: Color = Color.WHITE
 static var no_red: bool = false
 static var no_furniture: bool = false
 static var no_shadow: bool = false
-static var no_slope: bool = false
+static var no_slope: bool = false      # 階段が坂になる
+static var no_slant: bool = false      # 斜めの物が、まっすぐ立つ
 const GREY := preload("res://scripts/world/red_to_grey.gdshader")
 static var _grey: ShaderMaterial
 static var town_rects: Array[Rect2] = []
@@ -314,6 +315,8 @@ func _draw() -> void:
 		var rect: Rect2 = t["rect"]
 		var tex: Texture2D = t["tex"]
 		var tint := Color.WHITE if bool(t.get("night", false)) else day_tint
+		if primary_field_id == "blank":
+			tint = day_tint.lerp(Color.WHITE, 0.6)   # 余白の床は、夜でも白い
 		if tex != null:
 			draw_texture_rect(tex, rect, false, tint)
 		else:
@@ -356,20 +359,23 @@ func _draw() -> void:
 			draw_set_transform(pos + Vector2(0, h * 0.28), 0.0, Vector2(1.0, 0.42))
 			draw_circle(Vector2.ZERO, h * 0.32, Color(0.114, 0.102, 0.149, 0.0 if no_shadow else 0.22))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			var dst := Rect2(pos - Vector2(h * 0.5, h * 0.65), Vector2(h, h))
-			draw_texture_rect(tex, dst, false, day_tint.lerp(Color.WHITE, 0.35))
+			# ときどき、少し傾いて置いてある。「斜め」を売ると、まっすぐ立つ
+			var lean := 0.0 if no_slant or absi(int(pos.x) * 7 + int(pos.y)) % 3 != 0 else (0.16 if int(pos.x) % 2 == 0 else -0.16)
+			draw_set_transform(pos + Vector2(0, h * 0.3), lean, Vector2.ONE)
+			draw_texture_rect(tex, Rect2(Vector2(-h * 0.5, -h * 0.95), Vector2(h, h)), false, day_tint.lerp(Color.WHITE, 0.35))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		else:
 			# 3つ目のテスト用フィールド等で画像未設定のときも形と色で判別可能に描く
 			draw_rect(Rect2(pos - Vector2(h * 0.35, h * 0.5), Vector2(h * 0.7, h * 0.7)), Color(l["color"]), true)
 			draw_rect(Rect2(pos - Vector2(h * 0.35, h * 0.5), Vector2(h * 0.7, h * 0.7)), OUTLINE_COL, false, 4.0)
 
 	# 4. 目印（6x6区画に1つ、高さ340pxで遠くからも目立つ）
-	if not landmark_info.is_empty():
+	if not landmark_info.is_empty() and not landmark_info.has("right"):
 		var lm_pos := Vector2(_chunk_size * 0.5, _chunk_size * 0.5)
 		var lm_h := 340.0
 		var ring_col := Color("#8be28b", 0.55) if landmark_visited else Color("#ffd34d", 0.65)
 		draw_arc(lm_pos + Vector2(0, 36), 118.0, 0.0, TAU, 36, ring_col, 5.0)
-		var lm_tex := TEX.tex_path(String(landmark_info["texture"]))
+		var lm_tex := TEX.tex("landmark_slope") if no_slope and String(landmark_info["kind"]) == "stairs" else TEX.tex_path(String(landmark_info["texture"]))
 		if lm_tex != null:
 			draw_texture_rect(lm_tex, Rect2(lm_pos - Vector2(lm_h * 0.5, lm_h * 0.62), Vector2(lm_h, lm_h)), false)
 

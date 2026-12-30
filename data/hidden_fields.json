@@ -353,6 +353,33 @@
    "border_props": [],
    "vignettes": [],
    "enemies": []
+  },
+  {
+   "id": "blank",
+   "name": "余白",
+   "order": 13,
+   "stage": 9,
+   "sphere": 0,
+   "ambient_sound": "ambient_parlor_loop",
+   "bgm": "",
+   "has_day_night_split": false,
+   "colors": {
+    "ground": "#f7f6f2",
+    "ground_alt": "#f7f6f2",
+    "prop": "#ffffff",
+    "accent": "#1d1a26"
+   },
+   "grounds": [
+    {
+     "id": "blank_g1",
+     "texture": "res://assets/placeholder/ground_blank_1.png",
+     "is_night": false
+    }
+   ],
+   "large_props": [],
+   "small_props": [],
+   "vignettes": [],
+   "border_props": []
   }
  ]
 }
