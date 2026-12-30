@@ -36,6 +36,19 @@ var _current_ambient: String = ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# 旧版APKからのOTAホット差し替え時に既存の旧プレイヤーを重複させない
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	_stream_cache.clear()
+	_sfx_players.clear()
+	_sfx_sound_id.clear()
+	_bgm_players.clear()
+	_bgm_active_idx = 0
+	_bgm_fade_weights = [1.0, 0.0]
+	_current_bgm = ""
+	_current_ambient = ""
+
 	for i in range(SFX_POOL_SIZE):
 		var p := AudioStreamPlayer.new()
 		p.name = "SfxPlayer_%d" % i
