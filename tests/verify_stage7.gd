@@ -314,11 +314,17 @@ func _collect() -> Variant:
 		else:
 			await seconds(3.3)
 		await seconds(1.6)
+		# 近くに別の物が立っていることもあるので、残った物のすぐ前まで歩く
+		for x in h.objects.temporary:
+			if String(x["key"]).begins_with("sign_"):
+				main.teleport_to_world_pos(Vector2(x["pos"]) + Vector2(0, 4))
 		var o: Dictionary = h.objects.nearest(main.get_player_world_pos())
 		if String(o.get("kind", "")) == "lost":
 			h.interact(o)
 			await skip_talk()
 			found += 1
+		else:
+			print("    拾えない: ", fid, " ", o.get("kind", "なし"), " 残り", h.objects.temporary.size())
 	check(found == 12 and L.signs_found() == 12, "12の場所すべてで、物が1つ残る (%d)" % found)
 	check(h.phone_level() > 0.3, "電話の音が、少し近くなる (%.2f)" % h.phone_level())
 	h.ws.d["story"]["chapter2"] = true

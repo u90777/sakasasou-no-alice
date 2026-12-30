@@ -693,7 +693,7 @@ func _tick_back(delta: float, wp: Vector2, blocked: bool) -> void:
 		var a: Array = COL.cfg("back/dist_px", [620, 900])
 		for i in range(12):
 			var p := wp + Vector2.from_angle(randf() * TAU) * randf_range(float(a[0]), float(a[1]))
-			if hub.objects.field_at(p) == fid and not hub.is_reserved_world(p, 200.0):
+			if hub.objects.field_at(p) == fid and not hub.is_reserved_world(p, 200.0) and hub.objects.nearest(p).is_empty():
 				back = {"pos": p, "fid": fid, "item": it, "t": 0.0, "fade": 0.0, "gone": false}
 				return
 		return
