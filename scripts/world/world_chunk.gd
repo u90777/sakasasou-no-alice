@@ -16,7 +16,17 @@ static var no_furniture: bool = false
 static var no_shadow: bool = false
 static var no_slope: bool = false      # 階段が坂になる
 static var no_slant: bool = false      # 斜めの物が、まっすぐ立つ
-const GREY := preload("res://scripts/world/red_to_grey.gdshader")
+## 描画の決まり。自動更新では .gdshader のファイルが届かないことがあるので、文字で持つ
+const GREY_CODE := """shader_type canvas_item;
+// 「赤」を売った時、景色の赤だけを灰色にする
+void fragment() {
+	vec4 c = COLOR;
+	float other = max(c.g, c.b);
+	float red = clamp((c.r - other * 1.12) * 5.0, 0.0, 1.0);
+	float g = dot(c.rgb, vec3(0.35, 0.45, 0.2));
+	COLOR = vec4(mix(c.rgb, vec3(g), red), c.a);
+}
+"""
 static var _grey: ShaderMaterial
 static var town_rects: Array[Rect2] = []
 static var clear_rects: Array = []        # 部屋を置く所
@@ -307,7 +317,9 @@ func _draw() -> void:
 		return
 	if no_red and _grey == null:
 		_grey = ShaderMaterial.new()
-		_grey.shader = GREY
+		var sh := Shader.new()
+		sh.code = GREY_CODE
+		_grey.shader = sh
 	material = _grey if no_red else null
 
 	# 1. 地面タイル
