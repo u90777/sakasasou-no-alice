@@ -1,0 +1,105 @@
+{
+ "stage": 10,
+ "note": "宝石にあたる物。装備の「ボタン穴」に縫い付ける。穴と形は合わないが、必ず留まる。",
+ "holes": {
+  "普通": 1,
+  "上質": 1,
+  "希少": 2,
+  "伝説": 2
+ },
+ "old_gear": "前の版で拾った装備にも、珍しさに応じた穴を付ける",
+ "grades": 6,
+ "value_rule": "性能=等級1の値×等級",
+ "slot_rule": "追加性能と同じ場所にだけ付く。1つの装備に同じボタンは1個まで",
+ "merge": "同じ等級のボタン3個(種類は混ざってよい)で、好きな種類の1つ上の等級1個になる。失敗しない",
+ "remove": "いつでも無料で外せる。ボタンも装備もなくならない。分解や売るときは、先に自動で外す",
+ "drop_pct": 4,
+ "drop_grade": "深さ0〜4は等級1、5〜9は1か2、10からは2。珍しい敵は等級2を1個、主は等級3を1個必ず落とす",
+ "surplus": "ほどくと「ほこり」になる。等級1が2、1つ上がるごとに3倍",
+ "buttons": [
+  {
+   "id": "button_01",
+   "name": "怒った赤ボタン",
+   "stat": "attack_pct",
+   "grade_1": 2,
+   "slot": "武器"
+  },
+  {
+   "id": "button_02",
+   "name": "目の合うボタン",
+   "stat": "crit_chance_pct",
+   "grade_1": 1,
+   "slot": "武器、飾り"
+  },
+  {
+   "id": "button_03",
+   "name": "割れたままのボタン",
+   "stat": "crit_damage_pct",
+   "grade_1": 5,
+   "slot": "武器、飾り"
+  },
+  {
+   "id": "button_04",
+   "name": "急かすボタン",
+   "stat": "attack_speed_pct",
+   "grade_1": 1.5,
+   "slot": "武器"
+  },
+  {
+   "id": "button_05",
+   "name": "大声のボタン",
+   "stat": "skill_damage_pct",
+   "grade_1": 2.5,
+   "slot": "武器、飾り"
+  },
+  {
+   "id": "button_06",
+   "name": "先回りのボタン",
+   "stat": "cooldown_pct",
+   "grade_1": 1,
+   "slot": "飾り"
+  },
+  {
+   "id": "button_07",
+   "name": "厚着のボタン",
+   "stat": "max_hp_pct",
+   "grade_1": 2.5,
+   "slot": "防具"
+  },
+  {
+   "id": "button_08",
+   "name": "痛くないボタン",
+   "stat": "damage_reduce_pct",
+   "grade_1": 1,
+   "slot": "防具"
+  },
+  {
+   "id": "button_09",
+   "name": "歩きたがるボタン",
+   "stat": "move_speed_pct",
+   "grade_1": 1,
+   "slot": "防具"
+  },
+  {
+   "id": "button_10",
+   "name": "飴のボタン",
+   "stat": "heal_on_kill",
+   "grade_1": 0.7,
+   "slot": "防具、飾り"
+  },
+  {
+   "id": "button_11",
+   "name": "手の長いボタン",
+   "stat": "pickup_range_pct",
+   "grade_1": 8,
+   "slot": "飾り"
+  },
+  {
+   "id": "button_12",
+   "name": "余分なボタン",
+   "stat": "material_pct",
+   "grade_1": 3,
+   "slot": "飾り"
+  }
+ ]
+}

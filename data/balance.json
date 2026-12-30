@@ -1,0 +1,171 @@
+{
+ "app": {
+  "title": "逆さ葬のアリス",
+  "package": "jp.sakasasou.alice",
+  "screen": "横向き",
+  "title_reading": "さかさそうのアリス"
+ },
+ "world": {
+  "seed": 600600,
+  "radius_px": 524288,
+  "chunk_px": 1024,
+  "landmark_every_chunks": 6,
+  "border_mix_px": 2700,
+  "start_field": "parlor",
+  "start_field_radius_px": 3600,
+  "day_part_seconds": 300,
+  "weather_seconds": 600,
+  "note": "場所の並びは world_tree.json"
+ },
+ "player": {
+  "hp": 100,
+  "hp_per_level": 8,
+  "attack": 10,
+  "attack_per_level": 1,
+  "speed": 180,
+  "attack_interval": 0.4,
+  "attack_range": 90,
+  "heal_skill_hp": 30,
+  "crit_chance_pct": 5,
+  "crit_multiplier": 1.5,
+  "respawn_seconds": 2
+ },
+ "mount": {
+  "speed_multiplier": 2.5
+ },
+ "spawn": {
+  "groups_near_player": [
+   2,
+   3
+  ],
+  "max_enemies": 20,
+  "max_attackers": 3,
+  "main_enemy_ratio": [
+   0.7,
+   0.3
+  ],
+  "combo_seconds": 3,
+  "class_share_pct": {
+   "main": 60,
+   "normal": 40
+  },
+  "class_share_note": "ほかの敵は、今の時間帯と天気で出られる種類から選ぶ。作っていない段階では主な敵だけ",
+  "rare_try_every_seconds": 240,
+  "rare_try_pct": 35,
+  "boss_respawn_seconds": 600
+ },
+ "enemy_growth": {
+  "hp_pct_per_level": 18,
+  "attack_pct_per_level": 10
+ },
+ "exp": {
+  "max_level": 20,
+  "per_enemy": "10 × 敵のレベル",
+  "next_level": "10 × L × (25 + 10 × (L − 1))"
+ },
+ "loot": {
+  "drop_pct": 12,
+  "rarity_pct": {
+   "普通": 60,
+   "上質": 30,
+   "希少": 9.5,
+   "伝説": 0.5
+  },
+  "pity_legendary_after": 120,
+  "boss_rarity_pct": {
+   "希少": 90,
+   "伝説": 10
+  },
+  "rare_enemy_min_rarity": "希少",
+  "weapon_attack_per_level": 0.7,
+  "armor_hp_per_level": 4,
+  "accessory_crit_damage_pct_per_level": 1,
+  "affix_count": {
+   "普通": [
+    0,
+    0
+   ],
+   "上質": [
+    1,
+    1
+   ],
+   "希少": [
+    2,
+    3
+   ],
+   "伝説": [
+    3,
+    3
+   ]
+  }
+ },
+ "boss_judge": {
+  "hp": 30000,
+  "attack": 40,
+  "level": 20
+ },
+ "party": {
+  "attack_pct_of_player": 40,
+  "nemu_heal_at_hp_pct": 60,
+  "nemu_heal_pct": 15,
+  "nemu_cooldown": 8
+ },
+ "note": "割合は%。敵のHPと攻撃力は、敵のレベルが1上がるごとに元の値へ上の割合を足す(複利にしない)。珍しい敵と主も、enemies.jsonの数値をそのまま使う。",
+ "weakness": {
+  "damage_bonus_pct": 50,
+  "tags": {
+   "隙": "攻撃の後や決まった隙に当てる",
+   "重い一撃": "倍率1.8以上の技を当てる",
+   "広い攻撃": "同時に3体以上へ当てる。1体だけの敵には、範囲の広い技を当てる",
+   "ぶつかる": "移動の技で当てるか、移動の技の直後1秒に当てる",
+   "後ろから": "背中の側から当てる"
+  }
+ },
+ "pet_food": {
+  "やかん": [
+   "mat_parlor_01",
+   "mat_parlor_02",
+   "mat_seabed_01",
+   "mat_seabed_02"
+  ],
+  "階段の一段": [
+   "mat_ceiling_01",
+   "mat_ceiling_02",
+   "mat_sleep_01",
+   "mat_sleep_02"
+  ],
+  "片方の手袋": [
+   "mat_desert_01",
+   "mat_desert_02",
+   "mat_iron_01",
+   "mat_iron_02"
+  ],
+  "小さな雨雲": [
+   "mat_mail_01",
+   "mat_mail_02",
+   "mat_sewn_01",
+   "mat_sewn_02"
+  ],
+  "居眠り時計": [
+   "mat_receiver_01",
+   "mat_receiver_02",
+   "mat_ear_01",
+   "mat_ear_02"
+  ],
+  "空の額縁": [
+   "mat_valley_01",
+   "mat_valley_02",
+   "mat_inside_out_01",
+   "mat_inside_out_02"
+  ]
+ },
+ "pet_food_rule": "好物5個で、なつき度が1上がる。10で、拾う範囲と手伝いの力が最大になる。その後も食べ、たまに小さな贈り物をくれる",
+ "depth": {
+  "stage": 8,
+  "enemy_hp_pct": 18,
+  "enemy_attack_pct": 8,
+  "gear_pct": 10,
+  "compound": true,
+  "note": "深さは1段階ごとに掛け算で増える。装備の性能は、落とした敵の深さで決まる"
+ }
+}

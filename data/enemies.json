@@ -1,0 +1,4299 @@
+[
+ {
+  "id": "parlor_01",
+  "name": "通勤浴槽",
+  "field": "parlor",
+  "class": "main",
+  "types": [
+   "近づく"
+  ],
+  "group": [
+   6,
+   8
+  ],
+  "hp": 15,
+  "attack": 5,
+  "speed": 60,
+  "signal": "湯が煮え立ち、縁が鳴る",
+  "material": "抜けた栓",
+  "feature": "列で進み、湯をかける",
+  "description": "始業は九時。湯加減は四十二度。どちらも守っている。",
+  "stage": 1,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "朝",
+   "昼"
+  ],
+  "attack_text": "熱い湯を前へかける",
+  "range_px": 90,
+  "windup_s": 0.8,
+  "interval_s": 1.5,
+  "behavior": "湯をかけた後、1秒だけ空になって遅くなる",
+  "weakness": "隙",
+  "material_id": "mat_parlor_01",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "parlor_02",
+  "name": "馬脚電話",
+  "field": "parlor",
+  "class": "main",
+  "types": [
+   "走る"
+  ],
+  "group": [
+   5,
+   5
+  ],
+  "hp": 30,
+  "attack": 9,
+  "speed": 140,
+  "signal": "ベルが速くなり、ふっと鳴りやむ",
+  "material": "切れた通話",
+  "feature": "外すと「もしもし」と言って止まる",
+  "description": "用件はない。走りたいだけの日もある。",
+  "stage": 1,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "夕",
+   "夜"
+  ],
+  "attack_text": "跳びかかって踏みつける",
+  "range_px": 160,
+  "windup_s": 0.7,
+  "interval_s": 1.2,
+  "behavior": "外すと1秒止まる",
+  "weakness": "隙",
+  "material_id": "mat_parlor_02",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "parlor_03",
+  "name": "正座座布団",
+  "field": "parlor",
+  "class": "normal",
+  "types": [
+   "囲む"
+  ],
+  "group": [
+   6,
+   8
+  ],
+  "hp": 14,
+  "attack": 6,
+  "speed": 95,
+  "signal": "輪が止まり、四隅の房が立つ",
+  "material": "しびれた綿",
+  "feature": "輪になり、順に詰めてくる",
+  "description": "足がしびれているのは、座っていないほう。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "全員で輪を縮め、角でつつく",
+  "range_px": 60,
+  "windup_s": 0.9,
+  "interval_s": 2.0,
+  "behavior": "3体倒すと輪が崩れ、残りは2秒しびれて動けない",
+  "weakness": "広い攻撃",
+  "material_id": "mat_parlor_03",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "parlor_04",
+  "name": "来客スリッパ",
+  "field": "parlor",
+  "class": "normal",
+  "types": [
+   "走る"
+  ],
+  "group": [
+   4,
+   6
+  ],
+  "hp": 22,
+  "attack": 7,
+  "speed": 155,
+  "signal": "つま先をそろえて止まる",
+  "material": "帰らない足音",
+  "feature": "片方を倒すと、もう片方は帰る",
+  "description": "中にお客様がいないことに、まだ気付いていない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "左右で1回ずつ踏む",
+  "range_px": 70,
+  "windup_s": 0.5,
+  "interval_s": 1.4,
+  "behavior": "2つで1組。片方を倒すと、もう片方はおじぎをして帰り、素材だけ置いていく",
+  "weakness": "広い攻撃",
+  "material_id": "mat_parlor_04",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "parlor_05",
+  "name": "沸騰花瓶",
+  "field": "parlor",
+  "class": "normal",
+  "types": [
+   "撃つ"
+  ],
+  "group": [
+   3,
+   4
+  ],
+  "hp": 20,
+  "attack": 9,
+  "speed": 40,
+  "signal": "花が全部、主人公のほうを向く",
+  "material": "煮えた花びら",
+  "feature": "湯気で花を飛ばす",
+  "description": "花のほうが、花瓶を活けている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "霧"
+  ],
+  "place": "霧",
+  "attack_text": "熱い花を3本、扇形に飛ばす",
+  "range_px": 300,
+  "windup_s": 0.9,
+  "interval_s": 2.2,
+  "behavior": "花を撃った後は、口が空いて受けるダメージが増える",
+  "weakness": "隙",
+  "material_id": "mat_parlor_05",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "parlor_06",
+  "name": "絨毯の下の何か",
+  "field": "parlor",
+  "class": "normal",
+  "types": [
+   "潜る"
+  ],
+  "group": [
+   3,
+   4
+  ],
+  "hp": 26,
+  "attack": 10,
+  "speed": 130,
+  "signal": "絨毯の模様が、そこだけゆがむ",
+  "material": "掃き入れた昨日",
+  "feature": "ふくらみだけが動く",
+  "description": "掃除のたびに、ここへ入れてきた物。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "足元の絨毯を持ち上げて転ばせる",
+  "range_px": 80,
+  "windup_s": 0.8,
+  "interval_s": 1.8,
+  "behavior": "潜っている間は攻撃が当たらない。突進で上を通ると飛び出す",
+  "weakness": "ぶつかる",
+  "material_id": "mat_parlor_06",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "parlor_07",
+  "name": "名刺入れ",
+  "field": "parlor",
+  "class": "rare",
+  "types": [
+   "逃げる"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 110,
+  "attack": 0,
+  "speed": 175,
+  "signal": "なし",
+  "material": "あなたの名刺",
+  "feature": "名刺をまきながら逃げる",
+  "description": "全部に、あなたの名前が刷ってある。",
+  "stage": 8,
+  "times": [
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "昼のソファの近く",
+  "attack_text": "攻撃しない。名刺をまいて足元を滑らせる",
+  "range_px": 0,
+  "windup_s": 0,
+  "interval_s": 0,
+  "behavior": "45秒で帰る。まいた名刺を3枚踏むと、近い所に戻ってくる",
+  "weakness": "ぶつかる",
+  "material_id": "mat_parlor_07",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "parlor_08",
+  "name": "応接室長",
+  "field": "parlor",
+  "class": "boss",
+  "types": [
+   "近づく",
+   "押す"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 1300,
+  "attack": 14,
+  "speed": 75,
+  "signal": "背もたれが後ろへ倒れる",
+  "material": "上座",
+  "feature": "3つ重ねたソファが背広を着ている",
+  "description": "どうぞお掛けください、と言われた人は、まだ掛けている。",
+  "stage": 8,
+  "times": [
+   "夕"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夕、柱時計が鳴った後",
+  "attack_text": "座面で押しつぶす。半分からは3つに分かれて囲む",
+  "range_px": 130,
+  "windup_s": 1.1,
+  "interval_s": 2.4,
+  "behavior": "体力が半分になると3脚に分かれる。3脚を5秒以内に倒さないと、1脚ずつ戻る",
+  "weakness": "広い攻撃",
+  "material_id": "mat_parlor_08",
+  "material_drop_pct": 100,
+  "material_count": 2
+ },
+ {
+  "id": "seabed_01",
+  "name": "溺れ傘",
+  "field": "seabed",
+  "class": "main",
+  "types": [
+   "転がる"
+  ],
+  "group": [
+   6,
+   6
+  ],
+  "hp": 20,
+  "attack": 6,
+  "speed": 80,
+  "signal": "傘が細く閉じ、先がこちらを向く",
+  "material": "乾いた水",
+  "feature": "空中でもがきながら突っ込む",
+  "description": "助けを呼んでいる。水がないことは、だれも言い出せない。",
+  "stage": 1,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "夕",
+   "夜"
+  ],
+  "attack_text": "回りながらまっすぐ突っ込む",
+  "range_px": 220,
+  "windup_s": 0.9,
+  "interval_s": 1.6,
+  "behavior": "岩に当たると開いてしまい、1.5秒動けない",
+  "weakness": "隙",
+  "material_id": "mat_seabed_01",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "seabed_02",
+  "name": "洗濯ばさみ蟹",
+  "field": "seabed",
+  "class": "main",
+  "types": [
+   "走る"
+  ],
+  "group": [
+   7,
+   7
+  ],
+  "hp": 12,
+  "attack": 5,
+  "speed": 120,
+  "signal": "はさみを3回鳴らす",
+  "material": "片方の靴下",
+  "feature": "横にだけ速い",
+  "description": "挟んだ物は放さない。何を挟んだかは忘れる。",
+  "stage": 1,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "朝",
+   "昼"
+  ],
+  "attack_text": "横から挟む",
+  "range_px": 70,
+  "windup_s": 0.7,
+  "interval_s": 1.0,
+  "behavior": "前後には歩けない。正面か後ろに立つと当たらない",
+  "weakness": "後ろから",
+  "material_id": "mat_seabed_02",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "seabed_03",
+  "name": "物干し竿の兵",
+  "field": "seabed",
+  "class": "normal",
+  "types": [
+   "守る"
+  ],
+  "group": [
+   4,
+   5
+  ],
+  "hp": 38,
+  "attack": 8,
+  "speed": 65,
+  "signal": "竿を肩に担ぐ",
+  "material": "白旗のシーツ",
+  "feature": "シーツを盾にする",
+  "description": "白旗のつもりで掲げている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "竿で横になぎ払う",
+  "range_px": 140,
+  "windup_s": 1.0,
+  "interval_s": 2.0,
+  "behavior": "前からのダメージ半分。強い一撃でシーツが飛び、守りが消える",
+  "weakness": "重い一撃",
+  "material_id": "mat_seabed_03",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "seabed_04",
+  "name": "空回り脱水機",
+  "field": "seabed",
+  "class": "normal",
+  "types": [
+   "押す"
+  ],
+  "group": [
+   2,
+   3
+  ],
+  "hp": 58,
+  "attack": 13,
+  "speed": 40,
+  "signal": "ふたが開き、中が光る",
+  "material": "何もない脱水物",
+  "feature": "回って周りを弾く",
+  "description": "まだ何も入れていないのに、もう絞っている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "回転で周りを弾く",
+  "range_px": 150,
+  "windup_s": 1.2,
+  "interval_s": 2.6,
+  "behavior": "回転中は近づけない。終わった後2秒、目を回す",
+  "weakness": "隙",
+  "material_id": "mat_seabed_04",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "seabed_05",
+  "name": "ぬれた足音",
+  "field": "seabed",
+  "class": "normal",
+  "types": [
+   "潜る"
+  ],
+  "group": [
+   5,
+   7
+  ],
+  "hp": 16,
+  "attack": 7,
+  "speed": 110,
+  "signal": "足跡が2つそろって止まる",
+  "material": "ぬれた一歩",
+  "feature": "足跡だけが近づく",
+  "description": "海が引っ越した日の、最後の一人。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "足跡が足元まで来て、水の柱を上げる",
+  "range_px": 60,
+  "windup_s": 0.8,
+  "interval_s": 1.6,
+  "behavior": "足跡にしか当たらない。柱が上がっている間だけ姿が見える",
+  "weakness": "隙",
+  "material_id": "mat_seabed_05",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "seabed_06",
+  "name": "泡の陪審員",
+  "field": "seabed",
+  "class": "normal",
+  "types": [
+   "囲む"
+  ],
+  "group": [
+   10,
+   12
+  ],
+  "hp": 9,
+  "attack": 5,
+  "speed": 100,
+  "signal": "泡が全部、同じ色になる",
+  "material": "全員一致の泡",
+  "feature": "12個で輪を作る",
+  "description": "しみは落ちないと、全員一致で決まった。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "下から降る雨"
+  ],
+  "place": "下から降る雨",
+  "attack_text": "輪を作り、全員で一度にはじける",
+  "range_px": 110,
+  "windup_s": 1.1,
+  "interval_s": 2.5,
+  "behavior": "1個割れると、隣も小さくはじけて傷つく",
+  "weakness": "広い攻撃",
+  "material_id": "mat_seabed_06",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "seabed_07",
+  "name": "金のたらい",
+  "field": "seabed",
+  "class": "rare",
+  "types": [
+   "逃げる"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 140,
+  "attack": 0,
+  "speed": 150,
+  "signal": "なし",
+  "material": "落ちた理由",
+  "feature": "空から落ちてきて、そのまま逃げる",
+  "description": "落ちてくる理由は、本人も知りたがっている。",
+  "stage": 8,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "拍手の雷"
+  ],
+  "place": "拍手の雷",
+  "attack_text": "攻撃しない。跳ねるたびに丸い影を落とす",
+  "range_px": 0,
+  "windup_s": 0,
+  "interval_s": 0,
+  "behavior": "跳ねて着地した瞬間だけ当たりやすい。40秒で空へ帰る",
+  "weakness": "重い一撃",
+  "material_id": "mat_seabed_07",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "seabed_08",
+  "name": "満潮",
+  "field": "seabed",
+  "class": "boss",
+  "types": [
+   "押す",
+   "撃つ"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 3000,
+  "attack": 22,
+  "speed": 45,
+  "signal": "海底全体の砂が引いていく",
+  "material": "引けなかった潮",
+  "feature": "水のない大波",
+  "description": "水がないので、いつ引けばよいかわからない。",
+  "stage": 8,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "「満潮です」の放送中",
+  "attack_text": "3本の波を順に押し出す。半分からは波の間に泡を飛ばす",
+  "range_px": 400,
+  "windup_s": 1.3,
+  "interval_s": 2.8,
+  "behavior": "波のすき間に立てば当たらない。波は3本で必ず休む",
+  "weakness": "隙",
+  "material_id": "mat_seabed_08",
+  "material_drop_pct": 100,
+  "material_count": 2
+ },
+ {
+  "id": "ceiling_01",
+  "name": "落下椅子",
+  "field": "ceiling",
+  "class": "main",
+  "types": [
+   "落ちる"
+  ],
+  "group": [
+   5,
+   5
+  ],
+  "hp": 25,
+  "attack": 8,
+  "speed": 100,
+  "signal": "床の影が濃くなる",
+  "material": "椅子の高さ",
+  "feature": "落ちた後は歩いて追う",
+  "description": "座る人を探して降りてくる。座ると、怒る。",
+  "stage": 4,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "夕",
+   "夜"
+  ],
+  "attack_text": "真上から落ちる",
+  "range_px": 70,
+  "windup_s": 0.9,
+  "interval_s": 1.8,
+  "behavior": "落ちた後は、起き上がるまで1秒かかる",
+  "weakness": "隙",
+  "material_id": "mat_ceiling_01",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "ceiling_02",
+  "name": "シャンデリア羊",
+  "field": "ceiling",
+  "class": "main",
+  "types": [
+   "囲む"
+  ],
+  "group": [
+   8,
+   8
+  ],
+  "hp": 18,
+  "attack": 4,
+  "speed": 70,
+  "signal": "電球が端から順に灯る",
+  "material": "刈り取った光",
+  "feature": "1頭が怒ると全頭が怒る",
+  "description": "毛を刈ると、部屋が暗くなる。",
+  "stage": 4,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "朝",
+   "昼"
+  ],
+  "attack_text": "全頭で体当たり",
+  "range_px": 80,
+  "windup_s": 0.9,
+  "interval_s": 1.5,
+  "behavior": "1頭を攻撃すると、全頭が一度に怒る",
+  "weakness": "広い攻撃",
+  "material_id": "mat_ceiling_02",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "ceiling_03",
+  "name": "逆さ庭師",
+  "field": "ceiling",
+  "class": "normal",
+  "types": [
+   "撃つ"
+  ],
+  "group": [
+   4,
+   5
+  ],
+  "hp": 17,
+  "attack": 8,
+  "speed": 60,
+  "signal": "じょうろが下、つまり空へ傾く",
+  "material": "こちらを向く苗",
+  "feature": "頭の上の床から、じょうろで雨を撃つ",
+  "description": "植えた木は、全部こちらへ向かって伸びている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "じょうろの雨を円く降らせる",
+  "range_px": 280,
+  "windup_s": 1.0,
+  "interval_s": 2.3,
+  "behavior": "雨の跡に草が生え、3秒だけ足が遅くなる",
+  "weakness": "ぶつかる",
+  "material_id": "mat_ceiling_03",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "ceiling_04",
+  "name": "天井扇",
+  "field": "ceiling",
+  "class": "normal",
+  "types": [
+   "転がる"
+  ],
+  "group": [
+   2,
+   3
+  ],
+  "hp": 42,
+  "attack": 10,
+  "speed": 70,
+  "signal": "進む線が床に出て、羽が1枚ずつ光る",
+  "material": "探していた床",
+  "feature": "羽を回して突き進む",
+  "description": "風を起こしているのではなく、床を探している。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "羽を立てて転がる",
+  "range_px": 260,
+  "windup_s": 1.0,
+  "interval_s": 2.4,
+  "behavior": "壁や家具に当たると跳ね返る。2回までで止まる",
+  "weakness": "後ろから",
+  "material_id": "mat_ceiling_04",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "ceiling_05",
+  "name": "雨漏りバケツ",
+  "field": "ceiling",
+  "class": "normal",
+  "types": [
+   "近づく"
+  ],
+  "group": [
+   5,
+   6
+  ],
+  "hp": 26,
+  "attack": 7,
+  "speed": 70,
+  "signal": "水面が縁まで上がる",
+  "material": "あふれた受け皿",
+  "feature": "中身をかける",
+  "description": "受け止めすぎて、あふれるのが仕事になった。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "下から降る雨"
+  ],
+  "place": "下から降る雨",
+  "attack_text": "雨水を前へ流し、滑らせる",
+  "range_px": 120,
+  "windup_s": 0.8,
+  "interval_s": 1.7,
+  "behavior": "倒すと水たまりが残り、敵も滑る",
+  "weakness": "隙",
+  "material_id": "mat_ceiling_05",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "ceiling_06",
+  "name": "画びょう隊",
+  "field": "ceiling",
+  "class": "normal",
+  "types": [
+   "落ちる"
+  ],
+  "group": [
+   9,
+   12
+  ],
+  "hp": 11,
+  "attack": 6,
+  "speed": 90,
+  "signal": "小さな影が3つ並ぶ",
+  "material": "留める物のない針",
+  "feature": "まとまって降る",
+  "description": "何を留めていたのかは、落ちてから考える。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "3本ずつ、順に降る",
+  "range_px": 50,
+  "windup_s": 0.7,
+  "interval_s": 1.6,
+  "behavior": "刺さった後1.5秒抜けない。踏んでもけがはしない",
+  "weakness": "広い攻撃",
+  "material_id": "mat_ceiling_06",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "ceiling_07",
+  "name": "天井裏の足音",
+  "field": "ceiling",
+  "class": "rare",
+  "types": [
+   "逃げる"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 100,
+  "attack": 0,
+  "speed": 165,
+  "signal": "なし",
+  "material": "上にない二階",
+  "feature": "足音だけが頭の上を逃げる",
+  "description": "ここには、天井裏がない。",
+  "stage": 8,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜の家具の下",
+  "attack_text": "攻撃しない。足音の位置に家具を落とす",
+  "range_px": 0,
+  "windup_s": 0,
+  "interval_s": 0,
+  "behavior": "姿はなく、床に映る影に当たる。立ち止まって10秒静かにすると、近くへ来る",
+  "weakness": "広い攻撃",
+  "material_id": "mat_ceiling_07",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "ceiling_08",
+  "name": "上の階の人",
+  "field": "ceiling",
+  "class": "boss",
+  "types": [
+   "落ちる",
+   "押す"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 1900,
+  "attack": 18,
+  "speed": 80,
+  "signal": "天井に、足の形のひびが入る",
+  "material": "苦情の宛先",
+  "feature": "大きな足だけが天井を踏み抜く",
+  "description": "苦情を言いに行くと、上の階にも、上の階の人がいる。",
+  "stage": 8,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "家具のあられ"
+  ],
+  "place": "家具のあられ",
+  "attack_text": "右足、左足の順に踏み抜く。半分からは走る",
+  "range_px": 180,
+  "windup_s": 1.1,
+  "interval_s": 2.2,
+  "behavior": "踏んだ足は2秒動かない。足の裏ではなく、足首に当たる",
+  "weakness": "重い一撃",
+  "material_id": "mat_ceiling_08",
+  "material_drop_pct": 100,
+  "material_count": 2
+ },
+ {
+  "id": "valley_01",
+  "name": "満腹の辞書",
+  "field": "valley",
+  "class": "main",
+  "types": [
+   "近づく"
+  ],
+  "group": [
+   4,
+   4
+  ],
+  "hp": 35,
+  "attack": 8,
+  "speed": 50,
+  "signal": "本が開き、しおりの舌が垂れる",
+  "material": "未消化の単語",
+  "feature": "跳ねてかみつく",
+  "description": "「満腹」の項だけ、食べ残してある。",
+  "stage": 4,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "朝",
+   "昼"
+  ],
+  "attack_text": "開いてかみつく",
+  "range_px": 80,
+  "windup_s": 0.8,
+  "interval_s": 1.6,
+  "behavior": "3回当てると言葉を1つ吐き、少し軽く速くなる",
+  "weakness": "重い一撃",
+  "material_id": "mat_valley_01",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "valley_02",
+  "name": "しおり魚",
+  "field": "valley",
+  "class": "main",
+  "types": [
+   "潜る"
+  ],
+  "group": [
+   8,
+   8
+  ],
+  "hp": 10,
+  "attack": 5,
+  "speed": 150,
+  "signal": "出てくる行が赤く傍線になる",
+  "material": "読み終えた所",
+  "feature": "別の行から出てくる",
+  "description": "読むのをやめた所に住み着く。",
+  "stage": 4,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "夕",
+   "夜"
+  ],
+  "attack_text": "別の行から跳ね出る",
+  "range_px": 60,
+  "windup_s": 0.7,
+  "interval_s": 1.3,
+  "behavior": "傍線の出た行からしか出ない",
+  "weakness": "広い攻撃",
+  "material_id": "mat_valley_02",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "valley_03",
+  "name": "立ち読みの背中",
+  "field": "valley",
+  "class": "normal",
+  "types": [
+   "守る"
+  ],
+  "group": [
+   3,
+   4
+  ],
+  "hp": 40,
+  "attack": 7,
+  "speed": 50,
+  "signal": "ページをめくる音が止まる",
+  "material": "めくらない指",
+  "feature": "背中が盾になる",
+  "description": "何年も、同じ行にいる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "振り向かずに、肘で後ろを突く",
+  "range_px": 90,
+  "windup_s": 0.9,
+  "interval_s": 2.1,
+  "behavior": "背中に立つと守られる。本のあるほうへ回ると守りがない",
+  "weakness": "後ろから",
+  "material_id": "mat_valley_03",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "valley_04",
+  "name": "脚注",
+  "field": "valley",
+  "class": "normal",
+  "types": [
+   "撃つ"
+  ],
+  "group": [
+   5,
+   7
+  ],
+  "hp": 15,
+  "attack": 7,
+  "speed": 75,
+  "signal": "頭に※が付く",
+  "material": "本文より長い注",
+  "feature": "足元から小さな字を撃つ",
+  "description": "※これは敵です。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "谷の底",
+  "attack_text": "小さな字を足元へ低く飛ばす",
+  "range_px": 260,
+  "windup_s": 0.8,
+  "interval_s": 1.7,
+  "behavior": "字は低いので、突進で飛び越せる",
+  "weakness": "ぶつかる",
+  "material_id": "mat_valley_04",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "valley_05",
+  "name": "延滞の督促",
+  "field": "valley",
+  "class": "normal",
+  "types": [
+   "走る"
+  ],
+  "group": [
+   5,
+   6
+  ],
+  "hp": 19,
+  "attack": 7,
+  "speed": 150,
+  "signal": "日付が赤くなる",
+  "material": "過ぎた期限",
+  "feature": "紙の束が追ってくる",
+  "description": "借りた覚えのない本ほど、期限が早い。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "紙の角で切りつけ、束になって重なる",
+  "range_px": 60,
+  "windup_s": 0.6,
+  "interval_s": 1.2,
+  "behavior": "時間がたつほど少しずつ速くなる。20秒で元に戻る",
+  "weakness": "広い攻撃",
+  "material_id": "mat_valley_05",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "valley_06",
+  "name": "文鎮",
+  "field": "valley",
+  "class": "normal",
+  "types": [
+   "押す"
+  ],
+  "group": [
+   2,
+   3
+  ],
+  "hp": 62,
+  "attack": 13,
+  "speed": 35,
+  "signal": "底が少し浮く",
+  "material": "動かない一頁",
+  "feature": "その場で地面を鳴らす",
+  "description": "めくらせないことに、生涯を捧げた。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "地面を鳴らし、輪の波を広げる",
+  "range_px": 170,
+  "windup_s": 1.2,
+  "interval_s": 2.6,
+  "behavior": "近くにいる間、谷のページがめくれない。波は1周だけ",
+  "weakness": "重い一撃",
+  "material_id": "mat_valley_06",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "valley_07",
+  "name": "誤植",
+  "field": "valley",
+  "class": "rare",
+  "types": [
+   "逃げる"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 105,
+  "attack": 0,
+  "speed": 170,
+  "signal": "なし",
+  "material": "正しい一字",
+  "feature": "出るたびに名前が1字違う",
+  "description": "正しくは、娯植。",
+  "stage": 8,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "ページがめくれた直後",
+  "attack_text": "攻撃しない。出るたびに名前と姿が1か所変わる",
+  "range_px": 0,
+  "windup_s": 0,
+  "interval_s": 0,
+  "behavior": "元の姿と違う1体を当てると、すぐに捕まる。3体に見える",
+  "weakness": "重い一撃",
+  "material_id": "mat_valley_07",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "valley_08",
+  "name": "前書き",
+  "field": "valley",
+  "class": "boss",
+  "types": [
+   "撃つ",
+   "囲む"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 1150,
+  "attack": 15,
+  "speed": 70,
+  "signal": "巻物が一段ほどける",
+  "material": "読まれなかった前書き",
+  "feature": "長すぎる巻物",
+  "description": "本文は、あなたが読み終えてから書かれる。",
+  "stage": 8,
+  "times": [
+   "朝"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "朝、谷の入り口",
+  "attack_text": "巻物を広げて文を撃ち、半分からは輪に囲む",
+  "range_px": 320,
+  "windup_s": 1.1,
+  "interval_s": 2.4,
+  "behavior": "読み終わるまで倒れない。文の切れ目「。」で動きが止まる",
+  "weakness": "隙",
+  "material_id": "mat_valley_08",
+  "material_drop_pct": 100,
+  "material_count": 2
+ },
+ {
+  "id": "receiver_01",
+  "name": "留守番の声",
+  "field": "receiver",
+  "class": "main",
+  "types": [
+   "近づく"
+  ],
+  "group": [
+   4,
+   4
+  ],
+  "hp": 22,
+  "attack": 9,
+  "speed": 130,
+  "signal": "吹き出しがふくらむ",
+  "material": "録音された沈黙",
+  "feature": "電話に出ると現れる",
+  "description": "発信音の後に、発信音が話す。",
+  "stage": 5,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "夕",
+   "夜"
+  ],
+  "attack_text": "吹き出しで包み、中で鳴らす",
+  "range_px": 100,
+  "windup_s": 0.8,
+  "interval_s": 1.6,
+  "behavior": "「発信音の後に」と言った後、1秒無防備になる",
+  "weakness": "隙",
+  "material_id": "mat_receiver_01",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "receiver_02",
+  "name": "保留音の鳥",
+  "field": "receiver",
+  "class": "main",
+  "types": [
+   "落ちる"
+  ],
+  "group": [
+   7,
+   7
+  ],
+  "hp": 12,
+  "attack": 6,
+  "speed": 140,
+  "signal": "曲が途中で止まる",
+  "material": "曲の続き",
+  "feature": "曲を流しながら急降下する",
+  "description": "同じ八小節だけを、一生歌う。",
+  "stage": 5,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "朝",
+   "昼"
+  ],
+  "attack_text": "曲を止めて急降下する",
+  "range_px": 70,
+  "windup_s": 0.8,
+  "interval_s": 1.5,
+  "behavior": "曲の終わりに合わせて攻撃すると、1回で落ちる",
+  "weakness": "隙",
+  "material_id": "mat_receiver_02",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "receiver_03",
+  "name": "公衆電話の箱",
+  "field": "receiver",
+  "class": "normal",
+  "types": [
+   "守る"
+  ],
+  "group": [
+   3,
+   4
+  ],
+  "hp": 44,
+  "attack": 8,
+  "speed": 45,
+  "signal": "中の明かりがつく",
+  "material": "十円分の明かり",
+  "feature": "扉が盾になる",
+  "description": "中で待っている人は、もう用件を忘れた。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "扉を勢いよく開けて押し返す",
+  "range_px": 100,
+  "windup_s": 1.0,
+  "interval_s": 2.2,
+  "behavior": "前からのダメージ半分。背中のガラスには守りがない",
+  "weakness": "後ろから",
+  "material_id": "mat_receiver_03",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "receiver_04",
+  "name": "コードの輪",
+  "field": "receiver",
+  "class": "normal",
+  "types": [
+   "囲む"
+  ],
+  "group": [
+   5,
+   7
+  ],
+  "hp": 17,
+  "attack": 6,
+  "speed": 115,
+  "signal": "輪が一度、ぴんと張る",
+  "material": "ほどけない結論",
+  "feature": "つながって締める",
+  "description": "ほどこうとした人の分だけ、長くなる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "拍手の雷"
+  ],
+  "place": "拍手の雷",
+  "attack_text": "輪を締め、動きを遅くする",
+  "range_px": 80,
+  "windup_s": 1.0,
+  "interval_s": 2.0,
+  "behavior": "1本倒すと輪が切れ、残りが1.5秒ほどける",
+  "weakness": "広い攻撃",
+  "material_id": "mat_receiver_04",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "receiver_05",
+  "name": "無言電話",
+  "field": "receiver",
+  "class": "normal",
+  "types": [
+   "潜る"
+  ],
+  "group": [
+   3,
+   4
+  ],
+  "hp": 17,
+  "attack": 8,
+  "speed": 100,
+  "signal": "地面から、受話器のコードだけが出る",
+  "material": "だれかの息",
+  "feature": "黙って足元に来る",
+  "description": "息をしているのは、こちら側。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "足元で、受話器を上げる音とともに跳ね出る",
+  "range_px": 60,
+  "windup_s": 1.0,
+  "interval_s": 1.9,
+  "behavior": "音を出さない。画面の合図は必ず出る",
+  "weakness": "ぶつかる",
+  "material_id": "mat_receiver_05",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "receiver_06",
+  "name": "交換手の手",
+  "field": "receiver",
+  "class": "normal",
+  "types": [
+   "撃つ"
+  ],
+  "group": [
+   4,
+   5
+  ],
+  "hp": 16,
+  "attack": 9,
+  "speed": 70,
+  "signal": "つなぐ2点が光る",
+  "material": "つながれた線",
+  "feature": "手だけが線をつなぎ、火花を飛ばす",
+  "description": "つながれた者どうしは、だれも話したがらない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "2点を線でつなぎ、火花を走らせる",
+  "range_px": 300,
+  "windup_s": 1.0,
+  "interval_s": 2.4,
+  "behavior": "線をまたがなければ当たらない。線の間に敵がいれば敵も傷つく",
+  "weakness": "ぶつかる",
+  "material_id": "mat_receiver_06",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "receiver_07",
+  "name": "当選のお知らせ",
+  "field": "receiver",
+  "class": "rare",
+  "types": [
+   "逃げる"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 115,
+  "attack": 0,
+  "speed": 180,
+  "signal": "なし",
+  "material": "当たりの半券",
+  "feature": "紙吹雪を出して逃げる",
+  "description": "おめでとうございます。何がかは、申し上げられません。",
+  "stage": 8,
+  "times": [
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "昼に電話へ出た時",
+  "attack_text": "攻撃しない。紙吹雪で姿を隠す",
+  "range_px": 0,
+  "windup_s": 0,
+  "interval_s": 0,
+  "behavior": "紙吹雪の少ないほうにいる。40秒で「抽選は終了しました」と消える",
+  "weakness": "広い攻撃",
+  "material_id": "mat_receiver_07",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "receiver_08",
+  "name": "代表番号",
+  "field": "receiver",
+  "class": "boss",
+  "types": [
+   "撃つ",
+   "落ちる"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 1200,
+  "attack": 16,
+  "speed": 0,
+  "signal": "落ちる受話器だけが鳴りやむ",
+  "material": "代わりの者",
+  "feature": "受話器が百本垂れた大木",
+  "description": "担当の者に代わります、と百回言う。担当の者はいない。",
+  "stage": 8,
+  "times": [
+   "夕"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夕、森の中心",
+  "attack_text": "受話器を順に落とす。半分からは火花の線も使う",
+  "range_px": 420,
+  "windup_s": 1.0,
+  "interval_s": 2.3,
+  "behavior": "動かない。鳴っている受話器を5本倒すと、幹が3秒開く",
+  "weakness": "重い一撃",
+  "material_id": "mat_receiver_08",
+  "material_drop_pct": 100,
+  "material_count": 2
+ },
+ {
+  "id": "ear_01",
+  "name": "値札蛾",
+  "field": "ear",
+  "class": "main",
+  "types": [
+   "走る"
+  ],
+  "group": [
+   8,
+   8
+  ],
+  "hp": 10,
+  "attack": 4,
+  "speed": 150,
+  "signal": "羽の金額が上がっていく",
+  "material": "割引券",
+  "feature": "触れた敵の名前が値段に変わる",
+  "description": "自分の値段だけは、高すぎて飛べない。",
+  "stage": 5,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "朝",
+   "昼"
+  ],
+  "attack_text": "羽で切りつける",
+  "range_px": 50,
+  "windup_s": 0.6,
+  "interval_s": 1.0,
+  "behavior": "触れると敵の名前が値段に変わる。名前だけで、中身は変わらない",
+  "weakness": "広い攻撃",
+  "material_id": "mat_ear_01",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "ear_02",
+  "name": "深呼吸箪笥",
+  "field": "ear",
+  "class": "main",
+  "types": [
+   "押す"
+  ],
+  "group": [
+   3,
+   3
+  ],
+  "hp": 60,
+  "attack": 12,
+  "speed": 45,
+  "signal": "息を吸い、2倍に膨らむ",
+  "material": "たたまれた息",
+  "feature": "足を踏み鳴らす",
+  "description": "吸った息は、季節ごとに畳んでしまう。",
+  "stage": 5,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "夕",
+   "夜"
+  ],
+  "attack_text": "足を踏み鳴らす",
+  "range_px": 160,
+  "windup_s": 1.1,
+  "interval_s": 2.4,
+  "behavior": "息を吸っている間に倒すと、しぼんで他の敵を押し流す",
+  "weakness": "重い一撃",
+  "material_id": "mat_ear_02",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "ear_03",
+  "name": "耳栓の群れ",
+  "field": "ear",
+  "class": "normal",
+  "types": [
+   "転がる"
+  ],
+  "group": [
+   4,
+   6
+  ],
+  "hp": 24,
+  "attack": 9,
+  "speed": 75,
+  "signal": "2個が向かい合う",
+  "material": "聞かなかったこと",
+  "feature": "2個1組で転がる",
+  "description": "聞かなかったことにするのが仕事。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "2個並んで転がり、挟む",
+  "range_px": 200,
+  "windup_s": 0.8,
+  "interval_s": 1.8,
+  "behavior": "技の音で耳が向く仕組みを、近くにいる間だけ止める",
+  "weakness": "ぶつかる",
+  "material_id": "mat_ear_03",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "ear_04",
+  "name": "うわさの綿毛",
+  "field": "ear",
+  "class": "normal",
+  "types": [
+   "撃つ"
+  ],
+  "group": [
+   6,
+   8
+  ],
+  "hp": 13,
+  "attack": 7,
+  "speed": 80,
+  "signal": "綿毛が膨らむ",
+  "material": "尾ひれ",
+  "feature": "種を飛ばす",
+  "description": "飛ぶたびに少し大きく、少し違う。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "種を3つ、ゆっくり追わせる",
+  "range_px": 280,
+  "windup_s": 0.8,
+  "interval_s": 2.0,
+  "behavior": "倒さずにいると、30秒ごとに少し大きくなる。最大3回",
+  "weakness": "広い攻撃",
+  "material_id": "mat_ear_04",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "ear_05",
+  "name": "聞き耳の壁",
+  "field": "ear",
+  "class": "normal",
+  "types": [
+   "守る"
+  ],
+  "group": [
+   3,
+   4
+  ],
+  "hp": 46,
+  "attack": 8,
+  "speed": 50,
+  "signal": "コップがこちらを向く",
+  "material": "隣の部屋",
+  "feature": "コップを当てた壁が歩く",
+  "description": "隣の部屋は、もうない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "霧"
+  ],
+  "place": "霧",
+  "attack_text": "コップを向け、聞いた音を打ち返す",
+  "range_px": 150,
+  "windup_s": 1.0,
+  "interval_s": 2.1,
+  "behavior": "前からの弾をはね返す。後ろに回ると、ただの壁",
+  "weakness": "後ろから",
+  "material_id": "mat_ear_05",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "ear_06",
+  "name": "耳打ちの口",
+  "field": "ear",
+  "class": "normal",
+  "types": [
+   "近づく"
+  ],
+  "group": [
+   4,
+   5
+  ],
+  "hp": 21,
+  "attack": 10,
+  "speed": 85,
+  "signal": "唇が開き、息を吸う",
+  "material": "言いかけた内緒",
+  "feature": "近くでささやき、驚かせる",
+  "description": "内緒ですが、と前置きした後は黙っている。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "近くでささやき、次の攻撃を1秒遅らせる",
+  "range_px": 70,
+  "windup_s": 0.9,
+  "interval_s": 1.9,
+  "behavior": "ささやく前に攻撃を当てると、「やっぱりいいです」と黙る",
+  "weakness": "重い一撃",
+  "material_id": "mat_ear_06",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "ear_07",
+  "name": "静けさ",
+  "field": "ear",
+  "class": "rare",
+  "types": [
+   "逃げる"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 95,
+  "attack": 0,
+  "speed": 160,
+  "signal": "なし",
+  "material": "置いてきた静けさ",
+  "feature": "周りの草だけが揺れなくなる",
+  "description": "名前を呼ぶと、いなくなる。",
+  "stage": 8,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜、1分間技を使わない時",
+  "attack_text": "攻撃しない。周りの音を消して歩く",
+  "range_px": 0,
+  "windup_s": 0,
+  "interval_s": 0,
+  "behavior": "技を使うと遠くへ逃げる。普通の攻撃だけなら逃げ足が半分",
+  "weakness": "後ろから",
+  "material_id": "mat_ear_07",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "ear_08",
+  "name": "聴診医",
+  "field": "ear",
+  "class": "boss",
+  "types": [
+   "近づく",
+   "押す"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 1400,
+  "attack": 15,
+  "speed": 70,
+  "signal": "聴診器が、先に胸の位置まで上がる",
+  "material": "異常なしの証明",
+  "feature": "聴診器だけの大男",
+  "description": "悪い所はありません。それが、所見です。",
+  "stage": 8,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "一番大きな耳の近く",
+  "attack_text": "聴診器を打ち付け、半分からは心音の輪を広げる",
+  "range_px": 180,
+  "windup_s": 1.0,
+  "interval_s": 2.3,
+  "behavior": "心音は2回ずつ。2回目の後に近づける",
+  "weakness": "隙",
+  "material_id": "mat_ear_08",
+  "material_drop_pct": 100,
+  "material_count": 2
+ },
+ {
+  "id": "sleep_01",
+  "name": "寝返り枕",
+  "field": "sleep",
+  "class": "main",
+  "types": [
+   "転がる"
+  ],
+  "group": [
+   4,
+   4
+  ],
+  "hp": 45,
+  "attack": 11,
+  "speed": 50,
+  "signal": "寝息が止まる",
+  "material": "冷たい側",
+  "feature": "丘を転がって押しつぶす",
+  "description": "冷たい側を探して、三年転がっている。",
+  "stage": 5,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "夕",
+   "夜"
+  ],
+  "attack_text": "丘を転がって押しつぶす",
+  "range_px": 240,
+  "windup_s": 1.0,
+  "interval_s": 2.0,
+  "behavior": "下り坂では速く、上り坂では遅い",
+  "weakness": "隙",
+  "material_id": "mat_sleep_01",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "sleep_02",
+  "name": "歩く手すり",
+  "field": "sleep",
+  "class": "main",
+  "types": [
+   "囲む"
+  ],
+  "group": [
+   5,
+   5
+  ],
+  "hp": 25,
+  "attack": 8,
+  "speed": 110,
+  "signal": "全体が大きく波打つ",
+  "material": "つかまる理由",
+  "feature": "先頭を倒すとばらばらになる",
+  "description": "階段とは、円満に別れた。",
+  "stage": 5,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "朝",
+   "昼"
+  ],
+  "attack_text": "輪になって締める",
+  "range_px": 90,
+  "windup_s": 1.0,
+  "interval_s": 1.8,
+  "behavior": "先頭の1体を倒すと、残りは2秒ばらばらになる",
+  "weakness": "重い一撃",
+  "material_id": "mat_sleep_02",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "sleep_03",
+  "name": "目覚まし鶏",
+  "field": "sleep",
+  "class": "normal",
+  "types": [
+   "走る"
+  ],
+  "group": [
+   4,
+   5
+  ],
+  "hp": 21,
+  "attack": 7,
+  "speed": 160,
+  "signal": "とさかが時計の針になり、上を指す",
+  "material": "早すぎる朝",
+  "feature": "鳴きながら跳びかかる",
+  "description": "起こした後のことは、考えていない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "鳴きながら跳びかかる",
+  "range_px": 150,
+  "windup_s": 0.6,
+  "interval_s": 1.3,
+  "behavior": "鳴くと近くの眠っている敵が起きる",
+  "weakness": "ぶつかる",
+  "material_id": "mat_sleep_03",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "sleep_04",
+  "name": "数えられた羊",
+  "field": "sleep",
+  "class": "normal",
+  "types": [
+   "囲む"
+  ],
+  "group": [
+   10,
+   12
+  ],
+  "hp": 13,
+  "attack": 5,
+  "speed": 85,
+  "signal": "次の番号が大きくなる",
+  "material": "百一匹目",
+  "feature": "番号順に並んで詰める",
+  "description": "百まで数えた人は、百一匹目を見ていない。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "番号順に1頭ずつ頭突きする",
+  "range_px": 60,
+  "windup_s": 0.7,
+  "interval_s": 1.0,
+  "behavior": "番号順に倒すと、最後の1頭が素材を必ず落とす",
+  "weakness": "広い攻撃",
+  "material_id": "mat_sleep_04",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "sleep_05",
+  "name": "重い掛け布団",
+  "field": "sleep",
+  "class": "normal",
+  "types": [
+   "落ちる"
+  ],
+  "group": [
+   3,
+   4
+  ],
+  "hp": 36,
+  "attack": 9,
+  "speed": 60,
+  "signal": "丸い影ではなく、四角い影が濃くなる",
+  "material": "あと五分",
+  "feature": "上からかぶさる",
+  "description": "あと五分、と言ったのは布団のほう。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "上からかぶさり、動きを2秒遅くする",
+  "range_px": 110,
+  "windup_s": 1.0,
+  "interval_s": 2.3,
+  "behavior": "かぶさった後、たたまるまで2秒かかる",
+  "weakness": "隙",
+  "material_id": "mat_sleep_05",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "sleep_06",
+  "name": "寝癖",
+  "field": "sleep",
+  "class": "normal",
+  "types": [
+   "潜る"
+  ],
+  "group": [
+   6,
+   8
+  ],
+  "hp": 12,
+  "attack": 6,
+  "speed": 125,
+  "signal": "その場所の草が逆立つ",
+  "material": "直らない一束",
+  "feature": "地面から髪の束が跳ねる",
+  "description": "直した髪は、丘の下でまた立っている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "髪の束が、3か所から順に跳ねる",
+  "range_px": 50,
+  "windup_s": 0.6,
+  "interval_s": 1.3,
+  "behavior": "回転斬りの風で寝かせると、3秒出てこない",
+  "weakness": "広い攻撃",
+  "material_id": "mat_sleep_06",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "sleep_07",
+  "name": "金の歯ぎしり",
+  "field": "sleep",
+  "class": "rare",
+  "types": [
+   "逃げる"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 130,
+  "attack": 0,
+  "speed": 165,
+  "signal": "なし",
+  "material": "噛みしめた金",
+  "feature": "音を立てて逃げる",
+  "description": "だれの歯かと聞くと、全員が口を閉じる。",
+  "stage": 8,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "霧"
+  ],
+  "place": "霧の夜",
+  "attack_text": "攻撃しない。歯ぎしりで近くの敵を起こす",
+  "range_px": 0,
+  "windup_s": 0,
+  "interval_s": 0,
+  "behavior": "霧の中では金の光だけが見える。止まって口を閉じている間が隙",
+  "weakness": "隙",
+  "material_id": "mat_sleep_07",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "sleep_08",
+  "name": "夜更かし",
+  "field": "sleep",
+  "class": "boss",
+  "types": [
+   "押す",
+   "走る"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 2900,
+  "attack": 23,
+  "speed": 40,
+  "signal": "目が一つずつ開く",
+  "material": "明日の分の夜",
+  "feature": "目を開けたままの大きな夜",
+  "description": "明日のことは、明日になっても考えない。",
+  "stage": 8,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜、丘の頂上",
+  "attack_text": "暗がりを広げて押す。半分からは目の光で走る",
+  "range_px": 220,
+  "windup_s": 1.3,
+  "interval_s": 2.7,
+  "behavior": "暗がりの中でも敵と合図は見える。目が閉じた瞬間に傷つきやすい",
+  "weakness": "隙",
+  "material_id": "mat_sleep_08",
+  "material_drop_pct": 100,
+  "material_count": 2
+ },
+ {
+  "id": "mail_01",
+  "name": "封筒蛙",
+  "field": "mail",
+  "class": "main",
+  "types": [
+   "走る"
+  ],
+  "group": [
+   7,
+   7
+  ],
+  "hp": 18,
+  "attack": 7,
+  "speed": 120,
+  "signal": "封が開く",
+  "material": "使用済みの返事",
+  "feature": "切手の舌を伸ばす",
+  "description": "開けると、小さく折られた蛙が入っている。",
+  "stage": 5,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "朝",
+   "昼"
+  ],
+  "attack_text": "切手の舌を伸ばし、跳んで当たる",
+  "range_px": 140,
+  "windup_s": 0.7,
+  "interval_s": 1.4,
+  "behavior": "舌が出ている間は動けない",
+  "weakness": "隙",
+  "material_id": "mat_mail_01",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "mail_02",
+  "name": "消印の判子",
+  "field": "mail",
+  "class": "main",
+  "types": [
+   "落ちる"
+  ],
+  "group": [
+   3,
+   3
+  ],
+  "hp": 55,
+  "attack": 13,
+  "speed": 45,
+  "signal": "着地する所に丸い日付が出る",
+  "material": "昨日の消印",
+  "feature": "押した所に日付が残る",
+  "description": "今日を終わらせる係。",
+  "stage": 5,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "夕",
+   "夜"
+  ],
+  "attack_text": "真上から押す",
+  "range_px": 110,
+  "windup_s": 1.1,
+  "interval_s": 2.4,
+  "behavior": "押した日付の上では、敵が3秒遅くなる",
+  "weakness": "隙",
+  "material_id": "mat_mail_02",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "mail_03",
+  "name": "書留の番犬",
+  "field": "mail",
+  "class": "normal",
+  "types": [
+   "守る"
+  ],
+  "group": [
+   3,
+   4
+  ],
+  "hp": 40,
+  "attack": 9,
+  "speed": 75,
+  "signal": "くわえた封筒が一度下がる",
+  "material": "受け取りの印",
+  "feature": "封筒の盾をくわえている",
+  "description": "受け取りの印をもらうまで、噛んだ手を放さない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "盾ごと体当たりする",
+  "range_px": 110,
+  "windup_s": 0.8,
+  "interval_s": 1.9,
+  "behavior": "前からのダメージ半分。突進で封筒を落とす",
+  "weakness": "ぶつかる",
+  "material_id": "mat_mail_03",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "mail_04",
+  "name": "不在票",
+  "field": "mail",
+  "class": "normal",
+  "types": [
+   "撃つ"
+  ],
+  "group": [
+   5,
+   7
+  ],
+  "hp": 14,
+  "attack": 7,
+  "speed": 90,
+  "signal": "「ご不在」の丸が付く",
+  "material": "いた証拠",
+  "feature": "紙の刃を飛ばす",
+  "description": "いらっしゃいましたが、いらっしゃらないことにしました。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "紙を3枚、時間差で飛ばす",
+  "range_px": 300,
+  "windup_s": 0.8,
+  "interval_s": 1.9,
+  "behavior": "紙は戻ってこない。1.5秒の間を置いて次を撃つ",
+  "weakness": "ぶつかる",
+  "material_id": "mat_mail_04",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "mail_05",
+  "name": "沈んだ制帽",
+  "field": "mail",
+  "class": "normal",
+  "types": [
+   "潜る"
+  ],
+  "group": [
+   4,
+   5
+  ],
+  "hp": 18,
+  "attack": 8,
+  "speed": 105,
+  "signal": "手紙が盛り上がり、帽子の章が光る",
+  "material": "水の下の住所",
+  "feature": "帽子だけが手紙の下を進む",
+  "description": "届け先は、水の下にもある。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "手紙の下を進み、つばで足をすくう",
+  "range_px": 60,
+  "windup_s": 0.8,
+  "interval_s": 1.6,
+  "behavior": "3回外すと、帽子を脱いで休む",
+  "weakness": "隙",
+  "material_id": "mat_mail_05",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "mail_06",
+  "name": "糊の塊",
+  "field": "mail",
+  "class": "normal",
+  "types": [
+   "近づく"
+  ],
+  "group": [
+   4,
+   5
+  ],
+  "hp": 30,
+  "attack": 6,
+  "speed": 50,
+  "signal": "表面が光る",
+  "material": "閉じた後悔",
+  "feature": "触れると少し遅くなる",
+  "description": "閉じた物は、だいたい閉じたことを後悔している。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "下から降る雨"
+  ],
+  "place": "下から降る雨",
+  "attack_text": "糊をまき、触れた相手の足を遅くする",
+  "range_px": 100,
+  "windup_s": 0.9,
+  "interval_s": 2.0,
+  "behavior": "敵同士もくっつく。くっついた敵にはまとめて当たる",
+  "weakness": "重い一撃",
+  "material_id": "mat_mail_06",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "mail_07",
+  "name": "現金封筒",
+  "field": "mail",
+  "class": "rare",
+  "types": [
+   "逃げる"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 120,
+  "attack": 0,
+  "speed": 175,
+  "signal": "なし",
+  "material": "足りない一枚",
+  "feature": "小銭を落としながら逃げる",
+  "description": "中身は、いつも少しだけ足りない。",
+  "stage": 8,
+  "times": [
+   "朝"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "朝の郵便受けの近く",
+  "attack_text": "攻撃しない。小銭を落として道を作る",
+  "range_px": 0,
+  "windup_s": 0,
+  "interval_s": 0,
+  "behavior": "小銭を拾うと少し遅くなる。10枚で必ず止まる",
+  "weakness": "ぶつかる",
+  "material_id": "mat_mail_07",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "mail_08",
+  "name": "差出人不明",
+  "field": "mail",
+  "class": "boss",
+  "types": [
+   "近づく",
+   "撃つ"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 1350,
+  "attack": 16,
+  "speed": 75,
+  "signal": "筆跡が体の表に浮かぶ",
+  "material": "自分宛ての返事",
+  "feature": "手紙でできた人",
+  "description": "調べたところ、筆跡はあなたの物だった。",
+  "stage": 8,
+  "times": [
+   "夕"
+  ],
+  "weathers": [
+   "霧"
+  ],
+  "place": "霧の夕",
+  "attack_text": "手紙の腕で打つ。半分からは封筒の雨を撃つ",
+  "range_px": 260,
+  "windup_s": 1.0,
+  "interval_s": 2.3,
+  "behavior": "前に主人公が使った技を1つ、遅い動きでまねる",
+  "weakness": "隙",
+  "material_id": "mat_mail_08",
+  "material_drop_pct": 100,
+  "material_count": 2
+ },
+ {
+  "id": "sewn_01",
+  "name": "額縁衛兵",
+  "field": "sewn",
+  "class": "main",
+  "types": [
+   "守る"
+  ],
+  "group": [
+   5,
+   5
+  ],
+  "hp": 30,
+  "attack": 9,
+  "speed": 90,
+  "signal": "絵の中の人が食べるのをやめる",
+  "material": "食べかけの絵の具",
+  "feature": "横一列で進む",
+  "description": "絵の中では、まだ昼休みが続いている。",
+  "stage": 6,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "朝",
+   "昼"
+  ],
+  "attack_text": "そろって額縁を突き出す",
+  "range_px": 100,
+  "windup_s": 0.9,
+  "interval_s": 1.8,
+  "behavior": "前からのダメージ半分。列の端から倒すと、列が止まる",
+  "weakness": "後ろから",
+  "material_id": "mat_sewn_01",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "sewn_02",
+  "name": "傘の歌手",
+  "field": "sewn",
+  "class": "main",
+  "types": [
+   "撃つ"
+  ],
+  "group": [
+   2,
+   2
+  ],
+  "hp": 20,
+  "attack": 10,
+  "speed": 70,
+  "signal": "傘が開く",
+  "material": "濡れた拍手",
+  "feature": "音符を飛ばし、近づくと逃げる",
+  "description": "拍手を雨と聞き違えて、開いてしまう。",
+  "stage": 6,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "夕",
+   "夜"
+  ],
+  "attack_text": "音符を3つ飛ばす",
+  "range_px": 320,
+  "windup_s": 0.9,
+  "interval_s": 2.0,
+  "behavior": "歌い終わりに攻撃しないでいると、自分からおじぎをして隙を見せる",
+  "weakness": "隙",
+  "material_id": "mat_sewn_02",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "sewn_03",
+  "name": "指ぬき騎士",
+  "field": "sewn",
+  "class": "normal",
+  "types": [
+   "転がる"
+  ],
+  "group": [
+   2,
+   3
+  ],
+  "hp": 45,
+  "attack": 12,
+  "speed": 65,
+  "signal": "かぶとのくぼみが光り、進む線が出る",
+  "material": "信じない痛み",
+  "feature": "かぶとごと突っ込む",
+  "description": "刺されたことがないので、痛みを信じていない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "かぶとで一直線に突進する",
+  "range_px": 280,
+  "windup_s": 1.1,
+  "interval_s": 2.4,
+  "behavior": "止まるまで曲がれない。突進し返すと、相手だけが転ぶ",
+  "weakness": "ぶつかる",
+  "material_id": "mat_sewn_03",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "sewn_04",
+  "name": "まち針の群れ",
+  "field": "sewn",
+  "class": "normal",
+  "types": [
+   "囲む"
+  ],
+  "group": [
+   8,
+   10
+  ],
+  "hp": 10,
+  "attack": 6,
+  "speed": 120,
+  "signal": "次に刺す1本の玉が赤く膨らむ",
+  "material": "足りない一本",
+  "feature": "輪になって刺す",
+  "description": "一本足りないことに、だれも触れない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "家具のあられ"
+  ],
+  "place": "家具のあられ",
+  "attack_text": "輪から1本ずつ順に刺す",
+  "range_px": 90,
+  "windup_s": 0.7,
+  "interval_s": 1.2,
+  "behavior": "1本分のすき間が必ず空いている",
+  "weakness": "広い攻撃",
+  "material_id": "mat_sewn_04",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "sewn_05",
+  "name": "ほつれ",
+  "field": "sewn",
+  "class": "normal",
+  "types": [
+   "潜る"
+  ],
+  "group": [
+   5,
+   6
+  ],
+  "hp": 17,
+  "attack": 8,
+  "speed": 125,
+  "signal": "布の線が1本だけ浮く",
+  "material": "最後の糸",
+  "feature": "布の下を糸が走る",
+  "description": "引っ張った人が、最後の糸を持っている。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "糸で足元を引き、手前へ寄せる",
+  "range_px": 120,
+  "windup_s": 0.8,
+  "interval_s": 1.7,
+  "behavior": "浮いた糸を強く切ると、つながった仲間も傷つく",
+  "weakness": "重い一撃",
+  "material_id": "mat_sewn_05",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "sewn_06",
+  "name": "型紙の人",
+  "field": "sewn",
+  "class": "normal",
+  "types": [
+   "近づく"
+  ],
+  "group": [
+   4,
+   5
+  ],
+  "hp": 22,
+  "attack": 11,
+  "speed": 90,
+  "signal": "切り取り線が体に浮かぶ",
+  "material": "予定だった形",
+  "feature": "紙の手で切りつける",
+  "description": "この形の人が、いつか作られる予定だった。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "紙の手で2回切る",
+  "range_px": 80,
+  "windup_s": 0.7,
+  "interval_s": 1.5,
+  "behavior": "薄いので、横からは当たりにくい。前か後ろから当てる",
+  "weakness": "後ろから",
+  "material_id": "mat_sewn_06",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "sewn_07",
+  "name": "銀のはさみ",
+  "field": "sewn",
+  "class": "rare",
+  "types": [
+   "逃げる"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 125,
+  "attack": 0,
+  "speed": 170,
+  "signal": "なし",
+  "material": "切る前の姿",
+  "feature": "海に切れ目を入れて逃げる",
+  "description": "切る前の姿を覚えている、ただ一人。",
+  "stage": 8,
+  "times": [
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "昼の縫い目の上",
+  "attack_text": "攻撃しない。切れ目を作って道を分ける",
+  "range_px": 0,
+  "windup_s": 0,
+  "interval_s": 0,
+  "behavior": "切れ目は3秒で縫い直される。切れ目の先で待つと来る",
+  "weakness": "重い一撃",
+  "material_id": "mat_sewn_07",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "sewn_08",
+  "name": "仮縫いの鯨",
+  "field": "sewn",
+  "class": "boss",
+  "types": [
+   "転がる",
+   "押す"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 2500,
+  "attack": 21,
+  "speed": 60,
+  "signal": "進む縫い目が光る",
+  "material": "来週の糸",
+  "feature": "縫い目が見えたままの鯨",
+  "description": "本縫いは来週。来週になると、また来週になる。",
+  "stage": 8,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜の沖",
+  "attack_text": "縫い目に沿って泳ぎ、体で押す。半分からは布の波を起こす",
+  "range_px": 300,
+  "windup_s": 1.3,
+  "interval_s": 2.7,
+  "behavior": "縫い目の印に4回当てると、大きく口が開いて3秒動かない",
+  "weakness": "重い一撃",
+  "material_id": "mat_sewn_08",
+  "material_drop_pct": 100,
+  "material_count": 2
+ },
+ {
+  "id": "desert_01",
+  "name": "席を譲る影",
+  "field": "desert",
+  "class": "main",
+  "types": [
+   "近づく"
+  ],
+  "group": [
+   5,
+   5
+  ],
+  "hp": 28,
+  "attack": 10,
+  "speed": 100,
+  "signal": "立ち上がってお辞儀をする",
+  "material": "温かい空席",
+  "feature": "座席を押し付けてくる",
+  "description": "自分が座ることは、考えたことがない。",
+  "stage": 6,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "夕",
+   "夜"
+  ],
+  "attack_text": "座席を押し付け、動きを遅くする",
+  "range_px": 80,
+  "windup_s": 0.9,
+  "interval_s": 1.8,
+  "behavior": "座席を受け取らずに横へよけると、自分が座ってしまい2秒休む",
+  "weakness": "隙",
+  "material_id": "mat_desert_01",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "desert_02",
+  "name": "つり革の群れ",
+  "field": "desert",
+  "class": "main",
+  "types": [
+   "囲む"
+  ],
+  "group": [
+   8,
+   8
+  ],
+  "hp": 15,
+  "attack": 7,
+  "speed": 150,
+  "signal": "一斉に反対側へ傾く",
+  "material": "誰かの握力",
+  "feature": "同じ向きに揺れてぶつかる",
+  "description": "つかまっているのは、つり革のほう。",
+  "stage": 6,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "朝",
+   "昼"
+  ],
+  "attack_text": "同じ向きに揺れてぶつかる",
+  "range_px": 90,
+  "windup_s": 0.8,
+  "interval_s": 1.4,
+  "behavior": "揺れの向きは左右交互。逆の側にいれば当たらない",
+  "weakness": "広い攻撃",
+  "material_id": "mat_desert_02",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "desert_03",
+  "name": "歩く改札",
+  "field": "desert",
+  "class": "normal",
+  "types": [
+   "守る"
+  ],
+  "group": [
+   3,
+   4
+  ],
+  "hp": 42,
+  "attack": 9,
+  "speed": 60,
+  "signal": "赤い丸が出る",
+  "material": "出ていない人数",
+  "feature": "扉を閉めて防ぐ",
+  "description": "通った人の数と、出た人の数が合わない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "扉を閉めて打つ",
+  "range_px": 80,
+  "windup_s": 0.8,
+  "interval_s": 1.8,
+  "behavior": "前からのダメージ半分。青い丸の間は守りが開いている",
+  "weakness": "隙",
+  "material_id": "mat_desert_03",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "desert_04",
+  "name": "網棚の忘れ物",
+  "field": "desert",
+  "class": "normal",
+  "types": [
+   "落ちる"
+  ],
+  "group": [
+   4,
+   5
+  ],
+  "hp": 28,
+  "attack": 10,
+  "speed": 80,
+  "signal": "荷物の形の影が濃くなる",
+  "material": "思い出された荷物",
+  "feature": "上から荷物が落ちる",
+  "description": "持ち主が思い出すと、少し軽くなる。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "荷物を落とし、地面にしばらく残す",
+  "range_px": 70,
+  "windup_s": 0.9,
+  "interval_s": 2.0,
+  "behavior": "残った荷物を強く打つと、敵へ飛ばせる",
+  "weakness": "重い一撃",
+  "material_id": "mat_desert_04",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "desert_05",
+  "name": "駆け込み乗車",
+  "field": "desert",
+  "class": "normal",
+  "types": [
+   "転がる"
+  ],
+  "group": [
+   4,
+   6
+  ],
+  "hp": 27,
+  "attack": 9,
+  "speed": 100,
+  "signal": "発車の音符が出て、進む線が光る",
+  "material": "間に合わなかった一秒",
+  "feature": "靴だけが突っ走る",
+  "description": "間に合ったことは一度もない。間に合わなかったことも。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "靴だけでまっすぐ走る",
+  "range_px": 320,
+  "windup_s": 0.8,
+  "interval_s": 1.7,
+  "behavior": "扉の形の岩に当たると、2秒はさまる",
+  "weakness": "ぶつかる",
+  "material_id": "mat_desert_05",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "desert_06",
+  "name": "車内放送",
+  "field": "desert",
+  "class": "normal",
+  "types": [
+   "撃つ"
+  ],
+  "group": [
+   5,
+   6
+  ],
+  "hp": 15,
+  "attack": 8,
+  "speed": 85,
+  "signal": "「次は」と出る",
+  "material": "次の次",
+  "feature": "文字を飛ばす",
+  "description": "次は、次です。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "拍手の雷"
+  ],
+  "place": "拍手の雷",
+  "attack_text": "大きな文字を横一列に飛ばす",
+  "range_px": 340,
+  "windup_s": 0.9,
+  "interval_s": 2.0,
+  "behavior": "文字の間に、必ず1文字分のすき間がある",
+  "weakness": "ぶつかる",
+  "material_id": "mat_desert_06",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "desert_07",
+  "name": "空席",
+  "field": "desert",
+  "class": "rare",
+  "types": [
+   "逃げる"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 100,
+  "attack": 0,
+  "speed": 185,
+  "signal": "なし",
+  "material": "いたことになった席",
+  "feature": "1席だけ逃げる",
+  "description": "近づくと、だれかが座っていたことになる。",
+  "stage": 8,
+  "times": [
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "昼の砂丘の上",
+  "attack_text": "攻撃しない。座席の列に紛れる",
+  "range_px": 0,
+  "windup_s": 0,
+  "interval_s": 0,
+  "behavior": "1席だけ影がない。座ろうとすると飛び出す",
+  "weakness": "後ろから",
+  "material_id": "mat_desert_07",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "desert_08",
+  "name": "満員",
+  "field": "desert",
+  "class": "boss",
+  "types": [
+   "押す",
+   "囲む"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 3100,
+  "attack": 23,
+  "speed": 45,
+  "signal": "座席が全部、内側を向く",
+  "material": "あと一人分",
+  "feature": "見えない乗客のかたまり",
+  "description": "あと一人乗れます。あなたです。",
+  "stage": 8,
+  "times": [
+   "朝",
+   "夕"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "朝と夕",
+  "attack_text": "四方から押し寄せる。半分からは輪で囲む",
+  "range_px": 240,
+  "windup_s": 1.2,
+  "interval_s": 2.6,
+  "behavior": "押される向きの反対に出口が1つ空く。出口から出ると、かたまりがほどける",
+  "weakness": "広い攻撃",
+  "material_id": "mat_desert_08",
+  "material_drop_pct": 100,
+  "material_count": 2
+ },
+ {
+  "id": "inside_out_01",
+  "name": "玄関マット",
+  "field": "inside_out",
+  "class": "main",
+  "types": [
+   "転がる"
+  ],
+  "group": [
+   5,
+   5
+  ],
+  "hp": 40,
+  "attack": 11,
+  "speed": 90,
+  "signal": "「お帰りください」に字が変わる",
+  "material": "踏まれた挨拶",
+  "feature": "足元へ滑り込む",
+  "description": "踏まれた回数だけ、人を知っている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "朝",
+   "昼"
+  ],
+  "attack_text": "足元へ滑り込み、転ばせる",
+  "range_px": 200,
+  "windup_s": 0.9,
+  "interval_s": 1.8,
+  "behavior": "「お帰りください」の字の間だけ攻撃する。「いらっしゃいませ」の間は動かない",
+  "weakness": "隙",
+  "material_id": "mat_inside_out_01",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "inside_out_02",
+  "name": "迷子の一軒家",
+  "field": "inside_out",
+  "class": "main",
+  "types": [
+   "押す"
+  ],
+  "group": [
+   2,
+   2
+  ],
+  "hp": 90,
+  "attack": 14,
+  "speed": 40,
+  "signal": "窓の明かりが全部消える",
+  "material": "古い住所",
+  "feature": "足踏みで道をふさぐ",
+  "description": "中の家族は、引っ越しに気付いていない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "夕",
+   "夜"
+  ],
+  "attack_text": "足踏みと、窓からの家具",
+  "range_px": 200,
+  "windup_s": 1.3,
+  "interval_s": 2.8,
+  "behavior": "玄関を攻撃すると、中の人が「はい」と返事をして1秒止まる",
+  "weakness": "重い一撃",
+  "material_id": "mat_inside_out_02",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "inside_out_03",
+  "name": "表札の顔",
+  "field": "inside_out",
+  "class": "normal",
+  "types": [
+   "撃つ"
+  ],
+  "group": [
+   4,
+   5
+  ],
+  "hp": 18,
+  "attack": 8,
+  "speed": 75,
+  "signal": "名字の最初の字が太くなる",
+  "material": "借りた名字",
+  "feature": "名字を飛ばす",
+  "description": "呼ばれた名字に、毎回なりきる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "名字を1つ飛ばす",
+  "range_px": 300,
+  "windup_s": 0.8,
+  "interval_s": 1.8,
+  "behavior": "飛ばすたびに名字が変わり、弾の速さが変わる。文字数が多いほど遅い",
+  "weakness": "ぶつかる",
+  "material_id": "mat_inside_out_03",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "inside_out_04",
+  "name": "走る呼び鈴",
+  "field": "inside_out",
+  "class": "normal",
+  "types": [
+   "走る"
+  ],
+  "group": [
+   4,
+   6
+  ],
+  "hp": 18,
+  "attack": 8,
+  "speed": 165,
+  "signal": "ボタンがひとりでにへこむ",
+  "material": "押した人の背中",
+  "feature": "鳴りながら跳びかかる",
+  "description": "押した人は、いつも逃げた後。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "鳴って止まり、跳びかかる",
+  "range_px": 130,
+  "windup_s": 0.6,
+  "interval_s": 1.2,
+  "behavior": "攻撃した後、必ず走って逃げる。逃げる背中に当てやすい",
+  "weakness": "後ろから",
+  "material_id": "mat_inside_out_04",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "inside_out_05",
+  "name": "壁紙はがれ",
+  "field": "inside_out",
+  "class": "normal",
+  "types": [
+   "囲む"
+  ],
+  "group": [
+   5,
+   7
+  ],
+  "hp": 16,
+  "attack": 7,
+  "speed": 105,
+  "signal": "帯の端がめくれる",
+  "material": "下から出た壁紙",
+  "feature": "紙の帯が巻き付く",
+  "description": "下からも、壁紙が出てくる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "下から降る雨"
+  ],
+  "place": "下から降る雨",
+  "attack_text": "紙の帯で巻き、動きを遅くする",
+  "range_px": 90,
+  "windup_s": 1.0,
+  "interval_s": 2.0,
+  "behavior": "3枚めくると、別の柄の弱い敵が1体出る。それ以上は増えない",
+  "weakness": "広い攻撃",
+  "material_id": "mat_inside_out_05",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "inside_out_06",
+  "name": "鍵穴の目",
+  "field": "inside_out",
+  "class": "normal",
+  "types": [
+   "潜る"
+  ],
+  "group": [
+   4,
+   5
+  ],
+  "hp": 19,
+  "attack": 9,
+  "speed": 110,
+  "signal": "鍵穴の縁が光る",
+  "material": "のぞかれた跡",
+  "feature": "地面に鍵穴が開く",
+  "description": "のぞいているのではなく、のぞかれた跡。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "鍵穴を開き、光の線を上げる",
+  "range_px": 70,
+  "windup_s": 0.9,
+  "interval_s": 1.8,
+  "behavior": "開いた鍵穴を上から攻撃すると、しばらく閉じる",
+  "weakness": "重い一撃",
+  "material_id": "mat_inside_out_06",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "inside_out_07",
+  "name": "留守",
+  "field": "inside_out",
+  "class": "rare",
+  "types": [
+   "逃げる"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 90,
+  "attack": 0,
+  "speed": 180,
+  "signal": "なし",
+  "material": "いない返事",
+  "feature": "明かりの消えた窓だけが逃げる",
+  "description": "いない。いないのに、帰っていった。",
+  "stage": 8,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜、明かりのない家",
+  "attack_text": "攻撃しない。家の窓から窓へ移る",
+  "range_px": 0,
+  "windup_s": 0,
+  "interval_s": 0,
+  "behavior": "明かりがついた窓を通れない。頭の明かりを向けると、行き先が減る",
+  "weakness": "ぶつかる",
+  "material_id": "mat_inside_out_07",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "inside_out_08",
+  "name": "大家",
+  "field": "inside_out",
+  "class": "boss",
+  "types": [
+   "落ちる",
+   "撃つ"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 2000,
+  "attack": 19,
+  "speed": 80,
+  "signal": "鍵束が鳴り、使う鍵だけが立つ",
+  "material": "住んでいない月の家賃",
+  "feature": "家を鍵束のように腰に下げる",
+  "description": "家賃は、住んだことのない月の分から数える。",
+  "stage": 8,
+  "times": [
+   "朝"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "朝の広場",
+  "attack_text": "家を落とし、鍵を飛ばす。半分からは家を3軒続けて落とす",
+  "range_px": 280,
+  "windup_s": 1.1,
+  "interval_s": 2.4,
+  "behavior": "落ちた家の玄関に入ると、大家の後ろに出る",
+  "weakness": "後ろから",
+  "material_id": "mat_inside_out_08",
+  "material_drop_pct": 100,
+  "material_count": 2
+ },
+ {
+  "id": "iron_01",
+  "name": "蒸気アイロン",
+  "field": "iron",
+  "class": "main",
+  "types": [
+   "転がる"
+  ],
+  "group": [
+   3,
+   3
+  ],
+  "hp": 60,
+  "attack": 13,
+  "speed": 80,
+  "signal": "進む先のしわが先に伸びる",
+  "material": "残った熱",
+  "feature": "通った跡が滑る道になる",
+  "description": "自分のしわだけは、伸ばせない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "朝",
+   "昼"
+  ],
+  "attack_text": "まっすぐ滑って押しつぶす",
+  "range_px": 320,
+  "windup_s": 1.1,
+  "interval_s": 2.4,
+  "behavior": "通った道は、主人公も速く滑れる",
+  "weakness": "後ろから",
+  "material_id": "mat_iron_01",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "iron_02",
+  "name": "空のワイシャツ",
+  "field": "iron",
+  "class": "main",
+  "types": [
+   "近づく"
+  ],
+  "group": [
+   6,
+   6
+  ],
+  "hp": 20,
+  "attack": 9,
+  "speed": 130,
+  "signal": "袖をまくる",
+  "material": "体温のない襟",
+  "feature": "袖で殴る",
+  "description": "着ていた人は、先に帰った。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "more_in": [
+   "夕",
+   "夜"
+  ],
+  "attack_text": "袖で2回殴る",
+  "range_px": 80,
+  "windup_s": 0.7,
+  "interval_s": 1.3,
+  "behavior": "倒すとたたまれる。たたまれたシャツを踏むと少し跳べる",
+  "weakness": "広い攻撃",
+  "material_id": "mat_iron_02",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "iron_03",
+  "name": "ハンガーの鳥",
+  "field": "iron",
+  "class": "normal",
+  "types": [
+   "落ちる"
+  ],
+  "group": [
+   5,
+   6
+  ],
+  "hp": 24,
+  "attack": 9,
+  "speed": 105,
+  "signal": "針金の影が三角に濃くなる",
+  "material": "だれの肩でもない",
+  "feature": "上から引っかける",
+  "description": "肩だけで飛ぶ。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "上から肩を引っかけ、少し運ぶ",
+  "range_px": 80,
+  "windup_s": 0.8,
+  "interval_s": 1.7,
+  "behavior": "運ばれている間に攻撃すると、すぐ落ちる",
+  "weakness": "重い一撃",
+  "material_id": "mat_iron_03",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "iron_04",
+  "name": "ボタンの目玉",
+  "field": "iron",
+  "class": "normal",
+  "types": [
+   "撃つ"
+  ],
+  "group": [
+   5,
+   7
+  ],
+  "hp": 16,
+  "attack": 7,
+  "speed": 70,
+  "signal": "片目ずつ閉じる",
+  "material": "ずれた一段",
+  "feature": "ボタンを弾く",
+  "description": "掛け違えた日から、ずっとずれて見えている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "家具のあられ"
+  ],
+  "place": "家具のあられ",
+  "attack_text": "ボタンを2個、ずらして弾く",
+  "range_px": 280,
+  "windup_s": 0.8,
+  "interval_s": 1.7,
+  "behavior": "1発目と2発目の間を通り抜けられる",
+  "weakness": "ぶつかる",
+  "material_id": "mat_iron_04",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "iron_05",
+  "name": "洗い替え",
+  "field": "iron",
+  "class": "normal",
+  "types": [
+   "囲む"
+  ],
+  "group": [
+   6,
+   8
+  ],
+  "hp": 15,
+  "attack": 6,
+  "speed": 100,
+  "signal": "1枚だけ、先に袖を上げる",
+  "material": "本物ではない一枚",
+  "feature": "同じシャツが何枚も出る",
+  "description": "どれが本物かは、本物も知らない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "全員が同じ動きで袖を振る",
+  "range_px": 70,
+  "windup_s": 0.9,
+  "interval_s": 1.6,
+  "behavior": "本物は1枚。本物を倒すと、残りは戦いをやめてたたまる",
+  "weakness": "広い攻撃",
+  "material_id": "mat_iron_05",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "iron_06",
+  "name": "しみ",
+  "field": "iron",
+  "class": "normal",
+  "types": [
+   "潜る"
+  ],
+  "group": [
+   4,
+   5
+  ],
+  "hp": 20,
+  "attack": 8,
+  "speed": 95,
+  "signal": "布の下が丸く色づく",
+  "material": "落ちない理由",
+  "feature": "白い布の下を広がる",
+  "description": "白い所でだけ、よく育つ。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "",
+  "attack_text": "白い布の下から広がり、足元を染める",
+  "range_px": 90,
+  "windup_s": 1.0,
+  "interval_s": 1.9,
+  "behavior": "広がった所を回転斬りでこすると、すぐ小さくなる",
+  "weakness": "広い攻撃",
+  "material_id": "mat_iron_06",
+  "material_drop_pct": 35,
+  "material_count": 1
+ },
+ {
+  "id": "iron_07",
+  "name": "新品",
+  "field": "iron",
+  "class": "rare",
+  "types": [
+   "逃げる"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 105,
+  "attack": 0,
+  "speed": 175,
+  "signal": "なし",
+  "material": "袋に入ったままの新しさ",
+  "feature": "袋に入ったまま逃げる",
+  "description": "袋から出した瞬間に、新品ではなくなる。",
+  "stage": 8,
+  "times": [
+   "朝"
+  ],
+  "weathers": [
+   "晴れ"
+  ],
+  "place": "晴れの朝",
+  "attack_text": "攻撃しない。袋の音を立てて滑る",
+  "range_px": 0,
+  "windup_s": 0,
+  "interval_s": 0,
+  "behavior": "袋に3回当てると袋が破れ、止まる。強い一撃なら1回で破れる",
+  "weakness": "重い一撃",
+  "material_id": "mat_iron_07",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "iron_08",
+  "name": "漂白主任",
+  "field": "iron",
+  "class": "boss",
+  "types": [
+   "撃つ",
+   "押す"
+  ],
+  "group": [
+   1,
+   1
+  ],
+  "hp": 1250,
+  "attack": 16,
+  "speed": 70,
+  "signal": "吹き口が一度、下を向く",
+  "material": "残らなかった色",
+  "feature": "顔まで白くなった作業着",
+  "description": "真っ白になるまで続けます。何が残るかは、存じません。",
+  "stage": 8,
+  "times": [
+   "昼"
+  ],
+  "weathers": [
+   "霧"
+  ],
+  "place": "霧の昼",
+  "attack_text": "白い霧を吹き、半分からは泡の輪で押す",
+  "range_px": 300,
+  "windup_s": 1.1,
+  "interval_s": 2.4,
+  "behavior": "白くなった所でも、敵と合図の色は消えない。背中の瓶に当てると霧が止まる",
+  "weakness": "後ろから",
+  "material_id": "mat_iron_08",
+  "material_drop_pct": 100,
+  "material_count": 2
+ },
+ {
+  "id": "special_01",
+  "name": "金色の馬脚電話",
+  "stage": 6,
+  "times": [
+   "夜"
+  ],
+  "hp": 300,
+  "attack": 0,
+  "speed": 200,
+  "types": [
+   "逃げる"
+  ],
+  "class": "special",
+  "place": "応接間の野と、樹の外",
+  "feature": "20秒以内に倒すと、希少以上の装備が必ず出る",
+  "description": "受話器から、自分の声がする。留守番電話の声である。",
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "attack_text": "攻撃しない。鳴りながら逃げる",
+  "range_px": 0,
+  "windup_s": 0,
+  "interval_s": 0,
+  "signal": "なし",
+  "behavior": "20秒で消える。曲がる前に受話器が内側へ傾く",
+  "weakness": "ぶつかる",
+  "group": [
+   1,
+   1
+  ],
+  "material": "金の着信履歴",
+  "material_id": "mat_special_01",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "special_02",
+  "name": "卵の裁判長",
+  "stage": 6,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "hp": 30000,
+  "attack": 40,
+  "speed": 0,
+  "types": [
+   "撃つ",
+   "押す"
+  ],
+  "class": "special",
+  "place": "浴室の法廷",
+  "feature": "3つの段階があるボス",
+  "description": "何もしていない人には、何もしていないという判決が出る。",
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "attack_text": "卵の殻、泡、判決の札を使う。詳しい動きは設定資料の「ボス」",
+  "range_px": 400,
+  "windup_s": 1.2,
+  "interval_s": 2.4,
+  "signal": "木づちが上がる",
+  "behavior": "3つの段階がある。判決の札は、立つ所を示すだけ",
+  "weakness": "重い一撃",
+  "group": [
+   1,
+   1
+  ],
+  "material": "割れなかった殻",
+  "material_id": "mat_special_02",
+  "material_drop_pct": 100,
+  "material_count": 1
+ },
+ {
+  "id": "special_03",
+  "name": "輪郭",
+  "stage": 9,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "types": [
+   "元の敵と同じ"
+  ],
+  "note": "主な敵24種類の線だけの姿。数値と時間帯は元の敵と同じ",
+  "class": "special",
+  "place": "余白",
+  "feature": "24種類の主な敵の、線だけの姿",
+  "description": "中身は、これから入る予定だった。",
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "attack_text": "元になった敵と同じ",
+  "range_px": "元",
+  "windup_s": "元",
+  "interval_s": "元",
+  "signal": "元と同じ合図を、太い線で出す",
+  "behavior": "普通のコップの周りには入れない",
+  "weakness": "元",
+  "group": [
+   5,
+   6
+  ],
+  "material": "これから入る中身",
+  "material_id": "mat_special_03",
+  "material_drop_pct": 35,
+  "material_count": 1,
+  "points": 1
+ },
+ {
+  "id": "special_04",
+  "name": "見なかったもの",
+  "stage": 9,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "types": [],
+  "note": "戦わない。12の合図にすべて気づくと図鑑に載る",
+  "class": "special",
+  "place": "12種類のフィールドの遠く",
+  "feature": "戦えない。12の合図に全部気づくと図鑑に載る",
+  "description": "いませんでした。そういうことに、なっていました。",
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "attack_text": "攻撃しない",
+  "signal": "背を向けて立っている",
+  "behavior": "戦えない。3秒そばにいると消え、お忘れ物が1つ残る",
+  "weakness": "なし",
+  "material": "",
+  "group": [
+   1,
+   1
+  ]
+ }
+]

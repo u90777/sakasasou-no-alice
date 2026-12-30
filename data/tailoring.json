@@ -1,0 +1,2180 @@
+{
+ "note": "敵の素材で作る装備。仮縫い→本縫い→仕上げの順に、同じ装備を育てる。作った時の自分のレベルになる。上げ直しは、できている段階のうち一番上の材料の半分(切り上げ)。素材を売り切っても、装備はなくならない。",
+ "retailor_cost_ratio": 0.5,
+ "gear": [
+  {
+   "id": "tailor_parlor_1",
+   "name": "応接用の剣",
+   "field": "parlor",
+   "slot": "武器",
+   "mark_affix": "max_hp_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_parlor_01",
+       "name": "抜けた栓",
+       "count": 8
+      }
+     ],
+     "stage": 3,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_parlor_03",
+       "name": "しびれた綿",
+       "count": 5
+      },
+      {
+       "id": "mat_parlor_05",
+       "name": "煮えた花びら",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_parlor_08",
+       "name": "上座",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_parlor_2",
+   "name": "詰め物の上着",
+   "field": "parlor",
+   "slot": "防具",
+   "mark_affix": "max_hp_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_parlor_02",
+       "name": "切れた通話",
+       "count": 8
+      }
+     ],
+     "stage": 3,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_parlor_04",
+       "name": "帰らない足音",
+       "count": 5
+      },
+      {
+       "id": "mat_parlor_06",
+       "name": "掃き入れた昨日",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_parlor_08",
+       "name": "上座",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_parlor_3",
+   "name": "客用の茶托",
+   "field": "parlor",
+   "slot": "飾り",
+   "mark_affix": "max_hp_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_parlor_01",
+       "name": "抜けた栓",
+       "count": 4
+      },
+      {
+       "id": "mat_parlor_02",
+       "name": "切れた通話",
+       "count": 4
+      }
+     ],
+     "stage": 3,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_parlor_03",
+       "name": "しびれた綿",
+       "count": 3
+      },
+      {
+       "id": "mat_parlor_04",
+       "name": "帰らない足音",
+       "count": 3
+      },
+      {
+       "id": "mat_parlor_05",
+       "name": "煮えた花びら",
+       "count": 3
+      },
+      {
+       "id": "mat_parlor_06",
+       "name": "掃き入れた昨日",
+       "count": 3
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_parlor_07",
+       "name": "あなたの名刺",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_seabed_1",
+   "name": "物干しの剣",
+   "field": "seabed",
+   "slot": "武器",
+   "mark_affix": "heal_on_kill",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_seabed_01",
+       "name": "乾いた水",
+       "count": 8
+      }
+     ],
+     "stage": 3,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_seabed_03",
+       "name": "白旗のシーツ",
+       "count": 5
+      },
+      {
+       "id": "mat_seabed_05",
+       "name": "ぬれた一歩",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_seabed_08",
+       "name": "引けなかった潮",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_seabed_2",
+   "name": "生乾きの外套",
+   "field": "seabed",
+   "slot": "防具",
+   "mark_affix": "heal_on_kill",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_seabed_02",
+       "name": "片方の靴下",
+       "count": 8
+      }
+     ],
+     "stage": 3,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_seabed_04",
+       "name": "何もない脱水物",
+       "count": 5
+      },
+      {
+       "id": "mat_seabed_06",
+       "name": "全員一致の泡",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_seabed_08",
+       "name": "引けなかった潮",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_seabed_3",
+   "name": "洗濯ばさみの耳飾り",
+   "field": "seabed",
+   "slot": "飾り",
+   "mark_affix": "heal_on_kill",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_seabed_01",
+       "name": "乾いた水",
+       "count": 4
+      },
+      {
+       "id": "mat_seabed_02",
+       "name": "片方の靴下",
+       "count": 4
+      }
+     ],
+     "stage": 3,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_seabed_03",
+       "name": "白旗のシーツ",
+       "count": 3
+      },
+      {
+       "id": "mat_seabed_04",
+       "name": "何もない脱水物",
+       "count": 3
+      },
+      {
+       "id": "mat_seabed_05",
+       "name": "ぬれた一歩",
+       "count": 3
+      },
+      {
+       "id": "mat_seabed_06",
+       "name": "全員一致の泡",
+       "count": 3
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_seabed_07",
+       "name": "落ちた理由",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_ceiling_1",
+   "name": "吊り下げの剣",
+   "field": "ceiling",
+   "slot": "武器",
+   "mark_affix": "crit_damage_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_ceiling_01",
+       "name": "椅子の高さ",
+       "count": 8
+      }
+     ],
+     "stage": 4,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_ceiling_03",
+       "name": "こちらを向く苗",
+       "count": 5
+      },
+      {
+       "id": "mat_ceiling_05",
+       "name": "あふれた受け皿",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_ceiling_08",
+       "name": "苦情の宛先",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_ceiling_2",
+   "name": "天井裏の胸当て",
+   "field": "ceiling",
+   "slot": "防具",
+   "mark_affix": "crit_damage_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_ceiling_02",
+       "name": "刈り取った光",
+       "count": 8
+      }
+     ],
+     "stage": 4,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_ceiling_04",
+       "name": "探していた床",
+       "count": 5
+      },
+      {
+       "id": "mat_ceiling_06",
+       "name": "留める物のない針",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_ceiling_08",
+       "name": "苦情の宛先",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_ceiling_3",
+   "name": "電球の指輪",
+   "field": "ceiling",
+   "slot": "飾り",
+   "mark_affix": "crit_damage_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_ceiling_01",
+       "name": "椅子の高さ",
+       "count": 4
+      },
+      {
+       "id": "mat_ceiling_02",
+       "name": "刈り取った光",
+       "count": 4
+      }
+     ],
+     "stage": 4,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_ceiling_03",
+       "name": "こちらを向く苗",
+       "count": 3
+      },
+      {
+       "id": "mat_ceiling_04",
+       "name": "探していた床",
+       "count": 3
+      },
+      {
+       "id": "mat_ceiling_05",
+       "name": "あふれた受け皿",
+       "count": 3
+      },
+      {
+       "id": "mat_ceiling_06",
+       "name": "留める物のない針",
+       "count": 3
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_ceiling_07",
+       "name": "上にない二階",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_valley_1",
+   "name": "しおりの剣",
+   "field": "valley",
+   "slot": "武器",
+   "mark_affix": "skill_damage_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_valley_01",
+       "name": "未消化の単語",
+       "count": 8
+      }
+     ],
+     "stage": 4,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_valley_03",
+       "name": "めくらない指",
+       "count": 5
+      },
+      {
+       "id": "mat_valley_05",
+       "name": "過ぎた期限",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_valley_08",
+       "name": "読まれなかった前書き",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_valley_2",
+   "name": "背表紙の胴着",
+   "field": "valley",
+   "slot": "防具",
+   "mark_affix": "skill_damage_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_valley_02",
+       "name": "読み終えた所",
+       "count": 8
+      }
+     ],
+     "stage": 4,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_valley_04",
+       "name": "本文より長い注",
+       "count": 5
+      },
+      {
+       "id": "mat_valley_06",
+       "name": "動かない一頁",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_valley_08",
+       "name": "読まれなかった前書き",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_valley_3",
+   "name": "栞ひもの首飾り",
+   "field": "valley",
+   "slot": "飾り",
+   "mark_affix": "skill_damage_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_valley_01",
+       "name": "未消化の単語",
+       "count": 4
+      },
+      {
+       "id": "mat_valley_02",
+       "name": "読み終えた所",
+       "count": 4
+      }
+     ],
+     "stage": 4,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_valley_03",
+       "name": "めくらない指",
+       "count": 3
+      },
+      {
+       "id": "mat_valley_04",
+       "name": "本文より長い注",
+       "count": 3
+      },
+      {
+       "id": "mat_valley_05",
+       "name": "過ぎた期限",
+       "count": 3
+      },
+      {
+       "id": "mat_valley_06",
+       "name": "動かない一頁",
+       "count": 3
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_valley_07",
+       "name": "正しい一字",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_receiver_1",
+   "name": "送話器の剣",
+   "field": "receiver",
+   "slot": "武器",
+   "mark_affix": "cooldown_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_receiver_01",
+       "name": "録音された沈黙",
+       "count": 8
+      }
+     ],
+     "stage": 5,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_receiver_03",
+       "name": "十円分の明かり",
+       "count": 5
+      },
+      {
+       "id": "mat_receiver_05",
+       "name": "だれかの息",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_receiver_08",
+       "name": "代わりの者",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_receiver_2",
+   "name": "電話帳の鎧",
+   "field": "receiver",
+   "slot": "防具",
+   "mark_affix": "cooldown_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_receiver_02",
+       "name": "曲の続き",
+       "count": 8
+      }
+     ],
+     "stage": 5,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_receiver_04",
+       "name": "ほどけない結論",
+       "count": 5
+      },
+      {
+       "id": "mat_receiver_06",
+       "name": "つながれた線",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_receiver_08",
+       "name": "代わりの者",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_receiver_3",
+   "name": "巻きコードの腕輪",
+   "field": "receiver",
+   "slot": "飾り",
+   "mark_affix": "cooldown_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_receiver_01",
+       "name": "録音された沈黙",
+       "count": 4
+      },
+      {
+       "id": "mat_receiver_02",
+       "name": "曲の続き",
+       "count": 4
+      }
+     ],
+     "stage": 5,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_receiver_03",
+       "name": "十円分の明かり",
+       "count": 3
+      },
+      {
+       "id": "mat_receiver_04",
+       "name": "ほどけない結論",
+       "count": 3
+      },
+      {
+       "id": "mat_receiver_05",
+       "name": "だれかの息",
+       "count": 3
+      },
+      {
+       "id": "mat_receiver_06",
+       "name": "つながれた線",
+       "count": 3
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_receiver_07",
+       "name": "当たりの半券",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_ear_1",
+   "name": "耳かきの剣",
+   "field": "ear",
+   "slot": "武器",
+   "mark_affix": "pickup_range_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_ear_01",
+       "name": "割引券",
+       "count": 8
+      }
+     ],
+     "stage": 5,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_ear_03",
+       "name": "聞かなかったこと",
+       "count": 5
+      },
+      {
+       "id": "mat_ear_05",
+       "name": "隣の部屋",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_ear_08",
+       "name": "異常なしの証明",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_ear_2",
+   "name": "内緒話の肩掛け",
+   "field": "ear",
+   "slot": "防具",
+   "mark_affix": "pickup_range_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_ear_02",
+       "name": "たたまれた息",
+       "count": 8
+      }
+     ],
+     "stage": 5,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_ear_04",
+       "name": "尾ひれ",
+       "count": 5
+      },
+      {
+       "id": "mat_ear_06",
+       "name": "言いかけた内緒",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_ear_08",
+       "name": "異常なしの証明",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_ear_3",
+   "name": "小さな耳の耳飾り",
+   "field": "ear",
+   "slot": "飾り",
+   "mark_affix": "pickup_range_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_ear_01",
+       "name": "割引券",
+       "count": 4
+      },
+      {
+       "id": "mat_ear_02",
+       "name": "たたまれた息",
+       "count": 4
+      }
+     ],
+     "stage": 5,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_ear_03",
+       "name": "聞かなかったこと",
+       "count": 3
+      },
+      {
+       "id": "mat_ear_04",
+       "name": "尾ひれ",
+       "count": 3
+      },
+      {
+       "id": "mat_ear_05",
+       "name": "隣の部屋",
+       "count": 3
+      },
+      {
+       "id": "mat_ear_06",
+       "name": "言いかけた内緒",
+       "count": 3
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_ear_07",
+       "name": "置いてきた静けさ",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_sleep_1",
+   "name": "抱き枕の剣",
+   "field": "sleep",
+   "slot": "武器",
+   "mark_affix": "damage_reduce_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_sleep_01",
+       "name": "冷たい側",
+       "count": 8
+      }
+     ],
+     "stage": 5,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_sleep_03",
+       "name": "早すぎる朝",
+       "count": 5
+      },
+      {
+       "id": "mat_sleep_05",
+       "name": "あと五分",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_sleep_08",
+       "name": "明日の分の夜",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_sleep_2",
+   "name": "掛け布団の外套",
+   "field": "sleep",
+   "slot": "防具",
+   "mark_affix": "damage_reduce_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_sleep_02",
+       "name": "つかまる理由",
+       "count": 8
+      }
+     ],
+     "stage": 5,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_sleep_04",
+       "name": "百一匹目",
+       "count": 5
+      },
+      {
+       "id": "mat_sleep_06",
+       "name": "直らない一束",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_sleep_08",
+       "name": "明日の分の夜",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_sleep_3",
+   "name": "寝癖の髪留め",
+   "field": "sleep",
+   "slot": "飾り",
+   "mark_affix": "damage_reduce_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_sleep_01",
+       "name": "冷たい側",
+       "count": 4
+      },
+      {
+       "id": "mat_sleep_02",
+       "name": "つかまる理由",
+       "count": 4
+      }
+     ],
+     "stage": 5,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_sleep_03",
+       "name": "早すぎる朝",
+       "count": 3
+      },
+      {
+       "id": "mat_sleep_04",
+       "name": "百一匹目",
+       "count": 3
+      },
+      {
+       "id": "mat_sleep_05",
+       "name": "あと五分",
+       "count": 3
+      },
+      {
+       "id": "mat_sleep_06",
+       "name": "直らない一束",
+       "count": 3
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_sleep_07",
+       "name": "噛みしめた金",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_mail_1",
+   "name": "開封の剣",
+   "field": "mail",
+   "slot": "武器",
+   "mark_affix": "material_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_mail_01",
+       "name": "使用済みの返事",
+       "count": 8
+      }
+     ],
+     "stage": 5,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_mail_03",
+       "name": "受け取りの印",
+       "count": 5
+      },
+      {
+       "id": "mat_mail_05",
+       "name": "水の下の住所",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_mail_08",
+       "name": "自分宛ての返事",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_mail_2",
+   "name": "速達の外套",
+   "field": "mail",
+   "slot": "防具",
+   "mark_affix": "material_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_mail_02",
+       "name": "昨日の消印",
+       "count": 8
+      }
+     ],
+     "stage": 5,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_mail_04",
+       "name": "いた証拠",
+       "count": 5
+      },
+      {
+       "id": "mat_mail_06",
+       "name": "閉じた後悔",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_mail_08",
+       "name": "自分宛ての返事",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_mail_3",
+   "name": "切手の胸章",
+   "field": "mail",
+   "slot": "飾り",
+   "mark_affix": "material_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_mail_01",
+       "name": "使用済みの返事",
+       "count": 4
+      },
+      {
+       "id": "mat_mail_02",
+       "name": "昨日の消印",
+       "count": 4
+      }
+     ],
+     "stage": 5,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_mail_03",
+       "name": "受け取りの印",
+       "count": 3
+      },
+      {
+       "id": "mat_mail_04",
+       "name": "いた証拠",
+       "count": 3
+      },
+      {
+       "id": "mat_mail_05",
+       "name": "水の下の住所",
+       "count": 3
+      },
+      {
+       "id": "mat_mail_06",
+       "name": "閉じた後悔",
+       "count": 3
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_mail_07",
+       "name": "足りない一枚",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_sewn_1",
+   "name": "待ち針の剣",
+   "field": "sewn",
+   "slot": "武器",
+   "mark_affix": "crit_chance_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_sewn_01",
+       "name": "食べかけの絵の具",
+       "count": 8
+      }
+     ],
+     "stage": 6,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_sewn_03",
+       "name": "信じない痛み",
+       "count": 5
+      },
+      {
+       "id": "mat_sewn_05",
+       "name": "最後の糸",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_sewn_08",
+       "name": "来週の糸",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_sewn_2",
+   "name": "仮縫いの上着",
+   "field": "sewn",
+   "slot": "防具",
+   "mark_affix": "crit_chance_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_sewn_02",
+       "name": "濡れた拍手",
+       "count": 8
+      }
+     ],
+     "stage": 6,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_sewn_04",
+       "name": "足りない一本",
+       "count": 5
+      },
+      {
+       "id": "mat_sewn_06",
+       "name": "予定だった形",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_sewn_08",
+       "name": "来週の糸",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_sewn_3",
+   "name": "指ぬきの指輪",
+   "field": "sewn",
+   "slot": "飾り",
+   "mark_affix": "crit_chance_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_sewn_01",
+       "name": "食べかけの絵の具",
+       "count": 4
+      },
+      {
+       "id": "mat_sewn_02",
+       "name": "濡れた拍手",
+       "count": 4
+      }
+     ],
+     "stage": 6,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_sewn_03",
+       "name": "信じない痛み",
+       "count": 3
+      },
+      {
+       "id": "mat_sewn_04",
+       "name": "足りない一本",
+       "count": 3
+      },
+      {
+       "id": "mat_sewn_05",
+       "name": "最後の糸",
+       "count": 3
+      },
+      {
+       "id": "mat_sewn_06",
+       "name": "予定だった形",
+       "count": 3
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_sewn_07",
+       "name": "切る前の姿",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_desert_1",
+   "name": "つり革の剣",
+   "field": "desert",
+   "slot": "武器",
+   "mark_affix": "move_speed_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_desert_01",
+       "name": "温かい空席",
+       "count": 8
+      }
+     ],
+     "stage": 6,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_desert_03",
+       "name": "出ていない人数",
+       "count": 5
+      },
+      {
+       "id": "mat_desert_05",
+       "name": "間に合わなかった一秒",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_desert_08",
+       "name": "あと一人分",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_desert_2",
+   "name": "満員の上着",
+   "field": "desert",
+   "slot": "防具",
+   "mark_affix": "move_speed_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_desert_02",
+       "name": "誰かの握力",
+       "count": 8
+      }
+     ],
+     "stage": 6,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_desert_04",
+       "name": "思い出された荷物",
+       "count": 5
+      },
+      {
+       "id": "mat_desert_06",
+       "name": "次の次",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_desert_08",
+       "name": "あと一人分",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_desert_3",
+   "name": "定期券の首飾り",
+   "field": "desert",
+   "slot": "飾り",
+   "mark_affix": "move_speed_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_desert_01",
+       "name": "温かい空席",
+       "count": 4
+      },
+      {
+       "id": "mat_desert_02",
+       "name": "誰かの握力",
+       "count": 4
+      }
+     ],
+     "stage": 6,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_desert_03",
+       "name": "出ていない人数",
+       "count": 3
+      },
+      {
+       "id": "mat_desert_04",
+       "name": "思い出された荷物",
+       "count": 3
+      },
+      {
+       "id": "mat_desert_05",
+       "name": "間に合わなかった一秒",
+       "count": 3
+      },
+      {
+       "id": "mat_desert_06",
+       "name": "次の次",
+       "count": 3
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_desert_07",
+       "name": "いたことになった席",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_inside_out_1",
+   "name": "裏地の剣",
+   "field": "inside_out",
+   "slot": "武器",
+   "mark_affix": "attack_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_inside_out_01",
+       "name": "踏まれた挨拶",
+       "count": 8
+      }
+     ],
+     "stage": 7,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_inside_out_03",
+       "name": "借りた名字",
+       "count": 5
+      },
+      {
+       "id": "mat_inside_out_05",
+       "name": "下から出た壁紙",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_inside_out_08",
+       "name": "住んでいない月の家賃",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_inside_out_2",
+   "name": "壁紙の外套",
+   "field": "inside_out",
+   "slot": "防具",
+   "mark_affix": "attack_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_inside_out_02",
+       "name": "古い住所",
+       "count": 8
+      }
+     ],
+     "stage": 7,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_inside_out_04",
+       "name": "押した人の背中",
+       "count": 5
+      },
+      {
+       "id": "mat_inside_out_06",
+       "name": "のぞかれた跡",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_inside_out_08",
+       "name": "住んでいない月の家賃",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_inside_out_3",
+   "name": "表札の腕輪",
+   "field": "inside_out",
+   "slot": "飾り",
+   "mark_affix": "attack_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_inside_out_01",
+       "name": "踏まれた挨拶",
+       "count": 4
+      },
+      {
+       "id": "mat_inside_out_02",
+       "name": "古い住所",
+       "count": 4
+      }
+     ],
+     "stage": 7,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_inside_out_03",
+       "name": "借りた名字",
+       "count": 3
+      },
+      {
+       "id": "mat_inside_out_04",
+       "name": "押した人の背中",
+       "count": 3
+      },
+      {
+       "id": "mat_inside_out_05",
+       "name": "下から出た壁紙",
+       "count": 3
+      },
+      {
+       "id": "mat_inside_out_06",
+       "name": "のぞかれた跡",
+       "count": 3
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_inside_out_07",
+       "name": "いない返事",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_iron_1",
+   "name": "折り目の剣",
+   "field": "iron",
+   "slot": "武器",
+   "mark_affix": "attack_speed_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_iron_01",
+       "name": "残った熱",
+       "count": 8
+      }
+     ],
+     "stage": 7,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_iron_03",
+       "name": "だれの肩でもない",
+       "count": 5
+      },
+      {
+       "id": "mat_iron_05",
+       "name": "本物ではない一枚",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_iron_08",
+       "name": "残らなかった色",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_iron_2",
+   "name": "糊付けの胴着",
+   "field": "iron",
+   "slot": "防具",
+   "mark_affix": "attack_speed_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_iron_02",
+       "name": "体温のない襟",
+       "count": 8
+      }
+     ],
+     "stage": 7,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_iron_04",
+       "name": "ずれた一段",
+       "count": 5
+      },
+      {
+       "id": "mat_iron_06",
+       "name": "落ちない理由",
+       "count": 5
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_iron_08",
+       "name": "残らなかった色",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  },
+  {
+   "id": "tailor_iron_3",
+   "name": "第一ボタンの指輪",
+   "field": "iron",
+   "slot": "飾り",
+   "mark_affix": "attack_speed_pct",
+   "steps": [
+    {
+     "name": "仮縫い",
+     "rarity": "上質",
+     "ingredients": [
+      {
+       "id": "mat_iron_01",
+       "name": "残った熱",
+       "count": 4
+      },
+      {
+       "id": "mat_iron_02",
+       "name": "体温のない襟",
+       "count": 4
+      }
+     ],
+     "stage": 7,
+     "result": "印の性能が1つ付く"
+    },
+    {
+     "name": "本縫い",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_iron_03",
+       "name": "だれの肩でもない",
+       "count": 3
+      },
+      {
+       "id": "mat_iron_04",
+       "name": "ずれた一段",
+       "count": 3
+      },
+      {
+       "id": "mat_iron_05",
+       "name": "本物ではない一枚",
+       "count": 3
+      },
+      {
+       "id": "mat_iron_06",
+       "name": "落ちない理由",
+       "count": 3
+      }
+     ],
+     "stage": 7,
+     "result": "無作為の性能が1つ増え、そろえた効果が働く"
+    },
+    {
+     "name": "仕上げ",
+     "rarity": "希少",
+     "ingredients": [
+      {
+       "id": "mat_iron_07",
+       "name": "袋に入ったままの新しさ",
+       "count": 2
+      }
+     ],
+     "stage": 8,
+     "result": "印の性能が最大値になり、無作為の性能がもう1つ増える"
+    }
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "field": "parlor",
+   "name": "応接間の野の仕立て",
+   "two_pieces": "最大体力+10%",
+   "three_pieces": "立ち止まって1秒で、次に受けるダメージ半分",
+   "needs_step": "本縫い以上"
+  },
+  {
+   "field": "seabed",
+   "name": "乾いた海底の仕立て",
+   "two_pieces": "倒すと体力を2回復",
+   "three_pieces": "回復すると、周りの敵を1秒遅くする",
+   "needs_step": "本縫い以上"
+  },
+  {
+   "field": "ceiling",
+   "name": "天井の草原の仕立て",
+   "two_pieces": "会心の強さ+20%",
+   "three_pieces": "会心が出ると、上から小さな椅子が落ちて追撃する",
+   "needs_step": "本縫い以上"
+  },
+  {
+   "field": "valley",
+   "name": "読みかけの谷の仕立て",
+   "two_pieces": "技の強さ+10%",
+   "three_pieces": "同じ技を続けて使わないと、技の強さがさらに+20%",
+   "needs_step": "本縫い以上"
+  },
+  {
+   "field": "receiver",
+   "name": "受話器の森の仕立て",
+   "two_pieces": "技の待ち時間−6%",
+   "three_pieces": "技を4つ全部使うと、次の1回は待ち時間なし",
+   "needs_step": "本縫い以上"
+  },
+  {
+   "field": "ear",
+   "name": "耳の森の仕立て",
+   "two_pieces": "拾える範囲+40%",
+   "three_pieces": "拾った物1個につき攻撃力+1%(10秒、20%まで)",
+   "needs_step": "本縫い以上"
+  },
+  {
+   "field": "sleep",
+   "name": "寝息の丘の仕立て",
+   "two_pieces": "受けるダメージ−6%",
+   "three_pieces": "5秒間攻撃を受けないと、体力がゆっくり戻る",
+   "needs_step": "本縫い以上"
+  },
+  {
+   "field": "mail",
+   "name": "郵便の湿地の仕立て",
+   "two_pieces": "素材の量+15%",
+   "three_pieces": "10個目の素材ごとに、同じ物がもう1個届く",
+   "needs_step": "本縫い以上"
+  },
+  {
+   "field": "sewn",
+   "name": "縫われた海の仕立て",
+   "two_pieces": "会心の出やすさ+5%",
+   "three_pieces": "同じ敵に5回当てると、6回目は必ず会心",
+   "needs_step": "本縫い以上"
+  },
+  {
+   "field": "desert",
+   "name": "満員の砂漠の仕立て",
+   "two_pieces": "歩く速さ+6%",
+   "three_pieces": "敵が5体以上近くにいると、攻撃力+20%",
+   "needs_step": "本縫い以上"
+  },
+  {
+   "field": "inside_out",
+   "name": "裏返しの街の仕立て",
+   "two_pieces": "攻撃力+8%",
+   "three_pieces": "攻撃を受けた後3秒間、攻撃力+25%",
+   "needs_step": "本縫い以上"
+  },
+  {
+   "field": "iron",
+   "name": "アイロンの雪原の仕立て",
+   "two_pieces": "攻撃の速さ+7%",
+   "three_pieces": "突進の後ろに、敵が滑る道が3秒残る",
+   "needs_step": "本縫い以上"
+  }
+ ]
+}

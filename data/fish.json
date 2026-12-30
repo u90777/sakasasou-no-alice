@@ -1,0 +1,1509 @@
+[
+ {
+  "id": "fish_parlor_01",
+  "name": "ネクタイウオ",
+  "field": "parlor",
+  "spot": "絨毯の穴",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "結ばれた状態で釣れる。ほどくと逃げる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_parlor_02",
+  "name": "スリッパヒラメ",
+  "field": "parlor",
+  "spot": "絨毯の穴",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "左右そろって釣れることはない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_parlor_03",
+  "name": "振り子ダイ",
+  "field": "parlor",
+  "spot": "絨毯の穴",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "左右に正しく泳ぐ。止まると、夕方が終わる。",
+  "stage": 7,
+  "times": [
+   "夕"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夕"
+ },
+ {
+  "id": "fish_parlor_04",
+  "name": "来客",
+  "field": "parlor",
+  "spot": "絨毯の穴",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "魚ではないと本人は言っている。お茶を出すと泳ぎだす。",
+  "stage": 7,
+  "times": [
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "昼"
+ },
+ {
+  "id": "fish_seabed_01",
+  "name": "靴下アナゴ",
+  "field": "seabed",
+  "spot": "岩のすき間",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "いつも片方だけ釣れる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_seabed_02",
+  "name": "脱水イワシ",
+  "field": "seabed",
+  "spot": "岩のすき間",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "一分間に八百回まわる。目は回らない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_seabed_03",
+  "name": "日干しマンボウ",
+  "field": "seabed",
+  "spot": "岩のすき間",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "乾くのを待っている。もう乾いている。",
+  "stage": 7,
+  "times": [
+   "昼"
+  ],
+  "weathers": [
+   "晴れ"
+  ],
+  "place": "晴れの昼"
+ },
+ {
+  "id": "fish_seabed_04",
+  "name": "海",
+  "field": "seabed",
+  "spot": "岩のすき間",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "引っ越しの時に置いていかれた、残りの一匹。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "満潮の放送中"
+ },
+ {
+  "id": "fish_ceiling_01",
+  "name": "電球アンコウ",
+  "field": "ceiling",
+  "spot": "雨漏りの染み",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "四十ワット。最近は肩身が狭い。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_ceiling_02",
+  "name": "さかさメダカ",
+  "field": "ceiling",
+  "spot": "雨漏りの染み",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "本人から見れば、釣り人が逆さ。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_ceiling_03",
+  "name": "天窓カレイ",
+  "field": "ceiling",
+  "spot": "雨漏りの染み",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "背中から、昨日の空が見える。",
+  "stage": 7,
+  "times": [
+   "朝"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "朝"
+ },
+ {
+  "id": "fish_ceiling_04",
+  "name": "落ちない滴",
+  "field": "ceiling",
+  "spot": "雨漏りの染み",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "落ちる決心がつかないまま、魚になった。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "下から降る雨"
+  ],
+  "place": "下から降る雨"
+ },
+ {
+  "id": "fish_valley_01",
+  "name": "句点メダカ",
+  "field": "valley",
+  "spot": "行と行の間",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "文の終わりにだけ現れる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_valley_02",
+  "name": "誤植ザカナ",
+  "field": "valley",
+  "spot": "行と行の間",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "本当は「さかな」ではなく「さなか」である。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_valley_03",
+  "name": "袋とじエイ",
+  "field": "valley",
+  "spot": "行と行の間",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "開けるまで中が見えない。開けた人は、何も言わない。",
+  "stage": 7,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜"
+ },
+ {
+  "id": "fish_valley_04",
+  "name": "最終ページ",
+  "field": "valley",
+  "spot": "行と行の間",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "釣り上げると、話が終わったことになる。本人は続きを知らない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "ページがめくれた直後"
+ },
+ {
+  "id": "fish_receiver_01",
+  "name": "もしもしウオ",
+  "field": "receiver",
+  "spot": "受話口の穴",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "返事をすると釣れる。返事をしないと、二度呼ぶ。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_receiver_02",
+  "name": "話し中ウナギ",
+  "field": "receiver",
+  "spot": "受話口の穴",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "何度釣っても、先にだれかが釣っている。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_receiver_03",
+  "name": "間違い電話ナマズ",
+  "field": "receiver",
+  "spot": "受話口の穴",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "別の人に釣られるはずだったと、丁寧に謝る。",
+  "stage": 7,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜"
+ },
+ {
+  "id": "fish_receiver_04",
+  "name": "折り返し",
+  "field": "receiver",
+  "spot": "受話口の穴",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "忘れた頃に、向こうから釣りに来る。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "電話を3回無視した後"
+ },
+ {
+  "id": "fish_ear_01",
+  "name": "うわさイワシ",
+  "field": "ear",
+  "spot": "耳の奥の池",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "一匹釣ると、明日には百匹釣ったことになっている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_ear_02",
+  "name": "空耳アユ",
+  "field": "ear",
+  "spot": "耳の奥の池",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "釣れた音だけがすることもある。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_ear_03",
+  "name": "地獄耳ザメ",
+  "field": "ear",
+  "spot": "耳の奥の池",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "釣り糸を買った時から、計画を知っていた。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "拍手の雷"
+  ],
+  "place": "拍手のような雷"
+ },
+ {
+  "id": "fish_ear_04",
+  "name": "言わなかったこと",
+  "field": "ear",
+  "spot": "耳の奥の池",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "とても重い。口を開けているが、何も言わない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "1分間、技を使わない"
+ },
+ {
+  "id": "fish_sleep_01",
+  "name": "まくらダラ",
+  "field": "sleep",
+  "spot": "枕のくぼみ",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "裏返すと冷たい。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_sleep_02",
+  "name": "二度寝サバ",
+  "field": "sleep",
+  "spot": "枕のくぼみ",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "一度逃がすと、同じ場所でもう一度釣れる。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_sleep_03",
+  "name": "寝言ゴイ",
+  "field": "sleep",
+  "spot": "枕のくぼみ",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "水の中で、知らない人の名前を呼ぶ。",
+  "stage": 7,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜"
+ },
+ {
+  "id": "fish_sleep_04",
+  "name": "夢の続き",
+  "field": "sleep",
+  "spot": "枕のくぼみ",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "起きると逃げる。起きなくても、逃げたことになる。",
+  "stage": 7,
+  "times": [
+   "朝"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "朝"
+ },
+ {
+  "id": "fish_mail_01",
+  "name": "切手ヒラメ",
+  "field": "mail",
+  "spot": "手紙の沼",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "裏をなめると、どこにでも貼りつく。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_mail_02",
+  "name": "速達トビウオ",
+  "field": "mail",
+  "spot": "手紙の沼",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "釣る前に届く。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_mail_03",
+  "name": "転送ザケ",
+  "field": "mail",
+  "spot": "手紙の沼",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "生まれた川へ帰ろうとするが、川が引っ越している。",
+  "stage": 7,
+  "times": [
+   "夕"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夕"
+ },
+ {
+  "id": "fish_mail_04",
+  "name": "宛名のない魚",
+  "field": "mail",
+  "spot": "手紙の沼",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "だれの物でもない。釣った人が、少しだけ宛先になる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "霧"
+  ],
+  "place": "霧"
+ },
+ {
+  "id": "fish_sewn_01",
+  "name": "ボタンダイ",
+  "field": "sewn",
+  "spot": "縫い目のほつれ",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "目が四つある。うち二つには糸が通っている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_sewn_02",
+  "name": "まち針サンマ",
+  "field": "sewn",
+  "spot": "縫い目のほつれ",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "数を確かめてから寝ること。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_sewn_03",
+  "name": "ファスナーウツボ",
+  "field": "sewn",
+  "spot": "縫い目のほつれ",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "開けると、中に少し小さい海がある。",
+  "stage": 7,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜"
+ },
+ {
+  "id": "fish_sewn_04",
+  "name": "縫い残し",
+  "field": "sewn",
+  "spot": "縫い目のほつれ",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "海を閉じる時に、わざと空けておかれた一匹。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "縫い目をほどいた直後"
+ },
+ {
+  "id": "fish_desert_01",
+  "name": "定期券カマス",
+  "field": "desert",
+  "spot": "座席のすき間",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "同じ所を往復する。期限が切れると沖へ出る。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_desert_02",
+  "name": "吊り広告エイ",
+  "field": "desert",
+  "spot": "座席のすき間",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "裏と表で、言うことが違う。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_desert_03",
+  "name": "優先席クジラ",
+  "field": "desert",
+  "spot": "座席のすき間",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "席を譲られ続けて、ここまで大きくなった。",
+  "stage": 7,
+  "times": [
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "昼"
+ },
+ {
+  "id": "fish_desert_04",
+  "name": "終電",
+  "field": "desert",
+  "spot": "座席のすき間",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "これが最後と言われているが、毎晩通る。",
+  "stage": 7,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜"
+ },
+ {
+  "id": "fish_inside_out_01",
+  "name": "表札ウオ",
+  "field": "inside_out",
+  "spot": "蛇口の内側",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "釣るたびに名字が違う。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_inside_out_02",
+  "name": "廊下ウナギ",
+  "field": "inside_out",
+  "spot": "蛇口の内側",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "長い。突き当たりを右に曲がる。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_inside_out_03",
+  "name": "合い鍵ダツ",
+  "field": "inside_out",
+  "spot": "蛇口の内側",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "どの口にも刺さる。どの扉も開かない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "家具のあられ"
+  ],
+  "place": "家具のあられ"
+ },
+ {
+  "id": "fish_inside_out_04",
+  "name": "家の中の海",
+  "field": "inside_out",
+  "spot": "蛇口の内側",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "玄関で靴を脱いだまま、ずっと上がれずにいる。",
+  "stage": 7,
+  "times": [
+   "夕"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夕"
+ },
+ {
+  "id": "fish_iron_01",
+  "name": "のりづけアジ",
+  "field": "iron",
+  "spot": "袖口の穴",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "まっすぐにしか泳げない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_iron_02",
+  "name": "しわエビ",
+  "field": "iron",
+  "spot": "袖口の穴",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "伸ばすと倍の長さになる。本人は気にしている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_iron_03",
+  "name": "しみ抜きイカ",
+  "field": "iron",
+  "spot": "袖口の穴",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "墨を吐くほど白くなる。",
+  "stage": 7,
+  "times": [
+   "朝"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "朝"
+ },
+ {
+  "id": "fish_iron_04",
+  "name": "最初のしわ",
+  "field": "iron",
+  "spot": "袖口の穴",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "どれだけ伸ばしても、次の朝には戻っている。",
+  "stage": 7,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜"
+ },
+ {
+  "id": "fish_upstairs_sea_01",
+  "name": "階段ダイ",
+  "field": "upstairs_sea",
+  "spot": "",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "うろこが十三段。数えるたびに一段違う。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_upstairs_sea_02",
+  "name": "回覧板エイ",
+  "field": "upstairs_sea",
+  "spot": "",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "読んだら、隣の魚へ回す。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_upstairs_sea_03",
+  "name": "ちゃぶ台ガニ",
+  "field": "upstairs_sea",
+  "spot": "",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "怒るとひっくり返る。自分が。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_upstairs_sea_04",
+  "name": "湯加減フグ",
+  "field": "upstairs_sea",
+  "spot": "",
+  "rarity": "普通",
+  "size_cm": [
+   15,
+   45
+  ],
+  "description": "四十一度を過ぎるとふくらむ。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_upstairs_sea_05",
+  "name": "きのうのサバ",
+  "field": "upstairs_sea",
+  "spot": "",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "必ず、釣った日の前の日付で記録される。",
+  "stage": 7,
+  "times": [
+   "朝"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "朝"
+ },
+ {
+  "id": "fish_upstairs_sea_06",
+  "name": "布団クジラ",
+  "field": "upstairs_sea",
+  "spot": "",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "干すと潮を吹く。",
+  "stage": 7,
+  "times": [
+   "昼"
+  ],
+  "weathers": [
+   "晴れ"
+  ],
+  "place": "晴れの昼"
+ },
+ {
+  "id": "fish_upstairs_sea_07",
+  "name": "三階",
+  "field": "upstairs_sea",
+  "spot": "",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "魚ではなく、建物の三階。水面から釣れる。",
+  "stage": 7,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜"
+ },
+ {
+  "id": "fish_upstairs_sea_08",
+  "name": "一階",
+  "field": "upstairs_sea",
+  "spot": "",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "海の下にあった階。釣り上げると、下が静かになる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "下から降る雨"
+  ],
+  "place": "雨"
+ },
+ {
+  "id": "fish_upstairs_sea_09",
+  "name": "水平線",
+  "field": "upstairs_sea",
+  "spot": "",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "とても長い。引いても引いても、端が来ない。",
+  "stage": 7,
+  "times": [
+   "夕"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夕"
+ },
+ {
+  "id": "fish_blank_01",
+  "name": "魚",
+  "field": "blank",
+  "spot": "",
+  "rarity": "珍しい",
+  "size_cm": [
+   40,
+   120
+  ],
+  "description": "ただの魚。館内の全員が目をそらす。",
+  "stage": 9,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_blank_02",
+  "name": "釣り人",
+  "field": "blank",
+  "spot": "",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "向こうも、あなたを釣ったと言っている。",
+  "stage": 9,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "fish_blank_03",
+  "name": "まだ釣れていない魚",
+  "field": "blank",
+  "spot": "",
+  "rarity": "幻",
+  "size_cm": [
+   80,
+   300
+  ],
+  "description": "図鑑には、最初から載っている。",
+  "stage": 9,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "ほかの59種類がそろうと釣れる"
+ }
+]

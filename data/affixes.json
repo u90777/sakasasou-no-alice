@@ -1,0 +1,98 @@
+[
+ {
+  "id": "affix_01",
+  "name": "攻撃力",
+  "stat": "attack_pct",
+  "min": 4.0,
+  "max": 12.0,
+  "slot": "武器"
+ },
+ {
+  "id": "affix_02",
+  "name": "会心の出やすさ",
+  "stat": "crit_chance_pct",
+  "min": 2.0,
+  "max": 6.0,
+  "slot": "武器、飾り"
+ },
+ {
+  "id": "affix_03",
+  "name": "会心の強さ",
+  "stat": "crit_damage_pct",
+  "min": 10.0,
+  "max": 30.0,
+  "slot": "武器、飾り"
+ },
+ {
+  "id": "affix_04",
+  "name": "攻撃の速さ",
+  "stat": "attack_speed_pct",
+  "min": 3.0,
+  "max": 10.0,
+  "slot": "武器"
+ },
+ {
+  "id": "affix_05",
+  "name": "技の強さ",
+  "stat": "skill_damage_pct",
+  "min": 5.0,
+  "max": 15.0,
+  "slot": "武器、飾り"
+ },
+ {
+  "id": "affix_06",
+  "name": "技の待ち時間短縮",
+  "stat": "cooldown_pct",
+  "min": 3.0,
+  "max": 8.0,
+  "slot": "飾り"
+ },
+ {
+  "id": "affix_07",
+  "name": "最大HP",
+  "stat": "max_hp_pct",
+  "min": 5.0,
+  "max": 15.0,
+  "slot": "防具"
+ },
+ {
+  "id": "affix_08",
+  "name": "受けるダメージ軽減",
+  "stat": "damage_reduce_pct",
+  "min": 2.0,
+  "max": 6.0,
+  "slot": "防具"
+ },
+ {
+  "id": "affix_09",
+  "name": "歩く速さ",
+  "stat": "move_speed_pct",
+  "min": 2.0,
+  "max": 6.0,
+  "slot": "防具"
+ },
+ {
+  "id": "affix_10",
+  "name": "倒すと回復",
+  "stat": "heal_on_kill",
+  "min": 1.0,
+  "max": 4.0,
+  "slot": "防具、飾り"
+ },
+ {
+  "id": "affix_11",
+  "name": "拾える範囲",
+  "stat": "pickup_range_pct",
+  "min": 15.0,
+  "max": 50.0,
+  "slot": "飾り"
+ },
+ {
+  "id": "affix_12",
+  "name": "素材の量",
+  "stat": "material_pct",
+  "min": 5.0,
+  "max": 20.0,
+  "slot": "飾り"
+ }
+]

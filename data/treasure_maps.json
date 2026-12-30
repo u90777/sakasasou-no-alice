@@ -1,0 +1,84 @@
+{
+ "stage": 11,
+ "note": "地図の絵を頼りに、埋まった宝を掘る。",
+ "source": "敵が0.3%で落とす。300体続けて出なければ、次の1体が必ず落とす。釣りでは2%。持てるのは10枚までで、いっぱいの間は出ず、数えるのも止める",
+ "picture": "宝の周りにある目印を3つ描く。絵の中の1つだけ、物の大きさが間違っている。並ぶ向きと、フィールドの名前は必ず正しい",
+ "dig": "宝から120画素以内で、頭の明かりがゆっくり暗く、明るくなる。色と印でも知らせる。掘るボタンで掘り出す",
+ "hint": "10分見つからなければ、目印の1つを地図に出せる。何度でも使える",
+ "place_rule": "行ったことのあるフィールドだけ。地図の番号と世界の種から場所を決める。岩の中や水の中、道でふさがる所は避ける",
+ "reward": "希少以上の装備1個、等級2のボタン1個、ほこり30。12枚に1枚は、まだ持っていない下の宝が必ず入る",
+ "treasures": [
+  {
+   "id": "treasure_01",
+   "field": "parlor",
+   "name": "底のある穴",
+   "description": "床に置くと、穴の底だけが残る。"
+  },
+  {
+   "id": "treasure_02",
+   "field": "seabed",
+   "name": "乾かない地図",
+   "description": "海の部分だけが、いつも濡れている。"
+  },
+  {
+   "id": "treasure_03",
+   "field": "ceiling",
+   "name": "上に落ちた鈴",
+   "description": "振ると、天井で鳴る。"
+  },
+  {
+   "id": "treasure_04",
+   "field": "valley",
+   "name": "一行だけの本",
+   "description": "表紙と裏表紙の間に、机がある。"
+  },
+  {
+   "id": "treasure_05",
+   "field": "receiver",
+   "name": "長すぎる指輪",
+   "description": "指よりも、廊下に合う。"
+  },
+  {
+   "id": "treasure_06",
+   "field": "ear",
+   "name": "聞き終わった貝",
+   "description": "耳に当てると、先に礼を言う。"
+  },
+  {
+   "id": "treasure_07",
+   "field": "sleep",
+   "name": "あたたかい石",
+   "description": "だれも座っていないのに、あたたかい。"
+  },
+  {
+   "id": "treasure_08",
+   "field": "mail",
+   "name": "宛名だけの箱",
+   "description": "中身は、宛先に届いている。"
+  },
+  {
+   "id": "treasure_09",
+   "field": "sewn",
+   "name": "四角い浮き輪",
+   "description": "角のところだけ、沈む。"
+  },
+  {
+   "id": "treasure_10",
+   "field": "desert",
+   "name": "座れない椅子の写真",
+   "description": "座った人の数だけ、裏に線がある。"
+  },
+  {
+   "id": "treasure_11",
+   "field": "inside_out",
+   "name": "外側の鍵穴",
+   "description": "のぞくと、部屋の中から見られる。"
+  },
+  {
+   "id": "treasure_12",
+   "field": "iron",
+   "name": "しわの標本",
+   "description": "一つだけ、だれの物か書いてある。"
+  }
+ ]
+}

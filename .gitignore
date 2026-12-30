@@ -1,0 +1,17 @@
+# Godotの作業用ファイル
+.godot/
+android/build/
+/build/
+*.apk
+*.aab
+*.idsig
+# 署名の鍵とパスワード(絶対に上げない)
+*.keystore
+*.jks
+*.p12
+*.pem
+.env
+export_credentials.cfg
+local.properties
+.DS_Store
+__pycache__/

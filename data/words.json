@@ -1,0 +1,77 @@
+{
+ "note": "役所に売ると世界から消える言葉。いつでも同じ値段で買い戻せる。戦いの合図と操作に関わる言葉は売れない。",
+ "words": [
+  {
+   "id": "word_01",
+   "name": "赤",
+   "price": 3000.0,
+   "what_disappears": "景色の赤が灰色になる。合図の赤と体力の表示は変わらない"
+  },
+  {
+   "id": "word_02",
+   "name": "家具",
+   "price": 5000.0,
+   "what_disappears": "景色の家具が、置いてあった跡だけになる"
+  },
+  {
+   "id": "word_03",
+   "name": "影",
+   "price": 4000.0,
+   "what_disappears": "景色の影がなくなる。敵の影は残る"
+  },
+  {
+   "id": "word_04",
+   "name": "音楽",
+   "price": 2500.0,
+   "what_disappears": "音楽が止まり、足音がよく聞こえる"
+  },
+  {
+   "id": "word_05",
+   "name": "名前",
+   "price": 3500.0,
+   "what_disappears": "住人の名札が「どなたか」になる"
+  },
+  {
+   "id": "word_06",
+   "name": "斜め",
+   "price": 2000.0,
+   "what_disappears": "景色の斜めの物が、まっすぐ立つ"
+  },
+  {
+   "id": "word_07",
+   "name": "月曜日",
+   "price": 1500.0,
+   "what_disappears": "お知らせから月曜日が消え、日曜日が2回出る"
+  },
+  {
+   "id": "word_08",
+   "name": "値段",
+   "price": 6000.0,
+   "what_disappears": "市場の値札が白くなる。売り買いの前には金額が出る"
+  },
+  {
+   "id": "word_09",
+   "name": "階段",
+   "price": 3000.0,
+   "what_disappears": "景色の階段が坂になる"
+  },
+  {
+   "id": "word_10",
+   "name": "天気",
+   "price": 4500.0,
+   "what_disappears": "空がいつも晴れになる。買い戻すと元に戻る"
+  },
+  {
+   "id": "word_11",
+   "name": "余り",
+   "price": 1000.0,
+   "what_disappears": "ほこりの端数が消え、10の倍数で受け取る"
+  },
+  {
+   "id": "word_12",
+   "name": "窓",
+   "price": 3000.0,
+   "what_disappears": "家の窓が壁になり、中の話し声だけが残る"
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "stage": 10,
+ "name": "番号札の取り直し",
+ "note": "受付で番号札を返し、レベル1からもう一度始める。いつするかは自由で、しなくてもすべて遊べる。する前に、戻る物と残る物を一覧で見せて確認する。",
+ "condition": "レベル20で、深さ「3×(これまでの回数+1)」に着いたことがある。必要な深さは15が上限",
+ "resets": [
+  "レベル",
+  "レベルでもらった技の点(振り方は覚えておき、上がるたびに同じ順で自動で入れ直す)"
+ ],
+ "keeps": [
+  "装備",
+  "素材",
+  "お釣り",
+  "職業と上級職",
+  "絆",
+  "図鑑と集めた物",
+  "家",
+  "着いた深さの記録(レベル20に戻ると、また選べる)",
+  "裏返しの街で見つけた技の点1つ"
+ ],
+ "points_per_rebirth": 3,
+ "count_limit": null,
+ "boosts": [
+  {
+   "id": "core_01",
+   "name": "太い芯",
+   "stat": "attack_pct",
+   "per_point_pct": 2,
+   "max_points": null
+  },
+  {
+   "id": "core_02",
+   "name": "長い芯",
+   "stat": "max_hp_pct",
+   "per_point_pct": 3,
+   "max_points": null
+  },
+  {
+   "id": "core_03",
+   "name": "燃えかす",
+   "stat": "dust_pct",
+   "per_point_pct": 5,
+   "max_points": 20
+  },
+  {
+   "id": "core_04",
+   "name": "急ぎ足",
+   "stat": "exp_pct",
+   "per_point_pct": 5,
+   "max_points": 20
+  },
+  {
+   "id": "core_05",
+   "name": "広い手",
+   "stat": "pickup_range_pct",
+   "per_point_pct": 10,
+   "max_points": 10
+  },
+  {
+   "id": "core_06",
+   "name": "目ざとい",
+   "stat": "button_drop_pct",
+   "per_point_pct": 5,
+   "max_points": 20
+  }
+ ],
+ "boost_rule": "足し算で増える(複利にしない)。いつでも無料で振り直せる",
+ "phone_sound": "遠くの電話の音は、レベル1の大きさに戻る。電話に出た後は、鳴らないまま。理由は説明しない",
+ "lines": [
+  "番号札を、お取り直しください。同じ番号です。",
+  "お戻りですね。お出かけにはなっておりませんが。",
+  "前回のお客様は、あなたと同じ靴でした。"
+ ]
+}

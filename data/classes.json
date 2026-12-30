@@ -1,0 +1,229 @@
+{
+ "note": "段階8。転職はいつでも無料。レベルは共通、技の点は職業ごとに持つ。",
+ "classes": [
+  {
+   "id": "swordsman",
+   "name": "剣士",
+   "stage": 1,
+   "weapon": "剣",
+   "attack_range": 90,
+   "skills": [
+    "強斬り",
+    "回転斬り",
+    "突進",
+    "回復"
+   ]
+  },
+  {
+   "id": "mage",
+   "name": "魔法使い",
+   "stage": 8,
+   "weapon": "傘",
+   "attack_range": 320,
+   "skills": [
+    {
+     "name": "夕立",
+     "mult": 1.8,
+     "cooldown": 5,
+     "effect": "狙った丸い範囲に、下から雨が降る"
+    },
+    {
+     "name": "停電",
+     "mult": 0.8,
+     "cooldown": 9,
+     "effect": "周りの敵を2秒間止める。自分の頭の明かりだけが残る"
+    },
+    {
+     "name": "引き出し",
+     "mult": 0,
+     "cooldown": 6,
+     "effect": "地面の引き出しに入り、少し先の引き出しから出る"
+    },
+    {
+     "name": "温かい牛乳",
+     "mult": 0,
+     "cooldown": 15,
+     "effect": "自分と仲間を最大HPの25%回復"
+    }
+   ]
+  },
+  {
+   "id": "archer",
+   "name": "弓使い",
+   "stage": 8,
+   "weapon": "弓",
+   "attack_range": 420,
+   "skills": [
+    {
+     "name": "時計の針",
+     "mult": 2.8,
+     "cooldown": 5,
+     "effect": "まっすぐ貫く長い針を放つ"
+    },
+    {
+     "name": "十二時",
+     "mult": 1.0,
+     "cooldown": 8,
+     "effect": "12方向へ針を放つ"
+    },
+    {
+     "name": "後ずさり",
+     "mult": 0,
+     "cooldown": 5,
+     "effect": "後ろへ跳び、足元に敵を遅くする絨毯を残す"
+    },
+    {
+     "name": "冷たい牛乳",
+     "mult": 0,
+     "cooldown": 15,
+     "effect": "HPを20%回復し、3秒間速く歩ける"
+    }
+   ]
+  }
+ ],
+ "advanced": {
+  "stage": 10,
+  "note": "レベル20で、昇格の依頼を1つ終えると選べる。職業ごとに2つ。街でいつでも無料で変えられ、元の職業にも戻せる。技の樹はそのまま使い、置き換えた技にも元の技の節と枝が効く。装備の仕組みは変わらない。",
+  "quest": "その職業で、深さ1以上の敵を200体倒し、受付で「職務経歴」を提出する",
+  "classes": [
+   {
+    "id": "adv_01",
+    "base": "swordsman",
+    "name": "踏切番",
+    "passive": "合図を出している敵へのダメージ+40%",
+    "skills": [
+     {
+      "name": "遮断",
+      "replaces": "強斬り",
+      "mult": 4.0,
+      "cooldown": 5,
+      "effect": "遮断機を下ろし、前の3体を打つ。下りている1秒間は攻撃を受けない"
+     },
+     {
+      "name": "全線停止",
+      "replaces": "回転斬り",
+      "mult": 3.0,
+      "cooldown": 10,
+      "effect": "周りの敵を打ち、1.5秒止める"
+     }
+    ],
+    "style": "止めて、待たせて、打つ"
+   },
+   {
+    "id": "adv_02",
+    "base": "swordsman",
+    "name": "皿回し",
+    "passive": "敵に当て続けると攻撃の速さが上がる。5秒で最大+30%。3秒当てないと戻る",
+    "skills": [
+     {
+      "name": "皿の塔",
+      "replaces": "強斬り",
+      "mult": 2.4,
+      "cooldown": 4,
+      "effect": "積んだ皿が前へ倒れ、5体まで巻き込む"
+     },
+     {
+      "name": "回り続ける皿",
+      "replaces": "回転斬り",
+      "mult": 3.0,
+      "cooldown": 8,
+      "effect": "皿が3秒回り、0.5倍を6回当てる"
+     }
+    ],
+    "style": "群れの中で回り続ける"
+   },
+   {
+    "id": "adv_03",
+    "base": "mage",
+    "name": "停電技師",
+    "passive": "止まっている敵へのダメージ+50%",
+    "skills": [
+     {
+      "name": "計画停電",
+      "replaces": "停電",
+      "mult": 2.5,
+      "cooldown": 9,
+      "effect": "周りの敵を3秒止める"
+     },
+     {
+      "name": "非常灯",
+      "replaces": "夕立",
+      "mult": 3.0,
+      "cooldown": 5,
+      "effect": "3体に明かりを落とす"
+     }
+    ],
+    "style": "止めた敵を1体ずつ片付ける"
+   },
+   {
+    "id": "adv_04",
+    "base": "mage",
+    "name": "梅雨前線",
+    "passive": "雨の中の敵へのダメージ+15%",
+    "skills": [
+     {
+      "name": "長雨",
+      "replaces": "夕立",
+      "mult": 3.6,
+      "cooldown": 7,
+      "effect": "下から降る雨が6秒続き、0.6倍を6回当てる"
+     },
+     {
+      "name": "逆さ洪水",
+      "replaces": "停電",
+      "mult": 3.0,
+      "cooldown": 10,
+      "effect": "床から水が上がり、周りの敵を外へ流す"
+     }
+    ],
+    "style": "広い場所を雨で包む"
+   },
+   {
+    "id": "adv_05",
+    "base": "archer",
+    "name": "秒針係",
+    "passive": "同じ敵に当て続けると攻撃の速さが上がる。最大+24%",
+    "skills": [
+     {
+      "name": "六十本",
+      "replaces": "十二時",
+      "mult": 3.0,
+      "cooldown": 8,
+      "effect": "細い針を20本、0.15倍ずつ放つ。4体まで貫く"
+     },
+     {
+      "name": "早い針",
+      "replaces": "時計の針",
+      "mult": 3.4,
+      "cooldown": 5,
+      "effect": "貫く針を放つ"
+     }
+    ],
+    "style": "手数で押す"
+   },
+   {
+    "id": "adv_06",
+    "base": "archer",
+    "name": "長針係",
+    "passive": "250画素以上離れた敵へのダメージ+20%",
+    "skills": [
+     {
+      "name": "正午",
+      "replaces": "時計の針",
+      "mult": 6.0,
+      "cooldown": 8,
+      "effect": "大きな針が3体まで貫く"
+     },
+     {
+      "name": "鐘",
+      "replaces": "十二時",
+      "mult": 1.8,
+      "cooldown": 8,
+      "effect": "周りの敵を打ち、遠くへ押す"
+     }
+    ],
+    "style": "離れて一撃を狙う"
+   }
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "note": "成長は skill_tree.json",
+ "skills": [
+  {
+   "id": "skill_01",
+   "name": "強斬り",
+   "mult": 2.5,
+   "cooldown": 4.0,
+   "look": "剣が踏切の遮断機になる"
+  },
+  {
+   "id": "skill_02",
+   "name": "回転斬り",
+   "mult": 1.5,
+   "cooldown": 6.0,
+   "look": "白い皿が飛び散る"
+  },
+  {
+   "id": "skill_03",
+   "name": "突進",
+   "mult": 1.2,
+   "cooldown": 5.0,
+   "look": "足元に廊下が敷かれる"
+  },
+  {
+   "id": "skill_04",
+   "name": "回復",
+   "mult": 0.0,
+   "cooldown": 15.0,
+   "look": "胸の引き出しから牛乳を注ぐ"
+  }
+ ]
+}

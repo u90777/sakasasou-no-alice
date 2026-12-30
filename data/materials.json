@@ -1,0 +1,4180 @@
+[
+ {
+  "id": "mat_parlor_01",
+  "name": "抜けた栓",
+  "enemy": "parlor_01",
+  "field": "parlor",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "抜くと、部屋のどこかで水位が下がる。",
+  "stage": 1,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "応接用の剣の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "客用の茶托の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "遅刻の入浴剤 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "やかんの好物"
+   },
+   {
+    "system": "依頼",
+    "what": "冷めないうちに 12個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_parlor_02",
+  "name": "切れた通話",
+  "enemy": "parlor_02",
+  "field": "parlor",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "切れた後の「ツー」という音だけ、まだ温かい。",
+  "stage": 1,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "詰め物の上着の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "客用の茶托の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "掛け直しの札 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "やかんの好物"
+   },
+   {
+    "system": "依頼",
+    "what": "切れた用件 12個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_parlor_03",
+  "name": "しびれた綿",
+  "enemy": "parlor_03",
+  "field": "parlor",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "触った指のほうが、しびれていない。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "応接用の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "客用の茶托の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "名刺の屏風 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_parlor_04",
+  "name": "帰らない足音",
+  "enemy": "parlor_04",
+  "field": "parlor",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "履いていないのに、廊下で鳴る。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "詰め物の上着の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "客用の茶托の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "遅刻の入浴剤 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_parlor_05",
+  "name": "煮えた花びら",
+  "enemy": "parlor_05",
+  "field": "parlor",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "冷めると、花瓶の形になる。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "応接用の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "客用の茶托の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "上座の椅子 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_parlor_06",
+  "name": "掃き入れた昨日",
+  "enemy": "parlor_06",
+  "field": "parlor",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "昨日のほこりより、少し重い。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "詰め物の上着の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "客用の茶托の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "掛け直しの札 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_parlor_07",
+  "name": "あなたの名刺",
+  "enemy": "parlor_07",
+  "field": "parlor",
+  "class": "rare",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "肩書きの所だけ、空いている。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "客用の茶托の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "名刺の屏風 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_parlor_08",
+  "name": "上座",
+  "enemy": "parlor_08",
+  "field": "parlor",
+  "class": "boss",
+  "drop_pct": 100,
+  "drop_count": 2,
+  "points": 10,
+  "description": "どこに置いても、そこが上座になる。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "応接用の剣の仕上げ 2個"
+   },
+   {
+    "system": "仕立て",
+    "what": "詰め物の上着の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "上座の椅子 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_seabed_01",
+  "name": "乾いた水",
+  "enemy": "seabed_01",
+  "field": "seabed",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "瓶に入れても、瓶のほうが濡れない。",
+  "stage": 1,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "物干しの剣の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "洗濯ばさみの耳飾りの仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "乾いた水筒 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "やかんの好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_seabed_02",
+  "name": "片方の靴下",
+  "enemy": "seabed_02",
+  "field": "seabed",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "もう片方は、もう片方を探していない。",
+  "stage": 1,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "生乾きの外套の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "洗濯ばさみの耳飾りの仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "そろわない靴下 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "やかんの好物"
+   },
+   {
+    "system": "依頼",
+    "what": "もう片方 12個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_seabed_03",
+  "name": "白旗のシーツ",
+  "enemy": "seabed_03",
+  "field": "seabed",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "降参の仕方が、裏に小さく書いてある。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "物干しの剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "洗濯ばさみの耳飾りの本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "落ちてこないたらい 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_seabed_04",
+  "name": "何もない脱水物",
+  "enemy": "seabed_04",
+  "field": "seabed",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "絞っても絞っても、何も出てこない。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "生乾きの外套の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "洗濯ばさみの耳飾りの本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "乾いた水筒 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_seabed_05",
+  "name": "ぬれた一歩",
+  "enemy": "seabed_05",
+  "field": "seabed",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "乾くと、次の一歩が濡れる。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "物干しの剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "洗濯ばさみの耳飾りの本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "引かない水槽 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_seabed_06",
+  "name": "全員一致の泡",
+  "enemy": "seabed_06",
+  "field": "seabed",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "割れるときも、全員一致である。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "生乾きの外套の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "洗濯ばさみの耳飾りの本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "そろわない靴下 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_seabed_07",
+  "name": "落ちた理由",
+  "enemy": "seabed_07",
+  "field": "seabed",
+  "class": "rare",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "裏に、だれの頭にも当たらなかったと書いてある。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "洗濯ばさみの耳飾りの仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "落ちてこないたらい 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_seabed_08",
+  "name": "引けなかった潮",
+  "enemy": "seabed_08",
+  "field": "seabed",
+  "class": "boss",
+  "drop_pct": 100,
+  "drop_count": 2,
+  "points": 10,
+  "description": "月に見せると、目をそらされる。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "物干しの剣の仕上げ 2個"
+   },
+   {
+    "system": "仕立て",
+    "what": "生乾きの外套の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "引かない水槽 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ceiling_01",
+  "name": "椅子の高さ",
+  "enemy": "ceiling_01",
+  "field": "ceiling",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "測るたびに、少しだけ高い。",
+  "stage": 4,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "吊り下げの剣の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "電球の指輪の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "高すぎる踏み台 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "階段の一段の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ceiling_02",
+  "name": "刈り取った光",
+  "enemy": "ceiling_02",
+  "field": "ceiling",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "刈った分だけ、窓の外が暗い。",
+  "stage": 4,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "天井裏の胸当ての仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "電球の指輪の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "刈り取りの豆電球 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "階段の一段の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ceiling_03",
+  "name": "こちらを向く苗",
+  "enemy": "ceiling_03",
+  "field": "ceiling",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "植えなくても、もう向いている。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "吊り下げの剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "電球の指輪の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "上にない二階への階段 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ceiling_04",
+  "name": "探していた床",
+  "enemy": "ceiling_04",
+  "field": "ceiling",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "持ち上げると、下にもう1枚ある。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "天井裏の胸当ての本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "電球の指輪の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "高すぎる踏み台 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ceiling_05",
+  "name": "あふれた受け皿",
+  "enemy": "ceiling_05",
+  "field": "ceiling",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "受け止めた物の一覧が、底に書いてある。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "吊り下げの剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "電球の指輪の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "苦情受付の窓 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ceiling_06",
+  "name": "留める物のない針",
+  "enemy": "ceiling_06",
+  "field": "ceiling",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "壁に刺すと、壁のほうが落ち着く。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "天井裏の胸当ての本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "電球の指輪の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "刈り取りの豆電球 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ceiling_07",
+  "name": "上にない二階",
+  "enemy": "ceiling_07",
+  "field": "ceiling",
+  "class": "rare",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "見上げた人にだけ、床がきしむ。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "電球の指輪の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "上にない二階への階段 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ceiling_08",
+  "name": "苦情の宛先",
+  "enemy": "ceiling_08",
+  "field": "ceiling",
+  "class": "boss",
+  "drop_pct": 100,
+  "drop_count": 2,
+  "points": 10,
+  "description": "宛先は、もう一つ上の階になっている。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "吊り下げの剣の仕上げ 2個"
+   },
+   {
+    "system": "仕立て",
+    "what": "天井裏の胸当ての仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "苦情受付の窓 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_valley_01",
+  "name": "未消化の単語",
+  "enemy": "valley_01",
+  "field": "valley",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "意味は、かむとわかる。",
+  "stage": 4,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "しおりの剣の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "栞ひもの首飾りの仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "言葉のだんご 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "空の額縁の好物"
+   },
+   {
+    "system": "依頼",
+    "what": "言葉の食べ残し 10個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_valley_02",
+  "name": "読み終えた所",
+  "enemy": "valley_02",
+  "field": "valley",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "ここまでは、確かに読んだ。",
+  "stage": 4,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "背表紙の胴着の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "栞ひもの首飾りの仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "読み終えた札 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "空の額縁の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_valley_03",
+  "name": "めくらない指",
+  "enemy": "valley_03",
+  "field": "valley",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "親指だけ、少し黄ばんでいる。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "しおりの剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "栞ひもの首飾りの本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "正誤表の掛け軸 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_valley_04",
+  "name": "本文より長い注",
+  "enemy": "valley_04",
+  "field": "valley",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "※この注には、注がある。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "背表紙の胴着の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "栞ひもの首飾りの本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "言葉のだんご 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_valley_05",
+  "name": "過ぎた期限",
+  "enemy": "valley_05",
+  "field": "valley",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "昨日までなら、間に合っていた。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "しおりの剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "栞ひもの首飾りの本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "前書きだけの本棚 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_valley_06",
+  "name": "動かない一頁",
+  "enemy": "valley_06",
+  "field": "valley",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "風にも、読む人にも動かされない。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "背表紙の胴着の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "栞ひもの首飾りの本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "読み終えた札 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_valley_07",
+  "name": "正しい一字",
+  "enemy": "valley_07",
+  "field": "valley",
+  "class": "rare",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "どの字の代わりかは、わからなくなった。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "栞ひもの首飾りの仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "正誤表の掛け軸 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_valley_08",
+  "name": "読まれなかった前書き",
+  "enemy": "valley_08",
+  "field": "valley",
+  "class": "boss",
+  "drop_pct": 100,
+  "drop_count": 2,
+  "points": 10,
+  "description": "読まなかったことへのお礼が、最初に書いてある。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "しおりの剣の仕上げ 2個"
+   },
+   {
+    "system": "仕立て",
+    "what": "背表紙の胴着の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "前書きだけの本棚 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_receiver_01",
+  "name": "録音された沈黙",
+  "enemy": "receiver_01",
+  "field": "receiver",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "再生すると、部屋の音がそのまま返ってくる。",
+  "stage": 5,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "送話器の剣の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "巻きコードの腕輪の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "無言の留守電 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "居眠り時計の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_receiver_02",
+  "name": "曲の続き",
+  "enemy": "receiver_02",
+  "field": "receiver",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "八小節の先は、だれも知らない。",
+  "stage": 5,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "電話帳の鎧の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "巻きコードの腕輪の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "八小節の続き 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "居眠り時計の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_receiver_03",
+  "name": "十円分の明かり",
+  "enemy": "receiver_03",
+  "field": "receiver",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "落とすと、三分だけ部屋が明るい。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "送話器の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "巻きコードの腕輪の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "外れの抽選箱 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_receiver_04",
+  "name": "ほどけない結論",
+  "enemy": "receiver_04",
+  "field": "receiver",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "両端を引くと、話が長くなる。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "電話帳の鎧の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "巻きコードの腕輪の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "無言の留守電 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_receiver_05",
+  "name": "だれかの息",
+  "enemy": "receiver_05",
+  "field": "receiver",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "耳に当てると、こちらの息に合わせてくる。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "送話器の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "巻きコードの腕輪の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "百本の受話器の木 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_receiver_06",
+  "name": "つながれた線",
+  "enemy": "receiver_06",
+  "field": "receiver",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "もう一方の端は、まだ話し中である。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "電話帳の鎧の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "巻きコードの腕輪の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "八小節の続き 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_receiver_07",
+  "name": "当たりの半券",
+  "enemy": "receiver_07",
+  "field": "receiver",
+  "class": "rare",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "裏に、残念でした、とある。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "巻きコードの腕輪の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "外れの抽選箱 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_receiver_08",
+  "name": "代わりの者",
+  "enemy": "receiver_08",
+  "field": "receiver",
+  "class": "boss",
+  "drop_pct": 100,
+  "drop_count": 2,
+  "points": 10,
+  "description": "担当の者が代わった、その者。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "送話器の剣の仕上げ 2個"
+   },
+   {
+    "system": "仕立て",
+    "what": "電話帳の鎧の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "百本の受話器の木 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ear_01",
+  "name": "割引券",
+  "enemy": "ear_01",
+  "field": "ear",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "何から割り引くかは、選べない。",
+  "stage": 5,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "耳かきの剣の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "小さな耳の耳飾りの仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "全品割引の札 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "居眠り時計の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ear_02",
+  "name": "たたまれた息",
+  "enemy": "ear_02",
+  "field": "ear",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "広げると、去年の夏のにおいがする。",
+  "stage": 5,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "内緒話の肩掛けの仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "小さな耳の耳飾りの仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "深呼吸の小袋 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "居眠り時計の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ear_03",
+  "name": "聞かなかったこと",
+  "enemy": "ear_03",
+  "field": "ear",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "耳から外すと、少し大きくなっている。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "耳かきの剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "小さな耳の耳飾りの本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "静けさの棚 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ear_04",
+  "name": "尾ひれ",
+  "enemy": "ear_04",
+  "field": "ear",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "何の話に付いていたかは、忘れてよい。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "内緒話の肩掛けの本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "小さな耳の耳飾りの本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "全品割引の札 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ear_05",
+  "name": "隣の部屋",
+  "enemy": "ear_05",
+  "field": "ear",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "広げると六畳ある。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "耳かきの剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "小さな耳の耳飾りの本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "所見の額 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ear_06",
+  "name": "言いかけた内緒",
+  "enemy": "ear_06",
+  "field": "ear",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "最後まで聞いた人は、内緒にしている。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "内緒話の肩掛けの本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "小さな耳の耳飾りの本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "深呼吸の小袋 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ear_07",
+  "name": "置いてきた静けさ",
+  "enemy": "ear_07",
+  "field": "ear",
+  "class": "rare",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "棚に置くと、棚が静かになる。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "小さな耳の耳飾りの仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "静けさの棚 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_ear_08",
+  "name": "異常なしの証明",
+  "enemy": "ear_08",
+  "field": "ear",
+  "class": "boss",
+  "drop_pct": 100,
+  "drop_count": 2,
+  "points": 10,
+  "description": "全員に同じ物が渡されている。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "耳かきの剣の仕上げ 2個"
+   },
+   {
+    "system": "仕立て",
+    "what": "内緒話の肩掛けの仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "所見の額 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sleep_01",
+  "name": "冷たい側",
+  "enemy": "sleep_01",
+  "field": "sleep",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "裏返しても、裏返した側が冷たい。",
+  "stage": 5,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "抱き枕の剣の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "寝癖の髪留めの仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "冷たい側の枕 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "階段の一段の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sleep_02",
+  "name": "つかまる理由",
+  "enemy": "sleep_02",
+  "field": "sleep",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "手を離した後で、思い出すことが多い。",
+  "stage": 5,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "掛け布団の外套の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "寝癖の髪留めの仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "手すりの一節 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "階段の一段の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sleep_03",
+  "name": "早すぎる朝",
+  "enemy": "sleep_03",
+  "field": "sleep",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "開けると、まだ暗い。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "抱き枕の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "寝癖の髪留めの本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "金の歯の置き時計 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sleep_04",
+  "name": "百一匹目",
+  "enemy": "sleep_04",
+  "field": "sleep",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "数えようとすると、眠くなる。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "掛け布団の外套の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "寝癖の髪留めの本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "冷たい側の枕 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sleep_05",
+  "name": "あと五分",
+  "enemy": "sleep_05",
+  "field": "sleep",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "使うと、必ず十五分たつ。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "抱き枕の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "寝癖の髪留めの本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "持ち運べる夜 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sleep_06",
+  "name": "直らない一束",
+  "enemy": "sleep_06",
+  "field": "sleep",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "水をつけても、三分で立つ。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "掛け布団の外套の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "寝癖の髪留めの本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "手すりの一節 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sleep_07",
+  "name": "噛みしめた金",
+  "enemy": "sleep_07",
+  "field": "sleep",
+  "class": "rare",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "少しだけ、歯形がある。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "寝癖の髪留めの仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "金の歯の置き時計 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sleep_08",
+  "name": "明日の分の夜",
+  "enemy": "sleep_08",
+  "field": "sleep",
+  "class": "boss",
+  "drop_pct": 100,
+  "drop_count": 2,
+  "points": 10,
+  "description": "今日使うと、明日が明るい。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "抱き枕の剣の仕上げ 2個"
+   },
+   {
+    "system": "仕立て",
+    "what": "掛け布団の外套の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "持ち運べる夜 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_mail_01",
+  "name": "使用済みの返事",
+  "enemy": "mail_01",
+  "field": "mail",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "何と返事をしたかは、消してある。",
+  "stage": 5,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "開封の剣の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "切手の胸章の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "出し直しの封筒 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "小さな雨雲の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_mail_02",
+  "name": "昨日の消印",
+  "enemy": "mail_02",
+  "field": "mail",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "押すと、一日だけ戻った気がする。",
+  "stage": 5,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "速達の外套の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "切手の胸章の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "昨日の消印の束 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "小さな雨雲の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_mail_03",
+  "name": "受け取りの印",
+  "enemy": "mail_03",
+  "field": "mail",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "だれの名字でもない。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "開封の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "切手の胸章の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "一枚足りない貯金箱 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_mail_04",
+  "name": "いた証拠",
+  "enemy": "mail_04",
+  "field": "mail",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "いなかった時間だけが、書かれている。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "速達の外套の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "切手の胸章の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "出し直しの封筒 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_mail_05",
+  "name": "水の下の住所",
+  "enemy": "mail_05",
+  "field": "mail",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "番地の所から、魚が出入りしている。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "開封の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "切手の胸章の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "自分宛ての郵便受け 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_mail_06",
+  "name": "閉じた後悔",
+  "enemy": "mail_06",
+  "field": "mail",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "開けようとすると、もっとよく付く。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "速達の外套の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "切手の胸章の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "昨日の消印の束 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_mail_07",
+  "name": "足りない一枚",
+  "enemy": "mail_07",
+  "field": "mail",
+  "class": "rare",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "どの財布にも、一枚足りない。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "切手の胸章の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "一枚足りない貯金箱 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_mail_08",
+  "name": "自分宛ての返事",
+  "enemy": "mail_08",
+  "field": "mail",
+  "class": "boss",
+  "drop_pct": 100,
+  "drop_count": 2,
+  "points": 10,
+  "description": "出した覚えはない。字は、よく知っている。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "開封の剣の仕上げ 2個"
+   },
+   {
+    "system": "仕立て",
+    "what": "速達の外套の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "自分宛ての郵便受け 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sewn_01",
+  "name": "食べかけの絵の具",
+  "enemy": "sewn_01",
+  "field": "sewn",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "まだ少し、バターのにおいがする。",
+  "stage": 6,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "待ち針の剣の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "指ぬきの指輪の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "食べられる額縁 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "小さな雨雲の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sewn_02",
+  "name": "濡れた拍手",
+  "enemy": "sewn_02",
+  "field": "sewn",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "乾くと、静かになる。",
+  "stage": 6,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "仮縫いの上着の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "指ぬきの指輪の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "拍手の瓶 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "小さな雨雲の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sewn_03",
+  "name": "信じない痛み",
+  "enemy": "sewn_03",
+  "field": "sewn",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "押しても、へこまない。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "待ち針の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "指ぬきの指輪の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "切れ目の仕切り 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sewn_04",
+  "name": "足りない一本",
+  "enemy": "sewn_04",
+  "field": "sewn",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "数えると、足りている。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "仮縫いの上着の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "指ぬきの指輪の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "食べられる額縁 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sewn_05",
+  "name": "最後の糸",
+  "enemy": "sewn_05",
+  "field": "sewn",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "引いてはいけない、と全員が言う。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "待ち針の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "指ぬきの指輪の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "来週の帆 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sewn_06",
+  "name": "予定だった形",
+  "enemy": "sewn_06",
+  "field": "sewn",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "切り抜くと、余りのほうが人に見える。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "仮縫いの上着の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "指ぬきの指輪の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "拍手の瓶 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sewn_07",
+  "name": "切る前の姿",
+  "enemy": "sewn_07",
+  "field": "sewn",
+  "class": "rare",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "広げても、どこを切ったのかわからない。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "指ぬきの指輪の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "切れ目の仕切り 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_sewn_08",
+  "name": "来週の糸",
+  "enemy": "sewn_08",
+  "field": "sewn",
+  "class": "boss",
+  "drop_pct": 100,
+  "drop_count": 2,
+  "points": 10,
+  "description": "来週になると、また来週の糸になる。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "待ち針の剣の仕上げ 2個"
+   },
+   {
+    "system": "仕立て",
+    "what": "仮縫いの上着の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "来週の帆 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_desert_01",
+  "name": "温かい空席",
+  "enemy": "desert_01",
+  "field": "desert",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "だれも座らないうちに、冷める。",
+  "stage": 6,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "つり革の剣の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "定期券の首飾りの仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "温かい座布団 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "片方の手袋の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_desert_02",
+  "name": "誰かの握力",
+  "enemy": "desert_02",
+  "field": "desert",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "離した手のほうは、覚えていない。",
+  "stage": 6,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "満員の上着の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "定期券の首飾りの仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "握力の貸し出し 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "片方の手袋の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_desert_03",
+  "name": "出ていない人数",
+  "enemy": "desert_03",
+  "field": "desert",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "毎晩、数え直されている。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "つり革の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "定期券の首飾りの本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "だれかがいた席 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_desert_04",
+  "name": "思い出された荷物",
+  "enemy": "desert_04",
+  "field": "desert",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "中身は、思い出したほうに移っている。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "満員の上着の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "定期券の首飾りの本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "温かい座布団 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_desert_05",
+  "name": "間に合わなかった一秒",
+  "enemy": "desert_05",
+  "field": "desert",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "前の一秒と、見分けがつかない。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "つり革の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "定期券の首飾りの本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "あと一人分のすき間 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_desert_06",
+  "name": "次の次",
+  "enemy": "desert_06",
+  "field": "desert",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "次になると、また次の次になる。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "満員の上着の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "定期券の首飾りの本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "握力の貸し出し 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_desert_07",
+  "name": "いたことになった席",
+  "enemy": "desert_07",
+  "field": "desert",
+  "class": "rare",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "座った人の話は、だれもしない。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "定期券の首飾りの仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "だれかがいた席 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_desert_08",
+  "name": "あと一人分",
+  "enemy": "desert_08",
+  "field": "desert",
+  "class": "boss",
+  "drop_pct": 100,
+  "drop_count": 2,
+  "points": 10,
+  "description": "どんな所にも、これだけは入る。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "つり革の剣の仕上げ 2個"
+   },
+   {
+    "system": "仕立て",
+    "what": "満員の上着の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "あと一人分のすき間 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_inside_out_01",
+  "name": "踏まれた挨拶",
+  "enemy": "inside_out_01",
+  "field": "inside_out",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "裏には、踏んだ人の名前が並ぶ。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "裏地の剣の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "表札の腕輪の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "挨拶の敷物 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "空の額縁の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_inside_out_02",
+  "name": "古い住所",
+  "enemy": "inside_out_02",
+  "field": "inside_out",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "配達の人だけは、迷わない。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "壁紙の外套の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "表札の腕輪の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "古い住所の札 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "空の額縁の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_inside_out_03",
+  "name": "借りた名字",
+  "enemy": "inside_out_03",
+  "field": "inside_out",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "返す時は、下の名前を付けて返す。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "裏地の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "表札の腕輪の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "留守の窓 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_inside_out_04",
+  "name": "押した人の背中",
+  "enemy": "inside_out_04",
+  "field": "inside_out",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "角を曲がるところだけ、残っている。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "壁紙の外套の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "表札の腕輪の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "挨拶の敷物 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_inside_out_05",
+  "name": "下から出た壁紙",
+  "enemy": "inside_out_05",
+  "field": "inside_out",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "はがすと、これが出てくる。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "裏地の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "表札の腕輪の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "大家の鍵束 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_inside_out_06",
+  "name": "のぞかれた跡",
+  "enemy": "inside_out_06",
+  "field": "inside_out",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "こちらから見ると、だれもいない。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "壁紙の外套の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "表札の腕輪の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "古い住所の札 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_inside_out_07",
+  "name": "いない返事",
+  "enemy": "inside_out_07",
+  "field": "inside_out",
+  "class": "rare",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "「いません」と、はっきり書いてある。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "表札の腕輪の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "留守の窓 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_inside_out_08",
+  "name": "住んでいない月の家賃",
+  "enemy": "inside_out_08",
+  "field": "inside_out",
+  "class": "boss",
+  "drop_pct": 100,
+  "drop_count": 2,
+  "points": 10,
+  "description": "払っても払っても、先月の分である。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "裏地の剣の仕上げ 2個"
+   },
+   {
+    "system": "仕立て",
+    "what": "壁紙の外套の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "大家の鍵束 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_iron_01",
+  "name": "残った熱",
+  "enemy": "iron_01",
+  "field": "iron",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "伸ばした物の、しわのほうが温かい。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "折り目の剣の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "第一ボタンの指輪の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "残り熱のかいろ 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "片方の手袋の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_iron_02",
+  "name": "体温のない襟",
+  "enemy": "iron_02",
+  "field": "iron",
+  "class": "main",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "首の形だけが、まだ残っている。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "糊付けの胴着の仮縫い 8個"
+   },
+   {
+    "system": "仕立て",
+    "what": "第一ボタンの指輪の仮縫い 4個"
+   },
+   {
+    "system": "道具",
+    "what": "体温のない襟巻き 3個"
+   },
+   {
+    "system": "ペットのごはん",
+    "what": "片方の手袋の好物"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_iron_03",
+  "name": "だれの肩でもない",
+  "enemy": "iron_03",
+  "field": "iron",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "掛けると、上着のほうが肩に合わせる。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "折り目の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "第一ボタンの指輪の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "開けない箱 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_iron_04",
+  "name": "ずれた一段",
+  "enemy": "iron_04",
+  "field": "iron",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "最後まで留めて、初めてわかる。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "糊付けの胴着の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "第一ボタンの指輪の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "残り熱のかいろ 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_iron_05",
+  "name": "本物ではない一枚",
+  "enemy": "iron_05",
+  "field": "iron",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "本物と並べると、本物が自信をなくす。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "折り目の剣の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "第一ボタンの指輪の本縫い 3個"
+   },
+   {
+    "system": "家具",
+    "what": "色のない絵の具 3個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_iron_06",
+  "name": "落ちない理由",
+  "enemy": "iron_06",
+  "field": "iron",
+  "class": "normal",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "洗うたびに、事情が増える。",
+  "stage": 7,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "糊付けの胴着の本縫い 5個"
+   },
+   {
+    "system": "仕立て",
+    "what": "第一ボタンの指輪の本縫い 3個"
+   },
+   {
+    "system": "道具",
+    "what": "体温のない襟巻き 1個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_iron_07",
+  "name": "袋に入ったままの新しさ",
+  "enemy": "iron_07",
+  "field": "iron",
+  "class": "rare",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "開けないことだけが、使い方。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "第一ボタンの指輪の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "開けない箱 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_iron_08",
+  "name": "残らなかった色",
+  "enemy": "iron_08",
+  "field": "iron",
+  "class": "boss",
+  "drop_pct": 100,
+  "drop_count": 2,
+  "points": 10,
+  "description": "何色だったかは、報告書にもない。",
+  "stage": 8,
+  "uses": [
+   {
+    "system": "仕立て",
+    "what": "折り目の剣の仕上げ 2個"
+   },
+   {
+    "system": "仕立て",
+    "what": "糊付けの胴着の仕上げ 2個"
+   },
+   {
+    "system": "家具",
+    "what": "色のない絵の具 2個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "縫い込み",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_special_01",
+  "name": "金の着信履歴",
+  "enemy": "special_01",
+  "field": "",
+  "class": "special",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "全部、同じ番号からである。",
+  "stage": 6,
+  "uses": [
+   {
+    "system": "特別な使い方",
+    "what": "3個で、伝説装備の追加性能1つを、12種類から選んで付け直す"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "呼び戻し",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_special_02",
+  "name": "割れなかった殻",
+  "enemy": "special_02",
+  "field": "",
+  "class": "special",
+  "drop_pct": 100,
+  "drop_count": 1,
+  "points": 10,
+  "description": "割れたほうの殻は、証拠として保管されている。",
+  "stage": 6,
+  "uses": [
+   {
+    "system": "特別な使い方",
+    "what": "2個で、伝説装備を今の自分のレベルまで上げる"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ },
+ {
+  "id": "mat_special_03",
+  "name": "これから入る中身",
+  "enemy": "special_03",
+  "field": "",
+  "class": "special",
+  "drop_pct": 35,
+  "drop_count": 1,
+  "points": 1,
+  "description": "振ると、これから音がする。",
+  "stage": 9,
+  "uses": [
+   {
+    "system": "特別な使い方",
+    "what": "10個で、好きな素材1個と取り替える。珍しい敵と主の素材は30個"
+   },
+   {
+    "system": "ほどく",
+    "what": "余った分。上限なし"
+   },
+   {
+    "system": "なじみ",
+    "what": "余った分。上限なし"
+   }
+  ]
+ }
+]

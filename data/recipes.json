@@ -1,0 +1,1465 @@
+{
+ "note": "食べ物と餌は、採集物の図鑑が増えると覚える。道具は、その敵を20体倒すと覚える。家具は、珍しい敵か主を初めて倒すと覚える。道具は1種類につき10個まで持てる。",
+ "recipes": [
+  {
+   "id": "recipe_01",
+   "name": "絨毯の茶",
+   "materials": "絨毯の芽2、紅茶の茎1",
+   "effect": "5分間、最大HP+15%",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_parlor_01",
+     "name": "絨毯の芽",
+     "count": 2
+    },
+    {
+     "id": "gather_parlor_02",
+     "name": "紅茶の茎",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_02",
+   "name": "ぱりぱり波",
+   "materials": "干し波2、角砂糖の石1",
+   "effect": "5分間、歩く速さ+8%",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_seabed_01",
+     "name": "干し波",
+     "count": 2
+    },
+    {
+     "id": "gather_parlor_04",
+     "name": "角砂糖の石",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_03",
+   "name": "さかさ団子",
+   "materials": "逆さ草2、木目の実1",
+   "effect": "次の1回、落ちてくる攻撃を受けない",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_ceiling_01",
+     "name": "逆さ草",
+     "count": 2
+    },
+    {
+     "id": "gather_ceiling_03",
+     "name": "木目の実",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_04",
+   "name": "脚注サラダ",
+   "materials": "脚注草2、行間の苔1",
+   "effect": "5分間、敵の体力を数字で表示",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_valley_02",
+     "name": "脚注草",
+     "count": 2
+    },
+    {
+     "id": "gather_valley_01",
+     "name": "行間の苔",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_05",
+   "name": "呼び鈴ジャム",
+   "materials": "呼び出し音の実2、番号の葉1",
+   "effect": "3分間、敵の群れが集まりやすい",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_receiver_01",
+     "name": "呼び出し音の実",
+     "count": 2
+    },
+    {
+     "id": "gather_receiver_03",
+     "name": "番号の葉",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_06",
+   "name": "聞き流し茶",
+   "materials": "聞き流し草2、咳払い1",
+   "effect": "3分間、聞いている森の耳が向かない",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_ear_02",
+     "name": "聞き流し草",
+     "count": 2
+    },
+    {
+     "id": "gather_ear_01",
+     "name": "咳払い",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_07",
+   "name": "あくび飴",
+   "materials": "あくびの花2、寝汗の結晶1",
+   "effect": "扉へすぐに戻れる(1回)",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_sleep_01",
+     "name": "あくびの花",
+     "count": 2
+    },
+    {
+     "id": "gather_sleep_03",
+     "name": "寝汗の結晶",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_08",
+   "name": "封ろう煮",
+   "materials": "封ろうキノコ2、返信用の葦1",
+   "effect": "5分間、受けるダメージ−8%",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_mail_02",
+     "name": "封ろうキノコ",
+     "count": 2
+    },
+    {
+     "id": "gather_mail_03",
+     "name": "返信用の葦",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_09",
+   "name": "海の雑炊",
+   "materials": "波のはぎれ2、裾上げの貝1",
+   "effect": "5分間、攻撃力+8%",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_sewn_01",
+     "name": "波のはぎれ",
+     "count": 2
+    },
+    {
+     "id": "gather_sewn_04",
+     "name": "裾上げの貝",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_10",
+   "name": "綿菓子",
+   "materials": "座席の綿2、網棚の苔1",
+   "effect": "5分間、拾える範囲が2倍",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_desert_01",
+     "name": "座席の綿",
+     "count": 2
+    },
+    {
+     "id": "gather_desert_03",
+     "name": "網棚の苔",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_11",
+   "name": "定休日の漬物",
+   "materials": "営業時間2、壁紙の表皮1",
+   "effect": "10分間、時間帯が進まない",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_inside_out_03",
+     "name": "営業時間",
+     "count": 2
+    },
+    {
+     "id": "gather_inside_out_01",
+     "name": "壁紙の表皮",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_12",
+   "name": "白湯",
+   "materials": "ボタンの氷2、糊の霜柱1",
+   "effect": "HPをすべて回復(1回)",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_iron_02",
+     "name": "ボタンの氷",
+     "count": 2
+    },
+    {
+     "id": "gather_iron_03",
+     "name": "糊の霜柱",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_13",
+   "name": "釣り餌・静",
+   "materials": "来客用の静けさ1、沈黙のしずく1",
+   "effect": "次に釣る魚が、珍しい以上になる",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_parlor_05",
+     "name": "来客用の静けさ",
+     "count": 1
+    },
+    {
+     "id": "gather_receiver_05",
+     "name": "沈黙のしずく",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_14",
+   "name": "釣り餌・未完",
+   "materials": "しおれた結末1、夢の切れ端1",
+   "effect": "次に釣る魚が、幻になりやすい",
+   "category": "食べ物と餌",
+   "ingredients": [
+    {
+     "id": "gather_valley_05",
+     "name": "しおれた結末",
+     "count": 1
+    },
+    {
+     "id": "gather_sleep_05",
+     "name": "夢の切れ端",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_15",
+   "name": "小さな花瓶",
+   "materials": "献辞の花1、三角の花1",
+   "effect": "家の飾り",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "gather_valley_04",
+     "name": "献辞の花",
+     "count": 1
+    },
+    {
+     "id": "gather_iron_04",
+     "name": "三角の花",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_16",
+   "name": "結び目の灯",
+   "materials": "結び目の真珠1、電球のつぼみ1",
+   "effect": "家の飾り",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "gather_sewn_05",
+     "name": "結び目の真珠",
+     "count": 1
+    },
+    {
+     "id": "gather_ceiling_05",
+     "name": "電球のつぼみ",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_17",
+   "name": "車窓の額",
+   "materials": "車窓のかけら1、窓の裏側1",
+   "effect": "家の飾り",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "gather_desert_05",
+     "name": "車窓のかけら",
+     "count": 1
+    },
+    {
+     "id": "gather_inside_out_04",
+     "name": "窓の裏側",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_18",
+   "name": "暗がりの箱",
+   "materials": "外に出た暗がり1、耳あかの琥珀1",
+   "effect": "家の飾り",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "gather_inside_out_05",
+     "name": "外に出た暗がり",
+     "count": 1
+    },
+    {
+     "id": "gather_ear_05",
+     "name": "耳あかの琥珀",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_19",
+   "name": "たたまれた帆",
+   "materials": "たたまれた風1、宛先の泥1",
+   "effect": "寝台の見た目",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "gather_iron_05",
+     "name": "たたまれた風",
+     "count": 1
+    },
+    {
+     "id": "gather_mail_05",
+     "name": "宛先の泥",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_20",
+   "name": "貝の寝具",
+   "materials": "貝の裏側1、毛布ごけ2",
+   "effect": "寝台の見た目",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "gather_seabed_05",
+     "name": "貝の裏側",
+     "count": 1
+    },
+    {
+     "id": "gather_sleep_02",
+     "name": "毛布ごけ",
+     "count": 2
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_21",
+   "name": "遅刻の入浴剤",
+   "materials": "抜けた栓3、帰らない足音1",
+   "effect": "60秒間、敵の歩く速さ−15%",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_parlor_01",
+     "name": "抜けた栓",
+     "count": 3
+    },
+    {
+     "id": "mat_parlor_04",
+     "name": "帰らない足音",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_22",
+   "name": "掛け直しの札",
+   "materials": "切れた通話3、掃き入れた昨日1",
+   "effect": "使った場所の近くに、同じ種類の群れをもう1度呼ぶ",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_parlor_02",
+     "name": "切れた通話",
+     "count": 3
+    },
+    {
+     "id": "mat_parlor_06",
+     "name": "掃き入れた昨日",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_23",
+   "name": "乾いた水筒",
+   "materials": "乾いた水3、何もない脱水物1",
+   "effect": "体力を40%回復する",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_seabed_01",
+     "name": "乾いた水",
+     "count": 3
+    },
+    {
+     "id": "mat_seabed_04",
+     "name": "何もない脱水物",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_24",
+   "name": "そろわない靴下",
+   "materials": "片方の靴下3、全員一致の泡1",
+   "effect": "3分間、歩く速さ+10%",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_seabed_02",
+     "name": "片方の靴下",
+     "count": 3
+    },
+    {
+     "id": "mat_seabed_06",
+     "name": "全員一致の泡",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_25",
+   "name": "高すぎる踏み台",
+   "materials": "椅子の高さ3、探していた床1",
+   "effect": "10秒間、落ちてくる攻撃と転がる攻撃を受けない",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_ceiling_01",
+     "name": "椅子の高さ",
+     "count": 3
+    },
+    {
+     "id": "mat_ceiling_04",
+     "name": "探していた床",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_26",
+   "name": "刈り取りの豆電球",
+   "materials": "刈り取った光3、留める物のない針1",
+   "effect": "5分間、近くの採集物が光って見える",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_ceiling_02",
+     "name": "刈り取った光",
+     "count": 3
+    },
+    {
+     "id": "mat_ceiling_06",
+     "name": "留める物のない針",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_27",
+   "name": "言葉のだんご",
+   "materials": "未消化の単語3、本文より長い注1",
+   "effect": "3分間、技の強さ+15%",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_valley_01",
+     "name": "未消化の単語",
+     "count": 3
+    },
+    {
+     "id": "mat_valley_04",
+     "name": "本文より長い注",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_28",
+   "name": "読み終えた札",
+   "materials": "読み終えた所3、動かない一頁1",
+   "effect": "近くの、まだ訪れていない目印を2つ地図に載せる",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_valley_02",
+     "name": "読み終えた所",
+     "count": 3
+    },
+    {
+     "id": "mat_valley_06",
+     "name": "動かない一頁",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_29",
+   "name": "無言の留守電",
+   "materials": "録音された沈黙3、ほどけない結論1",
+   "effect": "5秒間、周りの敵が動かなくなる。主には効かない",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_receiver_01",
+     "name": "録音された沈黙",
+     "count": 3
+    },
+    {
+     "id": "mat_receiver_04",
+     "name": "ほどけない結論",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_30",
+   "name": "八小節の続き",
+   "materials": "曲の続き3、つながれた線1",
+   "effect": "3分間、技の待ち時間−10%",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_receiver_02",
+     "name": "曲の続き",
+     "count": 3
+    },
+    {
+     "id": "mat_receiver_06",
+     "name": "つながれた線",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_31",
+   "name": "全品割引の札",
+   "materials": "割引券3、尾ひれ1",
+   "effect": "次に作る道具1個の材料が半分になる",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_ear_01",
+     "name": "割引券",
+     "count": 3
+    },
+    {
+     "id": "mat_ear_04",
+     "name": "尾ひれ",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_32",
+   "name": "深呼吸の小袋",
+   "materials": "たたまれた息3、言いかけた内緒1",
+   "effect": "体力を回復し、足が遅くなる状態を消す",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_ear_02",
+     "name": "たたまれた息",
+     "count": 3
+    },
+    {
+     "id": "mat_ear_06",
+     "name": "言いかけた内緒",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_33",
+   "name": "冷たい側の枕",
+   "materials": "冷たい側3、百一匹目1",
+   "effect": "次の5分間、倒れても1回だけその場で起き上がる",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_sleep_01",
+     "name": "冷たい側",
+     "count": 3
+    },
+    {
+     "id": "mat_sleep_04",
+     "name": "百一匹目",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_34",
+   "name": "手すりの一節",
+   "materials": "つかまる理由3、直らない一束1",
+   "effect": "30秒間、押されたり転んだりしない",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_sleep_02",
+     "name": "つかまる理由",
+     "count": 3
+    },
+    {
+     "id": "mat_sleep_06",
+     "name": "直らない一束",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_35",
+   "name": "出し直しの封筒",
+   "materials": "使用済みの返事3、いた証拠1",
+   "effect": "倒れた場所か、最後に戦った場所へ1度だけ戻れる",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_mail_01",
+     "name": "使用済みの返事",
+     "count": 3
+    },
+    {
+     "id": "mat_mail_04",
+     "name": "いた証拠",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_36",
+   "name": "昨日の消印の束",
+   "materials": "昨日の消印3、閉じた後悔1",
+   "effect": "時間帯を1つ戻す",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_mail_02",
+     "name": "昨日の消印",
+     "count": 3
+    },
+    {
+     "id": "mat_mail_06",
+     "name": "閉じた後悔",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_37",
+   "name": "食べられる額縁",
+   "materials": "食べかけの絵の具3、足りない一本1",
+   "effect": "3分間、前から受けるダメージ−20%",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_sewn_01",
+     "name": "食べかけの絵の具",
+     "count": 3
+    },
+    {
+     "id": "mat_sewn_04",
+     "name": "足りない一本",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_38",
+   "name": "拍手の瓶",
+   "materials": "濡れた拍手3、予定だった形1",
+   "effect": "次の攻撃5回が必ず会心になる",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_sewn_02",
+     "name": "濡れた拍手",
+     "count": 3
+    },
+    {
+     "id": "mat_sewn_06",
+     "name": "予定だった形",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_39",
+   "name": "温かい座布団",
+   "materials": "温かい空席3、思い出された荷物1",
+   "effect": "座ると15秒で体力が全部戻る。攻撃されると終わる",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_desert_01",
+     "name": "温かい空席",
+     "count": 3
+    },
+    {
+     "id": "mat_desert_04",
+     "name": "思い出された荷物",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_40",
+   "name": "握力の貸し出し",
+   "materials": "誰かの握力3、次の次1",
+   "effect": "3分間、攻撃力+12%",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_desert_02",
+     "name": "誰かの握力",
+     "count": 3
+    },
+    {
+     "id": "mat_desert_06",
+     "name": "次の次",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_41",
+   "name": "挨拶の敷物",
+   "materials": "踏まれた挨拶3、押した人の背中1",
+   "effect": "置いた所に30秒間、敵が入らない。主は入る",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_inside_out_01",
+     "name": "踏まれた挨拶",
+     "count": 3
+    },
+    {
+     "id": "mat_inside_out_04",
+     "name": "押した人の背中",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_42",
+   "name": "古い住所の札",
+   "materials": "古い住所3、のぞかれた跡1",
+   "effect": "行ったことのある扉へ、どこからでも1度飛べる",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_inside_out_02",
+     "name": "古い住所",
+     "count": 3
+    },
+    {
+     "id": "mat_inside_out_06",
+     "name": "のぞかれた跡",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_43",
+   "name": "残り熱のかいろ",
+   "materials": "残った熱3、ずれた一段1",
+   "effect": "3分間、攻撃の速さ+12%",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_iron_01",
+     "name": "残った熱",
+     "count": 3
+    },
+    {
+     "id": "mat_iron_04",
+     "name": "ずれた一段",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_44",
+   "name": "体温のない襟巻き",
+   "materials": "体温のない襟3、落ちない理由1",
+   "effect": "60秒間、敵に気づかれる距離が半分になる",
+   "category": "道具",
+   "ingredients": [
+    {
+     "id": "mat_iron_02",
+     "name": "体温のない襟",
+     "count": 3
+    },
+    {
+     "id": "mat_iron_06",
+     "name": "落ちない理由",
+     "count": 1
+    }
+   ],
+   "stage": 7
+  },
+  {
+   "id": "recipe_45",
+   "name": "名刺の屏風",
+   "materials": "あなたの名刺2、肘掛けの毛3、しびれた綿3",
+   "effect": "来た住人が、毎回違う肩書きを名乗る",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_parlor_07",
+     "name": "あなたの名刺",
+     "count": 2
+    },
+    {
+     "id": "gather_parlor_03",
+     "name": "肘掛けの毛",
+     "count": 3
+    },
+    {
+     "id": "mat_parlor_03",
+     "name": "しびれた綿",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_46",
+   "name": "上座の椅子",
+   "materials": "上座2、煮えた花びら3",
+   "effect": "置いた場所を、住人全員が遠慮して避けて歩く",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_parlor_08",
+     "name": "上座",
+     "count": 2
+    },
+    {
+     "id": "mat_parlor_05",
+     "name": "煮えた花びら",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_47",
+   "name": "落ちてこないたらい",
+   "materials": "落ちた理由2、洗剤サンゴ3、白旗のシーツ3",
+   "effect": "天井に付ける。毎日1回、落ちそうになる",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_seabed_07",
+     "name": "落ちた理由",
+     "count": 2
+    },
+    {
+     "id": "gather_seabed_02",
+     "name": "洗剤サンゴ",
+     "count": 3
+    },
+    {
+     "id": "mat_seabed_03",
+     "name": "白旗のシーツ",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_48",
+   "name": "引かない水槽",
+   "materials": "引けなかった潮2、乾いた泡3、洗濯表示の砂3、ぬれた一歩3",
+   "effect": "水がないのに、図鑑の魚が泳ぐ",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_seabed_08",
+     "name": "引けなかった潮",
+     "count": 2
+    },
+    {
+     "id": "gather_seabed_03",
+     "name": "乾いた泡",
+     "count": 3
+    },
+    {
+     "id": "gather_seabed_04",
+     "name": "洗濯表示の砂",
+     "count": 3
+    },
+    {
+     "id": "mat_seabed_05",
+     "name": "ぬれた一歩",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_49",
+   "name": "上にない二階への階段",
+   "materials": "上にない二階2、ほこりの種3、こちらを向く苗3",
+   "effect": "上ると、同じ部屋の別の角に出る",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_ceiling_07",
+     "name": "上にない二階",
+     "count": 2
+    },
+    {
+     "id": "gather_ceiling_02",
+     "name": "ほこりの種",
+     "count": 3
+    },
+    {
+     "id": "mat_ceiling_03",
+     "name": "こちらを向く苗",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_50",
+   "name": "苦情受付の窓",
+   "materials": "苦情の宛先2、はしごの枝3、あふれた受け皿3",
+   "effect": "上の階から、ときどき返事の足音がする",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_ceiling_08",
+     "name": "苦情の宛先",
+     "count": 2
+    },
+    {
+     "id": "gather_ceiling_04",
+     "name": "はしごの枝",
+     "count": 3
+    },
+    {
+     "id": "mat_ceiling_05",
+     "name": "あふれた受け皿",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_51",
+   "name": "正誤表の掛け軸",
+   "materials": "正しい一字2、句読点の砂利3、めくらない指3",
+   "effect": "家具の名前が、1日1つだけ1字変わる",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_valley_07",
+     "name": "正しい一字",
+     "count": 2
+    },
+    {
+     "id": "gather_valley_03",
+     "name": "句読点の砂利",
+     "count": 3
+    },
+    {
+     "id": "mat_valley_03",
+     "name": "めくらない指",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_52",
+   "name": "前書きだけの本棚",
+   "materials": "読まれなかった前書き2、過ぎた期限3",
+   "effect": "お知らせと放送を読み返せる",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_valley_08",
+     "name": "読まれなかった前書き",
+     "count": 2
+    },
+    {
+     "id": "mat_valley_05",
+     "name": "過ぎた期限",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_53",
+   "name": "外れの抽選箱",
+   "materials": "当たりの半券2、コードのつる3、十円分の明かり3",
+   "effect": "1日1回引ける。必ず当たる。何がかは言われない",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_receiver_07",
+     "name": "当たりの半券",
+     "count": 2
+    },
+    {
+     "id": "gather_receiver_02",
+     "name": "コードのつる",
+     "count": 3
+    },
+    {
+     "id": "mat_receiver_03",
+     "name": "十円分の明かり",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_54",
+   "name": "百本の受話器の木",
+   "materials": "代わりの者2、受話器の殻3、だれかの息3",
+   "effect": "街で聞いた言葉を聞き返せる",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_receiver_08",
+     "name": "代わりの者",
+     "count": 2
+    },
+    {
+     "id": "gather_receiver_04",
+     "name": "受話器の殻",
+     "count": 3
+    },
+    {
+     "id": "mat_receiver_05",
+     "name": "だれかの息",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_55",
+   "name": "静けさの棚",
+   "materials": "置いてきた静けさ2、内緒の胞子3、聞かなかったこと3",
+   "effect": "部屋の音楽が、置いた場所から遠いほど大きくなる",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_ear_07",
+     "name": "置いてきた静けさ",
+     "count": 2
+    },
+    {
+     "id": "gather_ear_03",
+     "name": "内緒の胞子",
+     "count": 3
+    },
+    {
+     "id": "mat_ear_03",
+     "name": "聞かなかったこと",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_56",
+   "name": "所見の額",
+   "materials": "異常なしの証明2、拍手の落ち葉3、隣の部屋3",
+   "effect": "住人の調子が全員「異常なし」と出る",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_ear_08",
+     "name": "異常なしの証明",
+     "count": 2
+    },
+    {
+     "id": "gather_ear_04",
+     "name": "拍手の落ち葉",
+     "count": 3
+    },
+    {
+     "id": "mat_ear_05",
+     "name": "隣の部屋",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_57",
+   "name": "金の歯の置き時計",
+   "materials": "噛みしめた金2、夜更けの石炭3、早すぎる朝3",
+   "effect": "時を告げる代わりに、歯をくいしばる",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_sleep_07",
+     "name": "噛みしめた金",
+     "count": 2
+    },
+    {
+     "id": "gather_sleep_04",
+     "name": "夜更けの石炭",
+     "count": 3
+    },
+    {
+     "id": "mat_sleep_03",
+     "name": "早すぎる朝",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_58",
+   "name": "持ち運べる夜",
+   "materials": "明日の分の夜2、あと五分3",
+   "effect": "部屋だけを夜にできる",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_sleep_08",
+     "name": "明日の分の夜",
+     "count": 2
+    },
+    {
+     "id": "mat_sleep_05",
+     "name": "あと五分",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_59",
+   "name": "一枚足りない貯金箱",
+   "materials": "足りない一枚2、消印の実3、受け取りの印3",
+   "effect": "お釣りをためる。数えるたびに1枚少ない",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_mail_07",
+     "name": "足りない一枚",
+     "count": 2
+    },
+    {
+     "id": "gather_mail_01",
+     "name": "消印の実",
+     "count": 3
+    },
+    {
+     "id": "mat_mail_03",
+     "name": "受け取りの印",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_60",
+   "name": "自分宛ての郵便受け",
+   "materials": "自分宛ての返事2、切手のうろこ3、水の下の住所3",
+   "effect": "前の自分から、戦い10回ごとに1通届く",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_mail_08",
+     "name": "自分宛ての返事",
+     "count": 2
+    },
+    {
+     "id": "gather_mail_04",
+     "name": "切手のうろこ",
+     "count": 3
+    },
+    {
+     "id": "mat_mail_05",
+     "name": "水の下の住所",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_61",
+   "name": "切れ目の仕切り",
+   "materials": "切る前の姿2、ほつれ草3、信じない痛み3",
+   "effect": "部屋を2つに分ける。向こう側は少しずれている",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_sewn_07",
+     "name": "切る前の姿",
+     "count": 2
+    },
+    {
+     "id": "gather_sewn_02",
+     "name": "ほつれ草",
+     "count": 3
+    },
+    {
+     "id": "mat_sewn_03",
+     "name": "信じない痛み",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_62",
+   "name": "来週の帆",
+   "materials": "来週の糸2、針山の草3、最後の糸3",
+   "effect": "庭に張る。いつも来週の風が吹く",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_sewn_08",
+     "name": "来週の糸",
+     "count": 2
+    },
+    {
+     "id": "gather_sewn_03",
+     "name": "針山の草",
+     "count": 3
+    },
+    {
+     "id": "mat_sewn_05",
+     "name": "最後の糸",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_63",
+   "name": "だれかがいた席",
+   "materials": "いたことになった席2、改札の砂3、出ていない人数3",
+   "effect": "ときどき、座面がへこんでいる",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_desert_07",
+     "name": "いたことになった席",
+     "count": 2
+    },
+    {
+     "id": "gather_desert_02",
+     "name": "改札の砂",
+     "count": 3
+    },
+    {
+     "id": "mat_desert_03",
+     "name": "出ていない人数",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_64",
+   "name": "あと一人分のすき間",
+   "materials": "あと一人分2、遅延証明の花3、間に合わなかった一秒3",
+   "effect": "部屋に置ける家具が10個増える",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_desert_08",
+     "name": "あと一人分",
+     "count": 2
+    },
+    {
+     "id": "gather_desert_04",
+     "name": "遅延証明の花",
+     "count": 3
+    },
+    {
+     "id": "mat_desert_05",
+     "name": "間に合わなかった一秒",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_65",
+   "name": "留守の窓",
+   "materials": "いない返事2、屋外の畳3、借りた名字3",
+   "effect": "外から見ると明かりがついている",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_inside_out_07",
+     "name": "いない返事",
+     "count": 2
+    },
+    {
+     "id": "gather_inside_out_02",
+     "name": "屋外の畳",
+     "count": 3
+    },
+    {
+     "id": "mat_inside_out_03",
+     "name": "借りた名字",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_66",
+   "name": "大家の鍵束",
+   "materials": "住んでいない月の家賃2、下から出た壁紙3",
+   "effect": "家の玄関の行き先を、行ったことのある扉に変えられる",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_inside_out_08",
+     "name": "住んでいない月の家賃",
+     "count": 2
+    },
+    {
+     "id": "mat_inside_out_05",
+     "name": "下から出た壁紙",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_67",
+   "name": "開けない箱",
+   "materials": "袋に入ったままの新しさ2、白すぎる布3、だれの肩でもない3",
+   "effect": "開けられない。開けないことを褒められる",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_iron_07",
+     "name": "袋に入ったままの新しさ",
+     "count": 2
+    },
+    {
+     "id": "gather_iron_01",
+     "name": "白すぎる布",
+     "count": 3
+    },
+    {
+     "id": "mat_iron_03",
+     "name": "だれの肩でもない",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  },
+  {
+   "id": "recipe_68",
+   "name": "色のない絵の具",
+   "materials": "残らなかった色2、本物ではない一枚3",
+   "effect": "部屋の壁と床の色を自由に変えられる",
+   "category": "家具",
+   "ingredients": [
+    {
+     "id": "mat_iron_08",
+     "name": "残らなかった色",
+     "count": 2
+    },
+    {
+     "id": "mat_iron_05",
+     "name": "本物ではない一枚",
+     "count": 3
+    }
+   ],
+   "stage": 8
+  }
+ ]
+}

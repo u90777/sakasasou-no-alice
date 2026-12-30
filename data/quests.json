@@ -1,0 +1,92 @@
+[
+ {
+  "id": "quest_01",
+  "name": "お風呂の遅刻",
+  "type": "討伐",
+  "target": "通勤浴槽",
+  "count": 20.0,
+  "reward_dust": 10.0,
+  "client_line": "本日、三分の遅れが出ております。"
+ },
+ {
+  "id": "quest_02",
+  "name": "間違い電話の回収",
+  "type": "討伐",
+  "target": "馬脚電話",
+  "count": 15.0,
+  "reward_dust": 12.0,
+  "client_line": "お客様の足音が、ほかのお客様のご迷惑に。"
+ },
+ {
+  "id": "quest_03",
+  "name": "干しっぱなし",
+  "type": "討伐",
+  "target": "洗濯ばさみ蟹",
+  "count": 20.0,
+  "reward_dust": 14.0,
+  "client_line": "取り込むのは、また今度で結構です。"
+ },
+ {
+  "id": "quest_04",
+  "name": "溺れる方へ",
+  "type": "討伐",
+  "target": "溺れ傘",
+  "count": 15.0,
+  "reward_dust": 14.0,
+  "client_line": "水はございません。ご案内だけお願いします。"
+ },
+ {
+  "id": "quest_05",
+  "name": "天井のお掃除",
+  "type": "討伐",
+  "target": "シャンデリア羊",
+  "count": 24.0,
+  "reward_dust": 18.0,
+  "client_line": "明るすぎて、暗い所が見えません。"
+ },
+ {
+  "id": "quest_06",
+  "name": "椅子の指定",
+  "type": "討伐",
+  "target": "落下椅子",
+  "count": 15.0,
+  "reward_dust": 18.0,
+  "client_line": "お席は、落ちた所になります。"
+ },
+ {
+  "id": "quest_07",
+  "name": "言葉の食べ残し",
+  "type": "素材",
+  "target": "未消化の単語",
+  "count": 10.0,
+  "reward_dust": 24.0,
+  "client_line": "「だいじょうぶ」が三つ入っているはずです。"
+ },
+ {
+  "id": "quest_08",
+  "name": "もう片方",
+  "type": "素材",
+  "target": "片方の靴下",
+  "count": 12.0,
+  "reward_dust": 24.0,
+  "client_line": "そろえる必要はございません。"
+ },
+ {
+  "id": "quest_09",
+  "name": "冷めないうちに",
+  "type": "素材",
+  "target": "抜けた栓",
+  "count": 12.0,
+  "reward_dust": 20.0,
+  "client_line": "お湯は、もう冷めておりますが。"
+ },
+ {
+  "id": "quest_10",
+  "name": "切れた用件",
+  "type": "素材",
+  "target": "切れた通話",
+  "count": 12.0,
+  "reward_dust": 22.0,
+  "client_line": "どなたからか、ご存じでしたか。いえ、結構です。"
+ }
+]

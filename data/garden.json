@@ -1,0 +1,407 @@
+{
+ "stage": 11,
+ "name": "花壇",
+ "note": "寝台に土を入れた畑。家の庭に8台。毛布をかけると芽が出る。",
+ "beds": 8,
+ "rule": "植えると、遊んでいる間も閉じている間も育つ。枯れない。実ったまま、いつまでも待つ。収穫すると同じ種が1つ戻る。端末の時計が戻っていたら、進みを0として扱う",
+ "water": "水をやると、残り時間が1回だけ2割短くなる。やらなくてもよい",
+ "seed_source": "そのフィールドで採集すると5%で手に入る。評判が2段目になると、受付でも選んでもらえる",
+ "crops": [
+  {
+   "id": "seed_parlor",
+   "name": "立ち話の種",
+   "field": "parlor",
+   "minutes": 20,
+   "harvest": [
+    {
+     "id": "gather_parlor_01",
+     "name": "絨毯の芽",
+     "count": 3
+    },
+    {
+     "id": "gather_parlor_02",
+     "name": "紅茶の茎",
+     "count": 3
+    },
+    {
+     "id": "gather_parlor_03",
+     "name": "肘掛けの毛",
+     "count": 2
+    },
+    {
+     "id": "gather_parlor_04",
+     "name": "角砂糖の石",
+     "count": 2
+    }
+   ],
+   "rare": {
+    "id": "gather_parlor_05",
+    "name": "来客用の静けさ",
+    "pct": 25
+   }
+  },
+  {
+   "id": "seed_seabed",
+   "name": "干し忘れの種",
+   "field": "seabed",
+   "minutes": 30,
+   "harvest": [
+    {
+     "id": "gather_seabed_01",
+     "name": "干し波",
+     "count": 3
+    },
+    {
+     "id": "gather_seabed_02",
+     "name": "洗剤サンゴ",
+     "count": 3
+    },
+    {
+     "id": "gather_seabed_03",
+     "name": "乾いた泡",
+     "count": 2
+    },
+    {
+     "id": "gather_seabed_04",
+     "name": "洗濯表示の砂",
+     "count": 2
+    }
+   ],
+   "rare": {
+    "id": "gather_seabed_05",
+    "name": "貝の裏側",
+    "pct": 25
+   }
+  },
+  {
+   "id": "seed_ceiling",
+   "name": "下向きの種",
+   "field": "ceiling",
+   "minutes": 45,
+   "harvest": [
+    {
+     "id": "gather_ceiling_01",
+     "name": "逆さ草",
+     "count": 3
+    },
+    {
+     "id": "gather_ceiling_02",
+     "name": "ほこりの種",
+     "count": 3
+    },
+    {
+     "id": "gather_ceiling_03",
+     "name": "木目の実",
+     "count": 2
+    },
+    {
+     "id": "gather_ceiling_04",
+     "name": "はしごの枝",
+     "count": 2
+    }
+   ],
+   "rare": {
+    "id": "gather_ceiling_05",
+    "name": "電球のつぼみ",
+    "pct": 25
+   }
+  },
+  {
+   "id": "seed_valley",
+   "name": "改行の種",
+   "field": "valley",
+   "minutes": 45,
+   "harvest": [
+    {
+     "id": "gather_valley_01",
+     "name": "行間の苔",
+     "count": 3
+    },
+    {
+     "id": "gather_valley_02",
+     "name": "脚注草",
+     "count": 3
+    },
+    {
+     "id": "gather_valley_03",
+     "name": "句読点の砂利",
+     "count": 2
+    },
+    {
+     "id": "gather_valley_04",
+     "name": "献辞の花",
+     "count": 2
+    }
+   ],
+   "rare": {
+    "id": "gather_valley_05",
+    "name": "しおれた結末",
+    "pct": 25
+   }
+  },
+  {
+   "id": "seed_receiver",
+   "name": "もしもしの種",
+   "field": "receiver",
+   "minutes": 60,
+   "harvest": [
+    {
+     "id": "gather_receiver_01",
+     "name": "呼び出し音の実",
+     "count": 3
+    },
+    {
+     "id": "gather_receiver_02",
+     "name": "コードのつる",
+     "count": 3
+    },
+    {
+     "id": "gather_receiver_03",
+     "name": "番号の葉",
+     "count": 2
+    },
+    {
+     "id": "gather_receiver_04",
+     "name": "受話器の殻",
+     "count": 2
+    }
+   ],
+   "rare": {
+    "id": "gather_receiver_05",
+    "name": "沈黙のしずく",
+    "pct": 25
+   }
+  },
+  {
+   "id": "seed_ear",
+   "name": "相づちの種",
+   "field": "ear",
+   "minutes": 90,
+   "harvest": [
+    {
+     "id": "gather_ear_01",
+     "name": "咳払い",
+     "count": 3
+    },
+    {
+     "id": "gather_ear_02",
+     "name": "聞き流し草",
+     "count": 3
+    },
+    {
+     "id": "gather_ear_03",
+     "name": "内緒の胞子",
+     "count": 2
+    },
+    {
+     "id": "gather_ear_04",
+     "name": "拍手の落ち葉",
+     "count": 2
+    }
+   ],
+   "rare": {
+    "id": "gather_ear_05",
+    "name": "耳あかの琥珀",
+    "pct": 25
+   }
+  },
+  {
+   "id": "seed_sleep",
+   "name": "二度寝の種",
+   "field": "sleep",
+   "minutes": 90,
+   "harvest": [
+    {
+     "id": "gather_sleep_01",
+     "name": "あくびの花",
+     "count": 3
+    },
+    {
+     "id": "gather_sleep_02",
+     "name": "毛布ごけ",
+     "count": 3
+    },
+    {
+     "id": "gather_sleep_03",
+     "name": "寝汗の結晶",
+     "count": 2
+    },
+    {
+     "id": "gather_sleep_04",
+     "name": "夜更けの石炭",
+     "count": 2
+    }
+   ],
+   "rare": {
+    "id": "gather_sleep_05",
+    "name": "夢の切れ端",
+    "pct": 25
+   }
+  },
+  {
+   "id": "seed_mail",
+   "name": "前略の種",
+   "field": "mail",
+   "minutes": 120,
+   "harvest": [
+    {
+     "id": "gather_mail_01",
+     "name": "消印の実",
+     "count": 3
+    },
+    {
+     "id": "gather_mail_02",
+     "name": "封ろうキノコ",
+     "count": 3
+    },
+    {
+     "id": "gather_mail_03",
+     "name": "返信用の葦",
+     "count": 2
+    },
+    {
+     "id": "gather_mail_04",
+     "name": "切手のうろこ",
+     "count": 2
+    }
+   ],
+   "rare": {
+    "id": "gather_mail_05",
+    "name": "宛先の泥",
+    "pct": 25
+   }
+  },
+  {
+   "id": "seed_sewn",
+   "name": "まつり縫いの種",
+   "field": "sewn",
+   "minutes": 180,
+   "harvest": [
+    {
+     "id": "gather_sewn_01",
+     "name": "波のはぎれ",
+     "count": 3
+    },
+    {
+     "id": "gather_sewn_02",
+     "name": "ほつれ草",
+     "count": 3
+    },
+    {
+     "id": "gather_sewn_03",
+     "name": "針山の草",
+     "count": 2
+    },
+    {
+     "id": "gather_sewn_04",
+     "name": "裾上げの貝",
+     "count": 2
+    }
+   ],
+   "rare": {
+    "id": "gather_sewn_05",
+    "name": "結び目の真珠",
+    "pct": 25
+   }
+  },
+  {
+   "id": "seed_desert",
+   "name": "次の駅の種",
+   "field": "desert",
+   "minutes": 180,
+   "harvest": [
+    {
+     "id": "gather_desert_01",
+     "name": "座席の綿",
+     "count": 3
+    },
+    {
+     "id": "gather_desert_02",
+     "name": "改札の砂",
+     "count": 3
+    },
+    {
+     "id": "gather_desert_03",
+     "name": "網棚の苔",
+     "count": 2
+    },
+    {
+     "id": "gather_desert_04",
+     "name": "遅延証明の花",
+     "count": 2
+    }
+   ],
+   "rare": {
+    "id": "gather_desert_05",
+    "name": "車窓のかけら",
+    "pct": 25
+   }
+  },
+  {
+   "id": "seed_inside_out",
+   "name": "室内の種",
+   "field": "inside_out",
+   "minutes": 240,
+   "harvest": [
+    {
+     "id": "gather_inside_out_01",
+     "name": "壁紙の表皮",
+     "count": 3
+    },
+    {
+     "id": "gather_inside_out_02",
+     "name": "屋外の畳",
+     "count": 3
+    },
+    {
+     "id": "gather_inside_out_03",
+     "name": "営業時間",
+     "count": 2
+    },
+    {
+     "id": "gather_inside_out_04",
+     "name": "窓の裏側",
+     "count": 2
+    }
+   ],
+   "rare": {
+    "id": "gather_inside_out_05",
+    "name": "外に出た暗がり",
+    "pct": 25
+   }
+  },
+  {
+   "id": "seed_iron",
+   "name": "折り目の種",
+   "field": "iron",
+   "minutes": 300,
+   "harvest": [
+    {
+     "id": "gather_iron_01",
+     "name": "白すぎる布",
+     "count": 3
+    },
+    {
+     "id": "gather_iron_02",
+     "name": "ボタンの氷",
+     "count": 3
+    },
+    {
+     "id": "gather_iron_03",
+     "name": "糊の霜柱",
+     "count": 2
+    },
+    {
+     "id": "gather_iron_04",
+     "name": "三角の花",
+     "count": 2
+    }
+   ],
+   "rare": {
+    "id": "gather_iron_05",
+    "name": "たたまれた風",
+    "pct": 25
+   }
+  }
+ ]
+}

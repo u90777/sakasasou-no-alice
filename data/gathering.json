@@ -1,0 +1,1301 @@
+[
+ {
+  "id": "gather_parlor_01",
+  "name": "絨毯の芽",
+  "field": "parlor",
+  "rarity": "普通",
+  "feature": "緑の毛糸が地面から立つ",
+  "description": "踏まれるほど、よく伸びる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_parlor_02",
+  "name": "紅茶の茎",
+  "field": "parlor",
+  "rarity": "普通",
+  "feature": "折ると湯気が出る",
+  "description": "冷めてからが収穫期。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_parlor_03",
+  "name": "肘掛けの毛",
+  "field": "parlor",
+  "rarity": "普通",
+  "feature": "ソファの根元に生える",
+  "description": "なでられた方向を覚えている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_parlor_04",
+  "name": "角砂糖の石",
+  "field": "parlor",
+  "rarity": "普通",
+  "feature": "白い四角の小石",
+  "description": "雨の日に、少し小さくなる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_parlor_05",
+  "name": "来客用の静けさ",
+  "field": "parlor",
+  "rarity": "見つかりにくい",
+  "feature": "柱時計が止まった所に残る",
+  "description": "普段は、棚の奥にしまってある。",
+  "stage": 7,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜、止まった柱時計の下"
+ },
+ {
+  "id": "gather_seabed_01",
+  "name": "干し波",
+  "field": "seabed",
+  "rarity": "普通",
+  "feature": "物干しに掛かった波",
+  "description": "取り込み忘れた波。ぱりぱりしている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_seabed_02",
+  "name": "洗剤サンゴ",
+  "field": "seabed",
+  "rarity": "普通",
+  "feature": "触ると泡を吹く",
+  "description": "色を落としすぎて、名前も落ちた。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_seabed_03",
+  "name": "乾いた泡",
+  "field": "seabed",
+  "rarity": "普通",
+  "feature": "岩に付いた丸い殻",
+  "description": "割れないまま、二十年。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_seabed_04",
+  "name": "洗濯表示の砂",
+  "field": "seabed",
+  "rarity": "普通",
+  "feature": "小さな記号でできた砂",
+  "description": "水洗い不可。海なのに。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_seabed_05",
+  "name": "貝の裏側",
+  "field": "seabed",
+  "rarity": "見つかりにくい",
+  "feature": "裏だけの貝",
+  "description": "表側は、留守。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "満潮の放送の後"
+ },
+ {
+  "id": "gather_ceiling_01",
+  "name": "逆さ草",
+  "field": "ceiling",
+  "rarity": "普通",
+  "feature": "上から垂れている",
+  "description": "抜くと、上へ落ちる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_ceiling_02",
+  "name": "ほこりの種",
+  "field": "ceiling",
+  "rarity": "普通",
+  "feature": "家具の上に積もる",
+  "description": "掃除をすると増える。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_ceiling_03",
+  "name": "木目の実",
+  "field": "ceiling",
+  "rarity": "普通",
+  "feature": "天井板に実る",
+  "description": "顔に見えるものから熟す。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_ceiling_04",
+  "name": "はしごの枝",
+  "field": "ceiling",
+  "rarity": "普通",
+  "feature": "横木の付いた枝",
+  "description": "いつも一段だけ足りない。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_ceiling_05",
+  "name": "電球のつぼみ",
+  "field": "ceiling",
+  "rarity": "見つかりにくい",
+  "feature": "ほんのり温かい",
+  "description": "咲くと、夜になる。",
+  "stage": 7,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜、暗い家具の裏"
+ },
+ {
+  "id": "gather_valley_01",
+  "name": "行間の苔",
+  "field": "valley",
+  "rarity": "普通",
+  "feature": "文字の間に生える",
+  "description": "読まないほうが、よく育つ。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_valley_02",
+  "name": "脚注草",
+  "field": "valley",
+  "rarity": "普通",
+  "feature": "小さな字の葉",
+  "description": "本文と違うことを、小声で言う。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_valley_03",
+  "name": "句読点の砂利",
+  "field": "valley",
+  "rarity": "普通",
+  "feature": "黒い丸と点の石",
+  "description": "踏むと、文が切れる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_valley_04",
+  "name": "献辞の花",
+  "field": "valley",
+  "rarity": "普通",
+  "feature": "本の入り口に咲く",
+  "description": "だれかに捧げられている。あなたではない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_valley_05",
+  "name": "しおれた結末",
+  "field": "valley",
+  "rarity": "見つかりにくい",
+  "feature": "谷の一番奥に垂れる",
+  "description": "水をやると、別の終わり方をする。",
+  "stage": 7,
+  "times": [
+   "夕"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夕、谷の一番奥"
+ },
+ {
+  "id": "gather_receiver_01",
+  "name": "呼び出し音の実",
+  "field": "receiver",
+  "rarity": "普通",
+  "feature": "震えている実",
+  "description": "熟すと鳴る。鳴りすぎると落ちる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_receiver_02",
+  "name": "コードのつる",
+  "field": "receiver",
+  "rarity": "普通",
+  "feature": "らせんに巻くつる",
+  "description": "ほどくと、もっと絡まる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_receiver_03",
+  "name": "番号の葉",
+  "field": "receiver",
+  "rarity": "普通",
+  "feature": "0から9の葉",
+  "description": "押すと、どこかでだれかが出る。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_receiver_04",
+  "name": "受話器の殻",
+  "field": "receiver",
+  "rarity": "普通",
+  "feature": "抜け殻",
+  "description": "耳に当てると、役所の音がする。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_receiver_05",
+  "name": "沈黙のしずく",
+  "field": "receiver",
+  "rarity": "見つかりにくい",
+  "feature": "切れた電話から落ちる",
+  "description": "料金は、一分ごとにかかる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "、電話が切れた直後の木の下"
+ },
+ {
+  "id": "gather_ear_01",
+  "name": "咳払い",
+  "field": "ear",
+  "rarity": "普通",
+  "feature": "小さな丸い音",
+  "description": "静かな場所でだけ採れる。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_ear_02",
+  "name": "聞き流し草",
+  "field": "ear",
+  "rarity": "普通",
+  "feature": "風がなくても揺れる",
+  "description": "何を言っても、うなずくだけ。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_ear_03",
+  "name": "内緒の胞子",
+  "field": "ear",
+  "rarity": "普通",
+  "feature": "触ると広がる粉",
+  "description": "広めないでください、と書いてある。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_ear_04",
+  "name": "拍手の落ち葉",
+  "field": "ear",
+  "rarity": "普通",
+  "feature": "手の形の葉",
+  "description": "二枚そろわないと鳴らない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_ear_05",
+  "name": "耳あかの琥珀",
+  "field": "ear",
+  "rarity": "見つかりにくい",
+  "feature": "古い耳の奥にある",
+  "description": "昔の小言が閉じ込められている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "霧"
+  ],
+  "place": "霧の日、古い耳の奥"
+ },
+ {
+  "id": "gather_sleep_01",
+  "name": "あくびの花",
+  "field": "sleep",
+  "rarity": "普通",
+  "feature": "見ると咲く",
+  "description": "見た人も咲く。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_sleep_02",
+  "name": "毛布ごけ",
+  "field": "sleep",
+  "rarity": "普通",
+  "feature": "丘の表面をおおう",
+  "description": "めくると怒られる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_sleep_03",
+  "name": "寝汗の結晶",
+  "field": "sleep",
+  "rarity": "普通",
+  "feature": "塩の粒",
+  "description": "こわい所ほど、透き通る。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_sleep_04",
+  "name": "夜更けの石炭",
+  "field": "sleep",
+  "rarity": "普通",
+  "feature": "黒くて冷たい",
+  "description": "燃やすと、朝が遅れる。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_sleep_05",
+  "name": "夢の切れ端",
+  "field": "sleep",
+  "rarity": "見つかりにくい",
+  "feature": "寝返りの後に出る",
+  "description": "続きは、別の人が見ている。",
+  "stage": 7,
+  "times": [
+   "朝"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "朝、丘が寝返りを打った後"
+ },
+ {
+  "id": "gather_mail_01",
+  "name": "消印の実",
+  "field": "mail",
+  "rarity": "普通",
+  "feature": "丸い印の付いた実",
+  "description": "日付の入った所が甘い。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_mail_02",
+  "name": "封ろうキノコ",
+  "field": "mail",
+  "rarity": "普通",
+  "feature": "赤いろうの傘",
+  "description": "開けると、元に戻せない。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_mail_03",
+  "name": "返信用の葦",
+  "field": "mail",
+  "rarity": "普通",
+  "feature": "沼のふちに立つ",
+  "description": "切手は不要。返事も不要。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_mail_04",
+  "name": "切手のうろこ",
+  "field": "mail",
+  "rarity": "普通",
+  "feature": "縁がぎざぎざ",
+  "description": "はがすと、料金が足りなくなる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_mail_05",
+  "name": "宛先の泥",
+  "field": "mail",
+  "rarity": "見つかりにくい",
+  "feature": "沼の底から採る",
+  "description": "乾くと、知っている住所になる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "下から降る雨"
+  ],
+  "place": "下から降る雨の後、沼の底"
+ },
+ {
+  "id": "gather_sewn_01",
+  "name": "波のはぎれ",
+  "field": "sewn",
+  "rarity": "普通",
+  "feature": "青い布の端",
+  "description": "同じ柄は、二枚とない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_sewn_02",
+  "name": "ほつれ草",
+  "field": "sewn",
+  "rarity": "普通",
+  "feature": "糸の草",
+  "description": "引くと、遠くで何かが短くなる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_sewn_03",
+  "name": "針山の草",
+  "field": "sewn",
+  "rarity": "普通",
+  "feature": "先が光る草",
+  "description": "刺さらないように、寝て育つ。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_sewn_04",
+  "name": "裾上げの貝",
+  "field": "sewn",
+  "rarity": "普通",
+  "feature": "波打ち際にある",
+  "description": "拾う人によって、丈が違う。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_sewn_05",
+  "name": "結び目の真珠",
+  "field": "sewn",
+  "rarity": "見つかりにくい",
+  "feature": "固い結び目の中",
+  "description": "ほどくと、何も入っていない。",
+  "stage": 7,
+  "times": [
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夜、縫い目の端"
+ },
+ {
+  "id": "gather_desert_01",
+  "name": "座席の綿",
+  "field": "desert",
+  "rarity": "普通",
+  "feature": "座席の破れ目に出る",
+  "description": "だれの体温でもない。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_desert_02",
+  "name": "改札の砂",
+  "field": "desert",
+  "rarity": "普通",
+  "feature": "切符の形の砂粒",
+  "description": "通るたびに、少し減る。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_desert_03",
+  "name": "網棚の苔",
+  "field": "desert",
+  "rarity": "普通",
+  "feature": "高い所に生える",
+  "description": "だれかが忘れるたびに、一つ増える。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_desert_04",
+  "name": "遅延証明の花",
+  "field": "desert",
+  "rarity": "普通",
+  "feature": "紙の花",
+  "description": "十五分遅れて咲く。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_desert_05",
+  "name": "車窓のかけら",
+  "field": "desert",
+  "rarity": "見つかりにくい",
+  "feature": "景色の入ったガラス",
+  "description": "いつも夕方が映る。",
+  "stage": 7,
+  "times": [
+   "夕"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "夕、線路のない所"
+ },
+ {
+  "id": "gather_inside_out_01",
+  "name": "壁紙の表皮",
+  "field": "inside_out",
+  "rarity": "普通",
+  "feature": "外壁からはがれる",
+  "description": "はがすと、隣の部屋の柄。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_inside_out_02",
+  "name": "屋外の畳",
+  "field": "inside_out",
+  "rarity": "普通",
+  "feature": "道に生えたいぐさ",
+  "description": "日なたで寝ると、部屋になる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_inside_out_03",
+  "name": "営業時間",
+  "field": "inside_out",
+  "rarity": "普通",
+  "feature": "看板の下に生える",
+  "description": "定休日の分は苦い。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_inside_out_04",
+  "name": "窓の裏側",
+  "field": "inside_out",
+  "rarity": "普通",
+  "feature": "透き通った板",
+  "description": "どちらから見ても、裏。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_inside_out_05",
+  "name": "外に出た暗がり",
+  "field": "inside_out",
+  "rarity": "見つかりにくい",
+  "feature": "家の隅にあった影",
+  "description": "日なたに置くと震える。",
+  "stage": 7,
+  "times": [
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": "昼、日なた"
+ },
+ {
+  "id": "gather_iron_01",
+  "name": "白すぎる布",
+  "field": "iron",
+  "rarity": "普通",
+  "feature": "雪に混ざっている",
+  "description": "見続けると、自分の影が気になる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_iron_02",
+  "name": "ボタンの氷",
+  "field": "iron",
+  "rarity": "普通",
+  "feature": "丸い氷",
+  "description": "穴は四つ。寒い日は五つ。",
+  "stage": 7,
+  "times": [
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_iron_03",
+  "name": "糊の霜柱",
+  "field": "iron",
+  "rarity": "普通",
+  "feature": "まっすぐ立つ",
+  "description": "踏むと、姿勢がよくなる。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_iron_04",
+  "name": "三角の花",
+  "field": "iron",
+  "rarity": "普通",
+  "feature": "三角の白い花",
+  "description": "漂白してよい、という意味。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "晴れ",
+   "下から降る雨",
+   "家具のあられ",
+   "拍手の雷",
+   "霧"
+  ],
+  "place": ""
+ },
+ {
+  "id": "gather_iron_05",
+  "name": "たたまれた風",
+  "field": "iron",
+  "rarity": "見つかりにくい",
+  "feature": "四角く重なっている",
+  "description": "広げると、向きを忘れている。",
+  "stage": 7,
+  "times": [
+   "朝",
+   "昼",
+   "夕",
+   "夜"
+  ],
+  "weathers": [
+   "霧"
+  ],
+  "place": "霧の日、吹きだまり"
+ }
+]
