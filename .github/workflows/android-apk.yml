@@ -94,7 +94,7 @@ jobs:
           G=/tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64
           run() { timeout 240 "$G" --headless --fixed-fps 60 --path . --script "res://tests/verify_$1.gd" > "/tmp/$1.log" 2>&1; echo $? > "/tmp/$1.code"; }
           # 段階2は画面を開く速さを測るので、ほかと重ねずに1つだけで動かす。残りは4つずつ
-          ALL="stage2 stage3 stage4 stage5 stage6 touch towns"
+          ALL="stage2 stage3 stage4 stage5 stage6 stage7 touch towns"
           run stage2
           for n in ${ALL#stage2 }; do
             while [ "$(jobs -rp | wc -l)" -ge 4 ]; do wait -n || true; done

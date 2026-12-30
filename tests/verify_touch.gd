@@ -205,7 +205,7 @@ func _warp() -> void:
 		await tap(mid(hx.warp_btn))
 		var row: Button = null
 		for l in h.panel.find_children("*", "Label", true, false):
-			if l.is_visible_in_tree() and l.text in ["%sの真ん中" % C.field_of(f)["name"], String(h.TOWN.of_field(f).get("name", ""))]:
+			if l.is_visible_in_tree() and l.text != "" and l.text in ["%sの真ん中" % C.field_of(f)["name"], String(h.TOWN.of_field(f).get("name", ""))]:
 				row = _find(l.get_parent().get_parent(), "行く")
 		if row == null:
 			bad.append(f)

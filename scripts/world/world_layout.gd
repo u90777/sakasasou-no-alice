@@ -21,6 +21,12 @@ const FLIP_ZONE_PX := 3072.0
 var night_flips: Dictionary = {}
 # 読みかけの谷(段階4): 今めくられているページ(0〜2)。部品の並びが3通りに変わる
 var valley_page: int = 0
+# 地図の穴(段階7)。開くまでは何もない円。開くと裏返しの街になる
+const CONTENT := preload("res://scripts/systems/content.gd")
+var hidden_open: bool = false
+var hidden_center: Vector2 = Vector2(0, 120960)
+var hidden_radius: float = 0.0
+var hidden_level: Vector2i = Vector2i(16, 20)
 
 var _spheres: Array[Dictionary] = []  # { "sphere": int, "center": Vector2, "canonical_field": String, "lv_min": int, "lv_max": int }
 var _active_fields: Array[String] = []
@@ -50,6 +56,14 @@ func refresh_from_data(game_data: Node = null) -> void:
 	if spacing.size() >= 2:
 		_copy_spacing = Vector2(float(spacing[0]), float(spacing[1]))
 
+	for f in _game_data._load_json_dict("hidden_fields.json").get("fields", []):
+		_game_data.field_defs[String(f["id"])] = f
+	var hs: Dictionary = _game_data.world_tree.get("hidden_sphere", {})
+	if CONTENT.stage() >= 7 and not hs.is_empty():
+		hidden_radius = float(hs.get("radius_px", 14040))
+		hidden_center = Vector2(float(hs["center_px"][0]), float(hs["center_px"][1]))
+		var hl: Array = _game_data.fields_by_id.get("inside_out", {}).get("level", [16, 20])
+		hidden_level = Vector2i(int(hl[0]), int(hl[1]))
 	_active_fields = _game_data.get_active_field_ids()
 	if _active_fields.is_empty():
 		_active_fields = ["parlor"]
@@ -80,7 +94,13 @@ func refresh_from_data(game_data: Node = null) -> void:
 	)
 
 
+func in_hidden(p: Vector2) -> bool:
+	return hidden_radius > 0.0 and p.distance_squared_to(hidden_center) < hidden_radius * hidden_radius
+
+
 func get_enemy_level_range_at(world_pos: Vector2) -> Vector2i:
+	if in_hidden(world_pos):
+		return hidden_level
 	if _spheres.is_empty():
 		refresh_from_data()
 	if _spheres.is_empty():
@@ -109,6 +129,9 @@ func get_enemy_level_range_at(world_pos: Vector2) -> Vector2i:
 
 
 func get_enemy_level_at(world_pos: Vector2, rng: RandomNumberGenerator = null) -> int:
+	if in_hidden(world_pos):
+		var hk := 1.0 - world_pos.distance_to(hidden_center) / hidden_radius   # 奥ほど強い
+		return clampi(int(round(lerpf(float(hidden_level.x), float(hidden_level.y), hk))), hidden_level.x, hidden_level.y)
 	if _spheres.is_empty():
 		refresh_from_data()
 	if _spheres.is_empty():
@@ -151,6 +174,9 @@ func sample_field(world_pos: Vector2) -> Dictionary:
 			"is_border": false,
 			"is_night": is_parlor_night(world_pos),
 		}
+
+	if in_hidden(world_pos):
+		return {"primary": "inside_out" if hidden_open else "hole", "secondary": "", "blend": 0.0, "is_border": false, "is_night": false}
 
 	# 2. 元の樹または格子状に繰り返す樹のなかで最も近い2つの球を探す
 	var best1_dist := 1e18

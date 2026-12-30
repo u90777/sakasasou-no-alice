@@ -39,7 +39,7 @@ static func get_spent_points(player_state: RefCounted) -> int:
 static func get_available_points(player_state: RefCounted) -> int:
 	if player_state == null:
 		return 0
-	return maxi(0, get_total_points_for_level(player_state.level) - get_spent_points(player_state))
+	return maxi(0, get_total_points_for_level(player_state.level) + int(player_state.get("bonus_points")) - get_spent_points(player_state))
 
 
 static func is_branch_node(node_id: int) -> bool:

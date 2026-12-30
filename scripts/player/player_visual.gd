@@ -162,6 +162,16 @@ func _draw_body() -> void:
 		if bed != null:
 			_body_node.draw_set_transform(Vector2(0, -22), 0.0, Vector2(-0.62 if flip else 0.62, 0.62))
 			_body_node.draw_texture(bed, Vector2(-128, -128))
+			match String(look.get("装い", {}).get("寝台", "")):
+				"recipe_19":   # たたまれた帆
+					_body_node.draw_line(Vector2(-84, 0), Vector2(-84, -112), Color("#1d1a26"), 9.0)
+					_body_node.draw_colored_polygon(PackedVector2Array([Vector2(-80, -108), Vector2(-6, -40), Vector2(-80, -22)]), Color("#fbf7ea"))
+					_body_node.draw_polyline(PackedVector2Array([Vector2(-80, -108), Vector2(-6, -40), Vector2(-80, -22)]), Color("#1d1a26"), 5.0)
+				"recipe_20":   # 貝の寝具
+					for i in range(6):
+						_body_node.draw_circle(Vector2(-86, -4) + Vector2.from_angle(-PI * 0.5 + (float(i) - 2.5) * 0.36) * 46.0, 15.0, Color("#1d1a26"))
+					for i in range(6):
+						_body_node.draw_circle(Vector2(-86, -4) + Vector2.from_angle(-PI * 0.5 + (float(i) - 2.5) * 0.36) * 46.0, 11.0, Color("#f0c4bc"))
 			_body_node.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		at = Vector2(0, -26 + sin(_walk_timer * 3.0) * 2.0)
 	match gesture_id:

@@ -1,20 +1,695 @@
 {
-  "note": "段階4〜6の敵の動き。styleは攻撃の型、telegraphは地面の予告の形。強さと速さは enemies.json から読む。",
-  "ceiling_01": { "texture": "falling_chair", "style": "drop", "telegraph": "target_circle", "recover": 1.0, "chair": true },
-  "ceiling_02": { "texture": "chandelier_sheep", "style": "lunge", "telegraph": "line", "recover": 0.5, "group_rage": true, "ignore_slots": true },
-  "valley_01": { "texture": "full_dictionary", "style": "melee", "telegraph": "front", "recover": 0.6, "lighten_every_hits": 3, "words": ["「それ」", "「あす」", "「だいじょうぶ」"] },
-  "valley_02": { "texture": "bookmark_fish", "style": "underline", "telegraph": "underline", "recover": 0.6, "burrow": true },
-  "receiver_01": { "texture": "answering_voice", "style": "radial", "telegraph": "self_circle", "recover": 1.0, "recover_text": "発信音の後に" },
-  "receiver_02": { "texture": "hold_bird", "style": "drop", "telegraph": "target_circle", "recover": 1.1, "instant_kill_windup_after": 0.7 },
-  "ear_01": { "texture": "price_moth", "style": "lunge", "telegraph": "line", "recover": 0.35, "hit_text": "¥98" },
-  "ear_02": { "texture": "breathing_chest", "style": "radial", "telegraph": "self_circle", "recover": 0.9, "burst_on_windup_death": true, "swell": 1.5 },
-  "sleep_01": { "texture": "turning_pillow", "style": "charge", "telegraph": "line", "recover": 0.9, "roll": true, "slope": true },
-  "sleep_02": { "texture": "walking_rail", "style": "radial", "telegraph": "self_circle", "recover": 0.6, "leader_scatter": 2.0, "ignore_slots": true },
-  "mail_01": { "texture": "envelope_frog", "style": "tongue", "telegraph": "line", "recover": 0.8 },
-  "mail_02": { "texture": "postmark_stamp", "style": "drop", "telegraph": "target_circle", "recover": 1.2, "leave_date": 3.0 },
-  "sewn_01": { "texture": "frame_guard", "style": "melee", "telegraph": "front", "recover": 0.6, "front_guard": 0.5, "line_formation": true, "end_stop": 1.5 },
-  "sewn_02": { "texture": "umbrella_singer", "style": "shoot", "telegraph": "aim", "recover": 0.6, "bow": 1.6, "keep_px": 210 },
-  "desert_01": { "texture": "yielding_shadow", "style": "melee", "telegraph": "front", "recover": 0.4, "slow_player": 2.0, "miss_recover": 2.0, "miss_text": "(座っている)" },
-  "desert_02": { "texture": "strap_swarm", "style": "sway", "telegraph": "side", "recover": 0.4, "ignore_slots": true },
-  "special_01": { "texture": "golden_phone", "style": "flee", "telegraph": "none" }
+ "note": "段階4〜6の敵の動き。styleは攻撃の型、telegraphは地面の予告の形。強さと速さは enemies.json から読む。",
+ "ceiling_01": {
+  "texture": "falling_chair",
+  "style": "drop",
+  "telegraph": "target_circle",
+  "recover": 1.0,
+  "chair": true
+ },
+ "ceiling_02": {
+  "texture": "chandelier_sheep",
+  "style": "lunge",
+  "telegraph": "line",
+  "recover": 0.5,
+  "group_rage": true,
+  "ignore_slots": true
+ },
+ "valley_01": {
+  "texture": "full_dictionary",
+  "style": "melee",
+  "telegraph": "front",
+  "recover": 0.6,
+  "lighten_every_hits": 3,
+  "words": [
+   "「それ」",
+   "「あす」",
+   "「だいじょうぶ」"
+  ]
+ },
+ "valley_02": {
+  "texture": "bookmark_fish",
+  "style": "underline",
+  "telegraph": "underline",
+  "recover": 0.6,
+  "burrow": true
+ },
+ "receiver_01": {
+  "texture": "answering_voice",
+  "style": "radial",
+  "telegraph": "self_circle",
+  "recover": 1.0,
+  "recover_text": "発信音の後に"
+ },
+ "receiver_02": {
+  "texture": "hold_bird",
+  "style": "drop",
+  "telegraph": "target_circle",
+  "recover": 1.1,
+  "instant_kill_windup_after": 0.7
+ },
+ "ear_01": {
+  "texture": "price_moth",
+  "style": "lunge",
+  "telegraph": "line",
+  "recover": 0.35,
+  "hit_text": "¥98"
+ },
+ "ear_02": {
+  "texture": "breathing_chest",
+  "style": "radial",
+  "telegraph": "self_circle",
+  "recover": 0.9,
+  "burst_on_windup_death": true,
+  "swell": 1.5
+ },
+ "sleep_01": {
+  "texture": "turning_pillow",
+  "style": "charge",
+  "telegraph": "line",
+  "recover": 0.9,
+  "roll": true,
+  "slope": true
+ },
+ "sleep_02": {
+  "texture": "walking_rail",
+  "style": "radial",
+  "telegraph": "self_circle",
+  "recover": 0.6,
+  "leader_scatter": 2.0,
+  "ignore_slots": true
+ },
+ "mail_01": {
+  "texture": "envelope_frog",
+  "style": "tongue",
+  "telegraph": "line",
+  "recover": 0.8
+ },
+ "mail_02": {
+  "texture": "postmark_stamp",
+  "style": "drop",
+  "telegraph": "target_circle",
+  "recover": 1.2,
+  "leave_date": 3.0
+ },
+ "sewn_01": {
+  "texture": "frame_guard",
+  "style": "melee",
+  "telegraph": "front",
+  "recover": 0.6,
+  "front_guard": 0.5,
+  "line_formation": true,
+  "end_stop": 1.5
+ },
+ "sewn_02": {
+  "texture": "umbrella_singer",
+  "style": "shoot",
+  "telegraph": "aim",
+  "recover": 0.6,
+  "bow": 1.6,
+  "keep_px": 210
+ },
+ "desert_01": {
+  "texture": "yielding_shadow",
+  "style": "melee",
+  "telegraph": "front",
+  "recover": 0.4,
+  "slow_player": 2.0,
+  "miss_recover": 2.0,
+  "miss_text": "(座っている)"
+ },
+ "desert_02": {
+  "texture": "strap_swarm",
+  "style": "sway",
+  "telegraph": "side",
+  "recover": 0.4,
+  "ignore_slots": true
+ },
+ "special_01": {
+  "texture": "golden_phone",
+  "style": "flee",
+  "telegraph": "none"
+ },
+ "parlor_03": {
+  "texture": "en_parlor_03",
+  "style": "radial",
+  "telegraph": "self_circle",
+  "recover": 0.6,
+  "surround": true,
+  "kill_stun": [
+   3,
+   2.0
+  ],
+  "sound": "sig_ear_02"
+ },
+ "parlor_04": {
+  "texture": "en_parlor_04",
+  "style": "melee",
+  "telegraph": "front",
+  "recover": 0.5,
+  "double": true,
+  "pair": true,
+  "sound": "sig_sewn_01"
+ },
+ "parlor_05": {
+  "texture": "en_parlor_05",
+  "style": "shoot",
+  "telegraph": "aim",
+  "recover": 1.2,
+  "keep_px": 200,
+  "sound": "sig_sewn_02"
+ },
+ "parlor_06": {
+  "texture": "en_parlor_06",
+  "style": "underline",
+  "telegraph": "underline",
+  "recover": 0.9,
+  "burrow": true,
+  "hide": true,
+  "sound": "sig_valley_02"
+ },
+ "seabed_03": {
+  "texture": "en_seabed_03",
+  "style": "melee",
+  "telegraph": "front",
+  "recover": 0.7,
+  "front_guard": 0.5,
+  "guard_break": "heavy",
+  "break_text": "(シーツが飛んだ)",
+  "sound": "sig_sewn_01"
+ },
+ "seabed_04": {
+  "texture": "en_seabed_04",
+  "style": "radial",
+  "telegraph": "self_circle",
+  "recover": 2.0,
+  "recover_text": "(目を回している)",
+  "swell": 1.1,
+  "sound": "sig_ear_02"
+ },
+ "seabed_05": {
+  "texture": "en_seabed_05",
+  "style": "drop",
+  "telegraph": "target_circle",
+  "recover": 1.0,
+  "burrow": true,
+  "sound": "sig_ceiling_01"
+ },
+ "seabed_06": {
+  "texture": "en_seabed_06",
+  "style": "radial",
+  "telegraph": "self_circle",
+  "recover": 0.7,
+  "surround": true,
+  "chain_pop": 0.3,
+  "sound": "sig_ear_02"
+ },
+ "ceiling_03": {
+  "texture": "en_ceiling_03",
+  "style": "cast",
+  "cast": "rain",
+  "telegraph": "point",
+  "recover": 0.6,
+  "keep_px": 190,
+  "sound": "sig_mail_02"
+ },
+ "ceiling_04": {
+  "texture": "en_ceiling_04",
+  "style": "charge",
+  "telegraph": "line",
+  "recover": 0.9,
+  "roll": true,
+  "bounce": 2,
+  "sound": "sig_sleep_01"
+ },
+ "ceiling_05": {
+  "texture": "en_ceiling_05",
+  "style": "melee",
+  "telegraph": "front",
+  "recover": 0.7,
+  "slow_player": 1.0,
+  "leave_dead": [
+   "water",
+   64,
+   4,
+   true,
+   true
+  ],
+  "sound": "sig_sewn_01"
+ },
+ "ceiling_06": {
+  "texture": "en_ceiling_06",
+  "range": 150, "style": "cast",
+  "cast": "three",
+  "cast_radius": 46,
+  "cast_tex": "en_ceiling_06",
+  "telegraph": "point",
+  "recover": 1.5,
+  "recover_text": "(抜けない)",
+  "sound": "sig_mail_02"
+ },
+ "valley_03": {
+  "texture": "en_valley_03",
+  "style": "melee",
+  "telegraph": "front",
+  "recover": 0.7,
+  "front_guard": 0.5,
+  "sound": "sig_sewn_01"
+ },
+ "valley_04": {
+  "texture": "en_valley_04",
+  "style": "shoot",
+  "telegraph": "aim",
+  "recover": 0.6,
+  "keep_px": 190,
+  "shot": {
+   "n": 3,
+   "speed": 220,
+   "low": true,
+   "text": "注",
+   "r": 12
+  },
+  "sound": "sig_sewn_02"
+ },
+ "valley_05": {
+  "texture": "en_valley_05",
+  "style": "lunge",
+  "telegraph": "line",
+  "recover": 0.35,
+  "speed_up_sec": 20,
+  "sound": "sig_ear_01"
+ },
+ "valley_06": {
+  "texture": "en_valley_06",
+  "style": "cast",
+  "cast": "wave",
+  "telegraph": "self_circle",
+  "recover": 0.9,
+  "block_pages": true,
+  "sound": "sig_mail_02"
+ },
+ "receiver_03": {
+  "texture": "en_receiver_03",
+  "style": "melee",
+  "telegraph": "front",
+  "recover": 0.8,
+  "front_guard": 0.5,
+  "push": 90,
+  "sound": "sig_sewn_01"
+ },
+ "receiver_04": {
+  "texture": "en_receiver_04",
+  "style": "radial",
+  "telegraph": "self_circle",
+  "recover": 0.6,
+  "surround": true,
+  "slow_player": 1.5,
+  "kill_stun": [
+   1,
+   1.5
+  ],
+  "kill_text": "(ほどけた)",
+  "sound": "sig_ear_02"
+ },
+ "receiver_05": {
+  "texture": "en_receiver_05",
+  "style": "drop",
+  "telegraph": "target_circle",
+  "recover": 0.9,
+  "burrow": true,
+  "silent": true,
+  "sound": "sig_ceiling_01"
+ },
+ "receiver_06": {
+  "texture": "en_receiver_06",
+  "style": "cast",
+  "cast": "spark",
+  "telegraph": "point",
+  "recover": 0.6,
+  "keep_px": 200,
+  "sound": "sig_mail_02"
+ },
+ "ear_03": {
+  "texture": "en_ear_03",
+  "style": "charge",
+  "telegraph": "line",
+  "recover": 0.7,
+  "roll": true,
+  "quiet_ear": true,
+  "sound": "sig_sleep_01"
+ },
+ "ear_04": {
+  "texture": "en_ear_04",
+  "style": "shoot",
+  "telegraph": "aim",
+  "recover": 0.6,
+  "keep_px": 200,
+  "grow_every": 30,
+  "shot": {
+   "n": 3,
+   "speed": 130,
+   "homing": 150,
+   "r": 12,
+   "tex": ""
+  },
+  "sound": "sig_sewn_02"
+ },
+ "ear_05": {
+  "texture": "en_ear_05",
+  "style": "tongue",
+  "telegraph": "line",
+  "recover": 0.8,
+  "front_guard": 0.5,
+  "reflect": true,
+  "sound": "sig_mail_01"
+ },
+ "ear_06": {
+  "texture": "en_ear_06",
+  "style": "melee",
+  "telegraph": "front",
+  "recover": 0.8,
+  "delay_attack": 1.0,
+  "hush": true,
+  "sound": "sig_sewn_01"
+ },
+ "sleep_03": {
+  "texture": "en_sleep_03",
+  "style": "lunge",
+  "telegraph": "line",
+  "recover": 0.4,
+  "wake_px": 320,
+  "sound": "sig_ear_01"
+ },
+ "sleep_04": {
+  "texture": "en_sleep_04",
+  "style": "lunge",
+  "telegraph": "line",
+  "recover": 0.5,
+  "surround": true,
+  "numbered": true,
+  "sound": "sig_ear_01"
+ },
+ "sleep_05": {
+  "texture": "en_sleep_05",
+  "style": "drop",
+  "telegraph": "target_square",
+  "recover": 2.0,
+  "recover_text": "(たたまれていく)",
+  "slow_player": 2.0,
+  "sound": "sig_ceiling_01"
+ },
+ "sleep_06": {
+  "texture": "en_sleep_06",
+  "range": 150, "style": "cast",
+  "cast": "three",
+  "cast_radius": 44,
+  "cast_tex": "en_sleep_06",
+  "telegraph": "point",
+  "recover": 0.5,
+  "burrow": true,
+  "wide_stun": 3.0,
+  "sound": "sig_mail_02"
+ },
+ "mail_03": {
+  "texture": "en_mail_03",
+  "style": "lunge",
+  "telegraph": "line",
+  "recover": 0.6,
+  "front_guard": 0.5,
+  "guard_break": "dash",
+  "break_text": "(封筒を落とした)",
+  "sound": "sig_ear_01"
+ },
+ "mail_04": {
+  "texture": "en_mail_04",
+  "style": "shoot",
+  "telegraph": "one_aim",
+  "recover": 1.5,
+  "keep_px": 200,
+  "shot": {
+   "n": 3,
+   "stagger": 0.28,
+   "speed": 250,
+   "r": 13,
+   "text": "〒"
+  },
+  "sound": "sig_sewn_02"
+ },
+ "mail_05": {
+  "texture": "en_mail_05",
+  "style": "underline",
+  "telegraph": "underline",
+  "recover": 0.7,
+  "burrow": true,
+  "rest_after_miss": 3,
+  "sound": "sig_valley_02"
+ },
+ "mail_06": {
+  "texture": "en_mail_06",
+  "style": "radial",
+  "telegraph": "self_circle",
+  "recover": 0.9,
+  "slow_player": 1.5,
+  "leave": [
+   "glue",
+   80,
+   3,
+   true,
+   true
+  ],
+  "share": 0.5,
+  "share_px": 80,
+  "sound": "sig_ear_02"
+ },
+ "sewn_03": {
+  "texture": "en_sewn_03",
+  "style": "charge",
+  "telegraph": "line",
+  "recover": 0.9,
+  "dash_topple": 2.0,
+  "sound": "sig_sleep_01"
+ },
+ "sewn_04": {
+  "texture": "en_sewn_04",
+  "style": "lunge",
+  "telegraph": "line",
+  "recover": 0.5,
+  "surround": true,
+  "sound": "sig_ear_01"
+ },
+ "sewn_05": {
+  "texture": "en_sewn_05",
+  "style": "tongue",
+  "telegraph": "line",
+  "recover": 0.7,
+  "burrow": true,
+  "push": -80,
+  "share": 0.5,
+  "share_px": 260,
+  "share_when": "heavy",
+  "sound": "sig_mail_01"
+ },
+ "sewn_06": {
+  "texture": "en_sewn_06",
+  "style": "melee",
+  "telegraph": "front",
+  "recover": 0.6,
+  "double": true,
+  "thin": true,
+  "sound": "sig_sewn_01"
+ },
+ "desert_03": {
+  "texture": "en_desert_03",
+  "style": "melee",
+  "telegraph": "front",
+  "recover": 0.9,
+  "guard_cycle": 3.0,
+  "push": 50,
+  "sound": "sig_sewn_01"
+ },
+ "desert_04": {
+  "texture": "en_desert_04",
+  "style": "drop",
+  "telegraph": "target_circle",
+  "recover": 0.9,
+  "leave": [
+   "bag",
+   30,
+   12,
+   false,
+   false
+  ],
+  "sound": "sig_ceiling_01"
+ },
+ "desert_05": {
+  "texture": "en_desert_05",
+  "style": "charge",
+  "telegraph": "line",
+  "recover": 0.6,
+  "wall_stun": 2.0,
+  "sound": "sig_sleep_01"
+ },
+ "desert_06": {
+  "texture": "en_desert_06",
+  "style": "cast",
+  "cast": "row",
+  "telegraph": "row",
+  "recover": 0.8,
+  "keep_px": 230,
+  "sound": "sig_mail_02"
+ },
+ "inside_out_01": {
+  "texture": "en_inside_out_01",
+  "style": "charge",
+  "telegraph": "line",
+  "recover": 0.8,
+  "slow_player": 1.0,
+  "gate_words": [
+   "いらっしゃいませ",
+   "お帰りください"
+  ],
+  "sound": "sig_sleep_01"
+ },
+ "inside_out_02": {
+  "texture": "en_inside_out_02",
+  "style": "cast",
+  "cast": "furniture",
+  "telegraph": "self_circle",
+  "recover": 1.2,
+  "heavy_stun": 1.0,
+  "heavy_text": "はい",
+  "sound": "sig_mail_02"
+ },
+ "inside_out_03": {
+  "texture": "en_inside_out_03",
+  "style": "shoot",
+  "telegraph": "one_aim",
+  "recover": 0.6,
+  "keep_px": 210,
+  "shot": {
+   "n": 1,
+   "r": 20,
+   "names": [
+    [
+     "森",
+     330
+    ],
+    [
+     "山田",
+     290
+    ],
+    [
+     "佐々木",
+     240
+    ],
+    [
+     "長谷川",
+     240
+    ],
+    [
+     "勅使河原",
+     185
+    ]
+   ]
+  },
+  "sound": "sig_sewn_02"
+ },
+ "inside_out_04": {
+  "texture": "en_inside_out_04",
+  "style": "lunge",
+  "telegraph": "line",
+  "recover": 0.3,
+  "run_after": 2.0,
+  "sound": "sig_ear_01"
+ },
+ "inside_out_05": {
+  "texture": "en_inside_out_05",
+  "style": "radial",
+  "telegraph": "self_circle",
+  "recover": 0.7,
+  "surround": true,
+  "slow_player": 1.5,
+  "peel_after": 3,
+  "sound": "sig_ear_02"
+ },
+ "inside_out_06": {
+  "texture": "en_inside_out_06",
+  "style": "drop",
+  "telegraph": "target_circle",
+  "recover": 0.9,
+  "burrow": true,
+  "heavy_stun": 2.5,
+  "heavy_text": "(閉じた)",
+  "sound": "sig_ceiling_01"
+ },
+ "iron_01": {
+  "texture": "en_iron_01",
+  "style": "charge",
+  "telegraph": "line",
+  "recover": 1.0,
+  "slide_path": true,
+  "sound": "sig_sleep_01"
+ },
+ "iron_02": {
+  "texture": "en_iron_02",
+  "style": "melee",
+  "telegraph": "front",
+  "recover": 0.6,
+  "double": true,
+  "leave_dead": [
+   "shirt",
+   34,
+   8,
+   false,
+   false
+  ],
+  "sound": "sig_sewn_01"
+ },
+ "iron_03": {
+  "texture": "en_iron_03",
+  "style": "drop",
+  "telegraph": "target_circle",
+  "recover": 0.9,
+  "carry": 0.8,
+  "sound": "sig_ceiling_01"
+ },
+ "iron_04": {
+  "texture": "en_iron_04",
+  "style": "shoot",
+  "telegraph": "one_aim",
+  "recover": 0.6,
+  "keep_px": 200,
+  "shot": {
+   "n": 2,
+   "stagger": 0.5,
+   "speed": 250,
+   "r": 15,
+   "text": "◉"
+  },
+  "sound": "sig_sewn_02"
+ },
+ "iron_05": {
+  "texture": "en_iron_05",
+  "style": "melee",
+  "telegraph": "front",
+  "recover": 0.6,
+  "surround": true,
+  "one_real": true,
+  "sound": "sig_sewn_01"
+ },
+ "iron_06": {
+  "texture": "en_iron_06",
+  "style": "radial",
+  "telegraph": "self_circle",
+  "recover": 0.8,
+  "burrow": true,
+  "leave": [
+   "stain",
+   86,
+   5,
+   true,
+   false
+  ],
+  "sound": "sig_ear_02"
+ }
 }

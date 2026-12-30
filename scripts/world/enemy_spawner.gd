@@ -163,7 +163,7 @@ func spawn_group_around_player(custom_angle: float = -999.0) -> int:
 	var center := player_ref.global_position + Vector2.from_angle(angle) * dist
 
 	# 街の中には出現させない
-	if world_query_provider != null and world_query_provider.has_method("is_spawn_blocked") and world_query_provider.is_spawn_blocked(center):
+	if world_query_provider != null and world_query_provider.has_method("is_spawn_blocked") and world_query_provider.is_spawn_blocked(center, 170.0):
 		return 0
 	# 世界の円の外側には出現させない
 	if world_query_provider != null and world_query_provider.has_method("clamp_local_pos_inside_world"):
@@ -224,6 +224,7 @@ func spawn_specific_group(
 		spawned += 1
 	for m in mates:
 		m.group = mates
+		m.trk["no"] = mates.find(m) + 1
 	if mates.size() > 0:
 		mates[0].is_leader = true
 	return spawned
@@ -248,6 +249,11 @@ func _pick_enemy_for_local_pos(local_pos: Vector2) -> Dictionary:
 		if randf() < border_blend * 0.5:
 			chosen_field = secondary_field
 
+	if chosen_field == "hole":
+		return {}
+	var normal := _pick_normal(local_pos, chosen_field)
+	if not normal.is_empty():
+		return normal
 	var candidates := GameData.get_stage1_enemies_for_field(chosen_field)
 	if candidates.is_empty():
 		candidates = GameData.get_stage1_enemies_for_field("parlor")
@@ -273,6 +279,24 @@ func _pick_enemy_for_local_pos(local_pos: Vector2) -> Dictionary:
 		if r <= acc:
 			return c["data"]
 	return candidates[0]["data"]
+
+
+## ほかの敵(段階7)。今の時間帯と天気で出られる種類から選ぶ。いなければ主な敵になる
+func _pick_normal(local_pos: Vector2, fid: String) -> Dictionary:
+	if MOVES.stage() < 7 or world_query_provider == null or not world_query_provider.has_method("get_day_part_at"):
+		return {}
+	var share: Dictionary = GameData.get_spawn_setting("class_share_pct", {"main": 60, "normal": 40})
+	if randf() * 100.0 >= float(share.get("normal", 40)):
+		return {}
+	var list := normals_for(fid, String(world_query_provider.get_day_part_at(local_pos, fid)), String(world_query_provider.get_weather_name()))
+	return list[randi() % list.size()] if list.size() > 0 else {}
+
+
+## 朝は part が空なので「朝」とみなす
+static func normals_for(fid: String, part: String, weather: String) -> Array:
+	var p := part if part != "" else "朝"
+	return GameData.enemies_by_field.get(fid, []).filter(func(e: Dictionary) -> bool:
+		return String(e["class"]) == "normal" and e["times"].has(p) and e["weathers"].has(weather))
 
 
 func _acquire_pooled() -> Node:
@@ -306,7 +330,7 @@ func _process_extra_groups() -> void:
 	var ok := false
 	for i in range(12):
 		c = player_ref.global_position + Vector2.from_angle(randf() * TAU) * float(g["dist"])
-		if world_query_provider == null or not world_query_provider.has_method("is_spawn_blocked") or not world_query_provider.is_spawn_blocked(c):
+		if world_query_provider == null or not world_query_provider.has_method("is_spawn_blocked") or not world_query_provider.is_spawn_blocked(c, 170.0):
 			ok = true
 			break
 	if not ok:

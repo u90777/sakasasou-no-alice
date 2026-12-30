@@ -8,6 +8,7 @@ signal closed
 const LOOT_ROLLER := preload("res://scripts/systems/loot_roller.gd")
 const CONTENT := preload("res://scripts/systems/content.gd")
 const CRAFT_SYS := preload("res://scripts/systems/craft_system.gd")
+const PAGES := preload("res://scripts/features/pages.gd")
 
 var _state: RefCounted = null
 var _root: Control
@@ -784,6 +785,9 @@ func _refresh_detail_panel(item: Dictionary) -> void:
 		if murmur != "":
 			lines.append("[color=#c9b896]「%s」[/color]" % murmur)
 
+	var set_txt: String = PAGES.set_text(item) if int(item.get("tailor_step", 0)) >= 1 else ""
+	if set_txt != "":
+		lines.append("[color=#a9e0c4]そろえた効果%s：%s[/color]" % ["" if int(item.get("tailor_step", 0)) >= 2 else "（本縫いの後に働きます。本縫いは街の受付の「仕立て」）", set_txt])
 	if not is_eq:
 		var preview: Dictionary = _state.preview_equip_diff(item, GameData)
 		var diff: Dictionary = preview.get("diff", {})
@@ -825,7 +829,7 @@ func _refresh_detail_panel(item: Dictionary) -> void:
 	var tid: String = String(item.get("tailor_id", ""))
 	if tid != "" and int(item.get("level", 1)) < _state.level:
 		_retailor_btn.visible = true
-		_retailor_btn.text = "仮縫いをLv.%dへ上げ直す" % _state.level
+		_retailor_btn.text = "仕立てをLv.%dへ上げ直す" % _state.level
 	else:
 		_retailor_btn.visible = false
 
@@ -897,14 +901,14 @@ func _on_retailor_pressed() -> void:
 	if tid == "" or not GameData.tailoring_by_id.has(tid):
 		return
 	var recipe: Dictionary = GameData.tailoring_by_id[tid]
-	var ings := CRAFT_SYS.get_retailor_ingredients(recipe, GameData)
+	var ings := CRAFT_SYS.get_retailor_ingredients(recipe, GameData, int(item.get("tailor_step", 1)))
 	var parts := PackedStringArray()
 	for ing in ings:
 		parts.append("%s ×%d（所持%d）" % [String(ing["name"]), int(ing["count"]), _state.get_material_count(String(ing["id"]))])
 	if not CRAFT_SYS.has_ingredients(ings, _state):
 		return
 	_ask_confirm(
-		"仮縫いの上げ直し確認",
+		"仕立ての上げ直し確認",
 		"消費素材：%s\n結果：「%s」を Lv.%d → Lv.%d に上げ直します。" % [", ".join(parts), String(item.get("name", "")), int(item.get("level", 1)), _state.level],
 		func() -> void: CRAFT_SYS.retailor_item(_selected_uid, _state, GameData)
 	)

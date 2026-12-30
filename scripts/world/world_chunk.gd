@@ -11,6 +11,7 @@ const OUTLINE_COL := Color("#1d1a26")
 static var day_tint: Color = Color.WHITE
 # 街の範囲(世界の座標)。この中には部品も目印も置かない。
 static var town_rects: Array[Rect2] = []
+static var clear_rects: Array = []        # 部屋を置く所
 # これより近くには部品を置かない(景色が入れ替わる時に、挟まれないため)
 static var keep_clear_world: Vector2 = Vector2(1e12, 1e12)
 
@@ -227,7 +228,7 @@ func _page_salt(layout: RefCounted, cx: int, cy: int) -> int:
 
 func _is_reserved(pos: Vector2, margin: float) -> bool:
 	var w := _chunk_world_origin + pos
-	for r in town_rects:
+	for r in town_rects + clear_rects:
 		if r.grow(margin).has_point(w):
 			return true
 	return w.distance_to(keep_clear_world) < 90.0 + margin

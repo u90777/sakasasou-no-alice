@@ -1,0 +1,358 @@
+{
+ "note": "いつもの一覧には出ない場所。裏返しの街は、開くまで『地図の穴』のまま。",
+ "fields": [
+  {
+   "id": "inside_out",
+   "name": "裏返しの街",
+   "order": 12,
+   "stage": 7,
+   "sphere": 0,
+   "ambient_sound": "ambient_parlor_loop",
+   "bgm": "bgm_parlor",
+   "has_day_night_split": false,
+   "colors": {
+    "ground": "#c9b48f",
+    "ground_alt": "#7f8288",
+    "prop": "#a9bda4",
+    "accent": "#a06a3e"
+   },
+   "grounds": [
+    {
+     "id": "inside_out_g1",
+     "texture": "res://assets/placeholder/ground_inside_1.png",
+     "is_night": false
+    },
+    {
+     "id": "inside_out_g2",
+     "texture": "res://assets/placeholder/ground_inside_2.png",
+     "is_night": false
+    }
+   ],
+   "large_props": [
+    {
+     "id": "wall_inside",
+     "texture": "res://assets/placeholder/wall_inside.png",
+     "display_height": 160,
+     "collider_radius": 46,
+     "weight": 3
+    },
+    {
+     "id": "front_door",
+     "texture": "res://assets/placeholder/front_door.png",
+     "display_height": 150,
+     "collider_radius": 30,
+     "weight": 3
+    },
+    {
+     "id": "street_kitchen",
+     "texture": "res://assets/placeholder/street_kitchen.png",
+     "display_height": 150,
+     "collider_radius": 44,
+     "weight": 2
+    },
+    {
+     "id": "indoor_lamp",
+     "texture": "res://assets/placeholder/indoor_lamp.png",
+     "display_height": 150,
+     "collider_radius": 10,
+     "weight": 3
+    }
+   ],
+   "small_props": [
+    {
+     "id": "inside_out_s1",
+     "name": "裏返しの表札",
+     "shape": "cushion",
+     "color": "#ecd9b0",
+     "size": 24
+    },
+    {
+     "id": "inside_out_s2",
+     "name": "外へ向いた取っ手",
+     "shape": "key",
+     "color": "#c9a35f",
+     "size": 26
+    },
+    {
+     "id": "inside_out_s3",
+     "name": "道に落ちた時刻表",
+     "shape": "letter",
+     "color": "#fbf7ea",
+     "size": 24
+    },
+    {
+     "id": "inside_out_s4",
+     "name": "床板の縫い目",
+     "shape": "stitch",
+     "color": "#7a5a42",
+     "size": 24
+    },
+    {
+     "id": "inside_out_s5",
+     "name": "鍋のふた",
+     "shape": "ring",
+     "color": "#8d96a4",
+     "size": 24
+    },
+    {
+     "id": "inside_out_s6",
+     "name": "壁紙の花",
+     "shape": "button",
+     "color": "#e8b0a8",
+     "size": 22
+    },
+    {
+     "id": "inside_out_s7",
+     "name": "玄関の靴べら",
+     "shape": "driftwood",
+     "color": "#a8734a",
+     "size": 28
+    },
+    {
+     "id": "inside_out_s8",
+     "name": "裏側の草",
+     "shape": "grass",
+     "color": "#7f9b6a",
+     "size": 24
+    }
+   ],
+   "border_props": [],
+   "vignettes": [
+    {
+     "id": "inside_out_v1",
+     "name": "道の真ん中の台所",
+     "items": [
+      {
+       "kind": "large",
+       "ref": "street_kitchen",
+       "offset": [
+        0,
+        0
+       ]
+      },
+      {
+       "kind": "small",
+       "ref": "inside_out_s5",
+       "offset": [
+        -90,
+        40
+       ]
+      },
+      {
+       "kind": "small",
+       "ref": "inside_out_s3",
+       "offset": [
+        90,
+        40
+       ]
+      }
+     ]
+    },
+    {
+     "id": "inside_out_v2",
+     "name": "外に立つ壁",
+     "items": [
+      {
+       "kind": "large",
+       "ref": "wall_inside",
+       "offset": [
+        -90,
+        0
+       ]
+      },
+      {
+       "kind": "large",
+       "ref": "wall_inside",
+       "offset": [
+        90,
+        0
+       ]
+      },
+      {
+       "kind": "small",
+       "ref": "inside_out_s6",
+       "offset": [
+        0,
+        30
+       ]
+      }
+     ]
+    },
+    {
+     "id": "inside_out_v3",
+     "name": "玄関だけの家",
+     "items": [
+      {
+       "kind": "large",
+       "ref": "front_door",
+       "offset": [
+        0,
+        0
+       ]
+      },
+      {
+       "kind": "small",
+       "ref": "inside_out_s1",
+       "offset": [
+        60,
+        40
+       ]
+      },
+      {
+       "kind": "small",
+       "ref": "inside_out_s7",
+       "offset": [
+        -60,
+        40
+       ]
+      }
+     ]
+    },
+    {
+     "id": "inside_out_v4",
+     "name": "部屋の中の道路",
+     "items": [
+      {
+       "kind": "small",
+       "ref": "inside_out_s4",
+       "offset": [
+        -90,
+        0
+       ]
+      },
+      {
+       "kind": "small",
+       "ref": "inside_out_s4",
+       "offset": [
+        -30,
+        0
+       ]
+      },
+      {
+       "kind": "small",
+       "ref": "inside_out_s4",
+       "offset": [
+        30,
+        0
+       ]
+      },
+      {
+       "kind": "small",
+       "ref": "inside_out_s4",
+       "offset": [
+        90,
+        0
+       ]
+      },
+      {
+       "kind": "large",
+       "ref": "indoor_lamp",
+       "offset": [
+        0,
+        -80
+       ]
+      }
+     ]
+    },
+    {
+     "id": "inside_out_v5",
+     "name": "向かい合う玄関",
+     "items": [
+      {
+       "kind": "large",
+       "ref": "front_door",
+       "offset": [
+        -100,
+        0
+       ]
+      },
+      {
+       "kind": "large",
+       "ref": "front_door",
+       "offset": [
+        100,
+        0
+       ]
+      },
+      {
+       "kind": "small",
+       "ref": "inside_out_s2",
+       "offset": [
+        0,
+        40
+       ]
+      }
+     ]
+    },
+    {
+     "id": "inside_out_v6",
+     "name": "明かりの下",
+     "items": [
+      {
+       "kind": "large",
+       "ref": "indoor_lamp",
+       "offset": [
+        0,
+        0
+       ]
+      },
+      {
+       "kind": "small",
+       "ref": "inside_out_s8",
+       "offset": [
+        -60,
+        40
+       ]
+      },
+      {
+       "kind": "small",
+       "ref": "inside_out_s8",
+       "offset": [
+        70,
+        50
+       ]
+      }
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "id": "inside_out_01",
+     "weight": 0.6
+    },
+    {
+     "id": "inside_out_02",
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "id": "hole",
+   "name": "……",
+   "order": 99,
+   "stage": 7,
+   "sphere": 0,
+   "ambient_sound": "ambient_parlor_loop",
+   "bgm": "",
+   "has_day_night_split": false,
+   "colors": {
+    "ground": "#d9d4c8",
+    "ground_alt": "#d9d4c8",
+    "prop": "#d9d4c8",
+    "accent": "#d9d4c8"
+   },
+   "grounds": [
+    {
+     "id": "hole_g1",
+     "texture": "res://assets/placeholder/ground_hole.png",
+     "is_night": false
+    }
+   ],
+   "large_props": [],
+   "small_props": [],
+   "border_props": [],
+   "vignettes": [],
+   "enemies": []
+  }
+ ]
+}

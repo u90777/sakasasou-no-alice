@@ -42,6 +42,9 @@ var speed_mults: Dictionary = {}           # 出どころ -> 倍率(寝台、追
 var damage_taken_mult: float = 1.0         # 難しさの設定
 var input_locked: bool = false             # 座る、寝転ぶ、演奏の間
 var _slow_timer: float = 0.0
+var _shove: Vector2 = Vector2.ZERO        # 押された分の動き
+var _shove_t: float = 0.0
+var steady: bool = false                   # 押されない、足が遅くならない(手すりの一節)
 
 # 外部入力（仮想スティック・攻撃ボタン）
 var touch_move_vec: Vector2 = Vector2.ZERO
@@ -69,6 +72,12 @@ var legendary_fx: RefCounted = null
 var visual: Node2D
 var combat_provider: Node = null  # main.gd を参照
 var player_state: RefCounted = null
+var fx: RefCounted = preload("res://scripts/systems/gear_fx.gd").new()   # そろえた装備の効果
+var last_foe: String = ""                  # 最後に狙ってきた敵
+var last_foe_pos: Vector2 = Vector2.INF
+var sure_crits: int = 0                    # 必ず会心になる残り回数(拍手の瓶)
+var _skill_k: float = 1.0
+var _dash_from: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -130,6 +139,7 @@ func reload_stats(heal_to_full: bool = false) -> void:
 		material_bonus_pct = float(st["material_pct"])
 		respawn_seconds = float(st["respawn_seconds"])
 		tree_mods = st.get("tree", SKILL_TREE_SYS.evaluate_modifiers(player_state))
+		fx.refresh(self, player_state.equipment)
 	else:
 		max_hp = int(GameData.get_player_stat("hp", 100))
 		attack_power = float(GameData.get_player_stat("attack", 10))
@@ -157,7 +167,7 @@ func reload_stats(heal_to_full: bool = false) -> void:
 
 	for s in GameData.skills:
 		var sid := String(s["id"])
-		var cd := float(s.get("cooldown", 4.0)) * cooldown_mult
+		var cd: float = float(s.get("cooldown", 4.0)) * cooldown_mult
 		skill_totals[sid] = cd
 		if not skill_cooldowns.has(sid):
 			skill_cooldowns[sid] = 0.0
@@ -166,7 +176,15 @@ func reload_stats(heal_to_full: bool = false) -> void:
 
 ## 敵に席を押し付けられた時など。短い間、歩く速さが半分になる。
 func apply_slow(sec: float) -> void:
-	_slow_timer = maxf(_slow_timer, sec)
+	if not steady:
+		_slow_timer = maxf(_slow_timer, sec)
+
+
+## 短い間、押されて動く(障害物は通り抜けない)
+func shove(vel: Vector2, sec: float) -> void:
+	if not steady:
+		_shove = vel
+		_shove_t = sec
 
 
 func set_body_scale(k: float) -> void:
@@ -204,6 +222,7 @@ func apply_external_heal(amount: int) -> int:
 	current_hp = mini(max_hp, current_hp + amount)
 	var healed := current_hp - before
 	if healed > 0:
+		fx.on_heal()
 		hp_changed.emit(current_hp, max_hp)
 		if combat_provider != null and combat_provider.has_method("spawn_damage_number"):
 			combat_provider.spawn_damage_number(global_position + Vector2(0, -64), healed, "heal")
@@ -221,6 +240,7 @@ func reset_full_hp() -> void:
 
 func _physics_process(delta: float) -> void:
 	_tick_cooldowns(delta)
+	fx.tick(delta)
 	if legendary_fx != null:
 		legendary_fx.tick(delta)
 
@@ -262,6 +282,8 @@ func _physics_process(delta: float) -> void:
 		velocity = _dash_dir * _dash_speed
 		move_and_slide()
 		_check_dash_hits()
+		if _dash_timer <= 0.0:
+			fx.dash_trail(_dash_from, global_position)
 		visual.update_state(delta, true, _dash_dir, float(current_hp) / float(max(max_hp, 1)), is_on_night_ground)
 		return
 
@@ -272,6 +294,9 @@ func _physics_process(delta: float) -> void:
 		acted.emit("move")
 	var effective_speed := move_speed * GameData.debug_speed_multiplier * ext_speed_mult()
 	velocity = input_vec * effective_speed
+	if _shove_t > 0.0:
+		_shove_t -= delta
+		velocity += _shove
 	move_and_slide()
 
 	# 攻撃ボタン長押しまたはキーボードでの連続攻撃
@@ -332,7 +357,7 @@ func _tick_cooldowns(delta: float) -> void:
 func _start_skill_cooldown(skill_id: String) -> void:
 	var s: Dictionary = GameData.skills_by_id.get(skill_id, {})
 	var leg_mod: float = legendary_fx.get_skill_cooldown_modifier(player_state, skill_id, current_hp, max_hp) if legendary_fx != null else 1.0
-	var cd := float(s.get("cooldown", 4.0)) * cooldown_mult * leg_mod
+	var cd: float = float(s.get("cooldown", 4.0)) * cooldown_mult * leg_mod * fx.cooldown(skill_id)
 	skill_cooldowns[skill_id] = cd
 	skill_totals[skill_id] = cd
 	skill_cooldown_changed.emit(skill_id, cd, cd)
@@ -378,11 +403,16 @@ func use_skill(skill_id: String) -> bool:
 		return false
 	if float(skill_cooldowns.get(skill_id, 0.0)) > 0.0:
 		return false
+	if skill_id == "skill_04" and fx.odd.has("odd_01"):
+		if combat_provider != null and combat_provider.get("hud") != null:
+			combat_provider.hud.show_toast("「断れない剣」を持っている間、回復の技は使えません", Color("#ffb3a8"), 2.2)
+		return false
 
 	var s: Dictionary = GameData.skills_by_id[skill_id]
 	var mult := float(s.get("mult", 1.0))
 	var enemies := _get_active_enemies()
 
+	_skill_k = fx.use_skill(skill_id)
 	acted.emit("skill")
 	skill_used.emit(skill_id)
 	match skill_id:
@@ -450,6 +480,7 @@ func use_skill(skill_id: String) -> bool:
 			_dash_timer = 0.24 * dist_mult
 			_post_dash_bonus_timer = 1.0
 			_dash_hit_ids.clear()
+			_dash_from = global_position
 			visual.play_skill_fx("skill_03", _dash_dir)
 			AudioManager.play_sfx("skill_dash", 0.05)
 			_check_dash_hits()
@@ -465,6 +496,7 @@ func use_skill(skill_id: String) -> bool:
 			if combat_provider != null and combat_provider.has_method("spawn_damage_number"):
 				combat_provider.spawn_damage_number(global_position + Vector2(0, -68), current_hp - before, "heal")
 
+			fx.on_heal()
 			if legendary_fx != null:
 				legendary_fx.on_player_healed(player_state)
 
@@ -529,7 +561,7 @@ func _apply_damage_to_enemy(
 		crowd_mult = legendary_fx.get_crowd_attack_multiplier(player_state, global_position, _get_active_enemies())
 		counter_mult = legendary_fx.consume_next_hit_multiplier(player_state)
 
-	var raw_dmg := attack_power * crowd_mult * counter_mult * skill_mult * (skill_damage_mult if is_skill else 1.0)
+	var raw_dmg: float = attack_power * crowd_mult * counter_mult * skill_mult * (skill_damage_mult * _skill_k if is_skill else 1.0) * fx.power()
 	if combat_provider != null and combat_provider.has_method("get_damage_mult_for"):
 		raw_dmg *= float(combat_provider.get_damage_mult_for(enemy))
 	var hit_weakness := false
@@ -539,9 +571,11 @@ func _apply_damage_to_enemy(
 	var is_crit := false
 	if hit_weakness:
 		raw_dmg *= GameData.get_weakness_multiplier()
-	elif randf() < crit_chance:
+	elif sure_crits > 0 or (not fx.no_crit() and (fx.sure_crit(enemy) or randf() < crit_chance)):
 		is_crit = true
+		sure_crits = maxi(0, sure_crits - 1)
 		raw_dmg *= crit_multiplier
+		fx.on_crit(enemy)
 
 	var final_dmg := maxi(1, int(round(raw_dmg)))
 	var kb_dir: Vector2 = (enemy.global_position - global_position).normalized()
@@ -565,7 +599,9 @@ func take_damage(amount: int) -> void:
 		return
 
 	acted.emit("hurt")
-	var reduced: float = float(amount) * (1.0 - damage_reduce) * damage_taken_mult
+	var reduced: float = float(amount) * (1.0 - damage_reduce) * damage_taken_mult * fx.on_hurt()
+	if combat_provider != null and combat_provider.has_method("hurt_mult"):
+		reduced *= float(combat_provider.hurt_mult())
 	# 技の枝「特濃」: 回復後3秒〜4.5秒は受けるダメージ半分
 	if _milk_shield_timer > 0.0:
 		reduced *= 0.5
@@ -585,6 +621,10 @@ func take_damage(amount: int) -> void:
 	if combat_provider != null and combat_provider.has_method("trigger_camera_shake"):
 		combat_provider.trigger_camera_shake(5.5, 0.14)
 
+	if current_hp <= 0 and (fx.revive() or (combat_provider != null and combat_provider.has_method("try_revive") and combat_provider.try_revive())):
+		current_hp = maxi(1, max_hp / 2)
+		_invuln_timer = 2.0
+		hp_changed.emit(current_hp, max_hp)
 	if current_hp <= 0:
 		is_dead = true
 		_respawn_timer = respawn_seconds

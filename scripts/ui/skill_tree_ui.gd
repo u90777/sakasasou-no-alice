@@ -244,7 +244,7 @@ func refresh_all() -> void:
 		return
 	var avail: int = SKILL_TREE_SYS.get_available_points(_state)
 	var spent: int = SKILL_TREE_SYS.get_spent_points(_state)
-	var total: int = SKILL_TREE_SYS.get_total_points_for_level(_state.level)
+	var total: int = SKILL_TREE_SYS.get_total_points_for_level(_state.level) + int(_state.bonus_points)
 	_points_label.text = "　残り %d 点（使用 %d / %d）" % [avail, spent, total]
 	_refresh_selected_node()
 	if _tree_canvas != null:

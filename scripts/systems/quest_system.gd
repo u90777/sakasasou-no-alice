@@ -140,6 +140,8 @@ func _fill(t: Dictionary, serial: int, rng: RandomNumberGenerator) -> Dictionary
 		"身ぶり":
 			o["target"] = String(who["id"])
 			o["extra"] = String(ge["id"])
+		"採集":
+			o["target"] = fid
 		"遠出":
 			o["target"] = fid
 			o["count"] = int(C.num("daily/stay_seconds", 180))
@@ -222,7 +224,7 @@ func on_event(kind: String, key: String = "", n: int = 1) -> void:
 		for q in C.array("quests.json"):
 			if String(q["type"]) == "討伐" and String(q["target"]) == nm and is_active(String(q["id"])):
 				ws.d["quests"][String(q["id"])] = mini(need(q), int(ws.d["quests"][String(q["id"])]) + n)
-	var want: String = {"kill": "討伐", "landmark": "散歩", "multi": "まとめて", "weak": "弱点", "gear": "珍しさ", "talk": "会話", "gesture": "身ぶり", "stay": "遠出"}.get(kind, "")
+	var want: String = {"kill": "討伐", "landmark": "散歩", "multi": "まとめて", "weak": "弱点", "gear": "珍しさ", "talk": "会話", "gesture": "身ぶり", "stay": "遠出", "fish": "釣り", "gather": "採集"}.get(kind, "")
 	if want == "":
 		return
 	for o in ws.d["daily"]["active"]:
@@ -230,7 +232,7 @@ func on_event(kind: String, key: String = "", n: int = 1) -> void:
 			continue
 		var hit := false
 		match kind:
-			"kill", "talk", "stay":
+			"kill", "talk", "stay", "gather":
 				hit = String(o["target"]) == key
 			"gesture":
 				hit = "%s:%s" % [o["target"], o["extra"]] == key

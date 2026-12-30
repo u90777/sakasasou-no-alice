@@ -43,7 +43,7 @@ func reception(tab: int = 0) -> void:
 
 
 func _build_reception(p: CanvasLayer) -> void:
-	p.tabs(["依頼", "呼び戻し", "仮縫い", "なじみ", "特別な素材", "切符と記録"], _tab, func(i: int) -> void: _tab = i)
+	p.tabs(["依頼", "呼び戻し", "仕立て", "なじみ", "特別な素材", "切符と記録", "役目の交換"].slice(0, 7 if C.stage() >= 7 else 6), _tab, func(i: int) -> void: _tab = i)
 	match _tab:
 		0:
 			_quests(p)
@@ -57,6 +57,8 @@ func _build_reception(p: CanvasLayer) -> void:
 			_special(p)
 		5:
 			_misc(p)
+		6:
+			hub.life.pages.swaps(p)
 
 
 func _quests(p: CanvasLayer) -> void:
@@ -141,6 +143,48 @@ func _basting(p: CanvasLayer) -> void:
 					p.note("「%s」ができました。持ち物に入れました" % r["name"])
 				else:
 					p.note("作れませんでした", false)), ok]])
+
+
+	_sewing(p)
+
+
+## 本縫いと仕上げ。仕立てた装備を、同じまま育てる
+func _sewing(p: CanvasLayer) -> void:
+	var list: Array = []
+	for s in ps.equipment.values():
+		if s is Dictionary and not s.is_empty() and String(s.get("tailor_id", "")) != "":
+			list.append(s)
+	for it in ps.inventory:
+		if String(it.get("tailor_id", "")) != "":
+			list.append(it)
+	if C.stage() < 7 or list.is_empty():
+		return
+	p.text("仕立てた装備を縫い進める", 20, HEAD)
+	p.text("本縫いまで終えた装備は、同じフィールドの物を2つ、3つとそろえると、効果が働きます。", 16, SUB)
+	for it in list:
+		var uid := int(it["uid"])
+		var st := CRAFT.next_step(it, GameData, C.stage())
+		var done: String = ["仮縫い", "本縫い", "仕上げ"][clampi(int(it.get("tailor_step", 1)) - 1, 0, 2)]
+		if st.is_empty():
+			p.row("%s(%sまで済み)" % [it["name"], done], set_text(it), [], Color("#c7f5d9"))
+			continue
+		var parts := PackedStringArray()
+		for i in st["ingredients"]:
+			parts.append("%s %d/%d" % [i["name"], ps.get_material_count(String(i["id"])), int(i["count"])])
+		p.row("%s → %s" % [it["name"], st["name"]], "%s\n%s\n%s" % [st["result"], "、".join(parts), set_text(it)], [["%sをする" % st["name"], func() -> void:
+			p.confirm("「%s」の%sをします。必ず成功します。\n使う素材: %s" % [it["name"], st["name"], "、".join(parts)], "縫う", func() -> void:
+				if bool(CRAFT.sew_next(uid, ps, GameData, C.stage())["ok"]):
+					AudioManager.play_sfx("stitch", 0.0)
+					hub.save("sew")
+					p.note("「%s」の%sが終わりました" % [it["name"], st["name"]])), CRAFT.has_ingredients(st["ingredients"], ps)]])
+
+
+## そろえた時の効果
+static func set_text(it: Dictionary) -> String:
+	for s in GameData.tailoring_data.get("sets", []):
+		if String(s.get("field", "")) == String(it.get("field_id", "")):
+			return "「%s」 2つで %s / 3つで %s" % [s["name"], s["two_pieces"], s["three_pieces"]]
+	return ""
 
 
 # ================ なじみ
@@ -269,8 +313,8 @@ func _build_records(p: CanvasLayer) -> void:
 				var g: Dictionary = ws.d["gear_log"][k]
 				p.row("%s  %d個" % [k, int(g["n"])], "いちばん良い物: %s Lv.%d" % [g["r"], int(g["lv"])], [], LOOT.get_rarity_color(String(g["r"])))
 		3:
-			p.text("%d/%d枚" % [ws.d["notices"].size(), hub.NOTICE_MAX], 18, HEAD)
-			for i in range(hub.NOTICE_MAX):
+			p.text("%d/%d枚" % [ws.d["notices"].size(), hub.notice_max()], 18, HEAD)
+			for i in range(hub.notice_max()):
 				var row: Dictionary = C.array("notices.json")[i]
 				p.text(("・" + String(row["text"])) if ws.d["notices"].has(row["id"]) else "・(まだ読んでいない)", 17, Color("#f4f1ea") if ws.d["notices"].has(row["id"]) else Color("#8d8798"))
 		4:
@@ -304,6 +348,8 @@ func main_hint() -> String:
 		return "受付の街の、受付係に話す"
 	if not st.has("chapter3"):
 		return "街から5時のほうにある、浴室の法廷へ行く(歩いて約12分)"
+	if hub.life.signs_found() >= 12 and not st.has("chapter4"):
+		return "受付の街の、受付係に話す"
 	var need: int = hub.book.next_stamp_need()
 	if need > 0:
 		return "遠くの街の窓口で、番号札に判をもらう(%d/%d)" % [hub.book.stamp_count(), need]
@@ -676,6 +722,14 @@ func menu() -> void:
 		p.row("物語", "次に進む所、受けている話、読み返し", [["開く", func() -> void: records(0)]])
 		p.row("記録", "敵の履歴書、装備の記録、お知らせ、お忘れ物", [["開く", func() -> void: records(1)]])
 		p.row("技の樹と確率", "画面の右上のボタンからも開けます", [["確率を見る", func() -> void: panel.close(); main.pause_menu.close_pause(); main._open_inventory("probability")]])
+		if C.stage() >= 7:
+			var L: RefCounted = hub.life.pages
+			p.row("図鑑", "敵、魚、採集物。まだの物は、影と手がかりが見られます", [["開く", func() -> void: L.book()]])
+			p.row("アイテム作り", "採集物と素材から、食べ物、道具、家具を作ります", [["開く", func() -> void: L.craft()]])
+			p.row("道具と写真", "持っている道具を使う。写真を撮る", [["開く", func() -> void: L.tools()]])
+			p.row("ペット", "好物をあげると、付いてきます", [["開く", func() -> void: L.pets()]])
+			p.row("着せ替え", "頭、武器、防具、飾り。強さは変わりません", [["開く", func() -> void: L.wear()]])
+			p.row("集めた物", "集まり具合とごほうび、肩書き、放送、隠し部屋", [["開く", func() -> void: L.collection()]])
 		p.row("仲間", "今 %d人" % ws.d["party"].size(), [["開く", func() -> void: party()]]))
 
 

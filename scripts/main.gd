@@ -477,14 +477,21 @@ func _update_field_and_compass(force_field_update: bool) -> void:
 		atmosphere_layer.set_environment(fid, is_night)
 
 	var lv_range: Vector2i = layout.get_enemy_level_range_at(wpos)
+	if fid == "hole":
+		lv_range = Vector2i.ZERO
 	var lv_str := "Lv.%d〜%d" % [lv_range.x, lv_range.y] if lv_range.x != lv_range.y else "Lv.%d" % lv_range.x
 	var display_name := "%s（%s）" % [GameData.get_field_name(fid), lv_str]
+	if fid == "hole":
+		display_name = "……"
 	if bool(sample.get("is_border", false)) and String(sample.get("secondary", "")) != "":
 		display_name = "%s ／ %s（境目・%s）" % [
 			GameData.get_field_name(fid),
 			GameData.get_field_name(String(sample["secondary"])),
 			lv_str,
 		]
+	var in_room: bool = features != null and features.life != null and features.life.rooms.active()
+	if in_room:
+		display_name = String(features.life.rooms.spec.get("title", ""))
 	hud.update_field_name(display_name)
 
 	if force_field_update or fid != _current_field_id:
@@ -495,7 +502,7 @@ func _update_field_and_compass(force_field_update: bool) -> void:
 		AudioManager.play_ambient(amb)
 
 	var nearest_lm: Dictionary = layout.find_nearest_unvisited_landmark(wpos, chunk_manager.visited_landmarks)
-	if not nearest_lm.is_empty():
+	if not nearest_lm.is_empty() and not in_room:
 		var to_lm: Vector2 = Vector2(nearest_lm["world_pos"]) - wpos
 		var hour: int = WORLD_LAYOUT_SCRIPT.vector_to_clock_hour(to_lm)
 		hud.update_compass(true, hour, to_lm.angle(), to_lm.length())
@@ -558,8 +565,20 @@ func get_day_part_at(local_pos: Vector2, field_id: String) -> String:
 	return part
 
 
-func is_spawn_blocked(local_pos: Vector2) -> bool:
-	return features != null and features.court != null and features.is_reserved_world(world_origin + local_pos, 60.0)
+## 今の天気の名前(ほかの敵、魚、採集物の出る条件)
+func get_weather_name() -> String:
+	return features.weather_name() if features != null and features.ws != null else "晴れ"
+
+
+## 倒さずに手に入る素材(おじぎをして帰る敵など)
+func drop_material_of(eid: String, local_pos: Vector2) -> void:
+	var m: Dictionary = GameData.materials_by_enemy.get(eid, {})
+	if not m.is_empty():
+		spawn_material_drop_at({"id": String(m["id"]), "name": String(m["name"]), "count": 1}, local_pos)
+
+
+func is_spawn_blocked(local_pos: Vector2, margin: float = 60.0) -> bool:
+	return features != null and features.court != null and features.is_reserved_world(world_origin + local_pos, margin)
 
 
 func get_enemy_hp_mult() -> float:
@@ -567,7 +586,21 @@ func get_enemy_hp_mult() -> float:
 
 
 func get_enemy_speed_mult() -> float:
-	return features.events.enemy_speed_mult() if features.events != null else 1.0
+	if features.events == null:
+		return 1.0
+	return features.events.enemy_speed_mult() * (0.85 if features.life.flag("slow_foes") else 1.0)
+
+
+func notice_mult() -> float:
+	return 0.5 if features.life != null and features.life.flag("unseen") else 1.0
+
+
+func hurt_mult() -> float:
+	return features.life.hurt_mult() if features.life != null else 1.0
+
+
+func try_revive() -> bool:
+	return features.life != null and features.life.try_revive()
 
 
 func get_damage_mult_for(enemy: Node) -> float:
@@ -622,9 +655,11 @@ func _on_loot_picked_up(_drop_node: Node2D, kind: String, payload: Dictionary) -
 	if kind == "material":
 		var mid: String = String(payload.get("id", ""))
 		var cnt: int = int(payload.get("count", 1))
+		cnt += player.fx.on_pick(true)
 		var total: int = player_state.add_material(mid, cnt)
 		hud.show_toast("素材 +%d：%s（計 %d）" % [cnt, String(payload.get("name", "")), total], Color("#e7d2a8"), 2.0)
 	elif kind == "gear":
+		player.fx.on_pick(false)
 		features.log_gear(payload)
 		# 段階3：自動分解設定に合致した装備はそのままほこりへ変換
 		if CRAFT_SYS_SCRIPT.should_auto_dismantle(payload, player_state):

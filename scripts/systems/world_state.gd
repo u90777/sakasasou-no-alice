@@ -28,6 +28,10 @@ static func defaults() -> Dictionary:
 		"past_selves": [], "familiar": {},
 		"recordings": [], "tickets": -1, "judge_wins": 0, "judge_best": 0.0,
 		"tutorial": 0, "play_seconds": 0.0, "session_seconds": 0.0, "callbacks": [], "used_spots": {},
+		# 段階7
+		"weather_t": 0.0, "hidden_open": false, "last_point": false, "fish": {}, "gather": {}, "pity": {}, "tools": {}, "furniture": {}, "half": false,
+		"buffs": {}, "bait": "", "pets": {}, "pet": "", "heads": {}, "head": "", "titles": {}, "title": "", "radio": {}, "tune": "", "photos": [], "outfit": {},
+		"swap": "", "signs": {}, "back_wait": {}, "foes": {}, "milestones": {}, "marks": {}, "fight_pos": [0.0, 60.0], "ignored_calls": 0, "questions": {}, "rooms_seen": {}, "told": {},
 	}
 
 

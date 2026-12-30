@@ -9,6 +9,7 @@ signal equipment_changed(slot: String)
 signal inventory_changed
 signal materials_changed(material_id: String, new_count: int)
 
+const GEAR_FX := preload("res://scripts/systems/gear_fx.gd")
 const SKILL_TREE_SYS := preload("res://scripts/systems/skill_tree_system.gd")
 
 const INVENTORY_CAPACITY: int = 60
@@ -42,6 +43,7 @@ var skill_branches: Dictionary = {}         # int(6..9) -> int(0|1)
 # 段階4追加状態：倉庫(引き出しの間借り)と、天気の飲み物などの一時的な補正
 var storage: Array[Dictionary] = []
 var storage_slots: int = 100
+var bonus_points: int = 0                    # 技の樹の、レベル以外でもらった点
 var temp_mods: Dictionary = {}              # 出どころ -> { 性能名: 値 } (保存しない)
 
 var pity_counter: int = 0
@@ -51,6 +53,7 @@ var _next_uid: int = 1
 
 
 func reset(game_data: Node = null) -> void:
+	bonus_points = 0
 	level = 1
 	exp = 0
 	max_level = int(game_data.get_exp_setting("max_level", 20)) if game_data != null else 20
@@ -336,6 +339,10 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 			if mods.has(st):
 				mods[st] = float(mods[st]) + float(src[st])
 
+	var gm: Dictionary = GEAR_FX.mods(eq)
+	for st in gm.keys():
+		mods[st] = float(mods.get(st, 0.0)) + float(gm[st])
+
 	for slot_key in SLOTS:
 		var item: Variant = eq.get(slot_key, null)
 		if item == null or not (item is Dictionary) or item.is_empty():
@@ -364,7 +371,7 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 	var final_crit_mult: float = 1.0 + total_crit_dmg_pct / 100.0
 	var final_atk_interval: float = maxf(0.15, base_interval / (1.0 + float(mods["attack_speed_pct"]) / 100.0))
 	var final_skill_mult: float = 1.0 + float(mods["skill_damage_pct"]) / 100.0
-	var final_cd_mult: float = clampf(1.0 - float(mods["cooldown_pct"]) / 100.0, 0.30, 1.0)
+	var final_cd_mult: float = clampf(1.0 - float(mods["cooldown_pct"]) / 100.0, 0.30, 1.6)
 	var final_dmg_reduce_pct: float = clampf(float(mods["damage_reduce_pct"]), 0.0, 65.0)
 	var final_move_speed: float = base_speed * (1.0 + float(mods["move_speed_pct"]) / 100.0)
 	var final_heal_on_kill: int = int(round(float(mods["heal_on_kill"])))
@@ -474,6 +481,7 @@ func to_dict() -> Dictionary:
 		"schema_version": 4,
 		"storage": storage.duplicate(true),
 		"storage_slots": storage_slots,
+		"bonus_points": bonus_points,
 		"level": level,
 		"exp": exp,
 		"equipment": equipment.duplicate(true),
@@ -526,6 +534,7 @@ func from_dict(d: Dictionary) -> void:
 			if item is Dictionary:
 				storage.append(item.duplicate(true))
 	storage_slots = maxi(100, int(d.get("storage_slots", 100)))
+	bonus_points = int(d.get("bonus_points", 0))
 	materials = d.get("materials", {}).duplicate(true)
 	dust = int(d.get("dust", 0))
 	auto_dismantle_max_rarity = String(d.get("auto_dismantle_max_rarity", ""))

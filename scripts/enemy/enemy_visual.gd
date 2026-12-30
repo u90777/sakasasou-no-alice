@@ -314,6 +314,17 @@ func _draw() -> void:
 	draw_set_transform(Vector2(0, 6), 0.0, Vector2(1.0, 0.45))
 	draw_circle(Vector2.ZERO, 26.0 if shadow_boost else 22.0, Color(0.114, 0.102, 0.149, 0.62 if shadow_boost else 0.28))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if mv.has("guard_cycle") and not is_windup:
+		var op := bool(get_parent().trk.get("open", false))
+		draw_arc(Vector2(0, -92), 10.0, 0.0, TAU, 18, Color("#4f8fd0") if op else Color("#e4484d"), 4.0)
+		if not op:
+			draw_line(Vector2(-7, -99), Vector2(7, -85), Color("#e4484d"), 4.0)
+			draw_line(Vector2(7, -99), Vector2(-7, -85), Color("#e4484d"), 4.0)
+	if mv.has("front_guard") and not get_parent().trk.has("broken") and mv.has("guard_break"):
+		var gd: Vector2 = get_parent().facing
+		draw_arc(gd * 10.0 + Vector2(0, -20), 34.0, gd.angle() - 0.8, gd.angle() + 0.8, 12, Color("#fbf7ea", 0.9), 6.0)
+	if bool(mv.get("one_real", false)) and get_parent().is_leader:
+		draw_circle(Vector2(20, -58), 5.0, Color("#ffd34d"))
 	if bool(mv.get("burrow", false)) and not is_windup and not is_recover:
 		# しおり魚: 地面の行にもぐっている
 		draw_line(Vector2(-34, 4), Vector2(34, 4), Color("#6d4a3a"), 6.0)
@@ -365,6 +376,11 @@ func _draw() -> void:
 	draw_rect(Rect2(bar_pos - Vector2(2, 2), Vector2(bar_w + 4, bar_h + 4)), Color("#ffffff", 0.85 if is_night else 0.35), true)
 	draw_rect(Rect2(bar_pos, Vector2(bar_w, bar_h)), Color("#1d1a26", 0.9), true)
 	draw_rect(Rect2(bar_pos + Vector2(1, 1), Vector2((bar_w - 2) * hp_ratio, bar_h - 2)), Color("#e4484d"), true)
+	var fx: Node = get_parent().combat_provider
+	if fx != null and fx.get("features") != null and fx.features.life != null and fx.features.life.flag("show_hp"):
+		var tx := "%d/%d" % [get_parent().current_hp, get_parent().max_hp]
+		draw_string_outline(ThemeDB.fallback_font, bar_pos + Vector2(-20, -6), tx, HORIZONTAL_ALIGNMENT_CENTER, bar_w + 40, 14, 5, Color("#1d1a26"))
+		draw_string(ThemeDB.fallback_font, bar_pos + Vector2(-20, -6), tx, HORIZONTAL_ALIGNMENT_CENTER, bar_w + 40, 14, Color("#fff6e0"))
 
 
 ## 攻撃する場所を、色だけでなく形でも示す。実際に当たる範囲と同じ大きさで描く。
@@ -376,6 +392,22 @@ func _draw_telegraph(edge: Color, sig: Color) -> void:
 			draw_circle(attack_point_local, attack_range, Color(0.114, 0.102, 0.149, 0.12 + 0.34 * windup_progress))
 			draw_arc(attack_point_local, attack_range, 0.0, TAU, 32, edge, w)
 			draw_arc(attack_point_local, attack_range * (1.0 - windup_progress) + 4.0, 0.0, TAU, 24, edge, 2.0)
+		"target_square":
+			var q := Rect2(attack_point_local - Vector2.ONE * attack_range, Vector2.ONE * attack_range * 2.0)
+			draw_rect(q, Color(0.114, 0.102, 0.149, 0.12 + 0.34 * windup_progress))
+			draw_rect(q, edge, false, w)
+		"row":
+			var gap: int = int(get_parent().trk.get("gap", 2))
+			for i in range(7):
+				var o := attack_dir.orthogonal() * (float(i) - 3.0) * 46.0
+				if i != gap:
+					draw_dashed_line(o + attack_dir * 20.0, o + attack_dir * attack_range, edge, w + 1.0, 14.0)
+		"one_aim":
+			draw_dashed_line(attack_dir * 24.0, attack_dir * attack_range, edge, w, 14.0)
+			draw_circle(attack_dir * attack_range * windup_progress, 8.0, edge)
+		"point":
+			draw_arc(attack_point_local, 26.0 - 14.0 * windup_progress, 0.0, TAU, 20, edge, w)
+			draw_line(attack_point_local - Vector2(34, 0), attack_point_local + Vector2(34, 0), edge, 2.0)
 		"self_circle":
 			draw_circle(Vector2.ZERO, attack_range * windup_progress, fill)
 			draw_arc(Vector2.ZERO, attack_range, 0.0, TAU, 36, edge, w)

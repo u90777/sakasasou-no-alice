@@ -216,7 +216,7 @@ func _fields() -> Variant:
 		main.teleport_to_world_pos(sphere_of(fid) + Vector2(900, 700))
 		await frames(8)
 		check(h.field_id == fid and GD.get_stage1_enemies_for_field(fid).size() == 2, "%s に入れて、主な敵が2種類いる" % GD.get_field_name(fid))
-	check(GD.get_active_field_ids().size() == 10, "行けるフィールドは10か所")
+	check(GD.get_active_field_ids().size() == 11, "行けるフィールドは11か所")
 	_shipping()
 	return true
 

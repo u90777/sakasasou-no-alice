@@ -25,13 +25,15 @@ const HUD_EXTRA := preload("res://scripts/ui/hud_extra.gd")
 const EMOTE := preload("res://scripts/ui/emote_ui.gd")
 const WEATHER := preload("res://scripts/ui/weather_layer.gd")
 const LOOK := preload("res://scripts/player/hero_look.gd")
-const NOTICE_MAX := 20
+const LIFE := preload("res://scripts/features/life.gd")
 const TOWN_SPAWN := Vector2(0, 60)
 
 var main: Node
 var ws: RefCounted
 var quests: RefCounted
 var pages: RefCounted
+var life: Node2D                        # 段階7: 釣り、採集、集める物、隠れた街
+var cushion: bool = false              # 温かい座布団に座っている
 var book: RefCounted                   # サイドストーリーと、番号札の判
 var hazards: Node2D
 var objects: Node2D
@@ -109,6 +111,7 @@ func prepare(p_main: Node) -> void:
 		ws.d["tickets"] = int(C.num("ticket/start", 1))
 	CHUNK.town_rects = TOWN.rects()
 	CHUNK.keep_clear_world = COURT.POS
+	CHUNK.clear_rects = [LIFE.ROOMS.area()]
 	CHUNK.day_tint = _tint_of(int(ws.d["part"]))
 	main.layout.night_flips = ws.d["night_flips"]
 
@@ -123,8 +126,8 @@ func start() -> void:
 	main.add_child(dialogue)
 	weather_layer = WEATHER.new()
 	main.add_child(weather_layer)
-	weather_layer.set_weather(int(ws.d["weather"]))
 	court = COURT.new()
+	life = LIFE.new()
 	town = TOWN.new()
 	objects = OBJECTS.new()
 	residents = PEOPLE.new()
@@ -143,6 +146,10 @@ func start() -> void:
 	pages = PAGES.new(self)
 	for n in [court, town, objects, residents, folk, events, rules]:
 		n.setup(self)
+	add_child(life)
+	move_child(life, town.get_index())
+	life.setup(self)
+	weather_layer.set_weather(life.weather())
 	hud_extra = HUD_EXTRA.new()
 	main.hud._safe_container.add_child(hud_extra)
 	hud_extra.setup(self)
@@ -156,6 +163,7 @@ func start() -> void:
 	hud_extra.emote_pressed.connect(func() -> void: emote.close() if emote.visible else emote.open())
 	hud_extra.map_pressed.connect(func() -> void: pages.map())
 	hud_extra.warp_pressed.connect(open_warp)
+	hud_extra.tool_pressed.connect(func() -> void: life.pages.tools())
 	objects.open_far_doors()
 	panel.closed.connect(func() -> void:
 		main.hud.reset_inputs()
@@ -163,8 +171,9 @@ func start() -> void:
 
 	var pl: CharacterBody2D = main.player
 	pl.acted.connect(_on_acted)
-	pl.skill_used.connect(func(_id: String) -> void:
+	pl.skill_used.connect(func(id: String) -> void:
 		_used_skill = true
+		life.on_skill(id)
 		rules.on_skill(field_id))
 	pl.hit_landed.connect(func(weak: bool) -> void:
 		if weak:
@@ -180,7 +189,7 @@ func start() -> void:
 		main.chunk_manager.visited_landmarks[k] = Vector2(float(a[0]), float(a[1]))
 	main.kill_count = int(ws.d["total_kills"])
 	main.set_respawn_world(ws.vec("respawn") if live else Vector2.ZERO)
-	pl.visual.set_look(ws.d["appearance"])
+	life.begin()
 	if live:
 		main.teleport_to_world_pos(ws.vec("pos"))
 	sync_origin()
@@ -221,13 +230,17 @@ func _layout_hud() -> void:
 func apply_settings() -> void:
 	var df := SETTINGS.difficulty()
 	main.player.damage_taken_mult = float(df.get("damage_taken", 1.0)) if live else 1.0
-	main.player.visual.light_strength = float(SETTINGS.fetch("light"))
+	apply_light()
 	main.shake_scale = float(SETTINGS.fetch("shake")) if live else 1.0
 	if main.atmosphere_layer != null and "light" in main.atmosphere_layer:
 		main.atmosphere_layer.light = float(SETTINGS.fetch("light"))
 	main.hud._layout_controls()
 	SETTINGS.apply_font(main.hud._root)
 	_apply_phone()
+
+
+func apply_light() -> void:
+	main.player.visual.light_strength = 0.0 if life.light_off else float(SETTINGS.fetch("light"))
 
 
 func enemy_hp_mult() -> float:
@@ -242,7 +255,7 @@ func sync_origin() -> void:
 func save(_reason: String = "") -> bool:
 	if not live:
 		return true
-	ws.set_vec("pos", COURT.gate_pos() + Vector2(0, 60) if court.running else main.get_player_world_pos())
+	ws.set_vec("pos", COURT.gate_pos() + Vector2(0, 60) if court.running else (life.rooms.back_pos if life.rooms.active() else main.get_player_world_pos()))
 	ws.set_vec("respawn", main.get_respawn_world_pos())
 	var lm := {}
 	for k in main.chunk_manager.visited_landmarks.keys():
@@ -273,18 +286,24 @@ func _tint_of(part: int) -> Color:
 	return Color(String(a[part % a.size()]))
 
 
-func advance_part() -> void:
+func weather_name() -> String:
+	return life.weather_name() if life != null else "晴れ"
+
+
+func advance_part(step: int = 1) -> void:
 	_fade_from = CHUNK.day_tint
 	_fade = 0.0
-	ws.d["part"] = (int(ws.d["part"]) + 1) % 4
+	ws.d["part"] = posmod(int(ws.d["part"]) + step, 4)
 	ws.d["part_count"] = int(ws.d["part_count"]) + 1
 	ws.d["part_time"] = 0.0
 	residents.on_part_changed()
+	objects.rebuild()
 
 
 func set_weather(i: int) -> void:
 	ws.d["weather"] = posmod(i, 5)
-	weather_layer.set_weather(int(ws.d["weather"]))
+	weather_layer.set_weather(life.weather())
+	objects.rebuild()
 
 
 func set_mod(key: String, mods: Dictionary) -> void:
@@ -301,19 +320,23 @@ func drink(id: String) -> void:
 	ws.d["drink_left"] = C.num("drink/seconds", 900)
 	AudioManager.play_sfx("drink", 0.0)
 	set_mod("drink", C.cfg("drink/buffs/" + id, {}))
+	weather_layer.set_weather(life.weather())
+	objects.rebuild()
 
 
 # ================ 場所の判定(main からも呼ばれる)
 func is_reserved_world(p: Vector2, margin: float = 0.0) -> bool:
-	for tr in CHUNK.town_rects:
-		if tr.grow(margin).has_point(p):
+	for trk in CHUNK.town_rects:
+		if trk.grow(margin).has_point(p):
 			return true
+	if LIFE.ROOMS.area().grow(margin).has_point(p):
+		return true
 	var r: Rect2 = court.rect().grow(200.0 + margin)
 	return r.has_point(p)
 
 
 func is_busy() -> bool:
-	return court.running or not events.active.is_empty()
+	return court.running or life.rooms.active() or not events.active.is_empty()
 
 
 func random_main_enemy() -> Dictionary:
@@ -369,9 +392,10 @@ func tick(delta: float) -> void:
 	folk.tick(delta)
 	objects.tick(delta)
 	court.tick(delta)
+	life.tick(delta, in_town or court.running or pl.is_dead or not live)
 	if live or events.enabled:
-		events.tick(delta, in_town or court.running or pl.is_dead or not live)
-	rules.tick(delta, field_id, in_town or court.running or not live)
+		events.tick(delta, in_town or court.running or life.rooms.active() or pl.is_dead or not live)
+	rules.tick(delta, field_id, in_town or court.running or life.rooms.active() or not live)
 	weather_layer.wind = field_id == "sleep" and rules.is_exhaling()
 
 	_tick_clock(delta)
@@ -435,13 +459,16 @@ func _every_second(wp: Vector2) -> void:
 		if float(ws.d["drink_left"]) <= 0.0:
 			ws.d["drink"] = ""
 			set_mod("drink", {})
+			weather_layer.set_weather(life.weather())
+			objects.rebuild()
 			main.hud.show_toast("天気の効果が切れました", Color("#d8ccb4"), 2.6)
 	_tutorial_tick(wp)
 
 
 func _tick_clock(delta: float) -> void:
-	ws.d["part_time"] = float(ws.d["part_time"]) + delta
-	if float(ws.d["part_time"]) >= float(GameData.get_world_setting("day_part_seconds", 300)):
+	if not life.flag("stop_time"):
+		ws.d["part_time"] = float(ws.d["part_time"]) + delta
+	if float(ws.d["part_time"]) >= float(GameData.get_world_setting("day_part_seconds", 300)) * (2.0 if String(ws.d["swap"]) == "swap_02" else 1.0):
 		advance_part()
 	if _fade < 1.0:
 		_fade = minf(1.0, _fade + delta / C.num("day/fade_seconds", 6))
@@ -535,6 +562,7 @@ func on_enemy_defeated(enemy: Node2D, enemy_id: String, local_pos: Vector2) -> v
 	var n: int = ws.bump("kills", enemy_id)
 	quests.on_event("kill", enemy_id)
 	events.on_enemy_defeated(enemy)
+	life.on_enemy_defeated(enemy, enemy_id)
 	for c in companions:
 		var before: int = ws.bond_level(c.who)
 		ws.d["bonds"][c.who] = int(ws.d["bonds"][c.who]) + 1
@@ -566,6 +594,8 @@ func log_gear(item: Dictionary) -> void:
 	if better > 0 or (better == 0 and int(item["level"]) > int(cur["lv"])):
 		cur["r"] = String(item["rarity"])
 		cur["lv"] = int(item["level"])
+	cur["f"] = String(item.get("field_id", "parlor"))
+	cur["s"] = String(item.get("slot", ""))
 	g[k] = cur
 	if o.find(String(item["rarity"])) >= 1:
 		quests.on_event("gear")
@@ -579,6 +609,7 @@ func on_player_died() -> void:
 	dismount()
 	cancel_gesture()
 	_end_ticket()
+	life.on_player_died()
 	events.clear()
 	var ids: Array = C.array("past_selves.json")
 	var a: Array = ws.d["past_selves"]
@@ -814,6 +845,7 @@ func cancel_gesture() -> void:
 	_perform_left = 0.0
 	main.player.input_locked = false
 	main.player.visual.gesture_id = ""
+	cushion = false
 
 
 func is_performing() -> bool:
@@ -861,7 +893,9 @@ func _tick_gesture(delta: float) -> void:
 		cancel_gesture()
 		return
 	_sit_t += delta
-	if gid == "sit":
+	if gid == "sit" and cushion:
+		_heal_quiet(float(main.player.max_hp) / 15.0 * delta)
+	elif gid == "sit":
 		_heal_quiet(float(main.player.max_hp) * C.num("field_rules/desert_sit_heal_pct_per_sec", 5) / 100.0 * delta)
 		if _sit_t >= C.num("field_rules/desert_shadow_after_sec", 3) and not _sit_shadow:
 			_sit_shadow = true
@@ -877,7 +911,7 @@ func _refresh_action(wp: Vector2) -> void:
 	if main.player.is_dead:
 		hud_extra.set_action("")
 		return
-	for src in [court.nearest(wp), residents.nearest(wp), folk.nearest(wp), town.nearest(wp)]:
+	for src in [court.nearest(wp), life.rooms.nearest(wp), residents.nearest(wp), folk.nearest(wp), town.nearest(wp)]:
 		if not src.is_empty():
 			if action.is_empty() or wp.distance_to(src["pos"]) < wp.distance_to(action["pos"]):
 				action = src
@@ -895,6 +929,8 @@ func interact(o: Dictionary) -> void:
 	dismount()
 	cancel_gesture()
 	var key := String(o.get("key", ""))
+	if life.interact(o):
+		return
 	match String(o["kind"]):
 		"town":
 			_station(String(o["station"]))
@@ -921,6 +957,7 @@ func interact(o: Dictionary) -> void:
 			objects.remove_temporary(key)
 			objects.rebuild()
 			AudioManager.play_sfx("pickup", 0.0)
+			_apply_phone()
 			main.hud.show_banner("お忘れ物「%s」を拾いました。街の窓口へ届けられます" % it["name"], 4.0)
 			save("lost")
 		"notice":
@@ -942,6 +979,7 @@ func interact(o: Dictionary) -> void:
 				main.hud.show_toast("もう、ほどけています", Color("#d8ccb4"), 2.0)
 				return
 			objects.mark_used(key)
+			life.mark("seam")
 			AudioManager.play_sfx("stitch", 0.0)
 			if randf() < 0.5:
 				objects.add_chest(Vector2(o["pos"]) + Vector2(0, 50))
@@ -962,6 +1000,7 @@ func interact(o: Dictionary) -> void:
 func open_chest(p: Vector2) -> void:
 	AudioManager.play_sfx("door_open", 0.0)
 	drop_gear("普通", to_global(p + Vector2(0, 40)))
+	life.maybe_head("chest")
 	var e := random_main_enemy()
 	var m: Dictionary = GameData.materials_by_id.get(String(e.get("material_id", "")), {})
 	if not m.is_empty():
@@ -971,7 +1010,7 @@ func open_chest(p: Vector2) -> void:
 
 ## どこからでも扉を呼び、行き先を選ぶ。裁判の間と、倒れている間は呼べない。
 func open_warp() -> void:
-	if court.running or main.player.is_dead:
+	if court.running or life.rooms.active() or main.player.is_dead:
 		main.hud.show_toast("今は、扉を呼べません", Color("#d8ccb4"), 2.4)
 		return
 	main.hud.reset_inputs()
@@ -994,8 +1033,12 @@ func warp(p: Vector2) -> void:
 	save("warp")
 
 
+func notice_max() -> int:
+	return C.array("notices.json").size() if C.stage() >= 7 else 20
+
+
 func read_notice(key: String) -> void:
-	var list: Array = C.array("notices.json").slice(0, NOTICE_MAX)
+	var list: Array = C.array("notices.json").slice(0, notice_max())
 	var id := String(ws.d["notice_spots"].get(key, ""))
 	if id == "":
 		# まだ読んでいない物から選ぶので、20枚を必ずそろえられる
@@ -1009,7 +1052,7 @@ func read_notice(key: String) -> void:
 	AudioManager.play_sfx("page_turn", 0.0)
 	dialogue.open("お知らせ", "notice_paper", [String(C.by_id("notices.json", id)["text"])], func() -> void:
 		if fresh:
-			main.hud.show_toast("お知らせ %d/%d" % [ws.d["notices"].size(), NOTICE_MAX], Color("#e7d2a8"), 2.4))
+			main.hud.show_toast("お知らせ %d/%d" % [ws.d["notices"].size(), notice_max()], Color("#e7d2a8"), 2.4))
 
 
 func flip_lights(p: Vector2) -> void:
@@ -1033,8 +1076,10 @@ func answer_phone(o: Dictionary) -> void:
 	var pick := {"v": -1}
 	dialogue.open("鳴っている電話", "phone_tree", ["電話が鳴っている。", {"choices": ["出る", "出ない"]}], func() -> void:
 		if int(pick["v"]) != 0:
+			life.ignore_call(key)
 			return
 		objects.mark_used(key)
+		life.mark("phone_cut")
 		var r := randf()
 		if r < 0.4:
 			dialogue.open("電話の声", "", tp.get("phone_enemy", ["…"]), func() -> void: summon_groups(1, "receiver"))
@@ -1057,6 +1102,10 @@ func _station(id: String) -> void:
 			elif ws.d["heard"].size() >= 8 and not ws.d["story"].has("chapter2"):
 				dialogue.open("受付係", "receptionist", C.dict("story.json").get("chapter2", []), func() -> void:
 					ws.d["story"]["chapter2"] = true
+					save("story"))
+			elif life.signs_found() >= 12 and ws.d["story"].has("chapter3") and not ws.d["story"].has("chapter4"):
+				dialogue.open("受付係", "receptionist", C.dict("story.json").get("chapter4", []), func() -> void:
+					ws.d["story"]["chapter4"] = true
 					save("story"))
 			elif not book.stamp_scene().is_empty():
 				_stamp_scene()
@@ -1101,7 +1150,7 @@ func set_look(look: Dictionary, nm: String) -> void:
 	ws.d["appearance"] = look.duplicate()
 	var t := nm.strip_edges().substr(0, int(C.dict("character.json").get("name", {}).get("max_chars", 8)))
 	ws.d["name"] = t if t != "" else "アリス"
-	main.player.visual.set_look(look)
+	main.player.visual.set_look(life.look())
 	save("look")
 
 
@@ -1144,6 +1193,9 @@ func talk(id: String) -> void:
 			lines = [String(book.episode(own)["wait"])]
 		elif book.finished(own) and randi() % 2 == 0:
 			lines = [String(own["end"])]
+	if life.title_name() != "" and randi() % 4 == 0:
+		var gs: Array = life.COL.cfg("greets", [])
+		lines = [String(gs[randi() % gs.size()]) % [life.title_name(), ws.d["name"]]] + lines
 	var opts: Array = []
 	var can_join := id in ["nemu", "kado"]
 	if can_join and not ws.d["party"].has(id):
@@ -1299,6 +1351,7 @@ func _on_court_finished(won: bool) -> void:
 		ws.d["story"]["chapter3"] = true
 		AudioManager.play_sfx("applause", 0.0)
 		main.spawn_gear_drop_at(item, main.player.global_position + Vector2(0, 80))
+		life.maybe_head("boss")
 		main.hud.show_banner("閉廷(%d分%02d秒)。割れなかった殻1個と、縮尺の切符1枚" % [int(sec) / 60, int(sec) % 60], 6.0)
 		main.set_respawn_world(COURT.gate_pos() + Vector2(0, 80))
 		save("court"))
@@ -1385,6 +1438,7 @@ func tracker_lines() -> Array:
 		else:
 			out.append("「%s」 %d/%d" % [s["title"], book.progress(s), book.need(s)])
 	out.append_array(quests.tracker_lines())
+	out.append_array(life.tracker_lines())
 	var b := String(ws.d["drink"])
 	if b != "":
 		out.append("%s のこり%d分" % [C.by_id("weathers.json", b).get("buff", ""), int(ceil(float(ws.d["drink_left"]) / 60.0))])
@@ -1394,7 +1448,8 @@ func tracker_lines() -> Array:
 # ================ 遠くの電話
 func phone_level() -> float:
 	var lv := float(main.player_state.level)
-	return lerpf(C.num("phone/volume_at_lv1", 1.0), C.num("phone/volume_at_max", 0.12), clampf((lv - 1.0) / 19.0, 0.0, 1.0))
+	var v := lerpf(C.num("phone/volume_at_lv1", 1.0), C.num("phone/volume_at_max", 0.12), clampf((lv - 1.0) / 19.0, 0.0, 1.0))
+	return minf(1.0, v + life.COL.num("back/phone_step", 0.03) * float(life.signs_found()))
 
 
 func _apply_phone() -> void:

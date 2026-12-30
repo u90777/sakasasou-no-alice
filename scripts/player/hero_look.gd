@@ -56,11 +56,12 @@ static func draw(ci: CanvasItem, at: Vector2, look: Dictionary, pose: String = "
 	var sx := (-1.0 if flip else 1.0) * k * sz.x
 	var sy := k * sz.y
 	var foot := at + Vector2(0, 17)   # 絵の中心は足元より上
-	if look.is_empty():
+	if not look.has("服") and String(look.get("頭", "")) == "":
 		var t := C.tex("hero_" + pose)
 		if t != null:
 			ci.draw_set_transform(at + Vector2(0, -34), shade_tilt * 0.3, Vector2(sx, sy))
 			ci.draw_texture(t, Vector2(-128, -128), mod)
+		_wear(ci, foot, look, sx, sy)
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	var cloth_c := Color(String(COLORS.get(look.get("服の色", "白"), "#fbf8f0"))) if tint_body else Color.WHITE
@@ -72,6 +73,8 @@ static func draw(ci: CanvasItem, at: Vector2, look: Dictionary, pose: String = "
 		["hero_neck", Color.WHITE],
 		["hero_shade_" + String(SHADES.get(look.get("かさの形", "丸"), "round")), shade_c],
 	]
+	if String(look.get("頭", "")) != "":
+		layers[4] = [String(look["頭"]), Color.WHITE]
 	for i in range(layers.size()):
 		var tx := C.tex(String(layers[i][0]))
 		if tx == null:
@@ -85,4 +88,55 @@ static func draw(ci: CanvasItem, at: Vector2, look: Dictionary, pose: String = "
 		else:
 			ci.draw_set_transform(foot, 0.0, Vector2(sx, sy))
 		ci.draw_texture(tx, off, layers[i][1] * mod)
+		if i == 2:
+			_wear(ci, foot, look, sx, sy)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 着せ替えた装備の見た目。場所ごとの色と、名前から決まる形で描く
+static func _wear(ci: CanvasItem, foot: Vector2, look: Dictionary, sx: float, sy: float) -> void:
+	var w: Dictionary = look.get("装い", {})
+	for slot in ["防具", "飾り", "武器"]:
+		if w.has(slot) and w[slot] is Dictionary:
+			var at: Vector2 = {"防具": Vector2(0, -112), "飾り": Vector2(16, -96), "武器": Vector2(52, -74)}[slot]
+			ci.draw_set_transform(foot + Vector2(at.x * sx, at.y * sy), 0.0, Vector2(sx, sy))
+			_piece(ci, slot, w[slot])
+
+
+static func draw_piece(ci: CanvasItem, at: Vector2, slot: String, it: Dictionary, k: float) -> void:
+	ci.draw_set_transform(at, 0.0, Vector2(k, k))
+	_piece(ci, slot, it)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+static func _piece(ci: CanvasItem, slot: String, it: Dictionary) -> void:
+	var cols: Dictionary = C.field_of(String(it.get("f", "parlor"))).get("colors", {})
+	var c := Color(String(cols.get("accent", "#c9a35f")))
+	var ink := Color("#1d1a26")
+	var v: int = absi(hash(String(it.get("n", "")))) % 3
+	match slot:
+		"武器":
+			ci.draw_line(Vector2(0, 22), Vector2(0, -30), ink, 13.0)
+			ci.draw_line(Vector2(0, 20), Vector2(0, -28), c.lightened(0.25), 7.0)
+			if v == 0:
+				ci.draw_line(Vector2(-11, 8), Vector2(11, 8), ink, 9.0)
+				ci.draw_line(Vector2(-9, 8), Vector2(9, 8), c, 5.0)
+			elif v == 1:
+				ci.draw_circle(Vector2(0, -28), 13.0, ink)
+				ci.draw_circle(Vector2(0, -28), 9.5, c)
+			else:
+				ci.draw_arc(Vector2(-7, -26), 9.0, -PI, 0.4, 12, ink, 8.0)
+				ci.draw_arc(Vector2(-7, -26), 9.0, -PI, 0.4, 12, c, 4.0)
+		"防具":
+			var pts := PackedVector2Array([Vector2(-30, -8), Vector2(30, -8), Vector2(38, 12), Vector2(16, 6 + v * 3), Vector2(0, 15), Vector2(-16, 6 + v * 3), Vector2(-38, 12)])
+			ci.draw_colored_polygon(pts, c)
+			pts.append(pts[0])
+			ci.draw_polyline(pts, ink, 4.0)
+		"飾り":
+			ci.draw_circle(Vector2.ZERO, 9.0, ink)
+			if v == 0:
+				ci.draw_circle(Vector2.ZERO, 6.0, c.lightened(0.2))
+			elif v == 1:
+				ci.draw_rect(Rect2(-5, -5, 10, 10), c.lightened(0.2))
+			else:
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(0, -7), Vector2(7, 5), Vector2(-7, 5)]), c.lightened(0.2))
