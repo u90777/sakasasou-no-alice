@@ -1,6 +1,5 @@
 extends CharacterBody2D
-## 主人公（剣士のアリス）の移動・自動狙い攻撃・4つの技・復活・装備ステータス反映を管理する。
-## 数値はすべて GameData と PlayerState から読み込み、直接書かない。
+## 主人公（剣士のアリス）の移動・自動狙い攻撃・4つの技・復活・装備ステータス・伝説6効果・技の枝8通りを管理する。
 
 signal hp_changed(current_hp: int, max_hp: int)
 signal skill_cooldown_changed(skill_id: String, remaining: float, total: float)
@@ -9,6 +8,8 @@ signal player_respawned(world_pos: Vector2)
 signal attack_performed(hit_count: int)
 
 const VISUAL_SCRIPT := preload("res://scripts/player/player_visual.gd")
+const LEGENDARY_FX_SCRIPT := preload("res://scripts/systems/legendary_effects.gd")
+const SKILL_TREE_SYS := preload("res://scripts/systems/skill_tree_system.gd")
 
 var max_hp: int = 100
 var current_hp: int = 100
@@ -35,7 +36,7 @@ var is_on_night_ground: bool = false
 var touch_move_vec: Vector2 = Vector2.ZERO
 var touch_attack_held: bool = false
 
-# クールダウンと内部タイマー
+# クールダウン・段階3技枝・伝説タイマー
 var skill_cooldowns: Dictionary = {}
 var skill_totals: Dictionary = {}
 var _attack_timer: float = 0.0
@@ -46,15 +47,22 @@ var _dash_dir: Vector2 = Vector2.RIGHT
 var _dash_speed: float = 1080.0
 var _dash_hit_ids: Dictionary = {}
 var _post_dash_bonus_timer: float = 0.0
+var _milk_shield_timer: float = 0.0
+var _spin_encore_timer: float = 0.0
+var _spin_encore_mult: float = 0.0
+var _dash_chain_remaining: int = 0
+var _dash_chain_window: float = 0.0
 
+var tree_mods: Dictionary = {}
+var legendary_fx: RefCounted = null
 var visual: Node2D
-var combat_provider: Node = null  # main.gd を参照（敵一覧・ダメージ数字・復活位置・ヒット演出）
+var combat_provider: Node = null  # main.gd を参照
 var player_state: RefCounted = null
 
 
 func _ready() -> void:
 	collision_layer = 1
-	collision_mask = 4  # 障害物レイヤーのみと衝突（敵には引っかからない）
+	collision_mask = 4  # 障害物レイヤーのみと衝突
 	if not has_node("CollisionShape2D"):
 		var col := CollisionShape2D.new()
 		col.name = "CollisionShape2D"
@@ -67,6 +75,8 @@ func _ready() -> void:
 	visual.name = "Visual"
 	add_child(visual)
 
+	legendary_fx = LEGENDARY_FX_SCRIPT.new()
+	tree_mods = SKILL_TREE_SYS.evaluate_modifiers(null)
 	reload_stats()
 	GameData.data_reloaded.connect(reload_stats)
 
@@ -108,6 +118,7 @@ func reload_stats(heal_to_full: bool = false) -> void:
 		pickup_range_mult = float(st["pickup_range_mult"])
 		material_bonus_pct = float(st["material_pct"])
 		respawn_seconds = float(st["respawn_seconds"])
+		tree_mods = st.get("tree", SKILL_TREE_SYS.evaluate_modifiers(player_state))
 	else:
 		max_hp = int(GameData.get_player_stat("hp", 100))
 		attack_power = float(GameData.get_player_stat("attack", 10))
@@ -124,6 +135,7 @@ func reload_stats(heal_to_full: bool = false) -> void:
 		pickup_range_mult = 1.0
 		material_bonus_pct = 0.0
 		respawn_seconds = float(GameData.get_player_stat("respawn_seconds", 2.0))
+		tree_mods = SKILL_TREE_SYS.evaluate_modifiers(null)
 
 	if heal_to_full and not is_dead:
 		current_hp = max_hp
@@ -142,26 +154,42 @@ func reload_stats(heal_to_full: bool = false) -> void:
 
 
 func on_enemy_killed() -> void:
-	if is_dead or heal_on_kill <= 0 or current_hp >= max_hp:
+	if is_dead:
 		return
+	# 伝説 leg_02「通話中の受話器」: 敵を倒すと突進の待ち時間がなくなる
+	if legendary_fx != null:
+		legendary_fx.on_enemy_killed(player_state, self)
+
+	if heal_on_kill > 0 and current_hp < max_hp:
+		apply_external_heal(heal_on_kill)
+
+
+func apply_external_heal(amount: int) -> int:
+	if is_dead or amount <= 0:
+		return 0
 	var before := current_hp
-	current_hp = mini(max_hp, current_hp + heal_on_kill)
+	current_hp = mini(max_hp, current_hp + amount)
 	var healed := current_hp - before
 	if healed > 0:
 		hp_changed.emit(current_hp, max_hp)
 		if combat_provider != null and combat_provider.has_method("spawn_damage_number"):
 			combat_provider.spawn_damage_number(global_position + Vector2(0, -64), healed, "heal")
+	return healed
 
 
 func reset_full_hp() -> void:
 	is_dead = false
 	current_hp = max_hp
 	_invuln_timer = 0.5
+	if legendary_fx != null:
+		legendary_fx.reset_combat_state()
 	hp_changed.emit(current_hp, max_hp)
 
 
 func _physics_process(delta: float) -> void:
 	_tick_cooldowns(delta)
+	if legendary_fx != null:
+		legendary_fx.tick(delta)
 
 	if is_dead:
 		_respawn_timer -= delta
@@ -177,6 +205,21 @@ func _physics_process(delta: float) -> void:
 		_attack_timer = maxf(0.0, _attack_timer - delta)
 	if _post_dash_bonus_timer > 0.0:
 		_post_dash_bonus_timer = maxf(0.0, _post_dash_bonus_timer - delta)
+	if _milk_shield_timer > 0.0:
+		_milk_shield_timer = maxf(0.0, _milk_shield_timer - delta)
+
+	# 曲がり角（突進連続使用）の受付窓切れで待機時間に入る
+	if _dash_chain_window > 0.0:
+		_dash_chain_window -= delta
+		if _dash_chain_window <= 0.0 and _dash_chain_remaining > 0:
+			_dash_chain_remaining = 0
+			_start_skill_cooldown("skill_03")
+
+	# おかわり（回転斬り1秒後の追撃回転）
+	if _spin_encore_timer > 0.0:
+		_spin_encore_timer -= delta
+		if _spin_encore_timer <= 0.0:
+			_execute_spin_strike(_spin_encore_mult, true)
 
 	# 突進中
 	if _dash_timer > 0.0:
@@ -236,7 +279,7 @@ func _get_move_vector() -> Vector2:
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
 		v.y += 1.0
 	if v.length_squared() > 0.001:
-		v = v.normalized()  # 斜め移動でも速さが変わらないように正規化
+		v = v.normalized()
 	return v
 
 
@@ -247,6 +290,15 @@ func _tick_cooldowns(delta: float) -> void:
 			var next_v := maxf(0.0, cur - delta)
 			skill_cooldowns[sid] = next_v
 			skill_cooldown_changed.emit(String(sid), next_v, float(skill_totals.get(sid, 1.0)))
+
+
+func _start_skill_cooldown(skill_id: String) -> void:
+	var s: Dictionary = GameData.skills_by_id.get(skill_id, {})
+	var leg_mod: float = legendary_fx.get_skill_cooldown_modifier(player_state, skill_id, current_hp, max_hp) if legendary_fx != null else 1.0
+	var cd := float(s.get("cooldown", 4.0)) * cooldown_mult * leg_mod
+	skill_cooldowns[skill_id] = cd
+	skill_totals[skill_id] = cd
+	skill_cooldown_changed.emit(skill_id, cd, cd)
 
 
 func perform_basic_attack() -> int:
@@ -264,7 +316,6 @@ func perform_basic_attack() -> int:
 	visual.play_attack_anim(facing)
 	AudioManager.play_sfx("swing", 0.08)
 
-	# 剣の届く範囲（前方扇形＋至近距離）にいる敵すべてに当たる
 	var targets: Array = []
 	for e in enemies:
 		var diff: Vector2 = e.global_position - global_position
@@ -290,16 +341,17 @@ func use_skill(skill_id: String) -> bool:
 
 	var s: Dictionary = GameData.skills_by_id[skill_id]
 	var mult := float(s.get("mult", 1.0))
-	var cd := float(s.get("cooldown", 4.0)) * cooldown_mult
-	skill_cooldowns[skill_id] = cd
-	skill_totals[skill_id] = cd
-	skill_cooldown_changed.emit(skill_id, cd, cd)
-
 	var enemies := _get_active_enemies()
+
 	match skill_id:
 		"skill_01":
-			# 強斬り：前方へ踏切の遮断機を振り下ろす
-			var nearest := _find_nearest_enemy(enemies, 210.0)
+			# 強斬り：節2威力、節6枝（通過=縦長範囲 / 警報=1秒〜1.5秒足止め）、伝説leg_05半減CD
+			_start_skill_cooldown(skill_id)
+			var reach_mult: float = float(tree_mods.get("strong_reach_mult", 1.0))
+			var stun_sec: float = float(tree_mods.get("strong_stun_sec", 0.0))
+			var tree_mult: float = float(tree_mods.get("skill_01_mult", 1.0))
+			var max_forward: float = 185.0 * reach_mult
+			var nearest := _find_nearest_enemy(enemies, max_forward + 30.0)
 			if nearest != null:
 				facing = (nearest.global_position - global_position).normalized()
 			visual.play_skill_fx("skill_01", facing)
@@ -309,25 +361,42 @@ func use_skill(skill_id: String) -> bool:
 				var diff: Vector2 = e.global_position - global_position
 				var forward := diff.dot(facing)
 				var side := absf(diff.cross(facing))
-				if forward >= -20.0 and forward <= 185.0 and side <= 62.0:
+				if forward >= -20.0 and forward <= max_forward and side <= 62.0:
 					hits.append(e)
 			for e in hits:
-				_apply_damage_to_enemy(e, mult, true, true, hits.size() >= 3, _post_dash_bonus_timer > 0.0, 240.0)
+				_apply_damage_to_enemy(e, mult * tree_mult, true, true, hits.size() >= 3, _post_dash_bonus_timer > 0.0, 240.0)
+				if stun_sec > 0.0 and e.has_method("apply_stun"):
+					e.apply_stun(stun_sec)
 
 		"skill_02":
-			# 回転斬り：白い皿が周囲へ飛び散り、周囲すべてにダメージ
-			visual.play_skill_fx("skill_02", facing)
-			AudioManager.play_sfx("skill_spin", 0.05)
-			var hits: Array = []
-			for e in enemies:
-				if e.global_position.distance_to(global_position) <= 185.0:
-					hits.append(e)
-			for e in hits:
-				_apply_damage_to_enemy(e, mult, true, false, true, _post_dash_bonus_timer > 0.0, 210.0)
+			# 回転斬り：節3威力、節8枝（大皿=1.4〜1.6倍範囲 / おかわり=1秒後追撃）、伝説leg_01追尾皿
+			_start_skill_cooldown(skill_id)
+			var tree_mult: float = float(tree_mods.get("skill_02_mult", 1.0))
+			_execute_spin_strike(mult * tree_mult, false)
+			var encore: float = float(tree_mods.get("spin_encore_mult", 0.0))
+			if encore > 0.0:
+				_spin_encore_timer = 1.0
+				_spin_encore_mult = mult * tree_mult * encore
 
 		"skill_03":
-			# 突進：足元に廊下が敷かれ前へ素早く移動、当たった敵にダメージ
-			var nearest := _find_nearest_enemy(enemies, 280.0)
+			# 突進：節4威力、節9枝（長い廊下=距離1.5倍+0.5秒止め / 曲がり角=2〜3回連続使用）
+			var max_charges: int = int(tree_mods.get("dash_max_charges", 1))
+			if max_charges > 1:
+				if _dash_chain_remaining <= 0:
+					_dash_chain_remaining = max_charges - 1
+					_dash_chain_window = 2.0
+				else:
+					_dash_chain_remaining -= 1
+					if _dash_chain_remaining <= 0:
+						_dash_chain_window = 0.0
+						_start_skill_cooldown(skill_id)
+					else:
+						_dash_chain_window = 2.0
+			else:
+				_start_skill_cooldown(skill_id)
+
+			var dist_mult: float = float(tree_mods.get("dash_distance_mult", 1.0))
+			var nearest := _find_nearest_enemy(enemies, 280.0 * dist_mult)
 			if touch_move_vec.length() > 0.2:
 				_dash_dir = touch_move_vec.normalized()
 			elif nearest != null:
@@ -335,7 +404,7 @@ func use_skill(skill_id: String) -> bool:
 			else:
 				_dash_dir = facing
 			facing = _dash_dir
-			_dash_timer = 0.24
+			_dash_timer = 0.24 * dist_mult
 			_post_dash_bonus_timer = 1.0
 			_dash_hit_ids.clear()
 			visual.play_skill_fx("skill_03", _dash_dir)
@@ -343,7 +412,8 @@ func use_skill(skill_id: String) -> bool:
 			_check_dash_hits()
 
 		"skill_04":
-			# 回復：胸の引き出しから牛乳を注いで飲む
+			# 回復：節5回復量、節7枝（特濃=3〜4.5秒被ダメ半減 / こぼす=5〜7.5秒回復水たまり）、伝説leg_03=3秒無敵
+			_start_skill_cooldown(skill_id)
 			visual.play_skill_fx("skill_04", facing)
 			AudioManager.play_sfx("skill_milk", 0.03)
 			var before := current_hp
@@ -352,12 +422,43 @@ func use_skill(skill_id: String) -> bool:
 			if combat_provider != null and combat_provider.has_method("spawn_damage_number"):
 				combat_provider.spawn_damage_number(global_position + Vector2(0, -68), current_hp - before, "heal")
 
+			if legendary_fx != null:
+				legendary_fx.on_player_healed(player_state)
+
+			var shield_sec: float = float(tree_mods.get("milk_shield_sec", 0.0))
+			if shield_sec > 0.0:
+				_milk_shield_timer = maxf(_milk_shield_timer, shield_sec)
+
+			var puddle_sec: float = float(tree_mods.get("milk_puddle_sec", 0.0))
+			if puddle_sec > 0.0 and combat_provider != null and combat_provider.has_method("spawn_milk_puddle"):
+				combat_provider.spawn_milk_puddle(global_position, puddle_sec, maxi(4, int(round(float(heal_skill_hp) * 0.25))))
+
 	return true
+
+
+func _execute_spin_strike(effective_mult: float, is_encore: bool) -> void:
+	var radius: float = 185.0 * float(tree_mods.get("spin_radius_mult", 1.0))
+	visual.play_skill_fx("skill_02", facing)
+	AudioManager.play_sfx("skill_spin", 0.05)
+	var enemies := _get_active_enemies()
+	var hits: Array = []
+	for e in enemies:
+		if e.global_position.distance_to(global_position) <= radius:
+			hits.append(e)
+	for e in hits:
+		_apply_damage_to_enemy(e, effective_mult, true, false, true, _post_dash_bonus_timer > 0.0, 210.0)
+
+	# 伝説 leg_01「火曜日」: 回転斬りで飛び散る皿が近くの敵を3秒間追いかける
+	if not is_encore and legendary_fx != null and legendary_fx.should_spawn_homing_plates(player_state):
+		if combat_provider != null and combat_provider.has_method("spawn_homing_plates"):
+			var plate_dmg: int = maxi(1, int(round(attack_power * 0.65 * skill_damage_mult)))
+			combat_provider.spawn_homing_plates(global_position, plate_dmg, 4)
 
 
 func _check_dash_hits() -> void:
 	var s: Dictionary = GameData.skills_by_id.get("skill_03", {})
-	var mult := float(s.get("mult", 1.2))
+	var mult := float(s.get("mult", 1.2)) * float(tree_mods.get("skill_03_mult", 1.0))
+	var stun_sec: float = float(tree_mods.get("dash_stun_sec", 0.0))
 	for e in _get_active_enemies():
 		var eid: int = e.get_instance_id()
 		if _dash_hit_ids.has(eid):
@@ -365,6 +466,8 @@ func _check_dash_hits() -> void:
 		if e.global_position.distance_to(global_position) <= 68.0:
 			_dash_hit_ids[eid] = true
 			_apply_damage_to_enemy(e, mult, true, false, false, true, 190.0)
+			if stun_sec > 0.0 and e.has_method("apply_stun"):
+				e.apply_stun(stun_sec)
 
 
 func _apply_damage_to_enemy(
@@ -376,7 +479,13 @@ func _apply_damage_to_enemy(
 	is_dash_hit: bool,
 	knockback: float
 ) -> void:
-	var raw_dmg := attack_power * skill_mult * (skill_damage_mult if is_skill else 1.0)
+	var crowd_mult: float = 1.0
+	var counter_mult: float = 1.0
+	if legendary_fx != null:
+		crowd_mult = legendary_fx.get_crowd_attack_multiplier(player_state, global_position, _get_active_enemies())
+		counter_mult = legendary_fx.consume_next_hit_multiplier(player_state)
+
+	var raw_dmg := attack_power * crowd_mult * counter_mult * skill_mult * (skill_damage_mult if is_skill else 1.0)
 	var hit_weakness := false
 	if enemy.has_method("check_weakness"):
 		hit_weakness = enemy.check_weakness(global_position, skill_mult, is_heavy, is_wide, is_dash_hit)
@@ -394,23 +503,34 @@ func _apply_damage_to_enemy(
 		kb_dir = facing
 	enemy.take_damage(final_dmg, kb_dir * knockback, hit_weakness, is_crit)
 	if combat_provider != null and combat_provider.has_method("on_hit_impact"):
-		combat_provider.on_hit_impact(enemy.global_position, is_weakness_or_crit(hit_weakness, is_crit))
+		combat_provider.on_hit_impact(enemy.global_position, hit_weakness or is_crit or counter_mult > 1.5)
 
 
-func is_weakness_or_crit(w: bool, c: bool) -> bool:
-	return w or c
+func is_milk_shield_active() -> bool:
+	return _milk_shield_timer > 0.0
 
 
 func take_damage(amount: int) -> void:
 	if is_dead or _invuln_timer > 0.0:
 		return
+	# 伝説 leg_03「二階の鍵」: 回復後3秒間は攻撃を受けない
+	if legendary_fx != null and legendary_fx.is_heal_invulnerable():
+		return
+
 	var reduced: float = float(amount) * (1.0 - damage_reduce)
+	# 技の枝「特濃」: 回復後3秒〜4.5秒は受けるダメージ半分
+	if _milk_shield_timer > 0.0:
+		reduced *= 0.5
 	var dmg := maxi(1, int(round(reduced)))
 	current_hp = maxi(0, current_hp - dmg)
 	_invuln_timer = 0.35
 	visual.play_hurt_flash()
 	AudioManager.play_sfx("player_hurt", 0.06)
 	hp_changed.emit(current_hp, max_hp)
+
+	# 伝説 leg_04「裏返しの外套」: 攻撃を受けると次の一撃の威力が2倍
+	if legendary_fx != null:
+		legendary_fx.on_player_damaged(player_state)
 
 	if combat_provider != null and combat_provider.has_method("spawn_damage_number"):
 		combat_provider.spawn_damage_number(global_position + Vector2(0, -64), dmg, "player_hurt")
@@ -427,6 +547,11 @@ func _finish_respawn() -> void:
 	is_dead = false
 	current_hp = max_hp
 	_invuln_timer = 1.2
+	_milk_shield_timer = 0.0
+	_spin_encore_timer = 0.0
+	_dash_chain_remaining = 0
+	if legendary_fx != null:
+		legendary_fx.reset_combat_state()
 	var respawn_world := Vector2.ZERO
 	if combat_provider != null and combat_provider.has_method("get_respawn_world_pos"):
 		respawn_world = combat_provider.get_respawn_world_pos()

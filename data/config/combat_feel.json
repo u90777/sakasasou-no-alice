@@ -1,0 +1,11 @@
+{
+ "kill_hitstop_sec": 0.042,
+ "kill_shake_strength": 5.4,
+ "kill_shake_duration": 0.14,
+ "hit_shake_strength": 3.4,
+ "hit_shake_duration": 0.09,
+ "kill_sfx_volume_db": 1.5,
+ "kill_sfx_pitch_jitter": 0.06,
+ "legendary_murmur_chance_pct": 14.0,
+ "legendary_murmur_cooldown_sec": 22.0
+}

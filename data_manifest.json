@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "version": "stage2-20261230-125449",
-  "updated_at": "2026-12-30T12:54:49.415543+00:00",
+  "version": "stage3-20261230-130539",
+  "updated_at": "2026-12-30T13:05:39.914421+00:00",
   "files": {
     "code_patch.pck": {
-      "sha256": "18d66cb44202c54b5f73cc56991137ce65f9a1301041babc7fa0bab886ab254e",
-      "size": 244000
+      "sha256": "6214945ec8276f78c8597d3ad1ceb62461de6836c8aad31bcf756a826e4b6a4b",
+      "size": 333008
     },
     "data/achievements.json": {
       "sha256": "bb8e5cc018fda4824984221b85735f0c22e59d95c99e3bebb7eedc310d75ac78",
@@ -218,6 +218,10 @@
     "data/world_tree.json": {
       "sha256": "ee9bb7b63efebc074ad534676bd1c0b7f51aecc61469682f246380a718bca268",
       "size": 4943
+    },
+    "data/config/combat_feel.json": {
+      "sha256": "962c9d15d92939657f3d9cf95abf39fb7d658b3aa6b495eb20969cbab02ed9eb",
+      "size": 285
     },
     "data/field_defs/parlor.json": {
       "sha256": "42e094fc568c7da65aa0683c87c8d7ca849a6f9bc7afd554dae3a48f321843ec",
