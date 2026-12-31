@@ -349,6 +349,7 @@ func hunt(id: String, kills: int) -> float:
 					if float(pl.skill_cooldowns.get(s, 0.0)) <= 0.0:
 						pl.use_skill(s)
 						break
+		pl.current_hp = pl.max_hp   # 倒す速さだけを比べる(倒れると、街へ戻って比べられない)
 		await process_frame
 		t += 1
 		if main.kill_count - n0 >= kills:
@@ -373,6 +374,8 @@ func _arena() -> Variant:
 	check(a.hp_of(100) == 6000 and a.attack_of(100) == 25 and a.depth_of(1) == 9 and a.hp_of(90) == int(round(6000.0 * 1.18)), "相手の強さは、順位から決まる")
 	ps.level = 20
 	wear("伝説")
+	for s in ps.SLOTS:   # くじで「二階の鍵」(回復の後3秒は無敵)が出ると、負けられないので外す
+		ps.equipment[s]["legendary_id"] = ""
 	pl.damage_taken_mult = 1.0
 	h.set_party("nemu", true)
 	h.life.pet.set_pet("pet_01")
@@ -524,6 +527,7 @@ func _council() -> Variant:
 	# 3分の2
 	for f in k.plots().keys():
 		k.st()["plots"][f] = [0, 0, 0, 0, 1, 2]
+	k.st()["goal"] = false   # 前の確認の間に、たまたま届いていることがある
 	var g4: int = B.count_grade(ps, 4)
 	check(k.check_goal() and B.count_grade(ps, 4) == g4 + 1 and bool(k.st()["wares"]["0"]), "3分の2で「献立決定」。等級4のボタンと食器")
 	check(not k.check_goal(), "2回はもらえない")

@@ -1,7 +1,13 @@
 {
   "advanced": {
     "quest_kills": 200,
-    "skills": {"長雨": {"k": 1.35}},
+    "skills": {"長雨": {"k": 1.35},
+   "正午": {
+    "k": 1.15
+   },
+   "鐘": {
+    "k": 1.15
+   }},
     "windup_pct": 60, "stopped_pct": 50, "rain_pct": 15, "far_pct": 20, "far_px": 250,
     "plate_pct": 30, "plate_sec": 5, "plate_hold_sec": 3,
     "second_pct": 16, "second_hits": 8,

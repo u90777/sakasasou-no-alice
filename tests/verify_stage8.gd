@@ -251,6 +251,7 @@ func hunt(id: String, kills: int) -> float:
 						break
 			elif id == "swordsman" and float(pl.skill_cooldowns.get("skill_03", 0.0)) <= 0.0 and d.length() < 300.0:
 				pl.use_skill("skill_03")
+		pl.current_hp = pl.max_hp   # 倒す速さだけを比べる(倒れると、街へ戻って比べられない)
 		await process_frame
 		t += 1
 		var n := 0

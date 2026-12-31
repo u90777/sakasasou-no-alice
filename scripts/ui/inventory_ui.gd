@@ -6,6 +6,7 @@ extends CanvasLayer
 signal closed
 signal buttons_requested(item: Dictionary)      # この装備にボタンを縫う(段階10)
 
+const TOUCH_SCROLL := preload("res://scripts/ui/touch_scroll.gd")
 const BUTTONS := preload("res://scripts/systems/buttons.gd")
 const LOOT_ROLLER := preload("res://scripts/systems/loot_roller.gd")
 const CONTENT := preload("res://scripts/systems/content.gd")
@@ -311,6 +312,7 @@ func _build_gear_page(parent: Control) -> void:
 	var left_scroll := ScrollContainer.new()
 	left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left_panel.add_child(left_scroll)
+	TOUCH_SCROLL.attach(left_scroll, 26.0)
 
 	var left_vbox := VBoxContainer.new()
 	left_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -409,6 +411,7 @@ func _build_gear_page(parent: Control) -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list_panel.add_child(scroll)
+	TOUCH_SCROLL.attach(scroll)
 
 	_gear_list_vbox = VBoxContainer.new()
 	_gear_list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -549,6 +552,7 @@ func _build_tailoring_page(parent: Control) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(scroll)
+	TOUCH_SCROLL.attach(scroll)
 
 	_tailor_vbox = VBoxContainer.new()
 	_tailor_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -586,6 +590,7 @@ func _build_materials_page(parent: Control) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(scroll)
+	TOUCH_SCROLL.attach(scroll)
 
 	_materials_vbox = VBoxContainer.new()
 	_materials_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
