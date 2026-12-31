@@ -61,6 +61,8 @@ var _step_dust_timer: float = 0.0
 var _shake_timer: float = 0.0
 var _slow_t: float = 0.0                # 敵の時間がゆっくりになっている残り
 var _tilt_t: float = 0.0
+var _zoom: float = 1.0
+var _kick: float = 0.0
 var _word_last: String = ""
 var _word_ms: int = 0
 var _shake_strength: float = 0.0
@@ -190,6 +192,8 @@ func _ready() -> void:
 	)
 	hud.attack_held_changed.connect(func(h: bool) -> void:
 		player.touch_attack_held = h
+		if h:
+			player.tap_attack()
 	)
 	hud.skill_pressed.connect(func(sid: String) -> void:
 		player.use_skill(sid)
@@ -415,8 +419,35 @@ func on_ult(sec: float) -> void:
 	spawn_word(player.global_position + Vector2(0, -120), "逆さ葬", Color("#ffe08a"))
 
 
-func on_hit_impact(local_pos: Vector2, is_heavy: bool) -> void:
+## 剣で弾いた
+func on_clash(pos: Vector2) -> void:
+	spawn_word(pos + Vector2(0, -70), "弾き!", Color("#ffffff"))
 	if hit_sparks != null:
+		hit_sparks.spawn_clash(pos + Vector2(0, -24))
+	trigger_hitstop(0.09)
+	trigger_camera_shake(7.0, 0.16)
+
+
+## 戦いの間は少し寄る。主との戦いは、全体が見えるように寄らない
+func _tick_zoom(delta: float) -> void:
+	_kick = maxf(0.0, _kick - delta * 0.35)
+	var want := 1.0
+	if player.in_fight() and not player.is_dead and shake_scale > 0.0:
+		want = PLAYER_ACT.num("feel/zoom", 1.14)
+		for e in spawner.get_active_enemies():
+			if e.is_big():
+				want = 1.0
+				break
+	_zoom = lerpf(_zoom, want, 1.0 - exp(-delta * 3.0))
+	camera.zoom = Vector2.ONE * (_zoom + _kick)
+
+
+func on_hit_impact(local_pos: Vector2, is_heavy: bool, dir: Vector2 = Vector2.ZERO) -> void:
+	if is_heavy:
+		_kick = PLAYER_ACT.num("feel/zoom_heavy", 0.035) * shake_scale
+	if hit_sparks != null:
+		if dir != Vector2.ZERO:
+			hit_sparks.spawn_cut(local_pos + Vector2(0, -26), dir, is_heavy)
 		hit_sparks.spawn_hit_sparks(local_pos, is_heavy)
 	if is_heavy:
 		var s: float = float(GameData.combat_feel.get("hit_shake_strength", 3.4))
@@ -446,6 +477,7 @@ func _process(delta: float) -> void:
 			_hitstop_timer = 0.0
 			Engine.time_scale = 1.0
 
+	_tick_zoom(delta)
 	_slow_t = maxf(0.0, _slow_t - delta)
 	hud.set_slow(_slow_t > 0.0)
 	if _tilt_t > 0.0:

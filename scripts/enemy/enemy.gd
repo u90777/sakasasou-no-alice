@@ -89,6 +89,10 @@ var _air_len: float = 1.0
 var _air_h: float = 0.0
 var _flinch_t: float = 0.0
 var _hop_t: float = 0.0
+var _fly: Vector2 = Vector2.ZERO
+var _pounce_t: float = 0.0             # 飛びかかっている残り
+var _pounce_wait: float = 1.0
+var _chain: int = 0                    # 主が、続けて攻撃した回数
 var _hop_wait: float = 2.0
 var _hop_dir: Vector2 = Vector2.ZERO
 var _apart: Vector2 = Vector2.ZERO
@@ -194,6 +198,10 @@ func activate(
 	enraged = false
 	hold_attack = 0.0
 	_around_t = 0.0
+	_pounce_t = 0.0
+	_pounce_wait = randf_range(0.3, 1.5)
+	_fly = Vector2.ZERO
+	_chain = 0
 	_around_side = 1.0 if randf() < 0.5 else -1.0
 	slow_timer = 0.0
 	life_left = -1.0
@@ -261,6 +269,19 @@ func make_chief() -> void:
 
 func is_chief() -> bool:
 	return trk.has("chief")
+
+
+## 剣で弾かれた。攻撃をやめ、少しの間よろける(主は、よろけるだけで倒れない)
+func clashed(back: Vector2) -> void:
+	_release_slot()
+	state = State.RECOVER
+	_attack_hit_applied = true
+	_state_timer = ACT.num("clash/foe_down_sec", 0.8) * (0.6 if is_big() else 1.0)
+	_cooldown_timer = attack_interval
+	if not is_big():
+		_knockback_vel = -back * 330.0
+	if visual != null:
+		visual.trigger_hit_flash()
 
 
 func is_big() -> bool:
@@ -347,7 +368,7 @@ func take_damage(amount: int, knockback: Vector2, is_weakness: bool, is_crit: bo
 		if amount <= 0:
 			return
 	current_hp = maxi(0, current_hp - amount)
-	_knockback_vel = knockback * (0.12 if String(trk.get("big_kind", "")) == "boss" else 1.0)
+	_knockback_vel = knockback * (0.12 if String(trk.get("big_kind", "")) == "boss" else (0.3 if is_chief() else 1.0))
 	if state != State.ATTACK and not is_big() and not is_chief():
 		_flinch_t = ACT.num("enemy/flinch_sec", 0.1)
 	_add_poise()
@@ -384,6 +405,7 @@ func _add_poise() -> void:
 
 func _begin_death() -> void:
 	_dying_from_windup = state == State.WINDUP
+	_fly = Vector2.ZERO if is_big() or move_speed <= 0.0 else _knockback_vel.limit_length(1.0) * ACT.num("enemy/die_fly", 420.0)
 	_release_slot()
 	state = State.DYING
 	_state_timer = SEND_SEC
@@ -409,6 +431,9 @@ func _physics_process(delta: float) -> void:
 
 	if state == State.DYING:
 		_state_timer -= delta
+		# とどめの勢いで飛んでから、上へ返る
+		global_position += _fly * delta
+		_fly *= exp(-delta * 7.0)
 		if visual != null:
 			visual.update_visual(
 				delta, false, facing, 0.0, is_on_night_ground,
@@ -643,6 +668,16 @@ func _action_move(to_p: Vector2, delta: float) -> Vector2:
 			_orbit = -_orbit
 			_hop_dir = dir.orthogonal() * _orbit
 			return _hop_dir * ACT.num("enemy/hop_speed", 330.0)
+	# 攻撃できる時は、一気に飛び込んでくる。止まって合図を出してから攻撃する
+	if _pounce_t > 0.0:
+		_pounce_t -= delta
+		if visual != null and _air_t <= 0.0:
+			visual.lift = 26.0 * sin(PI * clampf(_pounce_t / ACT.num("enemy/pounce_sec", 0.42), 0.0, 1.0)) if _pounce_t > 0.0 else 0.0
+		return dir * ACT.num("enemy/pounce_speed", 430.0)
+	_pounce_wait -= delta
+	if _pounce_wait <= 0.0 and _cooldown_timer <= 0.0 and _around_t <= 0.0 and float(mv.get("keep_px", 0.0)) <= 0.0 and attack_range < 200.0 and d > attack_range + 40.0 and d < ACT.num("enemy/pounce_px", 290.0):
+		_pounce_wait = randf_range(ACT.at("enemy/pounce_every_sec", 0, 1.4), ACT.at("enemy/pounce_every_sec", 1, 3.0))
+		_pounce_t = ACT.num("enemy/pounce_sec", 0.42)
 	var ring := ACT.num("enemy/circle_px", 118.0)
 	if float(mv.get("keep_px", 0.0)) <= 0.0 and not mv.has("surround") and d < ring + 30.0 and attack_range < 200.0:
 		# 攻撃の順番や間隔を待つ間は、重ならずに、まわりを回る
@@ -705,6 +740,9 @@ func _can_start_attack(to_player: Vector2) -> bool:
 
 
 func _start_windup(dir: Vector2) -> void:
+	_pounce_t = 0.0
+	if visual != null and _air_t <= 0.0:
+		visual.lift = 0.0
 	state = State.WINDUP
 	_state_timer = windup_duration
 	if player_ref == _main_player and player_ref != null:
@@ -808,6 +846,13 @@ func _process_attack(_delta: float) -> Vector2:
 func _finish_attack() -> void:
 	_release_slot()
 	_cooldown_timer = attack_interval
+	# 主は、時々休まずに続けて攻撃する(合図は毎回出す)
+	if String(trk.get("big_kind", "")) == "boss":
+		if _chain < int(ACT.num("boss/chain_max", 2.0)) and randf() * 100.0 < ACT.num("boss/chain_pct", 50.0):
+			_chain += 1
+			_cooldown_timer = ACT.num("boss/chain_wait_sec", 0.25)
+		else:
+			_chain = 0
 	if not mv.is_empty():
 		_finish_special_attack()
 		return

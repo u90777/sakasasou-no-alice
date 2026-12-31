@@ -13,6 +13,9 @@ def tone(f0, f1, s, kind="sin", d=None):
     return env(y, d=d)
 def noise(s, d=None, lp=1):
     y = rng.standard_normal(int(SR * s)); y = np.convolve(y, np.ones(lp) / lp, "same") * lp ** .5; return env(y, d=d) * .5
+def sweep(s, lp, d):
+    """刃が空気を切る音: 先に細く、すぐ強く"""
+    y = noise(s, d, lp); n = len(y); return y * np.clip(np.arange(n) / (n * .12), .15, 1)
 def seq(*parts, gap=.0):
     g = np.zeros(int(SR * gap)); return np.concatenate([z for p in parts for z in (p, g)])
 def mix(*p):
@@ -44,6 +47,10 @@ S = {
     "receiver_up": seq(noise(.05, .015, 5), noise(.09, .03, 9), gap=.05), "line_end": mix(tone(330, 330, .22, "sin", .09), tone(660, 660, .22, "sin", .05) * .2),
     "breath": noise(1.3, 5, 24) * np.hanning(int(SR * 1.3)), "creak": tone(190, 330, .28, "sq", .3) * (.6 + .4 * np.sign(np.sin(2 * np.pi * 34 * t(.28)))),
     "bed_creak": seq(tone(150, 230, .2, "sq", .2), tone(220, 130, .35, "sq", .3), gap=.06),
+    # 戦いのキレ
+    "slash_1": mix(sweep(.13, 2, .03), tone(2600, 900, .1, "sin", .02) * .25), "slash_2": mix(sweep(.13, 1, .03), tone(3100, 1100, .1, "sin", .02) * .25),
+    "slash_3": mix(sweep(.24, 3, .06), tone(900, 160, .22, "tri", .05) * .6), "pierce": mix(sweep(.26, 1, .05), tone(3600, 500, .2, "sin", .05) * .5, np.pad(tone(200, 60, .16, "tri", .05), (int(SR * .06), 0))),
+    "clash": mix(noise(.05, .008), *[tone(f, f * .995, .5, "bell", .12) * a for f, a in ((1870, 1), (2790, .7), (4130, .4))]),
     # 楽器(基準のド。高さは再生の速さで変える)
     "inst_01": mix(tone(1046, 1046, .7, "sin", .8), noise(.7, .4, 1) * .12), "inst_02": tone(523, 523, .8, "bell", .2),
     "inst_03": mix(tone(150, 131, .5, "tri", .12), noise(.06, .02, 5)), "inst_04": tone(523, 523, .9, "tri", .22),
