@@ -7,6 +7,7 @@ const MAX_RINGS := 16
 
 var _particles: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
+var _cuts: Array[Dictionary] = []          # 斬った筋(出ては消える)
 
 
 func _ready() -> void:
@@ -52,6 +53,31 @@ func spawn_hit_sparks(pos: Vector2, is_heavy: bool) -> void:
 	_spawn_ring(pos + Vector2(0, -24), 10.0, 62.0 if is_heavy else 40.0, 0.22, base_col)
 
 
+## 敵を斬った筋と、斬った向きへ飛ぶ破片
+func spawn_cut(pos: Vector2, dir: Vector2, heavy: bool) -> void:
+	if _cuts.size() < 24:
+		_cuts.append({"pos": pos, "dir": dir.rotated(randf_range(-0.55, 0.55)), "t": 0.0, "len": 105.0 if heavy else 66.0, "w": 9.0 if heavy else 5.5})
+	for _i in range(5 if heavy else 3):
+		var p := _acquire_particle()
+		if p.is_empty():
+			return
+		p["active"] = true
+		p["pos"] = pos
+		p["vel"] = dir.rotated(randf_range(-0.6, 0.6)) * randf_range(260.0, 620.0 if heavy else 460.0)
+		p["life"] = 0.0
+		p["max_life"] = randf_range(0.2, 0.36)
+		p["size"] = randf_range(3.0, 6.5)
+		p["color"] = Color("#f8f4e8")
+
+
+## 剣と攻撃がぶつかった
+func spawn_clash(pos: Vector2) -> void:
+	_spawn_ring(pos, 12.0, 130.0, 0.28, Color("#ffffff"))
+	for i in range(4):
+		_cuts.append({"pos": pos, "dir": Vector2.from_angle(PI * 0.25 * float(i) + 0.2), "t": 0.0, "len": 120.0, "w": 7.0})
+	spawn_hit_sparks(pos + Vector2(0, 24), true)
+
+
 func spawn_step_dust(pos: Vector2, is_seabed: bool) -> void:
 	var p := _acquire_particle()
 	if p.is_empty():
@@ -86,6 +112,8 @@ func shift_origin(offset: Vector2) -> void:
 	for p in _particles:
 		if bool(p["active"]):
 			p["pos"] = Vector2(p["pos"]) + offset
+	for c in _cuts:
+		c["pos"] = Vector2(c["pos"]) + offset
 	for r in _rings:
 		if bool(r["active"]):
 			r["pos"] = Vector2(r["pos"]) + offset
@@ -136,11 +164,25 @@ func _process(delta: float) -> void:
 		r["life"] = life
 		any_active = true
 
+	for i in range(_cuts.size() - 1, -1, -1):
+		_cuts[i]["t"] = float(_cuts[i]["t"]) + delta * 7.0
+		if float(_cuts[i]["t"]) >= 1.0:
+			_cuts.remove_at(i)
+
 	if any_active or visible:
 		queue_redraw()
 
 
 func _draw() -> void:
+	for c in _cuts:
+		var k: float = c["t"]
+		var d: Vector2 = c["dir"]
+		var mid: Vector2 = Vector2(c["pos"]) + d * 26.0 * k
+		var half: Vector2 = d * float(c["len"]) * (0.45 + 0.55 * sqrt(k))
+		var side: Vector2 = d.orthogonal() * float(c["w"]) * (1.0 - k)
+		if side.length() > 0.4:
+			draw_colored_polygon(PackedVector2Array([mid - half, mid + side * 1.5, mid + half, mid - side * 1.5]), Color(0.11, 0.1, 0.15, 0.55))
+			draw_colored_polygon(PackedVector2Array([mid - half, mid + side, mid + half, mid - side]), Color("#fffdf4"))
 	for r in _rings:
 		if not bool(r["active"]):
 			continue

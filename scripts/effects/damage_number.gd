@@ -36,16 +36,16 @@ func show_number(pos: Vector2, amount: int, kind: String) -> void:
 	match kind:
 		"weakness":
 			_label.text = "★%s!" % FMT.num(amount)
-			_label.add_theme_font_size_override("font_size", 30)
+			_label.add_theme_font_size_override("font_size", 23)
 			_label.add_theme_color_override("font_color", Color("#ffd34d"))
 			scale = Vector2(1.7, 1.7)
 		"crit":
 			_label.text = "%s!" % FMT.num(amount)
-			_label.add_theme_font_size_override("font_size", 27)
+			_label.add_theme_font_size_override("font_size", 21)
 			_label.add_theme_color_override("font_color", Color("#ff9e44"))
 		"heal":
 			_label.text = "+%s" % FMT.num(amount)
-			_label.add_theme_font_size_override("font_size", 26)
+			_label.add_theme_font_size_override("font_size", 21)
 			_label.add_theme_color_override("font_color", Color("#8be28b"))
 		"player_hurt":
 			_label.text = "-%s" % FMT.num(amount)
@@ -53,7 +53,7 @@ func show_number(pos: Vector2, amount: int, kind: String) -> void:
 			_label.add_theme_color_override("font_color", Color("#ff6b72"))
 		_:
 			_label.text = FMT.num(amount)
-			_label.add_theme_font_size_override("font_size", 22)
+			_label.add_theme_font_size_override("font_size", 17)
 			_label.add_theme_color_override("font_color", Color("#ffffff"))
 
 

@@ -101,6 +101,15 @@ var _queued: String = ""
 var _queue_t: float = 0.0
 var _fight: bool = false
 var _fight_t: float = 0.0
+var _tap_t: float = 0.0                      # 押した攻撃を、少しだけ覚えておく
+var _swing_t: float = 0.0                    # 振り始めの、敵の攻撃を弾ける間
+var _clash_cd: float = 0.0
+var _after_roll: float = 0.0                 # 回避のすぐ後。攻撃すると突き抜ける
+var _pierce_t: float = 0.0
+var _pierce_vel: Vector2 = Vector2.ZERO
+var _pierce_from: Vector2 = Vector2.ZERO
+var pierces_done: int = 0
+var clashes_done: int = 0
 var gauge_k: float = 1.0                     # 大技のたまる早さ(アリスの帳面で上がる)
 var gauge: float = 0.0:                    # 100で大技が使える
 	set(v):
@@ -327,6 +336,16 @@ func _physics_process(delta: float) -> void:
 		visual.update_state(delta, true, _dash_dir, float(current_hp) / float(max(max_hp, 1)), is_on_night_ground)
 		return
 
+	# 突き抜け斬りの間
+	if _pierce_t > 0.0:
+		_pierce_t -= delta
+		velocity = _pierce_vel
+		move_and_slide()
+		if _pierce_t <= 0.0:
+			_pierce_end()
+		visual.update_state(delta, true, facing, float(current_hp) / float(max(max_hp, 1)), is_on_night_ground)
+		return
+
 	# 回避と踏み込みの間
 	if _roll_t > 0.0:
 		_roll_t -= delta
@@ -334,6 +353,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		if _roll_t <= 0.0:
 			_roll_safe = ACT.num("roll/safe_after_sec", 0.06)
+			_after_roll = ACT.num("pierce/after_sec", 0.18)
 		visual.update_state(delta, true, _roll_dir, float(current_hp) / float(max(max_hp, 1)), is_on_night_ground)
 		return
 	if _step_t > 0.0:
@@ -358,9 +378,15 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	# 攻撃ボタン長押しまたはキーボードでの連続攻撃
-	var want_attack := touch_attack_held or Input.is_key_pressed(KEY_J) or Input.is_key_pressed(KEY_SPACE)
-	if want_attack and _attack_timer <= 0.0:
+	var want_attack := touch_attack_held or _tap_t > 0.0 or Input.is_key_pressed(KEY_J) or Input.is_key_pressed(KEY_SPACE)
+	if want_attack and _after_roll > 0.0 and pierce():
+		_tap_t = 0.0
+	elif want_attack and _attack_timer <= 0.0:
+		var tapped := _tap_t > 0.0
+		_tap_t = 0.0
 		perform_basic_attack()
+		if not tapped:
+			_swing_t = 0.0   # 弾けるのは、自分で押した時だけ。押しっぱなしでは弾かない
 
 	visual.update_state(
 		delta,
@@ -434,7 +460,7 @@ func _start_skill_cooldown(skill_id: String) -> void:
 ## 続けて押すと3回で1組。3回目は、広くて重い一撃になる。
 ## 少し離れた敵には、踏み込んでから当てる(その時は 0 を返し、当てるのは踏み込んだ先)。
 func perform_basic_attack() -> int:
-	if is_dead or _roll_t > 0.0 or _step_t > 0.0:
+	if is_dead or _roll_t > 0.0 or _step_t > 0.0 or _pierce_t > 0.0:
 		return 0
 	acted.emit("attack")
 	var step := combo_step
@@ -455,7 +481,8 @@ func perform_basic_attack() -> int:
 	target = nearest
 
 	visual.play_attack_anim(facing, step)
-	AudioManager.play_sfx("swing", 0.08, 2.0 if step == 2 else 0.0)
+	_swing_t = ACT.num("clash/window_sec", 0.1)
+	AudioManager.play_sfx("slash_%d" % (step + 1), 0.06, 1.0 if step == 2 else -2.0)
 	if not sword:
 		return _shoot(nearest, enemies, step)
 	# 離れる向きへ動いている時は、引き寄せない
@@ -501,11 +528,105 @@ func _slash(step: int) -> int:
 		_apply_damage_to_enemy(e, ACT.at("attack/mult", step, 1.0), false, last, is_wide, is_dash_bonus, ACT.at("attack/knock", step, 150.0))
 
 	attack_performed.emit(targets.size())
+	_landed(targets.size())
+	if targets.size() > 0 and _get_move_vector().length() < 0.2 and _step_t <= 0.0:
+		_shove = -facing * ACT.num("attack/recoil_px", 80.0)   # 斬った手ごたえで、少しだけ下がる
+		_shove_t = 0.05
 	if targets.size() >= 2:
 		multi_hit.emit(targets.size())
 	if last and targets.size() > 0:
 		_on_finisher(targets[0])
 	return targets.size()
+
+
+## 攻撃が当たった。回避がすぐ使えるようになり、技の待ち時間も縮む。攻めるほど動ける
+func _landed(n: int) -> void:
+	if n <= 0:
+		return
+	_roll_cd = minf(_roll_cd, ACT.num("roll/after_hit_sec", 0.08))
+	var cut := ACT.num("attack/hit_cooldown_cut_sec", 0.25)
+	for sid in ["skill_01", "skill_02", "skill_03"]:
+		if float(skill_cooldowns.get(sid, 0.0)) > 0.0:
+			skill_cooldowns[sid] = maxf(0.02, float(skill_cooldowns[sid]) - cut)
+
+
+## 攻撃のボタンを押した。早めに押しても、次に斬れる時に必ず出る
+func tap_attack() -> void:
+	_tap_t = ACT.num("attack/tap_buffer_sec", 0.25)
+
+
+## 回避のすぐ後の攻撃。向いた先の敵を突き抜けて斬り、反対側へ出る(剣士だけ)
+func pierce() -> bool:
+	if is_dead or job() != JOB.SWORD or _pierce_t > 0.0:
+		return false
+	var mvv := _get_move_vector()
+	var best: Node2D = null
+	var bs := 1e9
+	for e in _get_active_enemies():
+		var d: Vector2 = e.global_position - global_position
+		if d.length() > ACT.num("pierce/find_px", 250.0) or (mvv.length() > 0.2 and d.normalized().dot(mvv.normalized()) < -0.1):
+			continue
+		if d.length() < bs:
+			bs = d.length()
+			best = e
+	if best == null:
+		return false
+	acted.emit("attack")
+	_after_roll = 0.0
+	var dv: Vector2 = best.global_position - global_position
+	facing = dv.normalized() if dv.length() > 1.0 else facing
+	target = best
+	var sec := ACT.num("pierce/sec", 0.11)
+	_pierce_from = global_position
+	_pierce_vel = facing * (dv.length() + ACT.num("pierce/past_px", 95.0)) / sec
+	_pierce_t = sec
+	_shove_t = 0.0
+	_attack_timer = attack_interval * 0.5
+	combo_step = 1
+	_chain_t = _attack_timer + ACT.num("attack/chain_reset_sec", 0.9)
+	visual.play_roll(facing, sec)
+	AudioManager.play_sfx("pierce", 0.05, 1.0)
+	return true
+
+
+func _pierce_end() -> void:
+	_pierce_t = 0.0
+	_roll_safe = maxf(_roll_safe, 0.12)
+	pierces_done += 1
+	var hits: Array = []
+	for e in _get_active_enemies():
+		var q := Geometry2D.get_closest_point_to_segment(e.global_position, _pierce_from, global_position)
+		if q.distance_to(e.global_position) <= ACT.num("pierce/width_px", 58.0) * body_scale:
+			hits.append(e)
+	visual.play_pierce(_pierce_from - global_position)
+	for e in hits:
+		_apply_damage_to_enemy(e, ACT.num("pierce/mult", 1.8), false, true, hits.size() >= 3, true, ACT.num("pierce/knock", 260.0))
+	_landed(hits.size())
+	attack_performed.emit(hits.size())
+	if hits.size() > 0:
+		_on_finisher(hits[0])
+	if hits.size() >= 2:
+		multi_hit.emit(hits.size())
+
+
+## 振り始めに、敵の攻撃が重なったら弾く。相手は体勢をくずす
+func _try_clash() -> bool:
+	if _swing_t <= 0.0 or _clash_cd > 0.0 or job() != JOB.SWORD:
+		return false
+	for e in _get_active_enemies():
+		var d: Vector2 = e.global_position - global_position
+		if e.get("state") != null and e.state == e.State.ATTACK and e.has_method("clashed") and d.length() <= ACT.num("clash/reach_px", 190.0) and (d.length() < 40.0 or d.normalized().dot(facing) > 0.1):
+			_clash_cd = ACT.num("clash/every_sec", 0.9)
+			_invuln_timer = maxf(_invuln_timer, 0.25)
+			_roll_cd = 0.0
+			clashes_done += 1
+			gauge += ACT.num("clash/gauge", 10.0)
+			e.clashed(-d.normalized())
+			AudioManager.play_sfx("clash", 0.04, 2.0)
+			if combat_provider != null and combat_provider.has_method("on_clash"):
+				combat_provider.on_clash(global_position + d * 0.5)
+			return true
+	return false
 
 
 func _on_finisher(e: Node2D) -> void:
@@ -536,6 +657,10 @@ func _pick_target(enemies: Array, max_dist: float) -> Node2D:
 func _tick_action(delta: float) -> void:
 	_roll_cd = maxf(0.0, _roll_cd - delta)
 	_roll_safe = maxf(0.0, _roll_safe - delta)
+	_tap_t = maxf(0.0, _tap_t - delta)
+	_swing_t = maxf(0.0, _swing_t - delta)
+	_clash_cd = maxf(0.0, _clash_cd - delta)
+	_after_roll = maxf(0.0, _after_roll - delta)
 	if _chain_t > 0.0:
 		_chain_t -= delta
 		if _chain_t <= 0.0:
@@ -574,7 +699,7 @@ func in_fight() -> bool:
 
 ## 回避。スティックの向きへ、すばやくかわす。かわしている間は当たらない。
 func roll() -> bool:
-	if is_dead or _dash_timer > 0.0 or _roll_t > 0.0:
+	if is_dead or _dash_timer > 0.0 or _roll_t > 0.0 or _pierce_t > 0.0:
 		return false
 	if _roll_cd > 0.0:
 		_queue("roll", _roll_cd)
@@ -813,6 +938,7 @@ func _shoot(nearest: Node, enemies: Array, step: int = 0) -> int:
 	attack_performed.emit(hits.size())
 	if hits.size() >= 2:
 		multi_hit.emit(hits.size())
+	_landed(hits.size())
 	if last and hits.size() > 0:
 		_on_finisher(hits[0])
 	return hits.size()
@@ -1065,7 +1191,7 @@ func _apply_damage_to_enemy(
 	if is_crit and combat_provider != null and combat_provider.has_method("trigger_hitstop"):
 		combat_provider.trigger_hitstop(ACT.num("feel/crit_stop_sec", 0.025))
 	if combat_provider != null and combat_provider.has_method("on_hit_impact"):
-		combat_provider.on_hit_impact(enemy.global_position, hit_weakness or is_crit or counter_mult > 1.5)
+		combat_provider.on_hit_impact(enemy.global_position, is_heavy or hit_weakness or is_crit or counter_mult > 1.5, kb_dir)
 
 
 func is_milk_shield_active() -> bool:
@@ -1078,7 +1204,9 @@ func take_damage(amount: int) -> void:
 	if _roll_t > 0.0 or _roll_safe > 0.0:
 		_perfect()
 		return
-	if _invuln_timer > 0.0:
+	if _invuln_timer > 0.0 or _pierce_t > 0.0:
+		return
+	if _try_clash():
 		return
 	# 伝説 leg_03「二階の鍵」: 回復後3秒間は攻撃を受けない
 	if legendary_fx != null and legendary_fx.is_heal_invulnerable():
@@ -1093,7 +1221,13 @@ func take_damage(amount: int) -> void:
 		reduced *= 0.5
 	var dmg := maxi(1, int(round(reduced)))
 	current_hp = maxi(0, current_hp - dmg)
-	_invuln_timer = 0.35
+	_invuln_timer = ACT.num("hurt/safe_sec", 0.9)
+	var foe := _find_nearest_enemy(_get_active_enemies(), 260.0)
+	if foe != null and _step_t <= 0.0:
+		_shove = (global_position - foe.global_position).normalized() * ACT.num("hurt/shove", 300.0)
+		_shove_t = 0.12
+	if combat_provider != null and combat_provider.has_method("trigger_hitstop"):
+		combat_provider.trigger_hitstop(ACT.num("hurt/stop_sec", 0.1))
 	gauge += ACT.num("gauge/hurt", 4.0)
 	visual.play_hurt_flash()
 	AudioManager.play_sfx("player_hurt", 0.06)
@@ -1106,7 +1240,7 @@ func take_damage(amount: int) -> void:
 	if combat_provider != null and combat_provider.has_method("spawn_damage_number"):
 		combat_provider.spawn_damage_number(global_position + Vector2(0, -64), dmg, "player_hurt")
 	if combat_provider != null and combat_provider.has_method("trigger_camera_shake"):
-		combat_provider.trigger_camera_shake(5.5, 0.14)
+		combat_provider.trigger_camera_shake(ACT.num("hurt/shake", 9.0), 0.2)
 
 	if current_hp <= 0 and (fx.revive() or (combat_provider != null and combat_provider.has_method("try_revive") and combat_provider.try_revive())):
 		current_hp = maxi(1, max_hp / 2)
@@ -1124,6 +1258,7 @@ func _finish_respawn() -> void:
 	_invuln_timer = 1.2
 	_milk_shield_timer = 0.0
 	_step_t = 0.0
+	_pierce_t = 0.0
 	_strike = Callable()
 	_roll_t = 0.0
 	_queued = ""

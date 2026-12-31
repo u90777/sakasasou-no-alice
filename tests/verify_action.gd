@@ -12,6 +12,7 @@ func run() -> Variant:
 	await frames(20)
 	await _combo()
 	await _roll_and_break()
+	await _flow()
 	await _ult()
 	await _foes()
 	return true
@@ -157,6 +158,68 @@ func _roll_and_break() -> void:
 	es[0]._state_timer = 5.0
 	check(es[0].try_break() and es[0].state == es[0].State.RECOVER, "攻撃の構えをくずすと、敵がよろける")
 	check(not es[0].try_break(), "構えていない敵は、くずれない")
+
+
+func _flow() -> void:
+	print("[5b] 流れるように動く")
+	# 早めにちょんと押しても、次に斬れる時に出る
+	var es := await foes(1, 80.0)
+	es[0].hold_attack = 99.0
+	ready_player()
+	pl._attack_timer = 0.15
+	var hp: int = es[0].current_hp
+	await tap(main.hud._attack_center)
+	await frames(14)
+	check(es[0].current_hp < hp, "早めに押した攻撃も、消えずに出る")
+	# 回避の戻り
+	ready_player()
+	pl._roll_cd = 0.45
+	pl.skill_cooldowns["skill_01"] = 3.0
+	pl.perform_basic_attack()
+	await frames(6)
+	check(pl._roll_cd <= 0.1 and pl.skill_cooldowns["skill_01"] < 2.8, "当てると、回避がすぐ使え、技の待ち時間も縮む")
+	# 突き抜け斬り
+	es = await foes(1, 170.0)
+	es[0].hold_attack = 99.0
+	ready_player()
+	await frames(2)
+	var side: float = signf(es[0].global_position.x - pl.global_position.x)
+	hp = es[0].current_hp
+	var n0: int = pl.pierces_done
+	pl._after_roll = 0.15
+	pl.tap_attack()
+	await frames(14)
+	check(pl.pierces_done == n0 + 1 and es[0].current_hp < hp, "回避のすぐ後の攻撃で、突き抜けて斬る")
+	check(signf(es[0].global_position.x - pl.global_position.x) == -side, "敵の反対側へ抜ける")
+	# 弾き
+	es = await foes(1, 70.0)
+	ready_player()
+	pl.facing = (es[0].global_position - pl.global_position).normalized()
+	es[0].state = es[0].State.ATTACK
+	es[0]._state_timer = 0.3
+	pl._swing_t = 0.08
+	pl._clash_cd = 0.0
+	hp = pl.current_hp
+	pl.take_damage(30)
+	check(pl.current_hp == hp and es[0].state == es[0].State.RECOVER, "敵の攻撃に剣を合わせると、弾いて、相手がよろける")
+	pl._invuln_timer = 0.0
+	es[0].state = es[0].State.ATTACK
+	pl._swing_t = 0.08
+	pl.take_damage(30)
+	check(pl.current_hp < hp, "弾きは、続けては出ない")
+	pl.take_damage(30)
+	var after: int = pl.current_hp
+	await seconds(0.5)
+	pl.take_damage(30)
+	check(pl.current_hp == after, "攻撃を受けた後は、しばらく続けて受けない")
+	# 飛びかかり
+	es = await foes(1, 250.0)
+	es[0].state = es[0].State.CHASE
+	es[0]._pounce_wait = 0.0
+	es[0]._cooldown_timer = 0.0
+	var d0: float = es[0].global_position.distance_to(pl.global_position)
+	await frames(18)
+	check(d0 - es[0].global_position.distance_to(pl.global_position) > 70.0, "敵が、一気に飛び込んでくる (%.0f)" % (d0 - es[0].global_position.distance_to(pl.global_position)))
 
 
 func _ult() -> void:

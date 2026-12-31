@@ -39,7 +39,7 @@
    3
   ],
   "max_enemies": 20,
-  "max_attackers": 5,
+  "max_attackers": 7,
   "main_enemy_ratio": [
    0.7,
    0.3

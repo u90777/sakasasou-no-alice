@@ -187,6 +187,16 @@ func play_roll(dir: Vector2, sec: float) -> void:
 	queue_redraw()
 
 
+## 突き抜け斬りの跡。to: 斬り始めた所
+func play_pierce(to: Vector2) -> void:
+	_skill_fx_type = "pierce"
+	_job_to = to
+	_skill_fx_timer = 0.24
+	_attack_anim_timer = 0.2
+	_step = 2
+	queue_redraw()
+
+
 ## 速く動いた時だけ、うすい残像を残す
 func _tick_ghosts(delta: float) -> void:
 	for i in range(_ghosts.size() - 1, -1, -1):
@@ -373,7 +383,7 @@ func _draw() -> void:
 
 ## 振った跡や飛ぶ物は敵の上に、床に広がる物は敵の下に描く
 func _fx_on_top() -> bool:
-	return _skill_fx_type in ["slash", "shot_mage", "shot_archer", "skill_01", "skill_02", "job_needle", "job_twelve"]
+	return _skill_fx_type in ["slash", "pierce", "shot_mage", "shot_archer", "skill_01", "skill_02", "job_needle", "job_twelve"]
 
 
 func _draw_skill_fx(ci: Node2D) -> void:
@@ -434,6 +444,13 @@ func _draw_skill_fx(ci: Node2D) -> void:
 			var tail := from + 2.0 * wide * dir * clampf(a * 1.8 - 0.8, 0.0, 1.0)
 			_crescent(ci, Vector2(0, -24), rad + 4.0, 34.0 if _step == 2 else 24.0, tail, head, Color(ink, 0.75 * (1.0 - a)))
 			_crescent(ci, Vector2(0, -24), rad, 26.0 if _step == 2 else 17.0, tail, head, Color("#ffe08a" if _step == 2 else "#fffaf0", 1.0 - a * 0.7))
+		"pierce":
+			var pk := clampf(_skill_fx_timer / 0.24, 0.0, 1.0)
+			var a0 := _job_to + Vector2(0, -26)
+			var a1 := Vector2(0, -26) - _job_to.normalized() * 34.0
+			var sd := (a1 - a0).normalized().orthogonal()
+			ci.draw_colored_polygon(PackedVector2Array([a0, a0.lerp(a1, 0.6) + sd * 26.0 * pk, a1, a0.lerp(a1, 0.6) - sd * 26.0 * pk]), Color(ink, 0.6 * pk))
+			ci.draw_colored_polygon(PackedVector2Array([a0, a0.lerp(a1, 0.6) + sd * 17.0 * pk, a1, a0.lerp(a1, 0.6) - sd * 17.0 * pk]), Color("#fffaf0", minf(1.0, pk * 1.6)))
 		"job_flip":
 			# 逆さ葬: 床の輪が開き、白い花が逆さに咲く
 			var u := 1.0 - jp

@@ -1,9 +1,10 @@
 {
   "note": "戦いの動きの速さと手ごたえ。秒と、画面の点(px)で書く。攻撃力や体力は、ここでは変えない",
   "attack": {
-    "pace": [0.75, 0.75, 1.15],
-    "mult": [1.0, 1.0, 1.6],
-    "knock": [110, 130, 330],
+    "pace": [0.62, 0.62, 0.9],
+    "mult": [0.85, 0.85, 1.5],
+    "knock": [150, 170, 430],
+    "tap_buffer_sec": 0.25, "recoil_px": 80, "hit_cooldown_cut_sec": 0.25,
     "finish_reach_px": 26,
     "chain_reset_sec": 0.9,
     "step_reach_px": 96,
@@ -11,22 +12,26 @@
     "aim_weight_px": 80,
     "buffer_sec": 0.3
   },
-  "move": { "fight_speed": 1.25, "fight_range_px": 460 },
-  "roll": { "sec": 0.2, "speed": 900, "safe_after_sec": 0.06, "cooldown_sec": 0.75, "auto_away_px": 260 },
+  "move": { "fight_speed": 1.45, "fight_range_px": 460 },
+  "roll": { "sec": 0.17, "speed": 1100, "safe_after_sec": 0.06, "cooldown_sec": 0.45, "after_hit_sec": 0.08, "auto_away_px": 260 },
+  "pierce": { "note": "回避のすぐ後の攻撃。敵を突き抜けて斬る", "after_sec": 0.18, "find_px": 250, "past_px": 95, "sec": 0.11, "width_px": 58, "mult": 1.8, "knock": 260 },
+  "clash": { "note": "敵の攻撃が当たる瞬間に斬ると、弾く", "window_sec": 0.13, "every_sec": 0.9, "reach_px": 190, "foe_down_sec": 0.8, "gauge": 10 },
+  "hurt": { "safe_sec": 0.9, "shove": 300, "stop_sec": 0.1, "shake": 9 },
   "perfect": { "slow_sec": 1.4, "slow_k": 0.25, "gauge": 20, "sure_crits": 2 },
   "gauge": { "hit": 1.5, "weak": 1.5, "kill": 2.5, "break": 8, "hurt": 4, "chain_every": 10, "chain": 8 },
   "ult": { "range_px": 460, "air_sec": 0.75, "height_px": 150, "mult": 6.0, "stun_sec": 1.0, "safe_sec": 1.3 },
   "break": { "sec": 1.1, "mult": 1.5 },
   "pop": { "sec": 0.34, "height_px": 46 },
   "enemy": {
-    "hp_k": 1.3, "hp_ramp_lv": 6,
-    "windup_k": 0.72, "windup_min_sec": 0.42, "interval_k": 0.6, "first_wait_k": 0.4,
+    "hp_k": 1.7, "hp_ramp_lv": 7,
+    "windup_k": 0.72, "windup_min_sec": 0.42, "interval_k": 0.5, "first_wait_k": 0.2,
     "chase_k": 1.55, "chase_near_k": 1.2, "chase_near_px": 150, "chase_min": 105,
     "flinch_sec": 0.1, "circle_px": 118, "circle_k": 0.8, "apart_px": 40, "apart_speed": 70,
+    "pounce_px": 290, "pounce_speed": 430, "pounce_sec": 0.42, "pounce_every_sec": [1.4, 3.0], "die_fly": 420,
     "hop_types": ["走る", "囲む", "潜る"], "hop_every_sec": [1.6, 3.4], "hop_sec": 0.2, "hop_speed": 330, "hop_px": 210
   },
   "chief": { "note": "群れに混ざる手ごわい敵。いつもの湧きだけに出る", "pct": 40, "min_group": 4, "hp_k": 5.0, "attack_k": 1.25, "size": 1.35, "exp_k": 3, "name": "班長", "gauge": 15 },
-  "boss": { "poise": 45, "poise_grow": 1.2, "heavy": 4, "down_sec": 6 },
+  "boss": { "chain_pct": 50, "chain_max": 2, "chain_wait_sec": 0.25,  "poise": 45, "poise_grow": 1.2, "heavy": 4, "down_sec": 6 },
   "friend": { "speed_k": 1.35, "every_k": 0.7, "dash_px": 150, "dash_sec": 0.12, "follow_mult": 1.6, "follow_px": 460, "follow_every_sec": 1.2 },
-  "feel": { "heavy_stop_sec": 0.05, "crit_stop_sec": 0.025, "perfect_shake": 2.0 }
+  "feel": { "zoom": 1.14, "zoom_heavy": 0.035,  "heavy_stop_sec": 0.05, "crit_stop_sec": 0.025, "perfect_shake": 2.0 }
 }
