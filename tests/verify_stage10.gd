@@ -343,7 +343,7 @@ func hunt(id: String, kills: int) -> float:
 		var near: Node2D = pl._find_nearest_enemy(es, 9999.0)
 		if near != null:
 			var d: Vector2 = near.global_position - pl.global_position
-			pl.touch_move_vec = d.normalized() if d.length() > pl.attack_range * 0.8 else Vector2.ZERO
+			pl.touch_move_vec = steer(d.normalized() if d.length() > pl.attack_range * 0.8 else Vector2.ZERO)
 			if d.length() < maxf(pl.attack_range + 30.0, 170.0):
 				for s in ["skill_02", "skill_01"]:
 					if float(pl.skill_cooldowns.get(s, 0.0)) <= 0.0:
@@ -497,6 +497,8 @@ func _council() -> Variant:
 	for i in range(30):
 		k.on_kill()
 	check(not k.table.is_empty() and h.is_busy(), "30体倒すと、卓が出る")
+	# 卓は、近くの空いた場所に出る。守る人は、卓のそばに立つ(離れて立っていると、3人組に片付けられる)
+	main.teleport_to_world_pos(Vector2(k.table["pos"]) + Vector2(0, 60))
 	var t := 0
 	var most := 0
 	var trio := 0
@@ -504,6 +506,9 @@ func _council() -> Variant:
 		for e in main.spawner.get_active_enemies():
 			if randf() < 0.02:
 				e.take_damage(9999999, Vector2.ZERO, false, false)
+		# 弾き飛ばされたら、卓のそばへ歩いて戻る
+		var back: Vector2 = Vector2(k.table["pos"]) + Vector2(0, 60) - main.get_player_world_pos()
+		pl.touch_move_vec = steer(back.normalized() if back.length() > 30.0 else Vector2.ZERO)
 		most = maxi(most, main.spawner.get_active_enemies().size())
 		trio = maxi(trio, k.trio.size())
 		for r in k.trio.duplicate():
@@ -511,6 +516,7 @@ func _council() -> Variant:
 				r.take_damage(int(r.max_hp / 4), Vector2.ZERO)
 		await process_frame
 		t += 1
+	pl.touch_move_vec = Vector2.ZERO
 	check(trio == 3 and most > 0, "敵と、相手の会の3人組が来る (敵%d)" % most)
 	check(t >= 60 * 58 and k.owner_of("sleep", k.plot_at(main.get_player_world_pos())) == 0, "60秒守ると、布が替わる (%d秒)" % (t / 60))
 	await seconds(0.6)

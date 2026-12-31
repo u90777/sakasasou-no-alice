@@ -141,3 +141,28 @@ func gear(rar: String, lv: int = 5) -> Dictionary:
 ## 記録ファイルを通すと、整数も小数になる。比べる前に、同じ形へそろえる。
 func same_form(v: Variant) -> String:
 	return JSON.stringify(JSON.parse_string(JSON.stringify(v, "", true, true)), "", true, true)
+
+
+var _steer_from := Vector2.INF
+var _steer_n := 0
+var _steer_side := 1.0
+
+
+## 自動で戦う時の歩き方。人と同じように、置き物に当たって進めなければ横へよける
+func steer(dir: Vector2) -> Vector2:
+	if dir == Vector2.ZERO:
+		_steer_n = 0
+		_steer_from = pl.global_position
+		return dir
+	if _steer_n < 0:
+		_steer_n += 1
+		return (dir * 0.25 + dir.orthogonal() * _steer_side).normalized()
+	_steer_n += 1
+	if _steer_n >= 20:
+		if pl.global_position.distance_to(_steer_from) < 20.0:
+			_steer_side = -_steer_side
+			_steer_n = -50
+		else:
+			_steer_n = 0
+		_steer_from = pl.global_position
+	return dir

@@ -243,7 +243,7 @@ func hunt(id: String, kills: int) -> float:
 		var near: Node2D = pl._find_nearest_enemy(es, 9999.0)
 		if near != null:
 			var d: Vector2 = near.global_position - pl.global_position
-			pl.touch_move_vec = d.normalized() if d.length() > pl.attack_range * 0.8 else Vector2.ZERO
+			pl.touch_move_vec = steer(d.normalized() if d.length() > pl.attack_range * 0.8 else Vector2.ZERO)
 			if d.length() < pl.attack_range + 30.0:
 				for s in ["skill_01", "skill_02"]:
 					if float(pl.skill_cooldowns.get(s, 0.0)) <= 0.0:
