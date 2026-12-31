@@ -364,6 +364,7 @@ func _foes() -> Variant:
 	var i := 0
 	for e in list:
 		i += 1
+		h.rules._drop_timer = 1e9   # 天井の草原で落ちてくる家具が、確かめる前に敵を倒すことがある(仕様どおり)
 		main.spawner.clear_all()
 		h.hazards.clear()
 		var fid := String(e["field"])
@@ -397,6 +398,31 @@ func _foes() -> Variant:
 		if int(h.ws.d["kills"].get(e["id"], 0)) <= kills0:
 			bad.append([e["name"], "倒せない"])
 	check(bad.is_empty(), "%d種類が、攻撃し、倒せる %s" % [i, bad])
+	# 置き物の真裏から来ても、引っかからずに回り込む
+	main.spawner.clear_all()
+	var wall := StaticBody2D.new()
+	wall.collision_layer = 4
+	var box := CollisionShape2D.new()
+	box.shape = RectangleShape2D.new()
+	box.shape.size = Vector2(60, 150)
+	wall.add_child(box)
+	main.add_child(wall)
+	wall.global_position = pl.global_position + Vector2(170, 0)
+	var stuck := 0
+	for q in range(6):
+		main.spawner.clear_all()
+		var x: Node2D = (await spawn("iron_06", 1, 300.0))[0]
+		x.global_position = pl.global_position + Vector2(260, 0)
+		x.state = x.State.CHASE
+		var came := false
+		for k in range(60 * 8):
+			await process_frame
+			came = came or x.state == x.State.WINDUP
+			if came:
+				break
+		stuck += int(not came)
+	wall.queue_free()
+	check(stuck == 0, "敵は、置き物の裏で止まらずに回り込む (止まった %d/6)" % stuck)
 	# どの天気と時間帯でも、敵と合図が見える
 	main.teleport_to_world_pos(sphere_of("valley") + Vector2(2600, 2300))
 	await frames(3)
