@@ -343,6 +343,19 @@ func _collect() -> Variant:
 			L.hear_radio()
 			await skip_talk()
 	check(L.radio_left().is_empty(), "途切れた放送10本を、最後まで聞ける")
+	# 戦いの途中では、会話の画面を開かない
+	h.ws.d["radio"].clear()
+	main.spawner.clear_all()
+	main.spawner.spawn_specific_group(GD.enemies_by_id["valley_01"], pl.global_position + Vector2(200, 0), 1, 1, "valley")
+	L.radio = {"id": C.array("radio_stories.json")[0]["id"], "pos": main.get_player_world_pos()}
+	L._tick_radio(0.1, main.get_player_world_pos(), false)
+	var kept: bool = not h.dialogue.is_open() and not L.radio.is_empty()
+	main.spawner.clear_all()
+	L._tick_radio(0.1, main.get_player_world_pos(), false)
+	check(kept and h.dialogue.is_open(), "放送は、戦いが終わってから聞こえる")
+	await skip_talk()
+	for x in C.array("radio_stories.json"):
+		h.ws.d["radio"][x["id"]] = x["parts"].size()
 	check(h.notice_max() == 60, "お知らせは60枚")
 	for i in range(70):
 		h.read_notice("k%d" % i)

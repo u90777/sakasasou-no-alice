@@ -99,7 +99,7 @@ func quest_count() -> int:
 
 
 func _count_quest() -> void:
-	if int(ps.depth) < 1 or int(ps.level) < int(ps.max_level) or ps.adv["got"].has(ps.job):
+	if int(ps.depth) < 1 or int(ps.level) < int(ps.GROWN) or ps.adv["got"].has(ps.job):
 		return
 	var n := int(ps.adv["count"].get(ps.job, 0)) + 1
 	ps.adv["count"][ps.job] = n
@@ -109,7 +109,7 @@ func _count_quest() -> void:
 
 
 func submit() -> bool:
-	if ps.adv["got"].has(ps.job) or quest_count() < quest_need() or int(ps.level) < int(ps.max_level):
+	if ps.adv["got"].has(ps.job) or quest_count() < quest_need() or int(ps.level) < int(ps.GROWN):
 		return false
 	ps.adv["got"][ps.job] = true
 	hub.save("advanced")

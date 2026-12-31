@@ -201,20 +201,20 @@ func desk(p: CanvasLayer) -> void:
 
 func _desk10(p: CanvasLayer) -> void:
 	var rd := REBIRTH.ready(ps, ws)
-	p.row("転生  %d回" % int(ps.rebirths), "レベル1から、もう一度始めます。装備や集めた物は残り、ずっと続く強化を3点もらえます。しなくても、すべて遊べます。\n%s" % ("今、できます" if rd else "条件: レベル20で、難易度%dまで進んだことがある(今 Lv.%d、いちばん高い難易度 %d)" % [REBIRTH.need_depth(ps), int(ps.level), int(ws.d["depth_open"])]), [["見る", rebirth]], HEAD if rd else Color("#fff6e0"))
+	p.row("転生と強化  %d回   強化の点 残り%d" % [int(ps.rebirths), REBIRTH.left(ps)], "強化の点は、レベル20を超えると4レベルごとに1点、転生すると3点もらえます。いつでも無料で振り直せます。\n転生は、レベル1から、もう一度始めます。装備や集めた物は残り、ずっと続く強化を3点もらえます。しなくても、すべて遊べます。\n%s" % ("今、転生できます" if rd else "転生の条件: レベル20以上で、難易度%dまで進んだことがある(今 Lv.%d、いちばん高い難易度 %d)" % [REBIRTH.need_depth(ps), int(ps.level), int(ws.d["depth_open"])]), [["見る", rebirth]], HEAD if rd else Color("#fff6e0"))
 	var got: bool = ps.adv["got"].has(ps.job)
 	var nm := String(JOB.data(String(ps.job))["name"])
 	if got:
 		p.row("昇格(%s)" % nm, "提出済みです。上級職は、いつでも無料で変えられます。", [["選ぶ", advanced]])
 	else:
-		var ok: bool = again.quest_count() >= again.quest_need() and int(ps.level) >= int(ps.max_level)
+		var ok: bool = again.quest_count() >= again.quest_need() and int(ps.level) >= int(ps.GROWN)
 		p.row("昇格の依頼「職務経歴」(%s)" % nm, "レベル20の%sで、難易度1以上の敵を%d体倒して、提出してください。技が2つ替わる「上級職」を選べます。\n今 %d/%d体" % [nm, again.quest_need(), again.quest_count(), again.quest_need()], [["提出する", func() -> void:
 			if again.submit():
 				advanced(), ok], ["難易度を選ぶ", func() -> void: hub.deep.pages.depth_page()]], HEAD if ok else Color("#fff6e0"))
 
 
 func rebirth() -> void:
-	panel.open("転生", func(p: CanvasLayer) -> void:
+	panel.open("転生と強化", func(p: CanvasLayer) -> void:
 		var d := REBIRTH.data()
 		var ready := REBIRTH.ready(ps, ws)
 		p.text("「%s」" % d["lines"][int(ps.rebirths) % 3], 18, HEAD)
@@ -222,13 +222,13 @@ func rebirth() -> void:
 		p.row("戻る物", "・" + "\n・".join(PackedStringArray(d["resets"])), [], Color("#ffb3a8"))
 		p.row("残る物", "・" + "\n・".join(PackedStringArray(d["keeps"])), [], Color("#c7f5d9"))
 		p.row("もらえる物", "強化の点 %d点。下の6つに、いつでも無料で振り直せます。" % int(d["points_per_rebirth"]), [["取り直す", func() -> void:
-			p.confirm("レベルが20から1に戻ります。装備、素材、集めた物は、そのまま残ります。強化の点を%d点もらえます。" % int(d["points_per_rebirth"]), "次へ進む", func() -> void:
+			p.confirm("レベルが%dから1に戻ります。前のレベルまでは、経験値が3倍入ります。装備、素材、集めた物は、そのまま残ります。強化の点を%d点もらえます。" % [int(ps.level), int(d["points_per_rebirth"])], "次へ進む", func() -> void:
 				p.confirm("本当に、転生しますか。この操作は、元に戻せません。", "転生する", func() -> void:
 					if again.rebirth():
 						p.refresh()
 						p.note("転生しました。強化の点を振ってください"))), ready]], HEAD)
 		if not ready:
-			p.text("次にできるのは、レベル20で、難易度%dまで進んだ後です(今 Lv.%d、いちばん高い難易度 %d)。" % [REBIRTH.need_depth(ps), int(ps.level), int(ws.d["depth_open"])], 16, SUB)
+			p.text("転生できるのは、レベル20以上で、難易度%dまで進んだ後です(今 Lv.%d、いちばん高い難易度 %d)。" % [REBIRTH.need_depth(ps), int(ps.level), int(ws.d["depth_open"])], 16, SUB)
 		p.text("強化", 18, HEAD)
 		for b in REBIRTH.boosts():
 			var id := String(b["id"])

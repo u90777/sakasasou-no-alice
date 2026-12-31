@@ -1,5 +1,5 @@
 extends RefCounted
-## 深さ(段階8)。レベル20の後に、敵と戦利品の強さを、上限なく上げられる。いつでも下げられる。
+## 深さ(段階8)。レベル20から、敵と戦利品の強さを、上限なく上げられる。いつでも下げられる。
 ## 数値は data/balance.json の depth と、data/config/stage8.json の depth。
 
 const C := preload("res://scripts/systems/content.gd")
@@ -27,8 +27,22 @@ static func gear_k(d: int) -> float:
 	return pow(1.0 + cfg("gear_pct", 10.0) / 100.0, float(d))
 
 
+## レベル20の強さで書いてある相手を、今のレベルに合わせる倍率。敵の伸び方(enemy_growth)と同じ
+static func grown(lv: int, stat: String) -> float:
+	var k := float(GameData.get_enemy_growth_setting(stat, 10.0)) / 100.0
+	return (1.0 + k * float(maxi(lv, 20) - 1)) / (1.0 + k * 19.0)
+
+
+static func grown_hp(lv: int) -> float:
+	return grown(lv, "hp_pct_per_level")
+
+
+static func grown_attack(lv: int) -> float:
+	return grown(lv, "attack_pct_per_level")
+
+
 static func unlocked(ps: RefCounted) -> bool:
-	return C.stage() >= 8 and int(ps.level) >= int(ps.max_level)
+	return C.stage() >= 8 and int(ps.level) >= int(ps.GROWN)
 
 
 ## 今の段で、次の段へ進むまでに倒す数

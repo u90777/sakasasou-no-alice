@@ -142,7 +142,7 @@ func answer() -> void:
 	ring(false)
 	AudioManager.play_sfx("receiver_up", 0.0, -4.0)
 	var left := noticed()
-	if hub.story.finished():
+	if hub.story.called():
 		hub.dialogue.open("", "", hub.story.script(["@- " + String(cfg()["lift"][0])] + hub.story.data()["answer"]["ask"], "tomo"), func() -> void: _say(left, [], 0))
 	elif left.is_empty():
 		hub.dialogue.open("", "", cfg()["lift"] + [String(C.dict("story.json")["answer_none"]), cfg()["breath"][0]], _end)
@@ -183,7 +183,7 @@ func _say(left: Array, before: Array, page: int) -> void:
 
 func _end() -> void:
 	AudioManager.play_sfx("line_end", 0.0, -8.0)
-	var talk: Array = hub.story.script(hub.story.data()["answer"]["end"], "tomo") if hub.story.finished() else ["「%s」" % C.dict("story.json")["answer_end"]]
+	var talk: Array = hub.story.script(hub.story.data()["answer"]["end"], "tomo") if hub.story.called() else ["「%s」" % C.dict("story.json")["answer_end"]]
 	hub.dialogue.open("", "", talk + cfg()["end"], func() -> void:
 		lifted = false
 		ws.d["answered"] = true

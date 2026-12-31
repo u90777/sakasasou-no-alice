@@ -79,6 +79,10 @@ func of_key(k: String) -> Dictionary:
 			return {} if hub.town_id == id else _goal(k, "街", hub.TOWN.name_of(id), "窓口で依頼を受ける", "", hub.TOWN.spawn_point(id))
 		"signs":
 			return signs_goal()
+		"tale":
+			if ws.d["tales"]["on"] != id and hub.tales.started(id):
+				hub.tales.turn_on(id)
+			return hub.tales.goal_of(id)
 	return {}
 
 
@@ -138,7 +142,7 @@ func _next_person() -> String:
 
 ## 第4章につながる、置いていかれた物。急がない寄り道として、一覧に出す
 func signs_goal() -> Dictionary:
-	if C.stage() < 7 or not ws.d["story"].has("chapter1") or ws.d["story"].has("chapter4") or not hub.story.finished() or hub.life.signs_found() >= 12:
+	if C.stage() < 7 or not ws.d["story"].has("chapter1") or ws.d["story"].has("chapter4") or not hub.story.called() or hub.life.signs_found() >= 12:
 		return {}
 	var left: Array = []
 	for x in C.array("lost_items.json"):

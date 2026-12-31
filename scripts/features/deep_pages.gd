@@ -41,7 +41,7 @@ func _init(p_deep: Node2D) -> void:
 func depth_page() -> void:
 	panel.open("難易度", func(p: CanvasLayer) -> void:
 		if not DEPTH.unlocked(ps):
-			p.text("レベル%dになると、選べるようになります。敵も、手に入る装備も、1段ずつ強くなります。" % int(ps.max_level))
+			p.text("レベル%dになると、選べるようになります。敵も、手に入る装備も、1段ずつ強くなります。" % int(ps.GROWN))
 			return
 		var cur: int = DEPTH.current(ws, ps)
 		var deepest: int = DEPTH.deepest(ws)
@@ -54,7 +54,7 @@ func depth_page() -> void:
 			lines.append("難易度%d: 敵の体力 ×%s、攻撃力 ×%s、装備 ×%s" % [cur + 1, _x(DEPTH.hp_k(cur + 1)), _x(DEPTH.attack_k(cur + 1)), _x(DEPTH.gear_k(cur + 1))])
 		p.text("\n".join(PackedStringArray(lines)), 17)
 		if cur > 0:
-			p.text("難易度が1以上の間は、どこの敵もレベル%dになります。" % int(ps.max_level), 16, SUB))
+			p.text("難易度が1以上の間は、どこの敵も、あなたと同じレベル(%d)になります。" % int(ps.level), 16, SUB))
 
 
 static func _x(v: float) -> String:

@@ -32,8 +32,12 @@ func meet(who: String, want: String = "") -> bool:
 	var p: Dictionary = h.folk.person(who) if local else h.residents.person(who)
 	await go_to(Vector2(p["pos"]) + Vector2(0, 30))
 	var a := {"kind": "folk" if local else "talk", "who": who, "key": "x"}
-	h.interact(a)
-	await play(want)
+	for again in range(4):             # 過去の話(verify_story.gd)が先に始まった時は、もう一度話しかける
+		var was := "%s/%s" % [h.tales.on_id(), h.tales.state()["step"]]
+		h.interact(a)
+		await play(want)
+		if was == "%s/%s" % [h.tales.on_id(), h.tales.state()["step"]]:
+			break
 	return true
 
 

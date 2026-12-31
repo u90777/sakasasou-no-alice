@@ -35,6 +35,7 @@ const MUSIC := preload("res://scripts/features/music.gd")
 const DAYS := preload("res://scripts/features/days.gd")
 const GUIDE := preload("res://scripts/features/guide.gd")
 const STORY := preload("res://scripts/features/main_story.gd")
+const TALES := preload("res://scripts/features/tale_story.gd")
 const BEST := preload("res://scripts/systems/best_gear.gd")
 const PARTY_IDS := ["nemu", "kado", "yoru"]
 const TOWN_SPAWN := Vector2(0, 60)
@@ -43,7 +44,8 @@ var main: Node
 var ws: RefCounted
 var quests: RefCounted
 var pages: RefCounted
-var story: Node2D                      # 本編の12話
+var story: Node2D                      # 本編
+var tales: Node2D                      # 住人の過去の話
 var guide: Node2D                      # 道案内。次に何をするか、どこへ行くか
 var life: Node2D                        # 段階7: 釣り、採集、集める物、隠れた街
 var deep: Node2D                        # 段階8: 深さ、道、主、迷宮、市場、家
@@ -192,8 +194,11 @@ func start() -> void:
 	sights.setup(self)
 	music = MUSIC.new(self)
 	story = STORY.new()
+	tales = TALES.new()
 	add_child(story)
+	add_child(tales)
 	story.setup(self)
+	tales.setup(self)
 	guide = GUIDE.new()
 	add_child(guide)
 	guide.setup(self)
@@ -209,7 +214,7 @@ func start() -> void:
 	hud_extra.action_pressed.connect(func() -> void: interact(action))
 	hud_extra.bed_pressed.connect(toggle_bed)
 	hud_extra.guide_pressed.connect(func() -> void:
-		if guide.chosen() != GUIDE.MAIN or not story.poke():
+		if not (story if guide.chosen() == GUIDE.MAIN else tales).poke():
 			pages.quest_list())
 	hud_extra.map_pressed.connect(func() -> void: pages.map())
 	hud_extra.warp_pressed.connect(open_warp)
@@ -471,6 +476,7 @@ func tick(delta: float) -> void:
 	rules.tick(delta, field_id, in_town or court.running or life.rooms.active() or not live)
 	if live:
 		story.tick(delta)
+		tales.tick(delta)
 		guide.tick(delta)
 	weather_layer.wind = field_id == "sleep" and rules.is_exhaling()
 
@@ -1071,7 +1077,7 @@ func interact(o: Dictionary) -> void:
 	dismount()
 	cancel_gesture()
 	var key := String(o.get("key", ""))
-	if story.interact(o) or life.interact(o) or deep.interact(o) or fin.interact(o) or again.interact(o) or days.interact(o) or sights.interact(o):
+	if (tales if bool(o.get("tale", false)) else story).interact(o) or life.interact(o) or deep.interact(o) or fin.interact(o) or again.interact(o) or days.interact(o) or sights.interact(o):
 		return
 	match String(o["kind"]):
 		"town":
@@ -1266,6 +1272,8 @@ func _station(id: String) -> void:
 					save("story"))
 			elif not book.stamp_scene().is_empty():
 				_stamp_scene()
+			elif tales.talk("receptionist"):
+				pass
 			else:
 				pages.reception()
 		"storage":
@@ -1325,7 +1333,8 @@ func chapter1() -> void:
 
 ## 街の人と話す。だれかの話の届け先 → 報告 → いつもの一言(話があれば、聞くかどうかを選ぶ)
 func talk(id: String) -> void:
-	if story.talk(id):
+	# 本編 → 受けている依頼の報告 → 過去の話 → いつもの一言
+	if story.talk(id) or (book.mark_for(id) != "ready" and tales.talk(id)):
 		return
 	var local: bool = not folk.person(id).is_empty()
 	var p: Dictionary = folk.person(id) if local else residents.person(id)
@@ -1508,7 +1517,7 @@ func _on_court_finished(won: bool) -> void:
 	var sec: float = court.elapsed
 	var pct: Dictionary = GameData.get_loot_setting("boss_rarity_pct", {"希少": 90, "伝説": 10})
 	var rar := "伝説" if randf() * 100.0 < float(pct.get("伝説", 10)) else "希少"
-	var lv := int(GameData.balance.get("boss_judge", {}).get("level", 20))
+	var lv := maxi(int(ps.level), int(GameData.balance.get("boss_judge", {}).get("level", 20)))
 	var item := QUESTS.LOOT.create_gear_item(lv, "sewn", ps, GameData, null, rar)
 	ws.d["judge_wins"] = int(ws.d["judge_wins"]) + 1
 	fin.on_court_won()

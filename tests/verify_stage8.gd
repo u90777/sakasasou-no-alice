@@ -225,6 +225,9 @@ func _depth() -> Variant:
 
 ## 敵の群れを倒し続ける。人が操作する時と同じ、動く、押し続ける、技を使う、だけで戦う
 func hunt(id: String, kills: int) -> float:
+	# 上限が100になり、狩りの経験値で20を超えるので、毎回そろえる(超えると、敵だけ強くなって比べられない)
+	ps.level = 20
+	ps.exp = 0
 	D.change_job(id)
 	pl.reload_stats(true)
 	var t := 0
@@ -257,6 +260,9 @@ func hunt(id: String, kills: int) -> float:
 		var n := 0
 		for k in h.ws.d["kills"].values():
 			n += int(k)
+		if paused:
+			check(false, "戦いの途中で、画面が勝手に開かない (%s)" % h.dialogue._name.text)
+			await skip_talk()
 		if n - n0 >= kills:
 			break
 	pl.touch_attack_held = false

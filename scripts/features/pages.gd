@@ -160,6 +160,11 @@ func _list_now(p: CanvasLayer) -> void:
 	var sg: Dictionary = hub.guide.signs_goal()
 	if not sg.is_empty():
 		_goal_row(p, sg)
+	var tl: Array = hub.tales.open_list()
+	if tl.size() > 0:
+		p.text("住人の過去の話  %d件" % tl.size(), 20, HEAD)
+	for c in tl:
+		_goal_row(p, hub.tales.goal_of(String(c["id"])))
 	var act: Array = hub.book.active()
 	p.text("受けている話  %d件" % act.size(), 20, HEAD)
 	if act.is_empty():
@@ -528,17 +533,25 @@ func _side_reread(s: Dictionary) -> void:
 			p.text(String(s["end"]), 17, SUB))
 
 
-## 本編の12話の、終わった分。せりふと、思い出の場面を見直せる
+## 本編と、住人の過去の話の、終わった分。せりふと、思い出の場面を見直せる
 func _story_tales(p: CanvasLayer) -> void:
-	var list: Array = hub.story.reread_list()
-	for i in range(list.size()):
-		var c: Dictionary = list[i]
-		var m: Dictionary = hub.story.memory_of(c)
-		p.row("第%d話 %s" % [i + 1, c["title"]], String(c["about"]), [["読み返す", func() -> void:
+	_tale_rows(p, hub.story)
+	p.text("住人の過去の話  %d/%d" % [hub.tales.at(), hub.tales.all().size()], 20, HEAD)
+	p.text("本編が進むと、住人の頭の上に「!」が出ます。話しかけると始まります。期限はありません。", 16, SUB)
+	_tale_rows(p, hub.tales)
+
+
+func _tale_rows(p: CanvasLayer, src: Node2D) -> void:
+	for c in src.reread_list():
+		var m: Dictionary = src.memory_of(c)
+		var btn: Array = [["読み返す", func() -> void:
 			panel.close()
-			hub.dialogue.open("", "", hub.story.reread(c))], ["思い出を見る", func() -> void:
-			panel.close()
-			hub.story.memory.play(String(m["pic"]), m["lines"])]])
+			hub.dialogue.open("", "", src.reread(c))]]
+		if not m.is_empty():
+			btn.append(["思い出を見る", func() -> void:
+				panel.close()
+				src.memory.play(String(m["pic"]), m["lines"])])
+		p.row(src.heading(c), String(c["about"]), btn)
 
 
 func _reread(who: String, tex: String, lines: Array) -> void:

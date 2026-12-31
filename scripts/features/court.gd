@@ -4,6 +4,7 @@ extends Node2D
 signal finished(won: bool)
 
 const C := preload("res://scripts/systems/content.gd")
+const DEPTH := preload("res://scripts/systems/depth.gd")
 const LOOK := preload("res://scripts/player/hero_look.gd")
 const POS := Vector2(43200, 122040)
 const VERDICTS := [
@@ -79,8 +80,10 @@ func nearest(wp: Vector2) -> Dictionary:
 
 func start() -> void:
 	var b: Dictionary = GameData.balance.get("boss_judge", {})
-	max_hp = int(round(float(b.get("hp", 30000)) * main.get_enemy_hp_mult()))
-	attack = int(b.get("attack", 40))
+	# レベル20を超えた人には、同じ手ごわさになるまで強くなる
+	var lv := int(main.player_state.level)
+	max_hp = int(round(float(b.get("hp", 30000)) * main.get_enemy_hp_mult() * DEPTH.grown_hp(lv)))
+	attack = int(round(float(b.get("attack", 40)) * DEPTH.grown_attack(lv)))
 	hp = max_hp
 	phase = 1
 	elapsed = 0.0

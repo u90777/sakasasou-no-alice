@@ -125,7 +125,7 @@ func set_depth(d: int) -> void:
 
 
 func enemy_level_floor() -> int:
-	return int(ps.max_level) if int(ps.depth) > 0 else 0
+	return maxi(int(ps.GROWN), int(ps.level)) if int(ps.depth) > 0 else 0
 
 
 func on_enemy_defeated(e: Node2D, id: String, local_pos: Vector2) -> void:

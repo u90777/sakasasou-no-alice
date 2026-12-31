@@ -17,6 +17,7 @@ const ATMOSPHERE_SCRIPT := preload("res://scripts/world/atmosphere_layer.gd")
 const FINISH_SCRIPT := preload("res://scripts/world/finish_layer.gd")
 const LOOT_DROP_SCRIPT := preload("res://scripts/world/loot_drop.gd")
 const PLAYER_STATE_SCRIPT := preload("res://scripts/systems/player_state.gd")
+const REBIRTH_SCRIPT := preload("res://scripts/systems/rebirth.gd")
 const LOOT_ROLLER_SCRIPT := preload("res://scripts/systems/loot_roller.gd")
 const CRAFT_SYS_SCRIPT := preload("res://scripts/systems/craft_system.gd")
 const SKILL_TREE_SYS_SCRIPT := preload("res://scripts/systems/skill_tree_system.gd")
@@ -564,7 +565,10 @@ func _update_field_and_compass(force_field_update: bool) -> void:
 	if atmosphere_layer != null:
 		atmosphere_layer.set_environment(fid, is_night)
 
+	layout.level_add = maxi(0, int(player_state.level) - int(player_state.GROWN))
 	var lv_range: Vector2i = layout.get_enemy_level_range_at(wpos)
+	if features != null and features.deep != null and features.deep.enemy_level_floor() > 0:
+		lv_range = Vector2i.ONE * int(features.deep.enemy_level_floor())
 	if fid == "hole":
 		lv_range = Vector2i.ZERO
 	var lv_str := "Lv.%d〜%d" % [lv_range.x, lv_range.y] if lv_range.x != lv_range.y else "Lv.%d" % lv_range.x
@@ -617,6 +621,7 @@ func sample_field_at_local_pos(local_pos: Vector2) -> Dictionary:
 
 
 func get_enemy_level_at_local_pos(local_pos: Vector2) -> int:
+	layout.level_add = maxi(0, int(player_state.level) - int(player_state.GROWN))
 	if features != null and features.deep != null and features.deep.enemy_level_floor() > 0:
 		return features.deep.enemy_level_floor()
 	return layout.get_enemy_level_at(world_origin + local_pos)
@@ -880,11 +885,18 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 
 
 func _on_player_leveled_up(new_level: int, _gained: int) -> void:
+	var gift := "技の樹 +1点"
+	if new_level > int(player_state.GROWN):
+		gift = "最大HPと攻撃力が上がりました"
+		if REBIRTH_SCRIPT.level_points(player_state) > REBIRTH_SCRIPT.level_points_at(new_level - _gained) and new_level >= int(player_state.best_level):
+			gift = "強化の点 +1。受付の「届け出」で使えます"
+	if new_level == int(player_state.max_level):
+		gift = "いちばん上のレベルです。おめでとうございます"
 	AudioManager.play_sfx("level_up", 0.0)
 	if hit_sparks != null:
 		hit_sparks.spawn_levelup_burst(player.global_position)
 	hud.show_banner(
-		"Lv.%d  %s（技の樹 +1点）" % [new_level, GameData.get_text("levelup", "一段、上がりました。階段はございません")],
+		"Lv.%d  %s（%s）" % [new_level, GameData.get_text("levelup", "一段、上がりました。階段はございません"), gift],
 		3.8
 	)
 	features.deep.learn_kit()

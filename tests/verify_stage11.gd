@@ -449,12 +449,12 @@ func _idle() -> void:
 	D.clock_shift += 1200.0
 	await start("continue")
 	check(int(h.days.last_report.get("n", 0)) == 18, "次に開いた時に、合わせて届く (%s)" % str(h.days.last_report.get("n", 0)))
-	ps.level = 20
+	ps.level = 100
 	ps.exp = 0
 	h.save("t")
 	D.clock_shift += HOUR
 	await start("continue")
-	check(int(h.days.last_report["exp"]) == 0 and int(h.days.last_report["dust"]) == 11, "レベル20では、経験値は入らず、銀貨だけ")
+	check(int(h.days.last_report["exp"]) == 0 and int(h.days.last_report["dust"]) == 11, "レベル100では、経験値は入らず、銀貨だけ")
 	SETTINGS.store("idle", false)
 	h.save("t")
 	D.clock_shift += 8.0 * HOUR

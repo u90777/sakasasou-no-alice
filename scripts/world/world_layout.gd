@@ -14,7 +14,9 @@ var start_field_radius_px: float = 3600.0
 var sphere_core_radius_px: float = 14040.0
 var outside_from_nearest_px: float = 32400.0
 var outside_level_per_minute: int = 2
-var max_enemy_level: int = 20
+var max_enemy_level: int = 100
+var level_add: int = 0                  # 主人公がレベル20を超えた分。どこの敵も、この分だけ強くなる
+const BASE_MAX := 20
 
 # 野原の照明(段階6): スイッチで昼夜を入れ替えた一帯。 "x_y" -> true (3072画素四方)
 const FLIP_ZONE_PX := 3072.0
@@ -52,7 +54,7 @@ func refresh_from_data(game_data: Node = null) -> void:
 	border_mix_px = float(_game_data.get_world_setting("border_mix_px", 2700.0))
 	start_field = String(_game_data.get_world_setting("start_field", "parlor"))
 	start_field_radius_px = float(_game_data.get_world_setting("start_field_radius_px", 3600.0))
-	max_enemy_level = int(_game_data.get_exp_setting("max_level", 20))
+	max_enemy_level = int(_game_data.get_exp_setting("max_level", 100))
 
 	sphere_core_radius_px = float(_game_data.world_tree.get("sphere_core_radius_px", 14040.0))
 	var outside: Dictionary = _game_data.world_tree.get("outside", {})
@@ -218,6 +220,11 @@ func in_hidden(p: Vector2) -> bool:
 
 
 func get_enemy_level_range_at(world_pos: Vector2) -> Vector2i:
+	var r := _base_range_at(world_pos)
+	return Vector2i(mini(max_enemy_level, r.x + level_add), mini(max_enemy_level, r.y + level_add))
+
+
+func _base_range_at(world_pos: Vector2) -> Vector2i:
 	if in_hidden(world_pos):
 		return hidden_level
 	if _spheres.is_empty():
@@ -241,13 +248,17 @@ func get_enemy_level_range_at(world_pos: Vector2) -> Vector2i:
 		# 樹の外（world_tree.json outside.rule）：一番近い元の樹の球の最高レベル + 1分(10,800px)ごとに+2（最高20）
 		var extra_px: float = best_dist - outside_from_nearest_px
 		var extra_min: int = int(floorf(extra_px / 10800.0)) + 1
-		var lv: int = mini(max_enemy_level, best_max + extra_min * outside_level_per_minute)
+		var lv: int = mini(BASE_MAX, best_max + extra_min * outside_level_per_minute)
 		return Vector2i(lv, lv)
 
 	return Vector2i(best_min, best_max)
 
 
 func get_enemy_level_at(world_pos: Vector2, rng: RandomNumberGenerator = null) -> int:
+	return mini(max_enemy_level, _base_level_at(world_pos, rng) + level_add)
+
+
+func _base_level_at(world_pos: Vector2, rng: RandomNumberGenerator = null) -> int:
 	if in_hidden(world_pos):
 		var hk := 1.0 - world_pos.distance_to(hidden_center) / hidden_radius   # 奥ほど強い
 		return clampi(int(round(lerpf(float(hidden_level.x), float(hidden_level.y), hk))), hidden_level.x, hidden_level.y)
@@ -270,13 +281,13 @@ func get_enemy_level_at(world_pos: Vector2, rng: RandomNumberGenerator = null) -
 	if best_dist > outside_from_nearest_px:
 		var extra_px: float = best_dist - outside_from_nearest_px
 		var extra_min: int = int(floorf(extra_px / 10800.0)) + 1
-		return mini(max_enemy_level, best_max + extra_min * outside_level_per_minute)
+		return mini(BASE_MAX, best_max + extra_min * outside_level_per_minute)
 
 	# 球の中心ほど低く、外側へ離れるほどその球の上限レベルに近づく
 	var t: float = clampf(best_dist / maxf(sphere_core_radius_px, 1.0), 0.0, 1.0)
 	var base_lv: float = lerpf(float(best_min), float(best_max), t)
 	var jitter: float = (rng.randf_range(-0.6, 0.6) if rng != null else randf_range(-0.6, 0.6))
-	return clampi(int(round(base_lv + jitter)), best_min, mini(best_max, max_enemy_level))
+	return clampi(int(round(base_lv + jitter)), best_min, mini(best_max, BASE_MAX))
 
 
 func sample_field(world_pos: Vector2) -> Dictionary:
