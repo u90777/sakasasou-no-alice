@@ -2,6 +2,7 @@ extends Node2D
 ## 地面に落ちた装備・素材アイテムの表示と拾い上げ（自動吸着・満杯時残留）を担当するプール対応ノード。
 ## 珍しさごとに色・形・光の柱・音を変え、伝説は揺れと品のある光で分かりやすく演出する（激しい点滅は使わない）。
 
+const SOFT := preload("res://scripts/systems/soft.gd")
 signal picked_up(drop_node: Node2D, kind: String, payload: Dictionary)
 signal inventory_full_touched(drop_node: Node2D, payload: Dictionary)
 
@@ -164,9 +165,7 @@ func _draw() -> void:
 	var breathe: float = 0.84 + 0.16 * sin(_age * 2.4)
 
 	# 地面の影
-	draw_set_transform(Vector2(0, 6), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, 14.0 if drop_kind == "material" else 19.0, Color(0.08, 0.07, 0.10, 0.34))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	SOFT.blob(self, Vector2(3, 6), 28.0 if drop_kind == "material" else 38.0, Color(0.07, 0.06, 0.16, 0.62), 0.42)
 
 	if drop_kind == "material":
 		# 素材：温かみのある小さなひし形クリスタル＆優しい輪

@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## 天気の見た目。空は光らせず、敵の合図より薄く描く。強さには関係しない。
 
+const SOFT := preload("res://scripts/systems/soft.gd")
 const C := preload("res://scripts/systems/content.gd")
 
 var weather: int = 0
@@ -37,7 +38,7 @@ func _n(i: int, k: float) -> float:
 
 func _cloud(p: Vector2, s: float, a: float) -> void:
 	for o in [Vector2(-34, 6), Vector2(0, -8), Vector2(34, 6), Vector2(0, 12)]:
-		_c.draw_circle(p + o * s, 26.0 * s, Color(1, 1, 1, a))
+		SOFT.blob(_c, p + o * s, 58.0 * s, Color(1, 1, 1, a * 1.3))
 
 
 func _on_draw() -> void:

@@ -1,6 +1,8 @@
 extends Control
 ## 題名画面。assets/title/ の背景とロゴ、ステレオBGMワルツ、舞う光の粒、および balance.json の app.title を使用する。
 
+const SOFT := preload("res://scripts/systems/soft.gd")
+const ART := preload("res://scripts/systems/art_pack.gd")
 const SAVE := preload("res://scripts/systems/save_system.gd")
 const SETTINGS := preload("res://scripts/systems/settings_store.gd")
 const PANEL := preload("res://scripts/ui/panel_ui.gd")
@@ -15,6 +17,7 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	_ensure_autoloads_upgraded()
+	await _spread_art()
 	SETTINGS.load_all()
 	SETTINGS.apply_weight()
 	_build_ui()
@@ -40,6 +43,22 @@ func _ensure_autoloads_upgraded() -> void:
 			AudioManager._ready()
 
 
+## 自動更新で届いた絵のまとめを広げる(更新の直後だけ。数秒)
+func _spread_art() -> void:
+	if ART.waiting().is_empty():
+		return
+	var l := Label.new()
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 22)
+	l.text = "新しい絵に入れ替えております…"
+	add_child(l)
+	await get_tree().process_frame
+	await ART.unpack(get_tree(), func(k: float) -> void: l.text = "新しい絵に入れ替えております… %d%%" % int(k * 100.0))
+	l.queue_free()
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	for m in _motes:
@@ -61,7 +80,7 @@ func _build_ui() -> void:
 
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.09, 0.07, 0.13, 0.44)
+	shade.color = Color(0.07, 0.05, 0.12, 0.26)
 	add_child(shade)
 
 	_mote_layer = Control.new()
@@ -169,5 +188,4 @@ func _draw_motes() -> void:
 		var y: float = float(m["ny"]) * sz.y
 		var a: float = 0.22 + 0.30 * (0.5 + 0.5 * sin(_time * 1.4 + float(m["phase"])))
 		var r: float = float(m["r"])
-		_mote_layer.draw_circle(Vector2(x, y), r * 2.1, Color(1.0, 0.89, 0.64, a * 0.25))
-		_mote_layer.draw_circle(Vector2(x, y), r, Color(1.0, 0.94, 0.78, a))
+		SOFT.blob(_mote_layer, Vector2(x, y), r * 3.6, Color(1.0, 0.92, 0.72, a * 1.5))

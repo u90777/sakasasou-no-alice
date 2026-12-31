@@ -101,8 +101,8 @@ func main_goal() -> Dictionary:
 		if n >= 8:
 			return g.call("受付係に話す", "", desk)
 		var pr := "%d/8" % n
-		if int(ws.d["chapter2_part"]) == hub.part_serial():
-			return g.call("受付の街で「休む」を選び、時間を進める", "続きは、時間帯が変わるたびに、1人ずつ聞けます。待っていても進みます", _station("bed"), pr)
+		if not hub.residents.can_hear():
+			return g.call("街の外で、敵をあと%d体倒す。次の人の話が聞けるようになる" % hub.residents.hear_left(), "先にたくさん倒しておくと、続けて何人も聞けます。街で「休む」を選んで時間を進めても、1人聞けます", NONE, pr)
 		var who := _next_person()
 		return g.call("受付の街の8人に話しかける。次は「%s」" % hub.FOLK.display_name(who), "" if ws.d["met"].has(who) else "初めて会う人には、2回話しかけてください", _who_pos(who), pr)
 	if not hub.book.stamp_scene().is_empty():

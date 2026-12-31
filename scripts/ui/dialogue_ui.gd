@@ -39,7 +39,7 @@ func _ready() -> void:
 	var card := PanelContainer.new()
 	card.name = "Card"
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_theme_stylebox_override("panel", PANEL.style(Color(0.11, 0.1, 0.15, 0.96), Color("#d9b77a"), 18))
+	card.add_theme_stylebox_override("panel", PANEL.SOFT.box("panel", 20))
 	_root.add_child(card)
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -28,7 +28,26 @@ uniform vec4 rv_b; uniform vec4 re_b; uniform vec4 rl_b; uniform vec4 rs_b;
 uniform vec4 rv_c; uniform vec4 re_c; uniform vec4 rl_c; uniform vec4 rs_c;
 uniform vec4 pf_c; uniform vec4 pe_c;
 uniform vec4 pf_a; uniform vec4 pe_a; uniform vec4 pf_b; uniform vec4 pe_b;
+uniform vec4 av_a; uniform vec4 av_b; uniform vec4 av_c;      // 地面の模様の、平均の色
 uniform float grey = 0.0;
+
+// 模様の絵の目を、角の出ないなめらかな曲線でつなぐ
+vec3 smooth_noise(vec2 uv) {
+	vec2 st = uv * 768.0 - 0.5;
+	vec2 i = floor(st);
+	vec2 f = st - i;
+	vec2 a = f * f * (3.0 - 2.0 * f);
+	f = mix(f, a, 0.35);
+	vec2 w1a = (4.0 + f * f * (3.0 * f - 6.0)) / 6.0;
+	vec2 w0a = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0;
+	vec2 w3a = f * f * f / 6.0;
+	vec2 g0 = w0a + w1a;
+	vec2 g1 = 1.0 - g0;
+	vec2 p0 = (i - 1.0 + w1a / g0 + 0.5) / 768.0;
+	vec2 p1 = (i + 1.0 + w3a / g1 + 0.5) / 768.0;
+	return (texture(cloud, p0).rgb * g0.x + texture(cloud, vec2(p1.x, p0.y)).rgb * g1.x) * g0.y
+		+ (texture(cloud, vec2(p0.x, p1.y)).rgb * g0.x + texture(cloud, p1).rgb * g1.x) * g1.y;
+}
 
 // 3x3の点の重みを、なめらかにつなぐ
 float weight(vec2 u, float id) {
@@ -39,17 +58,28 @@ float weight(vec2 u, float id) {
 	return q.x < 1.0 ? mix(r.x, r.y, q.x) : mix(r.y, r.z, q.x - 1.0);
 }
 
-vec3 look(vec3 s0, vec3 s1, vec3 n, float big, float dr, float dp, vec2 p, vec4 lo, vec4 hi, vec4 rv, vec4 re, vec4 rl, vec4 rs, vec4 pf, vec4 pe) {
+vec3 look(vec3 s0, vec3 s1, vec3 n, float big, float dr, float dp, vec2 p, vec4 lo, vec4 hi, vec4 rv, vec4 re, vec4 rl, vec4 rs, vec4 pf, vec4 pe, vec4 av, vec3 up, vec2 br) {
 	// 地面: 2種類の模様を、曲がった縁で切り替える
 	float e = n.r - rs.z;
 	vec3 c = mix(s0, s1, smoothstep(0.0, 0.012, e));
-	c *= 1.0 - 0.16 * (1.0 - smoothstep(0.0, 0.012, abs(e)));
-	c *= mix(lo.rgb, hi.rgb, smoothstep(0.1, 0.9, big * 0.6 + n.r * 0.4)) ;
+	// 模様は、すり切れた所と残った所がある(壁紙のように、くり返しが目立たないように)
+	c = mix(av.rgb, c, 0.22 + 0.62 * smoothstep(0.30, 0.72, br.x * 0.55 + n.r * 0.45));
+	c *= mix(lo.rgb, hi.rgb, smoothstep(0.1, 0.9, big * 0.6 + n.r * 0.4));
+	// 筆のむら: 明るい所は暖かく、暗い所は冷たく
+	float tone = (br.x - 0.5) * 0.38 + (br.y - 0.5) * 0.30 + (big - 0.5) * 0.35;
+	c *= 1.0 + tone * vec3(0.40, 0.36, 0.26);
+	c = mix(c, c * vec3(0.80, 0.86, 1.02), smoothstep(0.02, 0.10, br.y - br.x * 0.55 - 0.26) * 0.30);
+	c *= 1.0 - 0.20 * (1.0 - smoothstep(0.0, 0.014, abs(e)));
+	float side = clamp((abs(up.g) - abs(dr)) / 11.0, -1.0, 1.0);      // 正なら、川から見て光の来る側
+	float side_p = clamp((abs(up.b) - abs(dp)) / 11.0, -1.0, 1.0);
 	// 川
 	float hw = rs.x;
 	float ad = abs(dr);
-	c = mix(c, c * 0.86 + rl.rgb * 0.08, 1.0 - smoothstep(hw + 16.0, hw + 30.0, ad));
-	c = mix(c, re.rgb, 1.0 - smoothstep(hw + 3.5, hw + 7.0, ad));
+	hw *= 1.0 + 0.10 * (br.x - 0.5);
+	float bank = 1.0 - smoothstep(hw + 5.0, hw + 34.0, ad);
+	c = mix(c, c * mix(vec3(0.80), rl.rgb * 0.5 + 0.42, 0.35), bank * 0.85);
+	c *= 1.0 - 0.30 * bank * side;
+	c = mix(c, re.rgb * (0.85 - 0.35 * side), 1.0 - smoothstep(hw + 1.0, hw + 6.5, ad));
 	if (ad < hw + 2.0) {
 		vec3 w = mix(rv.rgb, re.rgb, 0.45 * smoothstep(hw * 0.35, hw, ad));
 		float k = rs.y;
@@ -76,19 +106,40 @@ vec3 look(vec3 s0, vec3 s1, vec3 n, float big, float dr, float dp, vec2 p, vec4 
 			w = mix(rv.rgb, rl.rgb, smoothstep(0.62, 0.66, cl));
 			w = mix(w, rv.rgb * 0.8, 1.0 - smoothstep(0.0, 16.0, hw - ad));
 		}
+		// 深さ: 真ん中ほど深く、光の側の岸は水面に影を落とし、反対の岸は明るい
+		w *= 0.80 + 0.30 * smoothstep(0.0, hw, ad);
+		w *= 1.0 - 0.52 * max(side, 0.0) * smoothstep(hw - 24.0, hw - 2.0, ad);
+		w += rl.rgb * 0.26 * max(-side, 0.0) * smoothstep(hw - 20.0, hw - 5.0, ad);
+		w *= 1.0 + (br.y - 0.5) * 0.35;
+		if (k < 0.5) {
+			// 岸に寄せる、細い泡
+			float foam = sin(ad * 0.55 - TIME * 0.9 + br.x * 14.0);
+			w = mix(w, rl.rgb * 0.5 + 0.5, 0.40 * smoothstep(0.80, 0.98, foam) * smoothstep(hw - 20.0, hw - 6.0, ad));
+			float gl = texture(cloud, p * 9.0 + vec2(TIME * 0.006, -TIME * 0.009)).r;
+			float g3 = texture(cloud, p * 13.0 - vec2(TIME * 0.007, TIME * 0.004)).r;
+			w = mix(w, rl.rgb * 0.55 + 0.45, 0.55 * smoothstep(0.80, 0.90, gl * 0.55 + g3 * 0.55) * (1.0 - smoothstep(hw * 0.5, hw, ad)));
+		}
 		c = mix(w, c, smoothstep(hw - 1.5, hw + 1.5, ad));
 	}
 	// 小道(川と重なる所は、上に通る橋に見える)
 	float ap = abs(dp);
-	c = mix(c, pe.rgb, 1.0 - smoothstep(rs.w + 2.5, rs.w + 5.0, ap));
-	c = mix(c, pf.rgb * (0.94 + 0.10 * dot(s0, vec3(0.333))), 1.0 - smoothstep(rs.w - 1.5, rs.w + 1.5, ap));
+	float pw = rs.w * (1.0 + 0.55 * (br.y - 0.5) + 0.30 * (br.x - 0.5));
+	float worn = 1.0 - smoothstep(pw - 9.0, pw + 5.0, ap);
+	c *= 1.0 - 0.22 * (1.0 - smoothstep(pw, pw + 16.0, ap)) * (0.6 + 0.6 * side_p);
+	vec3 dirt = pf.rgb * (0.90 + 0.34 * (br.x - 0.5) + 0.30 * (br.y - 0.5));
+	dirt = mix(dirt, pe.rgb, 0.42 * smoothstep(0.55, 0.80, br.y) + 0.30 * smoothstep(pw * 0.45, pw, ap));
+	dirt *= 1.0 - 0.24 * side_p * smoothstep(pw * 0.4, pw, ap);
+	c = mix(c, dirt, worn * 0.92);
 	return c;
 }
 
 void fragment() {
 	vec2 cc = org + UV;                    // 区画を1とした、世界の位置
 	vec2 p = cc / 12.0;
-	vec3 n = texture(cloud, p).rgb;
+	vec3 n = smooth_noise(p);
+	vec3 up = texture(cloud, p + vec2(-0.0011, -0.0014)).rgb;       // 光の来る側(左上)の、すぐとなり
+	up.gb = (up.gb - 0.5) * 256.0;
+	vec2 br = vec2(texture(cloud, cc * vec2(1.875, 2.8125) + 0.21).r, texture(cloud, cc * vec2(5.0, 9.0) + 0.63).r);
 	float big = texture(cloud, cc / 48.0 + 0.37).r;
 	// 緑と青には、中心の線からの距離(±128画素)が入っている
 	float dr = (n.g - 0.5) * 256.0;
@@ -110,16 +161,17 @@ void fragment() {
 	vec3 ga = texture(a0, tuv).rgb; vec3 gb = texture(a1, tuv).rgb;
 	vec3 c;
 	if (pick < 0.5) {
-		c = look(ga, gb, n, big, dr, dp, p, lo_a, hi_a, rv_a, re_a, rl_a, rs_a, pf_a, pe_a) * tint_a.rgb;
+		c = look(ga, gb, n, big, dr, dp, p, lo_a, hi_a, rv_a, re_a, rl_a, rs_a, pf_a, pe_a, av_a, up, br) * tint_a.rgb;
 	} else if (pick < 1.5) {
-		c = look(texture(b0, tuv).rgb, texture(b1, tuv).rgb, n, big, dr, dp, p, lo_b, hi_b, rv_b, re_b, rl_b, rs_b, pf_b, pe_b) * tint_b.rgb;
+		c = look(texture(b0, tuv).rgb, texture(b1, tuv).rgb, n, big, dr, dp, p, lo_b, hi_b, rv_b, re_b, rl_b, rs_b, pf_b, pe_b, av_b, up, br) * tint_b.rgb;
 	} else {
-		c = look(texture(c0, tuv).rgb, texture(c1, tuv).rgb, n, big, dr, dp, p, lo_c, hi_c, rv_c, re_c, rl_c, rs_c, pf_c, pe_c) * tint_c.rgb;
+		c = look(texture(c0, tuv).rgb, texture(c1, tuv).rgb, n, big, dr, dp, p, lo_c, hi_c, rv_c, re_c, rl_c, rs_c, pf_c, pe_c, av_c, up, br) * tint_c.rgb;
 	}
 	c *= seam;
+	c *= 1.0 + (fract(sin(dot(floor(cc * 512.0), vec2(12.9898, 78.233))) * 43758.547) - 0.5) * 0.035;
 	// ゆっくり流れる、雲の影
 	float shade = texture(cloud, cc / 8.0 + vec2(TIME * 0.0035, TIME * 0.0012)).r;
-	c *= 1.0 - 0.13 * smoothstep(0.60, 0.72, shade);
+	c *= mix(vec3(1.0), vec3(0.83, 0.86, 0.95), smoothstep(0.52, 0.78, shade));
 	if (grey > 0.5) {
 		float red = clamp((c.r - max(c.g, c.b) * 1.12) * 5.0, 0.0, 1.0);
 		c = mix(c, vec3(dot(c, vec3(0.35, 0.45, 0.2))), red);
@@ -210,7 +262,7 @@ static func look_of(key: String) -> Dictionary:
 			"lo": _col(g["lo"]), "hi": _col(g["hi"]),
 			"rv": _col(r["fill"]), "re": _col(r["edge"]), "rl": _col(r["light"]),
 			"rs": Vector4(float(r["half"]), float(r["kind"]), float(g["patch"]), float(p["half"])),
-			"pf": _col(p["fill"]), "pe": _col(p["edge"]),
+			"pf": _col(p["fill"]), "pe": _col(p["edge"]), "av": _col(g.get("avg", "#b0a890")),
 		}
 	_sets[key] = out
 	return out
@@ -220,7 +272,7 @@ static func apply(mat: ShaderMaterial, side: String, key: String) -> void:
 	var l := look_of(key)
 	mat.set_shader_parameter(side + "0", l["0"])
 	mat.set_shader_parameter(side + "1", l["1"])
-	for k in ["lo", "hi", "rv", "re", "rl", "rs", "pf", "pe"]:
+	for k in ["lo", "hi", "rv", "re", "rl", "rs", "pf", "pe", "av"]:
 		mat.set_shader_parameter("%s_%s" % [k, side], l[k])
 
 

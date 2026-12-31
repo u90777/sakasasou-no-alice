@@ -120,6 +120,7 @@ jobs:
           zip -9 -q -r "_site/downloads/sakasasou-no-alice-godot-${HP_VERSION}.zip" . \
             -x ".git/*" ".godot/*" ".github/*" "android/*" "build/*" "_site/*" "website/*" "*.apk"
           cp data_manifest.json code_patch.pck _site/ota/
+          cp -r art _site/ota/
           cp -r data/* _site/ota/data/
           cp -r assets/placeholder assets/sounds assets/music assets/title _site/ota/assets/
           echo "Stamped HP version: ${HP_VERSION} (${HP_UPDATED_AT})"

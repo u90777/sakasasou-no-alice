@@ -475,6 +475,8 @@ func _build_col(p: CanvasLayer) -> void:
 			var bs := [["名乗らない", func() -> void: ws.d["title"] = ""; p.refresh()]]
 			if bool(ws.d["arena"]["first"]):
 				bs.append(["柱の先", func() -> void: ws.d["title"] = "title_pillar"; hub.save("title"); p.refresh(), true, "#ffd34d" if String(ws.d["title"]) == "title_pillar" else "#6d6478"])
+			if hub.sights.all_seen():
+				bs.append(["名所の係", func() -> void: ws.d["title"] = "title_sights"; hub.save("title"); p.refresh(), true, "#ffd34d" if String(ws.d["title"]) == "title_sights" else "#6d6478"])
 			for g in hub.days.REP.groups():
 				var gid := String(g["id"])
 				if hub.days.rep.level(gid) >= 5:

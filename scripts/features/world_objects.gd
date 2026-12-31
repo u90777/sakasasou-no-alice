@@ -212,6 +212,9 @@ func tick(delta: float) -> void:
 	queue_redraw()
 
 
+const SOUGHT := ["talk_door", "keyhole"]     # 道案内や鍵で探しに来た扉。草や石が重なっていても、扉を先に選ぶ
+
+
 ## 主人公のそばにある、いちばん近い物
 func nearest(wp: Vector2) -> Dictionary:
 	var best: Dictionary = {}
@@ -219,6 +222,8 @@ func nearest(wp: Vector2) -> Dictionary:
 	for list in [temporary, items]:
 		for o in list:
 			var dd := wp.distance_to(o["pos"])
+			if dd < REACH and o["kind"] in SOUGHT:
+				dd -= 80.0
 			if dd < bd:
 				bd = dd
 				best = o

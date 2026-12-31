@@ -15,6 +15,7 @@ signal inventory_requested(initial_tab: String)
 signal skill_tree_requested
 signal menu_pressed
 
+const SOFT := preload("res://scripts/systems/soft.gd")
 const SETTINGS_STORE := preload("res://scripts/systems/settings_store.gd")
 const SETTINGS := preload("res://scripts/systems/settings_store.gd")
 const STICK_RADIUS := 74.0
@@ -117,14 +118,8 @@ func _load_skill_icons() -> void:
 		_icons[k] = JOB.C.tex("ui_" + k)
 
 
-func _make_hud_btn_style(border_col: Color = Color("#d9b77a")) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.13, 0.11, 0.18, 0.86)
-	sb.border_color = border_col
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(9)
-	sb.set_content_margin_all(6)
-	return sb
+func _make_hud_btn_style(border_col: Color = Color("#d9b77a")) -> StyleBox:
+	return SOFT.box("btn_on" if border_col == Color("#ffd34d") else "btn", 6)
 
 
 func _build_ui() -> void:
@@ -156,12 +151,7 @@ func _build_ui() -> void:
 	_root.add_child(_safe_container)
 
 	# 左上: 体力を大きく、ほかは小さく
-	var tl_style := StyleBoxFlat.new()
-	tl_style.bg_color = Color(0.11, 0.09, 0.15, 0.84)
-	tl_style.border_color = Color("#d9b77a")
-	tl_style.set_border_width_all(2)
-	tl_style.set_corner_radius_all(12)
-	tl_style.set_content_margin_all(9)
+	var tl_style := SOFT.box("panel", 11)
 	var top_left := PanelContainer.new()
 	top_left.name = "TopLeft"
 	top_left.position = Vector2(4, 2)
@@ -259,12 +249,7 @@ func _build_ui() -> void:
 
 	# お知らせバナー（レベルアップ・伝説ドロップ・50体討伐・目印発見・復活時）
 	_banner_panel = PanelContainer.new()
-	var b_style := StyleBoxFlat.new()
-	b_style.bg_color = Color(0.11, 0.09, 0.15, 0.92)
-	b_style.border_color = Color("#ffd34d")
-	b_style.set_border_width_all(2)
-	b_style.set_corner_radius_all(12)
-	b_style.set_content_margin_all(12)
+	var b_style := SOFT.box("panel", 13)
 	_banner_panel.add_theme_stylebox_override("panel", b_style)
 	_banner_panel.visible = false
 	_safe_container.add_child(_banner_panel)
@@ -278,12 +263,7 @@ func _build_ui() -> void:
 
 	# 下部中央：拾得トースト（素材・装備）
 	_toast_panel = PanelContainer.new()
-	var t_style := StyleBoxFlat.new()
-	t_style.bg_color = Color(0.10, 0.08, 0.14, 0.86)
-	t_style.border_color = Color("#c8b080")
-	t_style.set_border_width_all(1)
-	t_style.set_corner_radius_all(9)
-	t_style.set_content_margin_all(8)
+	var t_style := SOFT.box("card", 9)
 	_toast_panel.add_theme_stylebox_override("panel", t_style)
 	_toast_panel.visible = false
 	_safe_container.add_child(_toast_panel)
@@ -309,6 +289,10 @@ static func _bar(sz: Vector2, bg: Color, fill: Color, radius: int) -> ProgressBa
 	b.show_percentage = false
 	b.custom_minimum_size = sz
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if sz.y >= 18.0:
+		b.add_theme_stylebox_override("background", SOFT.box("slot", 0))
+		b.add_theme_stylebox_override("fill", SOFT.box("fill", 0, fill))
+		return b
 	for x in [["background", bg], ["fill", fill]]:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = x[1]
@@ -324,9 +308,7 @@ func icon_button(icon: String, text: String, cb: Callable, border: Color = Color
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_stylebox_override("normal", _make_hud_btn_style(border))
 	b.add_theme_stylebox_override("hover", _make_hud_btn_style(border))
-	var on := _make_hud_btn_style(Color("#fff6e0"))
-	on.bg_color = Color("#5a4668")
-	b.add_theme_stylebox_override("pressed", on)
+	b.add_theme_stylebox_override("pressed", SOFT.box("btn_down", 6))
 	var pic := TextureRect.new()
 	pic.name = "Pic"
 	pic.texture = JOB.C.tex("ui_" + icon)
@@ -734,21 +716,18 @@ func show_toast(text: String, color: Color = Color("#f8f3e4"), duration: float =
 func _draw_touch_controls() -> void:
 	var L := _touch_layer
 	# スティック
-	L.draw_circle(_stick_center, STICK_RADIUS, Color(0.11, 0.09, 0.15, 0.42))
-	L.draw_arc(_stick_center, STICK_RADIUS, 0.0, TAU, 36, Color("#e0bc72", 0.78), 3.0)
+	SOFT.disc(L, _stick_center, STICK_RADIUS, Color(0.12, 0.10, 0.17, 0.50), Color(1, 1, 1, 0.72))
 	for i in range(4):
 		var d := Vector2.from_angle(PI * 0.5 * float(i))
 		var q := _stick_center + d * (STICK_RADIUS - 14.0)
 		L.draw_colored_polygon(PackedVector2Array([q + d * 7.0, q + d.orthogonal() * 6.0, q - d.orthogonal() * 6.0]), Color("#e0bc72", 0.7))
 	var knob := _stick_center + _stick_knob_offset
-	L.draw_circle(knob, STICK_KNOB_RADIUS, Color("#f7f0e2", 0.92))
-	L.draw_arc(knob, STICK_KNOB_RADIUS, 0.0, TAU, 24, Color("#231c28", 0.9), 3.0)
+	SOFT.disc(L, knob, STICK_KNOB_RADIUS, Color("#cfc3ab", 0.97), Color(1, 1, 1, 0.9))
 
 	# 攻撃(そばに人や物があれば、話す、調べる)
 	var ar := ATTACK_RADIUS * _k * (0.93 if _attack_held or _press.has("attack") else 1.0)
 	var act := context != ""
-	L.draw_circle(_attack_center, ar, Color("#3f7d62", 0.94) if act else (Color("#d9626a", 0.96) if _attack_held else Color("#a63e48", 0.9)))
-	L.draw_arc(_attack_center, ar, 0.0, TAU, 40, Color("#fff0cc", 0.95), 4.0)
+	SOFT.disc(L, _attack_center, ar, Color("#3f7d62", 0.98) if act else (Color("#e0626c", 1.0) if _attack_held else Color("#a8343f", 0.98)))
 	var pic: Texture2D = _icons.get(("talk" if context == "話す" else "look") if act else "attack", null)
 	var ps := 64.0 * _k
 	if pic != null:
@@ -765,8 +744,8 @@ func _draw_touch_controls() -> void:
 	var full := _gauge >= 100.0
 	var ur := ULT_RADIUS * _k * (0.93 if _press.has("ult") else 1.0)
 	if full:
-		L.draw_circle(_ult_center, ur + 7.0 + 3.0 * sin(_t * 3.0), Color("#ffd34d", 0.35))
-	L.draw_circle(_ult_center, ur, Color("#5a4180", 0.95) if full else Color(0.1, 0.09, 0.14, 0.7))
+		SOFT.blob(L, _ult_center, ur * 1.9 + 5.0 * sin(_t * 3.0), Color("#ffd34d", 0.75))
+	SOFT.disc(L, _ult_center, ur, Color("#6a4a9c", 0.98) if full else Color(0.15, 0.13, 0.2, 0.8), Color(1, 1, 1, 1.0 if full else 0.0))
 	var ut: Texture2D = _icons.get("ult", null)
 	var us := 50.0 * _k
 	if ut != null:
@@ -789,10 +768,14 @@ func _round(c: Vector2, base_r: float, tex: Texture2D, text: String, rem: float,
 	var L := _touch_layer
 	var ready := rem <= 0.01
 	var r := base_r * _k * (0.92 if _press.has(key) else 1.0)
-	L.draw_circle(c, r, Color("#5a4668", 0.95) if _press.has(key) else (Color(0.17, 0.14, 0.25, 0.92) if ready else Color(0.08, 0.08, 0.11, 0.78)))
+	SOFT.disc(L, c, r, Color("#6d5580", 0.98) if _press.has(key) else (Color(0.24, 0.19, 0.34, 0.97) if ready else Color(0.10, 0.10, 0.14, 0.85)), Color(1, 1, 1, 0.0))
 	if tex != null:
-		var q := r * 1.3
-		L.draw_texture_rect(tex, Rect2(c - Vector2(q, q) * 0.5, Vector2(q, q)), false, Color.WHITE if ready else Color(0.5, 0.5, 0.55, 0.55))
+		var tone := Color.WHITE if ready else Color(0.42, 0.42, 0.5, 0.8)
+		if key == "roll":
+			var q := r * 1.3
+			L.draw_texture_rect(tex, Rect2(c - Vector2(q, q) * 0.5, Vector2(q, q)), false, tone)
+		else:
+			SOFT.medal(L, tex, c, r * 0.95, tone)
 	if not ready:
 		# 待ち時間は、時計の針のように減っていく影で見せる
 		var pts := PackedVector2Array([c])
@@ -801,7 +784,7 @@ func _round(c: Vector2, base_r: float, tex: Texture2D, text: String, rem: float,
 			pts.append(c + Vector2.from_angle(-PI * 0.5 - TAU * k * float(i) / 24.0) * (r - 1.0))
 		if k > 0.02:
 			L.draw_colored_polygon(pts, Color(0.02, 0.02, 0.05, 0.55))
-	L.draw_arc(c, r, 0.0, TAU, 32, Color("#f0cd84") if ready else Color("#777282", 0.7), 3.0)
+	SOFT.disc(L, c, r, Color(0, 0, 0, 0), Color.WHITE if ready else Color(0.55, 0.55, 0.62, 0.8))
 	if not ready and key != "roll":
 		_word(c, "%d" % int(ceil(rem)) if rem >= 1.0 else "%.1f" % rem, 24)
 	elif text != "":

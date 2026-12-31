@@ -3,6 +3,7 @@ extends CanvasLayer
 ## 激しい点滅は一切使わず、応接間の野と乾いた海底で色調と粒子の動きを滑らかに切り替える。
 
 const SCENERY := preload("res://scripts/world/scenery.gd")
+const SOFT := preload("res://scripts/systems/soft.gd")
 var light: float = 1.0          # 設定の「光の強さ」
 var _canvas: Control
 var _field_id: String = "parlor"
@@ -86,15 +87,16 @@ func _on_draw() -> void:
 	var ray_alpha: float = (1.0 - _blend_night * 0.72) * 0.055 * light
 	var ray_col := Color(String(_air.get("ray", "#ffeab8")), ray_alpha * _show)
 	_canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color(_wash.r, _wash.g, _wash.b, _wash.a * light))
-	for i in range(3):
-		var bx: float = sz.x * (0.18 + float(i) * 0.31) + sin(_time * 0.25 + float(i)) * 28.0
-		var poly := PackedVector2Array([
-			Vector2(bx - 55.0, 0.0),
-			Vector2(bx + 75.0, 0.0),
-			Vector2(bx - 125.0, sz.y),
-			Vector2(bx - 255.0, sz.y),
-		])
-		_canvas.draw_colored_polygon(poly, ray_col)
+	# 縁のぼけた斜めの光。真ん中が明るく、下へ行くほど薄い
+	for i in range(4):
+		var bx: float = sz.x * (0.10 + float(i) * 0.28) + sin(_time * 0.21 + float(i) * 1.7) * 34.0
+		var half: float = 46.0 + 34.0 * float((i * 7) % 3)
+		var c0 := Color(ray_col, ray_col.a * (1.5 + 0.5 * sin(_time * 0.33 + float(i) * 2.1)))
+		var c1 := Color(ray_col, 0.0)
+		var top := Vector2(bx, -10.0)
+		var bot := Vector2(bx - 260.0, sz.y * 0.95)
+		for sx: float in [-1.0, 1.0]:
+			_canvas.draw_polygon(PackedVector2Array([top, top + Vector2(half * sx, 0), bot + Vector2(half * 2.1 * sx, 0), bot]), PackedColorArray([c0, c1, c1, Color(ray_col, c0.a * 0.12)]))
 
 	# 2. 舞う光の粒（ホコリ／乾いた砂と糸くず）
 	var col := Color(String(_air.get("color", "#ffe9b8")))
@@ -135,8 +137,7 @@ func _draw_mote(shape: String, at: Vector2, r: float, wave: float, c: Color, ph:
 		"thread":
 			_canvas.draw_polyline(PackedVector2Array([at, at + Vector2(r * 0.8, wave * 5.0), at + Vector2(r * 1.7, -wave * 4.0), at + Vector2(r * 2.6, wave * 3.0)]), c, 2.0)
 		_:
-			_canvas.draw_circle(at, r * 1.9, Color(c, c.a * 0.26))
-			_canvas.draw_circle(at, r, c)
+			SOFT.blob(_canvas, at, r * 3.4, Color(c, minf(1.0, c.a * 1.25)))
 
 
 func _fade_edge(a: Vector2, b: Vector2, inward: Vector2, col: Color, k: float) -> void:

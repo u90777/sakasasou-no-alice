@@ -14,6 +14,7 @@ const DMG_NUM_SCRIPT := preload("res://scripts/effects/damage_number.gd")
 const HIT_SPARKS_SCRIPT := preload("res://scripts/effects/hit_sparks.gd")
 const STAGE3_FX_SCRIPT := preload("res://scripts/effects/stage3_combat_effects.gd")
 const ATMOSPHERE_SCRIPT := preload("res://scripts/world/atmosphere_layer.gd")
+const FINISH_SCRIPT := preload("res://scripts/world/finish_layer.gd")
 const LOOT_DROP_SCRIPT := preload("res://scripts/world/loot_drop.gd")
 const PLAYER_STATE_SCRIPT := preload("res://scripts/systems/player_state.gd")
 const LOOT_ROLLER_SCRIPT := preload("res://scripts/systems/loot_roller.gd")
@@ -41,6 +42,7 @@ var inventory_ui: CanvasLayer
 var skill_tree_ui: CanvasLayer
 var debug_overlay: CanvasLayer
 var atmosphere_layer: CanvasLayer
+var finish_layer: CanvasLayer
 var effects_layer: Node2D
 var hit_sparks: Node2D
 
@@ -143,6 +145,9 @@ func _ready() -> void:
 	atmosphere_layer = ATMOSPHERE_SCRIPT.new()
 	atmosphere_layer.name = "AtmosphereLayer"
 	add_child(atmosphere_layer)
+	finish_layer = FINISH_SCRIPT.new()
+	finish_layer.name = "FinishLayer"
+	add_child(finish_layer)
 
 	hud = HUD_SCENE.instantiate()
 	hud.name = "HUD"
@@ -431,6 +436,7 @@ func on_clash(pos: Vector2) -> void:
 
 ## 戦いの間は少し寄る。主との戦いは、全体が見えるように寄らない
 func _tick_zoom(delta: float) -> void:
+	finish_layer.set_air(Color(String(atmosphere_layer._air.get("ray", "#ffeab8"))), atmosphere_layer._blend_night)
 	_kick = maxf(0.0, _kick - delta * 0.35)
 	var want := 1.0
 	if player.in_fight() and not player.is_dead and shake_scale > 0.0:
@@ -578,7 +584,8 @@ func _update_field_and_compass(force_field_update: bool) -> void:
 		_current_field_id = fid
 		var fdef := GameData.get_field_def(fid)
 		var amb := String(fdef.get("ambient_sound", "ambient_parlor_loop"))
-		AudioManager.play_field_music(fid)
+		if features == null or features.music == null:
+			AudioManager.play_field_music(fid)
 		AudioManager.play_ambient(amb)
 
 	var nearest_lm: Dictionary = layout.find_nearest_unvisited_landmark(wpos, chunk_manager.visited_landmarks)

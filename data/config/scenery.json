@@ -29,7 +29,8 @@
    "ground": {
     "lo": "#dfebc8",
     "hi": "#fff7d6",
-    "patch": 0.6
+    "patch": 0.6,
+    "avg": "#8aab6d"
    },
    "river": {
     "half": 62,
@@ -111,13 +112,15 @@
     "light": "#ffe7a8",
     "light_a": 0.05,
     "ray": "#ffeab8"
-   }
+   },
+   "decor": "gd_parlor"
   },
   "parlor_night": {
    "ground": {
     "lo": "#b5bee4",
     "hi": "#e5e0ff",
-    "patch": 0.6
+    "patch": 0.6,
+    "avg": "#2f3b53"
    },
    "river": {
     "half": 62,
@@ -199,13 +202,15 @@
     "light": "#5a6cc0",
     "light_a": 0.06,
     "ray": "#a8b8ff"
-   }
+   },
+   "decor": "gd_parlor_night"
   },
   "seabed": {
    "ground": {
     "lo": "#f0ddbc",
     "hi": "#fff9e7",
-    "patch": 0.6
+    "patch": 0.6,
+    "avg": "#d5c39a"
    },
    "river": {
     "half": 70,
@@ -299,13 +304,15 @@
     "light": "#cfeef6",
     "light_a": 0.06,
     "ray": "#dff6ff"
-   }
+   },
+   "decor": "gd_seabed"
   },
   "receiver": {
    "ground": {
     "lo": "#bed3c4",
     "hi": "#f3f5d5",
-    "patch": 0.6
+    "patch": 0.6,
+    "avg": "#607567"
    },
    "river": {
     "half": 54,
@@ -411,13 +418,15 @@
     "light": "#4c7a64",
     "light_a": 0.08,
     "ray": "#d8f0c0"
-   }
+   },
+   "decor": "gd_receiver"
   },
   "valley": {
    "ground": {
     "lo": "#ebd6ba",
     "hi": "#fffaea",
-    "patch": 0.6
+    "patch": 0.6,
+    "avg": "#d5c4a0"
    },
    "river": {
     "half": 48,
@@ -490,13 +499,15 @@
     "light": "#ffdca0",
     "light_a": 0.06,
     "ray": "#ffefc8"
-   }
+   },
+   "decor": "gd_valley"
   },
   "ear": {
    "ground": {
     "lo": "#e9c4c1",
     "hi": "#ffeed1",
-    "patch": 0.6
+    "patch": 0.6,
+    "avg": "#e2b69f"
    },
    "river": {
     "half": 56,
@@ -582,13 +593,15 @@
     "light": "#ff9f90",
     "light_a": 0.06,
     "ray": "#ffd8c0"
-   }
+   },
+   "decor": "gd_ear"
   },
   "sleep": {
    "ground": {
     "lo": "#c7c4e8",
     "hi": "#fdf0f7",
-    "patch": 0.6
+    "patch": 0.6,
+    "avg": "#b7b2d8"
    },
    "river": {
     "half": 66,
@@ -669,13 +682,15 @@
     "light": "#8f86e0",
     "light_a": 0.09,
     "ray": "#e6dcff"
-   }
+   },
+   "decor": "gd_sleep"
   },
   "mail": {
    "ground": {
     "lo": "#b9cdbd",
     "hi": "#f2f3d1",
-    "patch": 0.6
+    "patch": 0.6,
+    "avg": "#95a98d"
    },
    "river": {
     "half": 78,
@@ -760,13 +775,15 @@
     "light": "#a8d0b0",
     "light_a": 0.07,
     "ray": "#e8ffe0"
-   }
+   },
+   "decor": "gd_mail"
   },
   "sewn": {
    "ground": {
     "lo": "#b5d4e7",
     "hi": "#e2fcf2",
-    "patch": 0.6
+    "patch": 0.6,
+    "avg": "#408098"
    },
    "river": {
     "half": 60,
@@ -852,13 +869,15 @@
     "light": "#3fa0c0",
     "light_a": 0.07,
     "ray": "#c8f4ff"
-   }
+   },
+   "decor": "gd_sewn"
   },
   "desert": {
    "ground": {
     "lo": "#f2c8ac",
     "hi": "#fff2bf",
-    "patch": 0.6
+    "patch": 0.6,
+    "avg": "#d8a764"
    },
    "river": {
     "half": 50,
@@ -939,13 +958,15 @@
     "light": "#ff9a4a",
     "light_a": 0.07,
     "ray": "#ffe0a0"
-   }
+   },
+   "decor": "gd_desert"
   },
   "ceiling": {
    "ground": {
     "lo": "#e5ebd0",
     "hi": "#fffdf3",
-    "patch": 0.6
+    "patch": 0.6,
+    "avg": "#ede7da"
    },
    "river": {
     "half": 64,
@@ -1025,13 +1046,15 @@
     "light": "#fff4c0",
     "light_a": 0.06,
     "ray": "#fff8d8"
-   }
+   },
+   "decor": "gd_ceiling"
   },
   "iron": {
    "ground": {
     "lo": "#d6e1f0",
     "hi": "#ffffff",
-    "patch": 0.6
+    "patch": 0.6,
+    "avg": "#edf0f2"
    },
    "river": {
     "half": 60,
@@ -1126,13 +1149,15 @@
     "light": "#9fc4ff",
     "light_a": 0.08,
     "ray": "#ffffff"
-   }
+   },
+   "decor": "gd_iron"
   },
   "inside_out": {
    "ground": {
     "lo": "#e9d6bc",
     "hi": "#fff5e0",
-    "patch": 0.6
+    "patch": 0.6,
+    "avg": "#bfa882"
    },
    "river": {
     "half": 52,
@@ -1201,7 +1226,8 @@
     "light": "#ffb070",
     "light_a": 0.07,
     "ray": "#ffe0b0"
-   }
+   },
+   "decor": "gd_inside_out"
   }
  }
 }

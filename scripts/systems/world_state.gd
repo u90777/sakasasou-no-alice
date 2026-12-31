@@ -50,6 +50,8 @@ static func defaults() -> Dictionary:
 		"garden": {"beds": [], "seeds": {}, "done": {}, "at": 0.0},
 		"maps": {"hold": [], "serial": 0, "miss": 0, "dug": 0, "got": {}},
 		"tie": {"who": "", "kind": "", "count": 0, "ever": {}, "gift": "", "talked": {}, "t": 0.0, "mail": [], "sent": 0, "read": 0},
+		# 名所めぐり: 見た名所(絵の名前)、そろえたエリア
+		"sights": {}, "sight_areas": {}, "heard_kills": 0,
 		"idle": {"at": 0.0, "carry": 0.0, "got": 0},
 	}
 

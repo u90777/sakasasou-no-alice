@@ -38,7 +38,7 @@ func _ready() -> void:
 	_root.add_child(_pic)
 	var card := PanelContainer.new()
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_theme_stylebox_override("panel", PANEL.style(Color(0.08, 0.07, 0.12, 0.94), Color("#d9b77a"), 18))
+	card.add_theme_stylebox_override("panel", PANEL.SOFT.box("panel", 20))
 	card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	card.offset_left = 90
 	card.offset_right = -90
@@ -153,8 +153,7 @@ func _tex(id: String, at: Vector2, sz: float, rot: float = 0.0, a: float = 1.0, 
 
 
 func _hero(at: Vector2, k: float) -> void:
-	for i in range(6):
-		_pic.draw_circle(at + Vector2(0, -110.0 * k), (190.0 - 26.0 * i) * k, Color(1.0, 0.87, 0.55, 0.055))
+	PANEL.SOFT.blob(_pic, at + Vector2(0, -110.0 * k), 250.0 * k, Color(1.0, 0.86, 0.55, 0.42))
 	LOOK.draw(_pic, at + Vector2(0, -17), _look, "idle", false, k)
 	_pic.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -165,10 +164,13 @@ func _draw_pic() -> void:
 	var cx := z.x * 0.5
 	var gy := z.y - 244.0  # 絵の下のふち
 	var e := smoothstep(0.0, 0.9, _t)
-	_pic.draw_rect(Rect2(Vector2.ZERO, z), Color("#141a33"))
-	_pic.draw_rect(Rect2(0, 0, z.x, fl), Color("#dbd4c3"))
-	_pic.draw_rect(Rect2(0, fl - 3, z.x, 9), Color("#1d1a26"))
-	_shoes(Vector2(z.x * 0.2, fl - 3))
+	var back := C.tex_path("res://assets/title/prologue_back.png")
+	if back != null:
+		_pic.draw_texture_rect_region(back, Rect2(0, 0, z.x, 100), Rect2(0, 0, 1280, 100))
+		_pic.draw_texture_rect_region(back, Rect2(0, 100, z.x, z.y - 100.0), Rect2(0, 100, 1280, 620))
+	else:
+		_pic.draw_rect(Rect2(Vector2.ZERO, z), Color("#141a33"))
+	_tex("prologue_shoes", Vector2(z.x * 0.2, fl - 30.0), 66)
 	match String(slides()[_i]["scene"]):
 		"house":
 			var things := ["clock", "book_pile", "blanket_chair", "en_iron_01", "boiled_egg", "alarm_clock", "en_ceiling_05", "camera"]
@@ -181,8 +183,8 @@ func _draw_pic() -> void:
 				_tex(_foe(i), Vector2(z.x * (0.14 + 0.18 * float(i)), gy - 60.0 - hop), 150, sin(_t * 5.0 + float(i)) * 0.14, e)
 		"alice":
 			var y := lerpf(fl - 60.0, gy, 1.0 - pow(1.0 - clampf(_t / 1.1, 0.0, 1.0), 3.0))
-			_pic.draw_colored_polygon(PackedVector2Array([Vector2(cx - 60, fl + 4), Vector2(cx + 60, fl + 4), Vector2(cx + 130, gy + 10), Vector2(cx - 130, gy + 10)]), Color(1.0, 0.9, 0.62, 0.13))
-			_pic.draw_rect(Rect2(cx - 62, fl - 5, 124, 12), Color("#141a33"))
+			_pic.draw_colored_polygon(PackedVector2Array([Vector2(cx - 60, fl + 4), Vector2(cx + 60, fl + 4), Vector2(cx + 130, gy + 10), Vector2(cx - 130, gy + 10)]), Color(1.0, 0.9, 0.62, 0.10))
+			_pic.draw_rect(Rect2(cx - 62, fl - 7, 124, 16), Color("#1a1f3e"))
 			_hero(Vector2(cx, y), 1.0)
 		"send", "flower":
 			var loop := fmod(_t, 2.6) / 2.6
@@ -199,25 +201,15 @@ func _draw_pic() -> void:
 					var u := fmod(loop + 0.5 * float(i), 1.0)
 					var p := Vector2(cx + 60.0 + 180.0 * float(i), lerpf(gy - 60.0, fl - 60.0, smoothstep(0.3, 1.0, u)))
 					_tex(_foe(i), p, 140, PI * smoothstep(0.1, 0.45, u), 1.0 - smoothstep(0.85, 1.0, u))
-				_pic.draw_rect(Rect2(cx - 30.0, 0, 400, fl - 3), Color("#dbd4c3", 0.55))
-				_pic.draw_rect(Rect2(cx - 30.0, fl - 3, 400, 9), Color("#1d1a26"))
+				if back != null:
+					var part := Rect2((cx - 30.0) * 1280.0 / z.x, 0, 400.0 * 1280.0 / z.x, 100)
+					_pic.draw_texture_rect_region(back, Rect2(cx - 30.0, 0, 400, 100), part, Color(1, 1, 1, 0.75))
 		"phone":
 			var ring := sin(_t * 34.0) * 0.07 * (1.0 if fmod(_t, 1.8) < 0.9 else 0.0)
-			for i in range(5):
-				_pic.draw_circle(Vector2(z.x * 0.76, gy - 80), 170.0 - 28.0 * i, Color(1.0, 0.87, 0.55, 0.045))
+			PANEL.SOFT.blob(_pic, Vector2(z.x * 0.76, gy - 80), 230.0, Color(1.0, 0.86, 0.55, 0.36))
 			_tex("kitchen_phone", Vector2(z.x * 0.76, gy - 80), 190, ring)
 			_hero(Vector2(z.x * 0.27, gy), 0.7)
 
 
 func _foe(i: int) -> String:
 	return ["bathtub", "umbrella", "phone_horse_run1", "falling_chair", "clothespin_crab"][i]
-
-
-## 上の階の床に、脱いである靴
-func _shoes(p: Vector2) -> void:
-	for i in 2:
-		var q := p + Vector2(48.0 * float(i), 0)
-		var pts := PackedVector2Array([q, q + Vector2(0, -26), q + Vector2(24, -26), q + Vector2(44, -14), q + Vector2(48, 0)])
-		_pic.draw_colored_polygon(pts, Color("#8d8475"))
-		pts.append(q)
-		_pic.draw_polyline(pts, Color("#1d1a26"), 4.0)

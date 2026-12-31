@@ -3,6 +3,7 @@ extends Node2D
 ## 小場面の近接重複防止、境目の混ざり（濡れたシャツを着たソファ等）、目印（300px以上）、
 ## 世界端の濃い霧をすべてデータ定義(field_defs)から決定論的に構築する。
 
+const SOFT := preload("res://scripts/systems/soft.gd")
 const TEX := preload("res://scripts/systems/content.gd")
 const SCENERY := preload("res://scripts/world/scenery.gd")
 const MAX_COLLIDERS := 16
@@ -55,6 +56,8 @@ var _old_ground: Node2D                   # 入れ替わる前の地面
 var _mats: Array[ShaderMaterial] = []
 var _keys: Array[String] = []             # この区画の地面に出るエリア(1つか2つ)
 var _movers: Array[Dictionary] = []       # 動く部品と、空を行く物
+var _tufts: Array[Dictionary] = []        # 地面の草、小石、小物
+var _decor_name: String = ""
 var _pieces: Array[Dictionary] = []       # 大きな名所
 var _decor: Node2D
 var _zone: int = 1                        # 0=広場 1=ふつう 2=茂み
@@ -306,9 +309,34 @@ func configure(cx: int, cy: int, layout: RefCounted, world_origin: Vector2, visi
 		var spdef: Dictionary = small_list[rng.randi() % small_list.size()]
 		_add_small_prop(spdef, spos)
 
+	_add_tufts(look, rng)
 	is_configured = true
 	visible = true
 	queue_redraw()
+
+
+## 草や小石を、かたまりで散らす。茂みでは多く、広場では少なく
+func _add_tufts(look: Dictionary, rng: RandomNumberGenerator) -> void:
+	_tufts.clear()
+	_decor_name = String(look.get("decor", ""))
+	if _decor_name == "":
+		return
+	for _i in [6, 9, 13][_zone]:
+		var c := Vector2(rng.randf_range(40.0, _chunk_size - 40.0), rng.randf_range(40.0, _chunk_size - 40.0))
+		var kind := rng.randi_range(0, 3)
+		for _j in rng.randi_range(2, 5):
+			_try_tuft(c + Vector2(rng.randf_range(-95.0, 95.0), rng.randf_range(-60.0, 60.0)), kind if rng.randf() < 0.7 else rng.randi_range(0, 3), rng.randf_range(46.0, 78.0))
+	for _i in rng.randi_range(2, 4):
+		_try_tuft(Vector2(rng.randf_range(40.0, _chunk_size - 40.0), rng.randf_range(40.0, _chunk_size - 40.0)), rng.randi_range(4, 5), rng.randf_range(50.0, 64.0))
+	_tufts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
+
+
+func _try_tuft(at: Vector2, cell: int, size: float) -> void:
+	if at.x < 20.0 or at.y < 40.0 or at.x > _chunk_size - 20.0 or at.y > _chunk_size - 10.0:
+		return
+	if _is_reserved(at, 10.0) or (_river_half > 0.0 and SCENERY.on_way(Vector2(chunk_coord) + at / _chunk_size, _river_half - 14.0)):
+		return
+	_tufts.append({"pos": at, "cell": cell, "size": size})
 
 
 ## 地面の色と、となりのエリアとの境目を決める
@@ -387,7 +415,10 @@ func _add_piece(look: Dictionary, h: int, col_idx: int) -> int:
 	var sp := _sprite(String(pd["tex"]), size, _decor)
 	var top := pos - Vector2(256, 456) * k        # 絵の左上
 	sp.position = top + Vector2(256, 256) * k
-	_pieces.append({"node": sp, "pos": pos, "h": size, "flat": flat})
+	var half := 0.0
+	for c in pd["col"]:
+		half = maxf(half, absf(float(c[0]) - 256.0) + float(c[3] if c.size() > 3 else c[2]))
+	_pieces.append({"node": sp, "pos": pos, "h": size, "flat": flat, "tex": String(pd["tex"]), "half": half * k})
 	# 部品の位置と大きさは、512画素の下絵の目盛りで書いてある
 	var q := float(sp.texture.get_width()) / 512.0 if sp.texture != null else 1.0
 	for part in pd["parts"]:
@@ -587,9 +618,30 @@ func _draw() -> void:
 			if t["tex"] != null:
 				draw_texture_rect(t["tex"], t["rect"], false, tint2)
 
-	# 2. 小さな物（8種・濃い紺の縁取りで統一）
-	for s in _small_items:
-		_draw_small_prop(Vector2(s["pos"]), String(s["shape"]), Color(s["color"]), float(s["size"]))
+	# 2. 地面の草や小石、小物。1枚の絵から切り出すので、まとめて描ける
+	var dt := day_tint.lerp(Color.WHITE, 0.35)
+	var decor_tex: Texture2D = TEX.tex(_decor_name) if _decor_name != "" else null
+	if decor_tex != null and not no_furniture:
+		var cs := float(decor_tex.get_height())
+		for d in _tufts:
+			var sz := float(d["size"])
+			var at: Vector2 = d["pos"]
+			draw_texture_rect_region(decor_tex, Rect2(at - Vector2(sz * 0.5, sz * 0.88), Vector2(sz, sz)), Rect2(float(d["cell"]) * cs, 0, cs, cs), dt)
+	# 景色の決まりが無い所だけ、前からの小さな形
+	if decor_tex == null:
+		for s in _small_items:
+			_draw_small_prop(Vector2(s["pos"]), String(s["shape"]), Color(s["color"]), float(s["size"]))
+	# 大きな物の影は、物より先に、まとめて地面へ落とす
+	if not no_shadow and not no_furniture:
+		for pc in _pieces:
+			var n: Sprite2D = pc["node"]
+			if not bool(pc["flat"]) and n.texture != null:
+				var ph: float = pc["h"]
+				SOFT.cast(self, n.texture, Vector2(pc["pos"]), Rect2(Vector2(-ph * 0.5, -ph * 0.89), Vector2(ph, ph)), 0.30)
+		for l in _large_items:
+			if l["tex"] != null:
+				var lh: float = float(l["height"])
+				SOFT.cast(self, l["tex"], Vector2(l["pos"]) + Vector2(0, lh * 0.28), Rect2(Vector2(-lh * 0.5, -lh * 0.93), Vector2(lh, lh)), 0.30)
 
 	# 3. 大きな物（4種＋境目の特別部品）
 	for l in _large_items:
@@ -614,10 +666,8 @@ func _draw() -> void:
 				draw_line(pos, pos + Vector2.from_angle(a) * (h * 0.48), Color(0.114, 0.102, 0.149, 0.24), 4.0)
 				draw_circle(pos + Vector2.from_angle(a) * (h * 0.48), 9.0, Color(0.114, 0.102, 0.149, 0.22))
 		elif tex != null:
-			# 足元の丸影
-			draw_set_transform(pos + Vector2(0, h * 0.28), 0.0, Vector2(1.0, 0.42))
-			draw_circle(Vector2.ZERO, h * 0.32, Color(0.114, 0.102, 0.149, 0.0 if no_shadow else 0.22))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			if not no_shadow:
+				SOFT.blob(self, pos + Vector2(h * 0.05, h * 0.27), h * 0.60, Color(0.07, 0.06, 0.16, 0.55), 0.36)
 			# ときどき、少し傾いて置いてある。「斜め」を売ると、まっすぐ立つ
 			var lean := 0.0 if no_slant or absi(int(pos.x) * 7 + int(pos.y)) % 3 != 0 else (0.16 if int(pos.x) % 2 == 0 else -0.16)
 			draw_set_transform(pos + Vector2(0, h * 0.3), lean, Vector2.ONE)

@@ -137,7 +137,6 @@ func broadcast(id: String) -> void:
 		"cast_14":
 			quiet_left = 30.0
 			hub.objects.glow = 30.0
-			AudioManager.stop_bgm()
 		"cast_15":
 			spawn_golden()
 
@@ -163,8 +162,6 @@ func _tick_effects(delta: float) -> void:
 			VIS.shadow_boost = false
 	if quiet_left > 0.0:
 		quiet_left -= delta
-		if quiet_left <= 0.0:
-			AudioManager.play_field_music(hub.field_id)
 	if speed_left > 0.0:
 		speed_left -= delta
 		if speed_left <= 0.0:

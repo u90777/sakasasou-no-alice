@@ -101,7 +101,33 @@ func run() -> Variant:
 	c.queue_free()
 
 	await _behind()
+	await _finish()
 	return true
+
+
+## 描き直した絵、枠、仕上げの設定
+func _finish() -> void:
+	var bad: Array = []
+	for fid in GD.get_active_field_ids() + ["parlor_night", "inside_out"]:
+		var t: Texture2D = SCENERY.C.tex(String(SCENERY.field(fid).get("decor", "")))
+		if t == null or t.get_width() < 128 * 6:
+			bad.append(fid)
+	for n in ["panel", "card", "btn", "btn_on", "btn_down", "disc", "ring", "slot", "fill", "paving", "counter", "rug"]:
+		if SCENERY.C.tex("uf_" + n) == null:
+			bad.append(n)
+	check(bad.is_empty(), "全エリアに草花の絵、画面に枠の絵がある %s" % [bad])
+	var store: GDScript = load("res://scripts/systems/settings_store.gd")
+	var was: Variant = store.fetch("finish")
+	var fl: CanvasLayer = main.finish_layer
+	check(fl.layer < main.hud.layer, "仕上げは、ボタンと文字に掛からない")
+	store.store("finish", false)
+	h.apply_settings()
+	check(not fl.visible, "「絵の仕上げ」を切ると、消える")
+	store.store("finish", true)
+	h.apply_settings()
+	check(fl.visible, "入れると、戻る")
+	store.store("finish", was)
+	h.apply_settings()
 
 
 ## いちばん横に広い名所をはさんでも、敵は回り込んで来る

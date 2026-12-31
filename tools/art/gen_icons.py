@@ -301,7 +301,14 @@ def letter(p):
     p.oval(48, 54, 7, 7, RED, 2)
 
 
-ALL = dict(button=button, power=power, pillar=pillar, menu10=menu10, rep=rep, dig=dig, garden=garden, letter=letter, flower=flower, attack=sword, roll=roll, ult=ult, bag=bag, warp=warp, bed=bed, menu=menu, quest=quest, map=gmap, tree=tree, party=party, tool=tool, emote=emote, book=book,
+def sight(p):
+    p.poly([(14, 80), (40, 34), (54, 54), (64, 42), (86, 80)], GREEN)
+    p.line([(40, 36), (40, 12)], CREAM, 4, 3)
+    p.poly([(42, 12), (66, 20), (42, 28)], RED, 3)
+    p.oval(74, 22, 8, 8, GOLD, 3)
+
+
+ALL = dict(sight=sight, button=button, power=power, pillar=pillar, menu10=menu10, rep=rep, dig=dig, garden=garden, letter=letter, flower=flower, attack=sword, roll=roll, ult=ult, bag=bag, warp=warp, bed=bed, menu=menu, quest=quest, map=gmap, tree=tree, party=party, tool=tool, emote=emote, book=book,
            craft=craft, pet=pet, wear=wear, collect=collect, record=record, depth=depth, job=job, boss=boss, key=key, guild=guild, ach=ach, prob=prob, settings=settings, leave=leave, talk=talk, look=look, best=best)
 
 if __name__ == "__main__":

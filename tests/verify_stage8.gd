@@ -740,6 +740,8 @@ func _cards_keys() -> Variant:
 	check(h.ws.d["talk_spot"].size() > 0 and int(h.ws.d["talk_spot"]["n"]) == 3 and L.contains("時のほう"), "寝言を3回続けて聞くと、道案内になる (%s)" % L)
 	var t: Dictionary = h.ws.d["talk_spot"]
 	await go(Vector2(t["x"], t["y"]) + Vector2(0, 60), 5)
+	# 扉のそばに草が生えていても、扉が選ばれる
+	h.objects.items.append({"key": "gather_test", "kind": "gather", "pos": main.get_player_world_pos() + Vector2(0, 5), "tex": "", "label": "草", "size": 78.0, "item": C.array("gathering.json")[0]})
 	var o2: Dictionary = h.objects.nearest(main.get_player_world_pos())
 	h.interact(o2)
 	await frames(3)

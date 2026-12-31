@@ -28,6 +28,9 @@ var guide_way: Label
 var guide_arrow: Control
 var _guide_h: float = 0.0
 var phone: Control
+var danger: TextureRect                     # 体力が少ない時の、赤い縁
+var _beat: float = 0.0
+const DANGER_AT := 0.3
 var _t: float = 0.0
 var left_handed: bool = false
 
@@ -36,9 +39,10 @@ func setup(p_hub: Node2D) -> void:
 	hub = p_hub
 	main = hub.main
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build_danger()
 	tracker_panel = PanelContainer.new()
 	tracker_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tracker_panel.add_theme_stylebox_override("panel", PANEL.style(Color(0.11, 0.09, 0.15, 0.72), Color(0.85, 0.72, 0.48, 0.5), 8, 1))
+	tracker_panel.add_theme_stylebox_override("panel", PANEL.SOFT.box("card", 9, Color(1, 1, 1, 0.86)))
 	add_child(tracker_panel)
 	tracker = PANEL.make_label("", 14)
 	tracker.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -88,16 +92,62 @@ func _process(delta: float) -> void:
 	_t += delta
 	if hub == null:
 		return
+	_tick_danger(delta)
 	map_area.queue_redraw()
 	guide_arrow.queue_redraw()
 	phone.queue_redraw()
+
+
+# ================ 体力が少ない時
+## 画面の縁を赤くにじませる。点滅ではなく、息をするくらいのゆっくりした濃淡
+func _build_danger() -> void:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	g.colors = PackedColorArray([Color(0.75, 0.12, 0.2, 0.0), Color(0.75, 0.12, 0.2, 0.0), Color(0.75, 0.12, 0.2, 0.9)])
+	var tx := GradientTexture2D.new()
+	tx.gradient = g
+	tx.width = 128
+	tx.height = 72
+	tx.fill = GradientTexture2D.FILL_RADIAL
+	tx.fill_from = Vector2(0.5, 0.5)
+	tx.fill_to = Vector2(1.0, 1.0)
+	danger = TextureRect.new()
+	danger.texture = tx
+	danger.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	danger.stretch_mode = TextureRect.STRETCH_SCALE
+	danger.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	danger.modulate.a = 0.0
+	danger.visible = false
+	danger.top_level = true
+	danger.z_index = -1
+	add_child(danger)
+
+
+func _tick_danger(delta: float) -> void:
+	var pl: Node2D = main.player
+	var k := float(pl.current_hp) / maxf(1.0, float(pl.max_hp))
+	var low: bool = k < DANGER_AT and not pl.is_dead and pl.max_hp > 0
+	var want := 0.0
+	if low:
+		want = lerpf(0.85, 0.5, k / DANGER_AT) + 0.12 * sin(_t * TAU / 1.6)
+		_beat -= delta
+		if _beat <= 0.0:
+			_beat = 1.6
+			AudioManager.play_sfx("heartbeat", 0.0, -5.0)
+	else:
+		_beat = 0.0
+	danger.modulate.a = move_toward(danger.modulate.a, want, delta * 1.5)
+	danger.visible = danger.modulate.a > 0.005
+	if danger.visible:
+		danger.position = Vector2.ZERO
+		danger.size = get_viewport_rect().size
 
 
 # ================ 右上の道案内
 func _build_guide() -> void:
 	guide_btn = PANEL.make_button("", func() -> void: guide_pressed.emit(), GUIDE_W, 60)
 	for k in ["normal", "hover", "pressed"]:
-		guide_btn.add_theme_stylebox_override(k, PANEL.style(Color(0.11, 0.09, 0.15, 0.86 if k != "pressed" else 1.0), Color("#ffd34d"), 8, 2))
+		guide_btn.add_theme_stylebox_override(k, PANEL.SOFT.box("panel" if k != "pressed" else "btn_down", 8))
 	guide_btn.visible = false
 	add_child(guide_btn)
 	guide_tag = PANEL.make_label("", 14, Color("#ffd870"))
@@ -197,7 +247,7 @@ func _draw_map() -> void:
 	var c := Vector2(MAP_R, MAP_R)
 	map_area.draw_circle(c, MAP_R, Color(0.11, 0.09, 0.15, 0.82))
 	draw_cells(map_area, c, MAP_R - 4.0, main.get_player_world_pos(), 26000.0, 5.0)
-	map_area.draw_arc(c, MAP_R, 0.0, TAU, 44, Color("#d9b77a"), 3.0)
+	PANEL.SOFT.disc(map_area, c, MAP_R + 1.0, Color(0, 0, 0, 0))
 	map_area.draw_string(ThemeDB.fallback_font, c + Vector2(-MAP_R + 6, MAP_R + 2), hub.part_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#fff6e0"))
 
 

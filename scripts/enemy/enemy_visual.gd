@@ -2,6 +2,7 @@ extends Node2D
 ## 敵の見た目・予備動作合図・頭上HPバー・撃破演出を担当する分離コンポーネント。
 ## 音がなくても、色が見分けにくくても、形・動き・マークで攻撃の合図が伝わるように描く。
 
+const SOFT := preload("res://scripts/systems/soft.gd")
 const FLOWER := preload("res://scripts/effects/flower.gd")
 const C := preload("res://scripts/systems/content.gd")
 # 放送12「館内の影を、順番にお返ししております」: 影が濃くなり、合図が見やすくなる
@@ -374,9 +375,7 @@ func _draw() -> void:
 			FLOWER.draw(self, Vector2(0, -46), 0.9 * o * minf(size_k, 1.6), 1.0 - smoothstep(0.8, 1.0, death_progress), o)
 		return
 
-	draw_set_transform(Vector2(0, 6), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, (26.0 if shadow_boost else 22.0) * size_k * (1.0 - 0.45 * clampf(lift / 190.0, 0.0, 1.0)), Color(0.114, 0.102, 0.149, 0.62 if shadow_boost else 0.28))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	SOFT.blob(self, Vector2(6, 6), (56.0 if shadow_boost else 48.0) * size_k * (1.0 - 0.45 * clampf(lift / 190.0, 0.0, 1.0)), Color(0.07, 0.06, 0.16, 0.95 if shadow_boost else 0.62), 0.42)
 	if mv.has("guard_cycle") and not is_windup:
 		var op := bool(get_parent().trk.get("open", false))
 		draw_arc(Vector2(0, -92), 10.0, 0.0, TAU, 18, Color("#4f8fd0") if op else Color("#e4484d"), 4.0)

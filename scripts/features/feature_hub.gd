@@ -30,6 +30,8 @@ const LIFE := preload("res://scripts/features/life.gd")
 const DEEP := preload("res://scripts/features/deep.gd")
 const FIN := preload("res://scripts/features/finale.gd")
 const AGAIN := preload("res://scripts/features/again.gd")
+const SIGHTS := preload("res://scripts/features/sights.gd")
+const MUSIC := preload("res://scripts/features/music.gd")
 const DAYS := preload("res://scripts/features/days.gd")
 const GUIDE := preload("res://scripts/features/guide.gd")
 const BEST := preload("res://scripts/systems/best_gear.gd")
@@ -44,6 +46,8 @@ var guide: Node2D                      # 道案内。次に何をするか、ど
 var life: Node2D                        # 段階7: 釣り、採集、集める物、隠れた街
 var deep: Node2D                        # 段階8: 深さ、道、主、迷宮、市場、家
 var fin: Node2D                         # 段階9: 余白、台所、階段、会、祭り
+var sights: Node2D                      # 名所めぐり
+var music: RefCounted                   # エリア、街、強い敵の曲の切り替え
 var days: Node2D                        # 段階11: 評判、花壇、宝の地図、続柄、留守番
 var again: Node2D                       # 段階10: ボタン、番号札、昇格、背比べ、献立会議
 var cushion: bool = false              # 温かい座布団に座っている
@@ -180,6 +184,11 @@ func start() -> void:
 	add_child(days)
 	move_child(days, hazards.get_index())
 	days.setup(self)
+	sights = SIGHTS.new()
+	add_child(sights)
+	move_child(sights, hazards.get_index())
+	sights.setup(self)
+	music = MUSIC.new(self)
 	guide = GUIDE.new()
 	add_child(guide)
 	guide.setup(self)
@@ -283,6 +292,8 @@ func apply_settings() -> void:
 	main.shake_scale = float(SETTINGS.fetch("shake")) if live else 1.0
 	if main.atmosphere_layer != null and "light" in main.atmosphere_layer:
 		main.atmosphere_layer.light = float(SETTINGS.fetch("light"))
+	if bool(SETTINGS.fetch("finish")) != main.finish_layer.on:
+		main.finish_layer.set_on(bool(SETTINGS.fetch("finish")))
 	main.hud._layout_controls()
 	SETTINGS.apply_font(main.hud._root)
 	_apply_phone()
@@ -446,6 +457,8 @@ func tick(delta: float) -> void:
 	fin.tick(delta, in_town or court.running or pl.is_dead)
 	again.tick(delta, in_town or court.running or pl.is_dead)
 	days.tick(delta, in_town or court.running or pl.is_dead)
+	sights.tick(delta)
+	music.tick(delta)
 	if live or events.enabled:
 		events.tick(delta, in_town or court.running or life.rooms.active() or pl.is_dead or not live or fin.busy() or again.busy() or field_id == "blank")
 	rules.tick(delta, field_id, in_town or court.running or life.rooms.active() or not live)
@@ -632,6 +645,7 @@ func on_enemy_defeated(enemy: Node2D, enemy_id: String, local_pos: Vector2) -> v
 	fin.on_enemy_defeated()
 	again.on_enemy_defeated(enemy, enemy_id, local_pos)
 	days.on_enemy_defeated(enemy)
+	sights.on_enemy_defeated(enemy)
 	for c in companions:
 		var before: int = ws.bond_level(c.who)
 		ws.d["bonds"][c.who] = int(ws.d["bonds"][c.who]) + 1
@@ -1002,7 +1016,7 @@ func _refresh_action(wp: Vector2) -> void:
 	if main.player.is_dead:
 		hud_extra.set_action("")
 		return
-	for src in [court.nearest(wp), life.rooms.nearest(wp), residents.nearest(wp), folk.nearest(wp), town.nearest(wp), fin.nearest(wp), again.nearest(wp), days.nearest(wp)]:
+	for src in [court.nearest(wp), life.rooms.nearest(wp), residents.nearest(wp), folk.nearest(wp), town.nearest(wp), fin.nearest(wp), again.nearest(wp), days.nearest(wp), sights.nearest(wp)]:
 		if not src.is_empty():
 			if action.is_empty() or wp.distance_to(src["pos"]) < wp.distance_to(action["pos"]):
 				action = src
@@ -1049,7 +1063,7 @@ func interact(o: Dictionary) -> void:
 	dismount()
 	cancel_gesture()
 	var key := String(o.get("key", ""))
-	if life.interact(o) or deep.interact(o) or fin.interact(o) or again.interact(o) or days.interact(o):
+	if life.interact(o) or deep.interact(o) or fin.interact(o) or again.interact(o) or days.interact(o) or sights.interact(o):
 		return
 	match String(o["kind"]):
 		"town":
@@ -1609,6 +1623,8 @@ func phone_level() -> float:
 
 func _apply_phone() -> void:
 	AudioManager._apply_volumes()
+	if deep != null:
+		deep.hush_music()
 	var v := float(AudioManager.phone_volume)
 	if AudioManager._phone_player != null and v > 0.001:
 		AudioManager._phone_player.volume_db = linear_to_db(v * phone_level()) - 16.0

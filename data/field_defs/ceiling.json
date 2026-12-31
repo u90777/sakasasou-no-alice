@@ -5,7 +5,7 @@
   "stage": 4,
   "sphere": 4,
   "ambient_sound": "ambient_parlor_loop",
-  "bgm": "bgm_parlor",
+  "bgm": "bgm_ceiling",
   "has_day_night_split": false,
   "colors": { "ground": "#efe9dc", "ground_alt": "#d9dfc2", "prop": "#7da35c", "accent": "#d6b25e" },
   "grounds": [
