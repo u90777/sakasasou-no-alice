@@ -105,7 +105,7 @@
   "level": 20
  },
  "party": {
-  "attack_pct_of_player": 40,
+  "attack_pct_of_player": 70,
   "nemu_heal_at_hp_pct": 60,
   "nemu_heal_pct": 15,
   "nemu_cooldown": 8
