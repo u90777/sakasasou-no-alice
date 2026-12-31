@@ -287,7 +287,7 @@ func _dense() -> void:
 	main.spawner.natural = true
 	await seconds(4.0)
 	var n: int = main.spawner.get_active_count()
-	check(n >= 30, "まわりに、敵が30体より多くいる (%d体)" % n)
+	check(n > 20 and n <= 30, "まわりの敵は、元の20体より多く、30体まで (%d体)" % n)
 	check(not main.spawner._pool.any(func(e: Node2D) -> bool: return e.hunting), "戦っていない時は、集まってこない")
 	pl._invuln_timer = 99.0
 	main.spawner.note_fight()
