@@ -101,7 +101,7 @@ static func create_gear_item(
 	forced_rarity: String = "",
 	forced_slot: String = ""
 ) -> Dictionary:
-	var lv: int = clampi(enemy_level, 1, int(game_data.get_exp_setting("max_level", 20)))
+	var lv: int = clampi(enemy_level, 1, int(game_data.get_exp_setting("max_level", 100)))
 	var pity_limit: int = int(game_data.get_loot_setting("pity_legendary_after", 120))
 
 	var rarity: String = forced_rarity
@@ -187,7 +187,7 @@ static func create_gear_item(
 		"sockets": [],
 		"storage_location": "ground",
 	}
-	if player_state != null and lv >= int(player_state.max_level):
+	if player_state != null and lv >= int(player_state.GROWN):
 		DEPTH.deepen_item(out, int(player_state.depth))
 	return out
 

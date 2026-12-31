@@ -20,11 +20,20 @@ static func need_depth(ps: RefCounted) -> int:
 
 
 static func ready(ps: RefCounted, ws: RefCounted) -> bool:
-	return C.stage() >= 10 and int(ps.level) >= int(ps.max_level) and int(ws.d["depth_open"]) >= need_depth(ps)
+	return C.stage() >= 10 and int(ps.level) >= int(ps.GROWN) and int(ws.d["depth_open"]) >= need_depth(ps)
 
 
 static func points(ps: RefCounted) -> int:
-	return int(ps.rebirths) * int(data().get("points_per_rebirth", 3))
+	return int(ps.rebirths) * int(data().get("points_per_rebirth", 3)) + level_points(ps)
+
+
+## レベル20を超えてから、決まったレベルごとに1点。いちばん高く上がったレベルで数えるので、転生しても減らない
+static func level_points(ps: RefCounted) -> int:
+	return level_points_at(maxi(int(ps.best_level), int(ps.level)))
+
+
+static func level_points_at(lv: int) -> int:
+	return maxi(0, lv - 20) / int(data().get("levels_per_point", 4))
 
 
 static func used(ps: RefCounted) -> int:

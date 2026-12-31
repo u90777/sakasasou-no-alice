@@ -154,6 +154,10 @@ func rebuild() -> void:
 			items.append({"key": "spot_" + String(x["story"]["id"]), "kind": "story_spot", "pos": x["pos"], "tex": String(t["tex"]), "label": String(t["label"]), "size": float(t["size"]), "story": x["story"]})
 	if hub.story != null:
 		items.append_array(hub.story.objects(wp))
+		for o in hub.tales.objects(wp):
+			o["tale"] = true
+			o["key"] = "t" + String(o["key"])
+			items.append(o)
 	items.append_array(hub.life.fixed_objects(wp))
 	if hub.deep != null:
 		items.append_array(hub.deep.fixed_objects(wp))

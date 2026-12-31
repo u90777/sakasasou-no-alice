@@ -49,7 +49,12 @@ func on_part_changed() -> void:
 
 
 func in_party(id: String) -> bool:
-	return ws.d["party"].has(id) or away.has(id)
+	return ws.d["party"].has(id) or gone(id)
+
+
+## 街にいない人(物語で、野にいる間)
+func gone(id: String) -> bool:
+	return away.has(id) or hub.story.out_with(id) or hub.tales.out_with(id)
 
 
 func say(p: Dictionary, text: String, sec: float = 4.0) -> void:
@@ -105,6 +110,9 @@ func _lines_of(id: String) -> Dictionary:
 
 ## ふだんの一言。同じ文は続けて出さない。
 func next_line(id: String) -> String:
+	var now: String = hub.story.react(id)
+	if now != "":
+		return now
 	var ls := _lines_of(id)
 	var pool: Array[String] = [ls.get("ふだん1", ""), ls.get("ふだん2", "")]
 	var extra: Dictionary = C.dict("config/town_people.json").get("bond", {}).get(id, {})
@@ -156,6 +164,8 @@ func nearest(wp: Vector2) -> Dictionary:
 	var bd := 96.0
 	if wp.length() < 2600.0:
 		for p in people:
+			if gone(String(p["id"])):
+				continue
 			var at := where(p)
 			var dd := wp.distance_to(at) + (40.0 if in_party(String(p["id"])) else 0.0)
 			if dd < bd:
@@ -235,8 +245,8 @@ func _draw() -> void:
 				draw_person(self, String(p["id"]), p["pos"], float(p["face"]), _t, ws.bond_level(String(p["id"])))
 		for p in sorted:
 			if not in_party(String(p["id"])):
-				if ws.d["met"].has(String(p["id"])) or hub.story.mark(String(p["id"]), "") != "":
-					hub.FOLK.draw_mark(self, p["pos"], hub.story.mark(String(p["id"]), hub.book.mark_for(String(p["id"]))), _t)
+				if ws.d["met"].has(String(p["id"])) or hub.story.mark(String(p["id"]), hub.tales.mark(String(p["id"]), "")) != "":
+					hub.FOLK.draw_mark(self, p["pos"], hub.story.mark(String(p["id"]), hub.tales.mark(String(p["id"]), hub.book.mark_for(String(p["id"])))), _t)
 				_name_and_bubble(p)
 	if not adventurer.is_empty():
 		var a: Vector2 = adventurer["pos"]

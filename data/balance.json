@@ -59,9 +59,13 @@
   "attack_pct_per_level": 10
  },
  "exp": {
-  "max_level": 20,
+  "max_level": 100,
+  "grown_level": 20,
+  "again_k": 3,
+  "grown_note": "レベル20までは場所ごとの強さ。20を超えると、超えた分だけ、どこの敵も強くなる(場所の強さの順は同じ)。難易度、上級職、転生は、20から使える。again_k は、転生の後、前に着いたレベルまでの経験値の倍率",
   "per_enemy": "10 × 敵のレベル",
-  "next_level": "10 × L × (25 + 10 × (L − 1))"
+  "next_level": "10 × L × (25 + 10 × (L − 1))。20からは、さらに late_k 倍",
+  "late_k": 1.6
  },
  "loot": {
   "drop_pct": 12,

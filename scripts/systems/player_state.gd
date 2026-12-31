@@ -29,7 +29,11 @@ const RARITY_RANK: Dictionary = {
 
 var level: int = 1
 var exp: int = 0
-var max_level: int = 20
+const GROWN := 20                         # 一人前。難易度、上級職、転生が使え、ここからは敵もいっしょに強くなる
+static var late_k: float = 1.6               # レベル20からの、必要な経験値の倍率(balance.json の exp)
+static var again_k: int = 3                  # 転生の後、前のレベルに着くまでの経験値の倍率
+var max_level: int = 100
+var best_level: int = 1                    # いちばん高く上がったレベル(転生しても残る)
 
 var equipment: Dictionary = {
 	"武器": null,
@@ -73,7 +77,11 @@ func reset(game_data: Node = null) -> void:
 	bonus_points = 0
 	level = 1
 	exp = 0
-	max_level = int(game_data.get_exp_setting("max_level", 20)) if game_data != null else 20
+	max_level = int(game_data.get_exp_setting("max_level", 100)) if game_data != null else 100
+	best_level = 1
+	if game_data != null:
+		late_k = float(game_data.get_exp_setting("late_k", late_k))
+		again_k = int(game_data.get_exp_setting("again_k", again_k))
 	equipment = {"武器": null, "防具": null, "飾り": null}
 	inventory.clear()
 	materials.clear()
@@ -111,10 +119,11 @@ func allocate_uid() -> int:
 	return uid
 
 
-static func calc_exp_to_next(lv: int, max_lv: int = 20) -> int:
+static func calc_exp_to_next(lv: int, max_lv: int = 100) -> int:
 	if lv >= max_lv:
 		return 0
-	return 10 * lv * (25 + 10 * (lv - 1))
+	var need := 10 * lv * (25 + 10 * (lv - 1))
+	return need if lv < GROWN else int(round(float(need) * late_k))
 
 
 static func calc_kill_exp(enemy_level: int) -> int:
@@ -137,7 +146,7 @@ func get_exp_ratio() -> float:
 func add_exp(amount: int) -> int:
 	if amount <= 0 or level >= max_level:
 		return 0
-	exp += amount
+	exp += amount * (again_k if level < best_level else 1)
 	var gained: int = 0
 	while level < max_level:
 		var need: int = get_exp_to_next()
@@ -150,6 +159,7 @@ func add_exp(amount: int) -> int:
 	if level >= max_level:
 		exp = 0
 	if gained > 0:
+		best_level = maxi(best_level, level)
 		REBIRTH.refill(self)
 		leveled_up.emit(level, gained)
 	state_changed.emit()
@@ -568,7 +578,7 @@ func to_dict() -> Dictionary:
 		"next_uid": _next_uid,
 		"job": job, "job_trees": job_trees.duplicate(true),
 		"buttons": buttons.duplicate(), "button_best": button_best,
-		"rebirths": rebirths, "cores": cores.duplicate(), "tree_order": tree_order.duplicate(), "plans": plans.duplicate(true),
+		"best_level": maxi(best_level, level), "rebirths": rebirths, "cores": cores.duplicate(), "tree_order": tree_order.duplicate(), "plans": plans.duplicate(true),
 		"advanced": advanced, "adv": adv.duplicate(true),
 		"kits": kits.duplicate(true), "kit_got": kit_got.keys(),
 	}
@@ -641,6 +651,7 @@ func from_dict(d: Dictionary) -> void:
 		buttons[String(k)] = int(d["buttons"][k])
 	button_best = int(d.get("button_best", 0))
 	rebirths = int(d.get("rebirths", 0))
+	best_level = maxi(int(d.get("best_level", 20 if rebirths > 0 else 1)), level)
 	cores = {}
 	for k in d.get("cores", {}).keys():
 		cores[String(k)] = int(d["cores"][k])

@@ -150,7 +150,7 @@ func _spawn() -> void:
 	var e: Dictionary = may[randi() % may.size()]
 	var a: Array = cfg("wave", [5, 8])
 	var n := mini(int(e.get("group", [5, 6])[1]) + 1, randi_range(int(a[0]), int(a[1])) + mini(3, block))
-	var lv := clampi(int(main.player_state.level) + randi_range(-1, 0), 1, 20)
+	var lv := clampi(int(main.player_state.level) + randi_range(-1, 0), 1, int(main.player_state.max_level))
 	var before: Array = main.spawner.get_active_enemies()
 	main.spawner.spawn_specific_group(e, hub.to_global(hub.LIFE.ROOMS.POS + Vector2(0, -70)), n, lv, fid)
 	for x in main.spawner.get_active_enemies():

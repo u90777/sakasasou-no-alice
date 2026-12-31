@@ -242,10 +242,10 @@ func _guard(delta: float) -> void:
 
 func _call_trio() -> void:
 	var o := int(table["owner"])
-	var lv: int = 20 if int(main.player_state.depth) > 0 else main.layout.get_enemy_level_at(main.get_player_world_pos())
+	var lv: int = main.get_enemy_level_at_local_pos(main.player.global_position)
 	var d := int(main.player_state.depth)
-	var hp: float = maxf(40.0, 6000.0 * cfg("trio_hp_k", 0.14) * pow(float(lv) / 20.0, 1.6)) * DEPTH.hp_k(d) * main.get_enemy_hp_mult()
-	var atk: float = maxf(4.0, 25.0 * cfg("trio_attack_k", 0.7) * float(lv) / 20.0) * DEPTH.attack_k(d)
+	var hp: float = maxf(40.0, 6000.0 * cfg("trio_hp_k", 0.14) * pow(minf(float(lv), 20.0) / 20.0, 1.6) * DEPTH.grown_hp(lv)) * DEPTH.hp_k(d) * main.get_enemy_hp_mult()
+	var atk: float = maxf(4.0, 25.0 * cfg("trio_attack_k", 0.7) * minf(float(lv), 20.0) / 20.0 * DEPTH.grown_attack(lv)) * DEPTH.attack_k(d)
 	var words := ["前菜係", "主菜係", "後片付け係"]
 	for i in range(3):
 		var r: Node2D = RIVAL.new()

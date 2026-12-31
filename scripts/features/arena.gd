@@ -101,11 +101,11 @@ func depth_of(r: int) -> int:
 
 
 func hp_of(r: int) -> int:
-	return DEPTH.big_int(float(data()["opponent"]["hp"]) * DEPTH.hp_k(depth_of(r)))
+	return DEPTH.big_int(float(data()["opponent"]["hp"]) * DEPTH.hp_k(depth_of(r)) * DEPTH.grown_hp(int(main.player_state.level)))
 
 
 func attack_of(r: int) -> int:
-	return DEPTH.big_int(float(data()["opponent"]["attack"]) * DEPTH.attack_k(depth_of(r)))
+	return DEPTH.big_int(float(data()["opponent"]["attack"]) * DEPTH.attack_k(depth_of(r)) * DEPTH.grown_attack(int(main.player_state.level)))
 
 
 func can_challenge(r: int) -> bool:

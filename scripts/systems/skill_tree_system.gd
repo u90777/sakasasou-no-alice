@@ -23,8 +23,8 @@ const BRANCH_NODE_IDS: Array[int] = [6, 7, 8, 9]
 
 
 static func get_total_points_for_level(level: int) -> int:
-	# Lv.1 = 0点、レベルが上がるたびに1点（Lv.20で19点。全10節×2=20点に対し1点だけ足りない）
-	return maxi(0, level - 1)
+	# Lv.1 = 0点、レベルが上がるたびに1点（Lv.20で19点。全10節×2=20点に対し1点だけ足りない）。21からは、代わりに強化の点がもらえる（rebirth.gd）
+	return clampi(level - 1, 0, 19)
 
 
 static func get_spent_points(player_state: RefCounted) -> int:
