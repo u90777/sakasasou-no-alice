@@ -20,6 +20,7 @@ const VISUAL_SCRIPT := preload("res://scripts/enemy/enemy_visual.gd")
 const C := preload("res://scripts/systems/content.gd")
 const ACT := preload("res://scripts/systems/action.gd")
 const TR := preload("res://scripts/enemy/enemy_tricks.gd")
+const MOV := preload("res://scripts/enemy/enemy_moves.gd")
 const CHASE_DETECT_RANGE := 380.0
 const LEASH_DISTANCE := 680.0
 
@@ -92,6 +93,10 @@ var _hop_t: float = 0.0
 var _fly: Vector2 = Vector2.ZERO
 var _pounce_t: float = 0.0             # 飛びかかっている残り
 var _pounce_wait: float = 1.0
+var _wind_len: float = 0.8             # 今の構えの長さ(毎回少し違う)
+var _slip_t: float = 0.0               # 跳びのいている残り
+var _slip_v: Vector2 = Vector2.ZERO
+var hunting: bool = false              # 戦いの音を聞いて、遠くから集まってきた
 var _chain: int = 0                    # 主が、続けて攻撃した回数
 var _hop_wait: float = 2.0
 var _hop_dir: Vector2 = Vector2.ZERO
@@ -200,6 +205,9 @@ func activate(
 	_around_t = 0.0
 	_pounce_t = 0.0
 	_pounce_wait = randf_range(0.3, 1.5)
+	_wind_len = windup_duration
+	_slip_t = 0.0
+	hunting = false
 	_fly = Vector2.ZERO
 	_chain = 0
 	_around_side = 1.0 if randf() < 0.5 else -1.0
@@ -251,6 +259,7 @@ func apply_stun(duration: float) -> void:
 		return
 	if String(trk.get("big_kind", "")) == "boss":
 		duration *= 0.5   # 主は、止まる時間が半分
+	MOV.cancel(self)
 	_stun_timer = maxf(_stun_timer, duration)
 	if state == State.WINDUP or state == State.ATTACK:
 		_release_slot()
@@ -292,8 +301,13 @@ func is_big() -> bool:
 func pop(height: float, sec: float) -> void:
 	if not is_active() or is_big() or trk.has("locked"):
 		return
-	if is_chief() and height < 100.0:
-		return
+	if height < 100.0:
+		# 普通の攻撃では、構えた敵は浮かない。一度浮いた敵も、しばらくは浮かない
+		if is_chief() or state == State.WINDUP or state == State.ATTACK or float(trk.get("heavy_until", 0.0)) > Engine.get_physics_frames():
+			return
+		trk["heavy_until"] = Engine.get_physics_frames() + ACT.num("pop/again_sec", 4.0) * 60.0
+		_cooldown_timer = 0.0
+	MOV.cancel(self)
 	_air_t = sec
 	_air_len = maxf(sec, 0.05)
 	_air_h = height
@@ -304,12 +318,14 @@ func pop(height: float, sec: float) -> void:
 
 ## 攻撃の合図の途中に重い一撃を受けると、体勢がくずれて、攻撃をやめる
 func try_break() -> bool:
-	if state != State.WINDUP or is_big():
+	if state != State.WINDUP or is_big() or float(trk.get("firm_until", 0.0)) > Engine.get_physics_frames():
 		return false
+	trk["firm_until"] = Engine.get_physics_frames() + ACT.num("break/again_sec", 8.0) * 60.0
+	trk.erase("combo")
 	_release_slot()
 	state = State.RECOVER
 	_state_timer = ACT.num("break/sec", 1.1)
-	_cooldown_timer = attack_interval
+	_cooldown_timer = 0.0   # 立ち直ると、すぐに攻撃し返す
 	if combat_provider != null and combat_provider.has_method("spawn_word"):
 		combat_provider.spawn_word(global_position + Vector2(0, -104), "くずし!", Color("#ffd34d"))
 	return true
@@ -369,6 +385,10 @@ func take_damage(amount: int, knockback: Vector2, is_weakness: bool, is_crit: bo
 			return
 	current_hp = maxi(0, current_hp - amount)
 	_knockback_vel = knockback * (0.12 if String(trk.get("big_kind", "")) == "boss" else (0.3 if is_chief() else 1.0))
+	if state == State.WINDUP or state == State.ATTACK:
+		_knockback_vel *= ACT.num("moves/brace_k", 0.2)   # 構えた敵は踏みとどまる。殴り続けても、攻撃は止まらない
+	if current_hp > 0 and player_ref != null and is_instance_valid(player_ref):
+		MOV.on_hurt(self, player_ref.global_position)
 	if state != State.ATTACK and not is_big() and not is_chief():
 		_flinch_t = ACT.num("enemy/flinch_sec", 0.1)
 	_add_poise()
@@ -405,6 +425,7 @@ func _add_poise() -> void:
 
 func _begin_death() -> void:
 	_dying_from_windup = state == State.WINDUP
+	MOV.cancel(self)
 	_fly = Vector2.ZERO if is_big() or move_speed <= 0.0 else _knockback_vel.limit_length(1.0) * ACT.num("enemy/die_fly", 420.0)
 	_release_slot()
 	state = State.DYING
@@ -504,6 +525,18 @@ func _physics_process(delta: float) -> void:
 			TR._show(self, delta, false)
 		return
 
+	if MOV.tick(self, delta):
+		return
+
+	if _slip_t > 0.0:
+		_slip_t -= delta
+		velocity = _slip_v
+		move_and_slide()
+		if visual != null:
+			visual.lift = 22.0 * sin(PI * clampf(_slip_t / 0.18, 0.0, 1.0))
+			visual.update_visual(delta, true, facing, float(current_hp) / float(max(max_hp, 1)), is_on_night_ground, false, 0.0, false, attack_dir, _speech_text, false, 0.0)
+		return
+
 	if not mv.is_empty() and TR.tick(self, delta):
 		if bool(trk.has("bow_out")) and visual != null:
 			TR._show(self, delta, false)
@@ -537,7 +570,7 @@ func _physics_process(delta: float) -> void:
 				state = State.CHASE
 
 		State.CHASE:
-			if not player_valid or (dist_from_home > LEASH_DISTANCE and event_tag == ""):
+			if not player_valid or (dist_from_home > LEASH_DISTANCE and event_tag == "" and not hunting):
 				_release_slot()
 				state = State.RETURN
 			else:
@@ -545,7 +578,9 @@ func _physics_process(delta: float) -> void:
 				var dir := to_p.normalized()
 				facing = dir
 				if hold_attack <= 0.0 and _can_start_attack(to_p) and _cooldown_timer <= 0.0 and _try_claim_slot():
-					_start_windup(dir)
+					trk.erase("called")
+					if not MOV.chief_turn(self):
+						_start_windup(dir)
 				else:
 					move_vel = _action_move(to_p, delta)
 					if _around_t > 0.0:
@@ -554,7 +589,8 @@ func _physics_process(delta: float) -> void:
 
 		State.WINDUP:
 			_state_timer -= delta
-			var prog := 1.0 - clampf(_state_timer / maxf(windup_duration, 0.05), 0.0, 1.0)
+			var prog := 1.0 - clampf(_state_timer / maxf(_wind_len, 0.05), 0.0, 1.0)
+			move_vel = MOV.aim(self, prog)
 			if enemy_id == "seabed_02":
 				# はさみを3回鳴らす
 				var step := int(floor(prog * 3.0))
@@ -589,7 +625,7 @@ func _physics_process(delta: float) -> void:
 
 	if _flinch_t > 0.0 and state != State.ATTACK:
 		move_vel = Vector2.ZERO
-	elif state == State.CHASE or state == State.WANDER:
+	elif state == State.CHASE or state == State.WANDER or state == State.RECOVER or (state == State.WINDUP and _state_timer > _wind_len * 0.4):
 		move_vel += _keep_apart()
 	velocity = move_vel * _speed_mult() + _knockback_vel
 	if move_vel.length_squared() > 4.0 and state != State.CHASE and state != State.WINDUP and state != State.ATTACK:
@@ -621,7 +657,7 @@ func _physics_process(delta: float) -> void:
 		visual.attack_point_local = attack_point - global_position
 		var wp := 0.0
 		if state == State.WINDUP:
-			wp = 1.0 - clampf(_state_timer / maxf(windup_duration, 0.05), 0.0, 1.0)
+			wp = 1.0 - clampf(_state_timer / maxf(_wind_len, 0.05), 0.0, 1.0)
 		visual.update_visual(
 			delta,
 			move_vel.length() > 5.0,
@@ -652,9 +688,13 @@ func _foe_time() -> float:
 ## 追いかけ方。遠い時は一気に詰め、順番を待つ間はまわりを回り、時々横へ跳ぶ
 func _action_move(to_p: Vector2, delta: float) -> Vector2:
 	var base := _compute_chase_velocity(to_p)
-	if move_speed <= 0.0 or enemy_id == "seabed_02" or is_big():
+	if is_big():
+		return MOV.boss_move(self, base, to_p, delta)
+	if move_speed <= 0.0 or enemy_id == "seabed_02":
 		return base
 	var d := to_p.length()
+	if hunting and d > ACT.num("moves/hunt_run_px", 330.0):
+		return to_p.normalized() * maxf(base.length(), ACT.num("moves/hunt_speed", 330.0))
 	var dir := to_p.normalized()
 	if _hop_t > 0.0:
 		_hop_t -= delta
@@ -684,6 +724,11 @@ func _action_move(to_p: Vector2, delta: float) -> Vector2:
 		var out := clampf((ring - d) / 40.0, -1.0, 1.0)
 		var sp := maxf(move_speed, ACT.num("enemy/chase_min", 105.0) * 0.8) * ACT.num("enemy/circle_k", 0.8)
 		if _cooldown_timer > 0.25 or d < ring * 0.5:
+			# 半分の敵は、主人公の背中の側へ回り込む
+			if get_index() % 2 == 0 and player_ref.get("facing") != null:
+				var fc: Vector2 = player_ref.facing
+				if (-dir).dot(fc) > -0.5 and absf(fc.cross(-dir)) > 0.12:
+					_orbit = signf((-dir).cross(-fc))
 			return (dir.orthogonal() * _orbit - dir * out).normalized() * sp
 	if base.length_squared() < 1.0:
 		return base
@@ -697,8 +742,8 @@ func _keep_apart() -> Vector2:
 	if (Engine.get_physics_frames() + get_index()) % 5 == 0 and spawner_ref != null and spawner_ref.has_method("get_active_enemies") and move_speed > 0.0 and not bool(mv.get("group_rage", false)):
 		var r := ACT.num("enemy/apart_px", 40.0)
 		_apart = Vector2.ZERO
-		for o in spawner_ref.get_active_enemies():
-			if o != self:
+		for o in spawner_ref.near_list():
+			if o != self and is_instance_valid(o) and o.is_active():
 				var d: Vector2 = global_position - o.global_position
 				if absf(d.x) < r and absf(d.y) < r and d.length() < r:
 					_apart += d.normalized() * (1.0 - d.length() / r) if d.length() > 0.5 else Vector2.from_angle(float(get_index()))
@@ -736,15 +781,18 @@ func _can_start_attack(to_player: Vector2) -> bool:
 		return dist <= 230.0
 	if String(mv.get("style", "")) == "underline":
 		return dist <= 190.0
-	return dist <= attack_range + _target_extra()
+	# 続けて斬られた敵は、少し遠くても構えて、寄りながら攻撃し返す
+	return dist <= attack_range + _target_extra() + (ACT.num("moves/anger_px", 60.0) if MOV.angry(self) and String(mv.get("style", "melee")) in ["melee", "lunge", "charge", "radial"] else 0.0)
 
 
 func _start_windup(dir: Vector2) -> void:
+	trk["taken"] = 0
 	_pounce_t = 0.0
 	if visual != null and _air_t <= 0.0:
 		visual.lift = 0.0
 	state = State.WINDUP
-	_state_timer = windup_duration
+	_wind_len = MOV.windup_len(self)
+	_state_timer = _wind_len
 	if player_ref == _main_player and player_ref != null:
 		player_ref.last_foe = record_id()
 		player_ref.last_foe_pos = global_position
@@ -767,7 +815,8 @@ func _start_windup(dir: Vector2) -> void:
 			for g in group:
 				if g != self and is_instance_valid(g) and g.is_active() and g.group == group and g.state == State.CHASE and g.global_position.distance_to(attack_point) < 260.0:
 					g.state = State.WINDUP
-					g._state_timer = windup_duration
+					g._wind_len = _wind_len
+					g._state_timer = _wind_len
 					g._attack_hit_applied = false
 					g.attack_point = attack_point
 					g.attack_dir = (attack_point - g.global_position).normalized()
@@ -843,7 +892,25 @@ func _process_attack(_delta: float) -> Vector2:
 	return vel
 
 
+## 続けて攻撃する時の、短い構え
+func begin_followup(dir: Vector2) -> void:
+	_start_windup(dir)
+	_wind_len = maxf(ACT.num("moves/combo_windup_min", 0.32), windup_duration * ACT.num("moves/combo_windup_k", 0.6))
+	_state_timer = _wind_len
+
+
+## 跳びのく。終わると、すぐ飛び込める
+func slip(dir: Vector2, sec: float) -> void:
+	_slip_t = sec
+	_slip_v = dir * ACT.num("moves/slip_speed", 620.0)
+	_flinch_t = 0.0
+	_cooldown_timer = 0.0
+	_pounce_wait = 0.12
+
+
 func _finish_attack() -> void:
+	if not bool(trk.get("second", false)) and MOV.combo(self):
+		return
 	_release_slot()
 	_cooldown_timer = attack_interval
 	# 主は、時々休まずに続けて攻撃する(合図は毎回出す)
@@ -877,7 +944,7 @@ func _finish_attack() -> void:
 
 
 func _try_claim_slot() -> bool:
-	if _has_attack_slot or bool(mv.get("ignore_slots", false)) or is_chief():
+	if _has_attack_slot or bool(mv.get("ignore_slots", false)) or is_chief() or float(trk.get("called", 1.0)) <= 0.0 or MOV.angry(self):
 		return true
 	if spawner_ref != null and spawner_ref.has_method("try_claim_attack_slot"):
 		_has_attack_slot = spawner_ref.try_claim_attack_slot(self)
@@ -920,7 +987,7 @@ func _modify_damage(amount: int, knockback: Vector2) -> int:
 	if mv.has("front_guard") and not TR.guard_off(self) and knockback.length_squared() > 1.0 and (-knockback.normalized()).dot(facing) > 0.2:
 		amount = maxi(1, int(round(float(amount) * float(mv["front_guard"]))))
 	if state == State.WINDUP and mv.has("instant_kill_windup_after"):
-		if 1.0 - _state_timer / maxf(windup_duration, 0.05) >= float(mv["instant_kill_windup_after"]):
+		if 1.0 - _state_timer / maxf(_wind_len, 0.05) >= float(mv["instant_kill_windup_after"]):
 			amount = maxi(amount, current_hp)
 	if bool(mv.get("group_rage", false)):
 		for g in group:
@@ -1022,7 +1089,8 @@ func _finish_special_attack() -> void:
 		trk["second"] = false
 		trk["is_second"] = true
 		state = State.WINDUP
-		_state_timer = windup_duration * 0.55
+		_wind_len = windup_duration * 0.55
+		_state_timer = _wind_len
 		_attack_hit_applied = false
 		if player_ref != null and is_instance_valid(player_ref):
 			attack_dir = (player_ref.global_position - global_position).normalized()

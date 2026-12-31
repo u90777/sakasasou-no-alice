@@ -1,13 +1,13 @@
 extends Node2D
-## 敵の群れ出現・再利用プール・同時攻撃枠（最大3体）を管理する。
-## 群れは画面外に現れ、主人公の周囲に2〜3群れ・合計20体ほどを保つ。
+## 敵の群れ出現・再利用プール・同時攻撃枠を管理する(数は balance.json の spawn)。
+## 群れは画面外に現れる。戦っている間は、近くの敵が減ると、次の群れが走って集まってくる。
 
 signal enemy_defeated(enemy_id: String, world_pos: Vector2)
 signal enemy_defeated_detail(enemy: Node, enemy_id: String, world_pos: Vector2)
 
 const ENEMY_SCENE := preload("res://scenes/enemy/enemy.tscn")
 const DEPTH := preload("res://scripts/systems/depth.gd")
-const POOL_SIZE := 48
+const POOL_SIZE := 88
 const ACT := preload("res://scripts/systems/action.gd")
 const MOVES := preload("res://scripts/systems/content.gd")
 const SPAWN_MIN_DIST := 760.0   # 画面外から出現
@@ -28,6 +28,13 @@ var extra_groups: Array = []             # 呼び戻しなどで、順番に出�
 var _active_field_override: String = ""  # 前半の小さな応接間テスト用
 
 
+var _fight_t: float = 0.0             # 戦いが続いている残り秒。0になると、集まってこなくなる
+var _hunted: bool = false
+var _near: Array = []
+var _near_at: int = -1
+var _slow_t: float = 0.0
+var thin: float = 1.0                 # 端末が重い時に、敵の数を減らす割合
+var auto_thin: bool = true
 var natural: bool = true              # いつもの湧き。false なら、呼ばれた群れだけを出す(確認用)
 
 
@@ -77,6 +84,20 @@ func get_active_enemies() -> Array:
 	return out
 
 
+## 敵どうしの間合いを取るための一覧。1コマに1回だけ作る
+func near_list() -> Array:
+	var f := Engine.get_physics_frames()
+	if f != _near_at:
+		_near_at = f
+		_near = get_active_enemies()
+	return _near
+
+
+## 主人公が斬った時や、敵を倒した時に呼ぶ
+func note_fight() -> void:
+	_fight_t = float(GameData.get_spawn_setting("fight_keep_sec", 7.0))
+
+
 func get_active_count() -> int:
 	var c := 0
 	for e in _pool:
@@ -110,12 +131,15 @@ func _physics_process(delta: float) -> void:
 	if player_ref == null or not is_instance_valid(player_ref):
 		return
 
+	_fight_t = maxf(0.0, _fight_t - delta)
 	_spawn_check_timer -= delta
 	if _spawn_check_timer <= 0.0:
 		_spawn_check_timer = 0.5
 		if not paused:
 			if natural:
+				_watch_speed()
 				_maintain_population()
+				_call_more()
 			_process_extra_groups()
 
 	var player_lv: int = 1
@@ -135,7 +159,7 @@ func _physics_process(delta: float) -> void:
 ## 道の上では、敵が1.5倍になる
 func _limit() -> int:
 	var k := float(world_query_provider.spawn_mult()) if world_query_provider != null and world_query_provider.has_method("spawn_mult") else 1.0
-	return mini(POOL_SIZE - 14, int(round(float(_max_enemies) * k)))
+	return mini(POOL_SIZE - 14, int(round(float(_max_enemies) * k * thin)))
 
 
 func _maintain_population() -> void:
@@ -148,7 +172,6 @@ func _maintain_population() -> void:
 			else:
 				active_count += 1
 
-	# 周囲に2〜3群れ・合計20体ほどを維持
 	var target_low := maxi(6, _limit() - 6)
 	var safety := 0
 	while active_count < target_low and safety < 3:
@@ -157,6 +180,52 @@ func _maintain_population() -> void:
 		if spawned <= 0:
 			break
 		active_count += spawned
+
+
+## 端末が重い時は、敵の数を自動で減らし、軽くなったら戻す
+func _watch_speed() -> void:
+	if not auto_thin or Engine.get_frames_drawn() < 300:
+		return
+	var fps := Engine.get_frames_per_second()
+	_slow_t = clampf(_slow_t + (0.5 if fps < 40.0 else (-0.25 if fps > 54.0 else 0.0)), -8.0, 3.0)
+	if _slow_t >= 3.0:
+		thin = maxf(0.5, thin - 0.15)
+		_slow_t = 0.0
+	elif _slow_t <= -8.0:
+		thin = minf(1.0, thin + 0.1)
+		_slow_t = 0.0
+
+
+## 戦っている間、近くの敵が減ったら、次の群れが集まってくる。戦うのをやめると、集まらない
+func _call_more() -> void:
+	if _fight_t <= 0.0 or bool(player_ref.get("in_safe_zone")) or bool(player_ref.get("is_dead")):
+		if _hunted:
+			_hunted = false
+			for e in _pool:
+				if e.is_active() and e.hunting:
+					e.hunting = false
+					e.home_pos = e.global_position
+		return
+	var lv := int(player_ref.player_state.level) if player_ref.get("player_state") != null else 1
+	var want: Array = GameData.get_spawn_setting("near_enemies", [9, 15])
+	var need := int(round(lerpf(float(want[0]), float(want[1]), clampf(float(lv - 1) / 7.0, 0.0, 1.0)) * thin))
+	var near := 0
+	var far: Array = []
+	for e in _pool:
+		if not e.is_active() or e.is_big():
+			continue
+		var d: float = e.global_position.distance_to(player_ref.global_position)
+		if d < 520.0 or e.hunting:
+			near += 1
+		elif e.state == e.State.WANDER and e.event_tag == "" and e.move_speed > 0.0 and String(e.mv.get("style", "")) != "flee":
+			far.append([d, e])
+	if near >= need:
+		return
+	far.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for i in mini(far.size(), mini(need - near, int(GameData.get_spawn_setting("call_step", 5)))):
+		_hunted = true
+		far[i][1].hunting = true
+		far[i][1].state = far[i][1].State.CHASE
 
 
 func spawn_group_around_player(custom_angle: float = -999.0) -> int:
@@ -197,7 +266,7 @@ func spawn_group_around_player(custom_angle: float = -999.0) -> int:
 		group_field = String(enemy_data["field"])
 
 	var made := spawn_specific_group(enemy_data, center, desired, group_lv, group_field)
-	if made >= int(ACT.num("chief/min_group", 4.0)) and randf() * 100.0 < ACT.num("chief/pct", 0.0):
+	if made >= int(ACT.num("chief/min_group", 4.0)) and randf() * 100.0 < ACT.num("chief/pct", 0.0) and _pool.filter(func(e: Node) -> bool: return e.is_active() and e.is_chief()).size() < int(ACT.num("chief/max", 3.0)):
 		_add_chief(center, group_field)
 	return made
 
@@ -352,11 +421,12 @@ func _acquire_pooled() -> Node:
 
 
 func _on_enemy_defeated(enemy: Node, enemy_id: String, world_pos: Vector2) -> void:
+	note_fight()
 	enemy_defeated.emit(enemy_id, world_pos)
 	enemy_defeated_detail.emit(enemy, enemy_id, world_pos)
 
 
-## 呼び戻しや出来事の群れを、いつもの上限(20体)と別に、少しずつ出す。
+## 呼び戻しや出来事の群れを、いつもの上限と別に、少しずつ出す。
 func queue_group(enemy_data: Dictionary, count: int, setup_fn: Callable = Callable(), dist: float = 620.0) -> void:
 	extra_groups.append({"data": enemy_data, "count": count, "setup": setup_fn, "dist": dist})
 

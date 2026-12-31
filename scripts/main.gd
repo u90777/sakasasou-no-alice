@@ -183,6 +183,7 @@ func _ready() -> void:
 	player.rolled.connect(func(_p: bool) -> void: hud.update_roll(PLAYER_ACT.num("roll/cooldown_sec", 0.75) if not _p else 0.0))
 	player.player_died.connect(_on_player_died)
 	player.player_respawned.connect(_on_player_respawned)
+	player.hit_landed.connect(func(_w: bool) -> void: spawner.note_fight())
 
 	player_state.leveled_up.connect(_on_player_leveled_up)
 	player_state.state_changed.connect(_sync_hud_from_state)

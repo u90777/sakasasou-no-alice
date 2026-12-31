@@ -367,7 +367,7 @@ func _run() -> void:
 	var mem_delta := mem_end - mem_start
 	print("  --- 30分(1,800秒)連続シミュレーション結果 ---")
 	print("  最大区画=%d / 最大敵=%d / メモリ増減=%+.2f MB" % [max_chunks, max_enemies, mem_delta])
-	_check(max_chunks <= 64 and max_enemies <= 20 and mem_delta < 10.0, "30分連続プレイ相当でエラーゼロ・区画/敵/メモリ安定 (増減=%+.2f MB)" % mem_delta)
+	_check(max_chunks <= 64 and max_enemies <= int(main_inst.spawner._max_enemies) and mem_delta < 10.0, "30分連続プレイ相当でエラーゼロ・区画/敵/メモリ安定 (増減=%+.2f MB)" % mem_delta)
 
 	# 技の樹UIの開閉テスト（生命の樹などの禁止語が画面にないことも確認）
 	main_inst.skill_tree_ui.open_tree()

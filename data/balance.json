@@ -35,11 +35,17 @@
  },
  "spawn": {
   "groups_near_player": [
-   2,
-   3
+   6,
+   7
   ],
-  "max_enemies": 20,
-  "max_attackers": 7,
+  "max_enemies": 44,
+  "near_enemies": [
+   7,
+   15
+  ],
+  "call_step": 5,
+  "fight_keep_sec": 7,
+  "max_attackers": 6,
   "main_enemy_ratio": [
    0.7,
    0.3
