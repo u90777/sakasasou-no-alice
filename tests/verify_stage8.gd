@@ -188,6 +188,10 @@ func _depth() -> Variant:
 	pl.touch_attack_held = true
 	for i in range(60 * 20):
 		await process_frame
+		for s in ["skill_01", "skill_02"]:   # 長押しだけでは勝てない決まりなので、技も使う
+			if float(pl.skill_cooldowns.get(s, 0.0)) <= 0.0:
+				pl.use_skill(s)
+				break
 		if main.spawner.get_active_enemies().is_empty():
 			break
 	pl.touch_attack_held = false

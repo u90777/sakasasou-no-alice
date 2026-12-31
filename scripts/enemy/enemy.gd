@@ -331,6 +331,53 @@ func try_break() -> bool:
 	return true
 
 
+## 攻撃の合図の間は、普通の攻撃を受け止める。技、突き抜け斬り、弱点は、そのまま効く
+func guards_plain() -> bool:
+	return (state == State.WINDUP or state == State.ATTACK) and not is_big() and _stun_timer <= 0.0
+
+
+func show_guard() -> void:
+	trk["guard_ms"] = Time.get_ticks_msec()
+	if Time.get_ticks_msec() - _guard_sfx_ms > 120:
+		_guard_sfx_ms = Time.get_ticks_msec()
+		AudioManager.play_sfx("clash", 0.12, -10.0)
+	# 効く攻め方を、遊び始めてから3回だけ教える
+	if _guard_told < 3 and Time.get_ticks_msec() - _guard_told_ms > 6000 and combat_provider != null and combat_provider.has_method("spawn_word"):
+		_guard_told += 1
+		_guard_told_ms = Time.get_ticks_msec()
+		combat_provider.spawn_word(global_position + Vector2(0, -104), "技か、回避斬りで!", Color("#dfefff"))
+
+
+## 街の範囲から押し出す。街の下の縁では、体の絵が街に重ならない分だけ、広めに離す
+func keep_out(rects: Array, origin: Vector2) -> void:
+	var p := global_position + origin
+	for r in rects:
+		var a: Rect2 = r.grow_individual(OUT_PX, OUT_PX, OUT_PX, OUT_PX + 70.0)
+		if not a.has_point(p):
+			continue
+		var l := p.x - a.position.x
+		var rr := a.end.x - p.x
+		var u := p.y - a.position.y
+		var d := a.end.y - p.y
+		var m := minf(minf(l, rr), minf(u, d))
+		var q := p
+		if m == l:
+			q.x = a.position.x
+		elif m == rr:
+			q.x = a.end.x
+		elif m == u:
+			q.y = a.position.y
+		else:
+			q.y = a.end.y
+		global_position = q - origin
+		_pounce_t = 0.0
+		if a.has_point(home_pos + origin) or state == State.RETURN:
+			home_pos = global_position + (q - r.get_center()).normalized() * 60.0   # 街をまたいで帰らず、ここを新しい居場所にする
+		if state == State.WANDER:
+			_wander_dir = (q - r.get_center()).normalized()
+		return
+
+
 func is_stunned() -> bool:
 	return _stun_timer > 0.0
 
@@ -672,6 +719,12 @@ func _physics_process(delta: float) -> void:
 			false,
 			0.0
 		)
+
+
+static var _guard_sfx_ms: int = 0
+static var _guard_told: int = 0
+static var _guard_told_ms: int = -9999
+const OUT_PX := 34.0
 
 
 func _filter_movement(v: Vector2) -> Vector2:

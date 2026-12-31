@@ -664,6 +664,12 @@ func is_spawn_blocked(local_pos: Vector2, margin: float = 60.0) -> bool:
 	return features != null and features.court != null and features.is_reserved_world(world_origin + local_pos, margin)
 
 
+## 主人公の近くにある街の範囲。敵を入れないために使う
+func town_rects_near() -> Array:
+	var wp := get_player_world_pos()
+	return FEATURE_HUB.CHUNK.town_rects.filter(func(r: Rect2) -> bool: return r.grow(2000.0).has_point(wp))
+
+
 func get_enemy_hp_mult() -> float:
 	return features.enemy_hp_mult()
 

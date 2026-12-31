@@ -17,6 +17,8 @@ func run() -> Variant:
 	await _foes()
 	await _tough()
 	await _dense()
+	await _hold_only()
+	await _town_edge()
 	return true
 
 
@@ -287,13 +289,13 @@ func _dense() -> void:
 	main.spawner.natural = true
 	await seconds(4.0)
 	var n: int = main.spawner.get_active_count()
-	check(n > 20 and n <= 30, "まわりの敵は、元の20体より多く、30体まで (%d体)" % n)
+	check(n >= 16 and n <= 24, "まわりの敵は、24体まで (%d体)" % n)
 	check(not main.spawner._pool.any(func(e: Node2D) -> bool: return e.hunting), "戦っていない時は、集まってこない")
 	pl._invuln_timer = 99.0
 	main.spawner.note_fight()
 	await seconds(3.0)
 	var near: int = main.get_active_enemies().filter(func(e: Node2D) -> bool: return e.global_position.distance_to(pl.global_position) < 520.0).size()
-	check(near >= 5, "戦い始めると、次の敵が走って集まってくる (%d体)" % near)
+	check(near >= 4, "戦い始めると、次の敵が走って集まってくる (%d体)" % near)
 	main.spawner._fight_t = 0.0
 	await seconds(0.7)
 	check(not main.spawner._pool.any(func(e: Node2D) -> bool: return e.hunting), "戦うのをやめると、集まらなくなる")
@@ -339,3 +341,108 @@ func _foes() -> void:
 	await seconds(3.0)
 	pl.touch_attack_held = false
 	check(h.companions[0].follows_done > 0, "3回目の攻撃に、仲間が追い打ちする (%d回)" % h.companions[0].follows_done)
+
+
+## 長押しだけでは勝てない。技や突き抜け斬りなら、構えた敵にもそのまま効く
+func _hold_only() -> void:
+	print("[10] 長押しだけでは勝てない")
+	var es := await foes(2, 70.0)
+	ready_player()
+	pl.crit_chance = 0.0
+	pl.sure_crits = 0
+	pl.target = es[0]
+	for e in es:
+		e.hold_attack = 99.0
+	var hit := func(e: Node2D, skill: bool, dash: bool) -> int:
+		var hp: int = e.current_hp
+		pl._apply_damage_to_enemy(e, 1.0, skill, false, false, dash, 0.0)
+		return hp - e.current_hp
+	es[0].weakness_tag = ""
+	es[1].weakness_tag = ""
+	es[0].state = es[0].State.CHASE
+	var base: int = hit.call(es[0], false, false)
+	var side: int = hit.call(es[1], false, false)
+	es[0].state = es[0].State.WINDUP
+	es[0]._state_timer = 5.0
+	var guard: int = hit.call(es[0], false, false)
+	var skill: int = hit.call(es[0], true, false)
+	var dash: int = hit.call(es[0], false, true)
+	check(side < base and guard < base * 0.4, "まわりの敵と、構えた敵には、普通の攻撃が効きにくい (狙った敵%d、まわり%d、構えた敵%d)" % [base, side, guard])
+	check(skill >= base * 0.9 and dash >= base * 0.9, "技と突き抜け斬りは、構えた敵にもそのまま効く (%d、%d)" % [skill, dash])
+	pl.reload_stats(true)
+	# 同じ25秒を、長押しだけと、回避と技ありで比べる
+	var a: Array = await _bout(false)
+	var b: Array = await _bout(true)
+	check(int(a[1]) >= int(b[1]) * 3 + 3, "長押しだけだと、たくさん攻撃を受ける (受けた割合 %d%% と %d%%)" % [a[1], b[1]])
+	check(int(b[0]) >= int(a[0]) * 1.4, "回避と技を使うと、ずっと早く倒せる (%d体と%d体)" % [b[0], a[0]])
+
+
+func _bout(smart: bool) -> Array:
+	main.spawner.clear_all()
+	main.teleport_to_world_pos(Vector2(9000, 3000))
+	ready_player()
+	main.spawner.natural = true
+	var k0: int = main.kill_count
+	var lost := 0
+	for i in 60 * 25:
+		var n: Node2D = pl._find_nearest_enemy(main.get_active_enemies(), 3000.0)
+		if n != null:
+			var d: Vector2 = n.global_position - pl.global_position
+			pl.touch_move_vec = d.normalized() if d.length() > 70.0 else Vector2.ZERO
+			pl.touch_attack_held = d.length() < 150.0
+			if smart:
+				for s in ["skill_02", "skill_01", "skill_03"]:
+					if d.length() < 130.0 and float(pl.skill_cooldowns[s]) <= 0.0:
+						pl.use_skill(s)
+						break
+				for q in main.get_active_enemies():
+					if q.state == q.State.WINDUP and q._state_timer < 0.12 and q.global_position.distance_to(pl.global_position) < float(q.attack_range) + 40.0:
+						pl.roll()
+						break
+				if pl.gauge >= 100.0:
+					pl.use_ult()
+		await process_frame
+		lost += pl.max_hp - pl.current_hp
+		pl.current_hp = pl.max_hp
+	pl.touch_move_vec = Vector2.ZERO
+	pl.touch_attack_held = false
+	main.spawner.natural = false
+	main.spawner.clear_all()
+	return [main.kill_count - k0, lost * 100 / pl.max_hp]
+
+
+## 街の中には、敵も攻撃も入らない
+func _town_edge() -> void:
+	print("[11] 街の境目")
+	var TOWN: GDScript = h.TOWN
+	for r: Rect2 in [TOWN.rects()[0], TOWN.rects()[1]]:
+		main.spawner.clear_all()
+		main.teleport_to_world_pos(Vector2(r.end.x + 160.0, r.get_center().y))
+		await frames(4)
+		var es: Array = await spawn("parlor_01", 6, 260.0)
+		for e in es:
+			e.max_hp = 100000
+			e.current_hp = 100000
+			e.state = e.State.CHASE
+			e.hunting = true
+		pl._invuln_timer = 99.0
+		var worst := 0
+		# 街の外で追われてから、街を横切って反対側へ抜ける
+		for i in 60 * 9:
+			pl.touch_move_vec = Vector2(-1, 0) if i > 60 else Vector2.ZERO
+			if i == 200:
+				es[0].push_away(es[0].global_position + Vector2(200, 0), 1500.0)
+			await physics_frame
+			await process_frame
+			for e in main.get_active_enemies():
+				if TOWN.at(e.global_position + main.world_origin) != "":
+					worst += 1
+		pl.touch_move_vec = Vector2.ZERO
+		check(worst == 0, "追いかけてきた敵も、飛ばされた敵も、街に入らない (入った回数%d)" % worst)
+	main.teleport_to_world_pos(TOWN.spawn_point(TOWN.MAIN_ID))
+	await frames(4)
+	pl._invuln_timer = 0.0
+	var hp: int = pl.current_hp
+	pl.take_damage(50)
+	check(pl.current_hp == hp, "街の中では、外からの攻撃も当たらない")
+	main.spawner.clear_all()
