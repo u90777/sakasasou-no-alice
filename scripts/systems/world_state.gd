@@ -22,12 +22,26 @@ static func defaults() -> Dictionary:
 		"daily": {"last_day": 0, "cards": 0, "serial": 0, "active": [], "done": 0},
 		"lost_carry": [], "lost_done": {}, "gift": "",
 		"story": {}, "heard": {}, "met": {}, "last_line": {}, "talk_turn": {}, "chapter2_part": -1,
-		"bonds": {"nemu": 0, "kado": 0}, "party": [], "bond_seen": {},
+		"bonds": {"nemu": 0, "kado": 0, "yoru": 0}, "party": [], "bond_seen": {},
 		"kills": {}, "total_kills": 0, "gear_log": {},
 		"notices": {}, "notice_spots": {}, "night_flips": {},
 		"past_selves": [], "familiar": {},
 		"recordings": [], "tickets": -1, "judge_wins": 0, "judge_best": 0.0,
 		"tutorial": 0, "play_seconds": 0.0, "session_seconds": 0.0, "callbacks": [], "used_spots": {},
+		# 段階7
+		"weather_t": 0.0, "hidden_open": false, "last_point": false, "fish": {}, "gather": {}, "pity": {}, "tools": {}, "furniture": {}, "half": false,
+		"buffs": {}, "bait": "", "pets": {}, "pet": "", "heads": {}, "head": "", "titles": {}, "title": "", "radio": {}, "tune": "", "photos": [], "outfit": {},
+		"swap": "", "signs": {}, "back_wait": {}, "foes": {}, "milestones": {}, "marks": {}, "fight_pos": [0.0, 60.0], "ignored_calls": 0, "questions": {}, "rooms_seen": {}, "told": {},
+		# 段階8
+		"depth": 0, "depth_open": 1, "depth_kills": 0, "coins": 0, "words_sold": {}, "paths": {}, "big_next": {}, "big_best": {},
+		"keys": {}, "keys_opened": {}, "talks": {}, "talk_spot": {}, "talks_done": 0,
+		"maze_bag": [], "maze_best": 0, "maze_clears": 0, "cards": {"won": 0, "lost": 0, "rules": {}},
+		"home": {"items": {}, "floor": 0, "wall": 0, "night": false, "door": "", "savings": 0, "lot_day": -1, "letters": 0, "letter_kills": 0},
+		# 段階9
+		"answered": false, "leaf": false, "laters": 0, "said": {}, "heard4": {}, "heard9": {}, "marks9": {}, "walked": 0.0, "ach": {}, "walks": 0,
+		"guild": {"on": false, "name": "", "crest": "crest_a", "color": 0, "kills": 0, "gifts": [], "help_part": -1},
+		"hired": {}, "hired_kills": 0, "fest": {"on": false, "n": 0, "theme": 0, "lamps": 0}, "race": {"won": 0, "lost": 0, "run": 0, "hunt": 0},
+		"stairs": {"quiet": 0, "fought": 0}, "dust_hold": 0, "trades": 0,
 	}
 
 

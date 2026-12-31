@@ -28,6 +28,10 @@ var _skill_fx_timer: float = 0.0
 var _skill_fx_dir: Vector2 = Vector2.RIGHT
 
 
+const JOB_FX_SEC := 0.45
+var _job_to: Vector2 = Vector2.ZERO
+var _job_r: float = 0.0
+var job: String = "swordsman"
 var _cord_node: Node2D
 var _body_node: Node2D
 var _head_node: Node2D
@@ -135,6 +139,24 @@ func play_skill_fx(skill_id: String, dir: Vector2) -> void:
 	queue_redraw()
 
 
+## 魔法使いの雨粒、弓使いの針。どちらも、線の先が当たる所
+func play_shot(p_job: String, to: Vector2) -> void:
+	_skill_fx_type = "shot_" + p_job
+	_job_to = to
+	_skill_fx_timer = 0.16
+	queue_redraw()
+
+
+func play_job_fx(kind: String, to: Vector2, r: float) -> void:
+	_skill_fx_type = "job_" + kind
+	_job_to = to
+	_job_r = r
+	_skill_fx_dir = to.normalized() if to.length() > 1.0 else _facing
+	_skill_fx_timer = JOB_FX_SEC
+	_attack_anim_timer = 0.28
+	queue_redraw()
+
+
 func play_hurt_flash() -> void:
 	_hurt_flash_timer = 0.16
 	queue_redraw()
@@ -162,6 +184,16 @@ func _draw_body() -> void:
 		if bed != null:
 			_body_node.draw_set_transform(Vector2(0, -22), 0.0, Vector2(-0.62 if flip else 0.62, 0.62))
 			_body_node.draw_texture(bed, Vector2(-128, -128))
+			match String(look.get("装い", {}).get("寝台", "")):
+				"recipe_19":   # たたまれた帆
+					_body_node.draw_line(Vector2(-84, 0), Vector2(-84, -112), Color("#1d1a26"), 9.0)
+					_body_node.draw_colored_polygon(PackedVector2Array([Vector2(-80, -108), Vector2(-6, -40), Vector2(-80, -22)]), Color("#fbf7ea"))
+					_body_node.draw_polyline(PackedVector2Array([Vector2(-80, -108), Vector2(-6, -40), Vector2(-80, -22)]), Color("#1d1a26"), 5.0)
+				"recipe_20":   # 貝の寝具
+					for i in range(6):
+						_body_node.draw_circle(Vector2(-86, -4) + Vector2.from_angle(-PI * 0.5 + (float(i) - 2.5) * 0.36) * 46.0, 15.0, Color("#1d1a26"))
+					for i in range(6):
+						_body_node.draw_circle(Vector2(-86, -4) + Vector2.from_angle(-PI * 0.5 + (float(i) - 2.5) * 0.36) * 46.0, 11.0, Color("#f0c4bc"))
 			_body_node.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		at = Vector2(0, -26 + sin(_walk_timer * 3.0) * 2.0)
 	match gesture_id:
@@ -186,9 +218,27 @@ func _draw_body() -> void:
 			LOOK.draw(_body_node, at + o, look, pose, flip, 0.4, Color(4.0, 3.9, 3.4, 0.5), tilt, false)
 	var m := Color(1.0, 0.55, 0.55) if _hurt_flash_timer > 0.0 else body_tint
 	LOOK.draw(_body_node, at, look, pose, flip, 0.4, m, tilt)
+	if job != "swordsman" and gesture_id == "" and not mounted:
+		_draw_tool(at, -1.0 if flip else 1.0, pose == "attack")
 	if gesture_id == "gesture_04":
 		_body_node.draw_colored_polygon(PackedVector2Array([Vector2(-44, -8), Vector2(44, -8), Vector2(52, 22), Vector2(-52, 22)]), Color("#c98f8f"))
 		_body_node.draw_polyline(PackedVector2Array([Vector2(-44, -8), Vector2(44, -8), Vector2(52, 22), Vector2(-52, 22), Vector2(-44, -8)]), Color("#1d1a26"), 3.0)
+
+
+## 手に持つ傘と弓。攻撃の時は前へ出す
+func _draw_tool(at: Vector2, sx: float, up: bool) -> void:
+	var ink := Color("#1d1a26")
+	_body_node.draw_set_transform(at + Vector2(sx * (30.0 if up else 25.0), -20), sx * (0.5 if up else 0.12), Vector2(sx, 1))
+	if job == "mage":
+		_body_node.draw_colored_polygon(PackedVector2Array([Vector2(0, -46), Vector2(9, 4), Vector2(-9, 4)]), ink)
+		_body_node.draw_colored_polygon(PackedVector2Array([Vector2(0, -40), Vector2(6, 1), Vector2(-6, 1)]), Color("#5b74a8"))
+		_body_node.draw_line(Vector2(0, 2), Vector2(0, 20), ink, 5.0)
+		_body_node.draw_arc(Vector2(-5, 20), 5.0, 0.0, PI, 8, ink, 4.0)
+	else:
+		_body_node.draw_arc(Vector2(-14, -12), 34.0, -1.05, 1.05, 14, ink, 8.0)
+		_body_node.draw_arc(Vector2(-14, -12), 34.0, -1.05, 1.05, 14, Color("#c9a35f"), 4.0)
+		_body_node.draw_line(Vector2(-14, -12) + Vector2.from_angle(-1.05) * 34.0, Vector2(-14, -12) + Vector2.from_angle(1.05) * 34.0, Color("#fbf7ea"), 2.0)
+	_body_node.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw() -> void:
@@ -244,7 +294,51 @@ func _draw() -> void:
 
 func _draw_skill_fx() -> void:
 	var ang := _skill_fx_dir.angle()
+	var jp := clampf(_skill_fx_timer / JOB_FX_SEC, 0.0, 1.0)
+	var ink := Color("#1d1a26")
 	match _skill_fx_type:
+		"shot_mage":
+			var q := clampf(_skill_fx_timer / 0.16, 0.0, 1.0)
+			var tip := Vector2(0, -30).lerp(_job_to + Vector2(0, -16), 1.0 - q * 0.6)
+			draw_line(Vector2(0, -30), tip, Color("#8fc4e8", 0.55 * q), 5.0)
+			draw_circle(tip, 11.0, ink)
+			draw_circle(tip, 8.0, Color("#bfe6ff"))
+			draw_arc(_job_to + Vector2(0, -8), 80.0 * (1.0 - q * 0.5), 0.0, TAU, 24, Color("#bfe6ff", 0.7 * q), 4.0)
+		"shot_archer":
+			var q := clampf(_skill_fx_timer / 0.16, 0.0, 1.0)
+			draw_line(Vector2(0, -26), _job_to + Vector2(0, -26), Color(ink, 0.8 * q), 8.0)
+			draw_line(Vector2(0, -26), _job_to + Vector2(0, -26), Color("#fbf7ea", q), 4.0)
+			draw_circle(_job_to + Vector2(0, -26), 7.0, Color(ink, q))
+		"job_rain":
+			draw_circle(_job_to, _job_r, Color(0.36, 0.55, 0.75, 0.24 * jp))
+			draw_arc(_job_to, _job_r, 0.0, TAU, 40, Color("#bfe6ff", jp), 5.0)
+			for i in range(16):
+				var a := float(i) * 2.4
+				var c := _job_to + Vector2.from_angle(a) * _job_r * sqrt(float(i + 1) / 17.0) * 0.95 + Vector2(0, -90.0 * (1.0 - jp))
+				draw_line(c, c + Vector2(0, 24), Color("#8fc4e8", jp), 5.0)
+		"job_blackout":
+			draw_circle(Vector2.ZERO, _job_r, Color(0.07, 0.06, 0.12, 0.42 * jp))
+			draw_arc(Vector2.ZERO, _job_r, 0.0, TAU, 44, Color("#ffe7a8", jp), 5.0)
+		"job_needle":
+			var d := _job_to.normalized()
+			var n := d.orthogonal() * 16.0
+			draw_colored_polygon(PackedVector2Array([Vector2(0, -20) + n * 0.4, _job_to + Vector2(0, -20), Vector2(0, -20) - n * 0.4, Vector2(0, -20) - d * 26.0]), Color(ink, jp))
+			draw_line(Vector2(0, -20), _job_to * 0.96 + Vector2(0, -20), Color("#e8c373", jp), 5.0)
+			draw_circle(Vector2(0, -20), 12.0, Color(ink, jp))
+		"job_twelve":
+			for i in range(12):
+				var d := Vector2.from_angle(TAU * float(i) / 12.0)
+				var a := d * _job_r * (1.0 - jp) + Vector2(0, -20)
+				draw_line(a, a + d * 64.0, Color(ink, jp), 10.0)
+				draw_line(a, a + d * 60.0, Color("#e8c373", jp), 5.0)
+			draw_arc(Vector2.ZERO, _job_r, 0.0, TAU, 44, Color("#e8c373", 0.6 * jp), 3.0)
+		"job_drawer", "job_hop":
+			# 入った所と、出た所
+			for q: Vector2 in ([_job_to, Vector2.ZERO] if _skill_fx_type == "job_drawer" else [_job_to]):
+				draw_rect(Rect2(q + Vector2(-34, -16), Vector2(68, 34)), Color("#a8734a", jp))
+				draw_rect(Rect2(q + Vector2(-34, -16), Vector2(68, 34)), Color(ink, jp), false, 4.0)
+				draw_circle(q + Vector2(0, 10), 5.0, Color("#e8c373", jp))
+			draw_dashed_line(_job_to, Vector2.ZERO, Color("#fbf7ea", jp), 4.0, 14.0)
 		"slash":
 			var a := clampf(_skill_fx_timer / 0.16, 0.0, 1.0)
 			draw_arc(Vector2(0, -24), 76.0, ang - 0.9, ang + 0.9, 14, Color(0.98, 0.96, 0.88, a * 0.9), 8.0)

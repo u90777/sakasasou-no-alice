@@ -1,0 +1,349 @@
+{
+ "id": "iron",
+ "name": "アイロンの雪原",
+ "order": 11,
+ "stage": 7,
+ "sphere": 10,
+ "ambient_sound": "ambient_parlor_loop",
+ "bgm": "bgm_parlor",
+ "has_day_night_split": false,
+ "colors": {
+  "ground": "#eef0f2",
+  "ground_alt": "#e6eaee",
+  "prop": "#9db8cf",
+  "accent": "#7d94b4"
+ },
+ "grounds": [
+  {
+   "id": "iron_g1",
+   "texture": "res://assets/placeholder/ground_iron_1.png",
+   "is_night": false
+  },
+  {
+   "id": "iron_g2",
+   "texture": "res://assets/placeholder/ground_iron_2.png",
+   "is_night": false
+  }
+ ],
+ "large_props": [
+  {
+   "id": "shirt_drift",
+   "texture": "res://assets/placeholder/shirt_drift.png",
+   "display_height": 150,
+   "collider_radius": 44,
+   "weight": 4
+  },
+  {
+   "id": "ironing_board",
+   "texture": "res://assets/placeholder/ironing_board.png",
+   "display_height": 130,
+   "collider_radius": 30,
+   "weight": 3
+  },
+  {
+   "id": "giant_pocket",
+   "texture": "res://assets/placeholder/giant_pocket.png",
+   "display_height": 150,
+   "collider_radius": 46,
+   "weight": 2
+  },
+  {
+   "id": "clothes_rack",
+   "texture": "res://assets/placeholder/clothes_rack.png",
+   "display_height": 150,
+   "collider_radius": 12,
+   "weight": 2
+  }
+ ],
+ "small_props": [
+  {
+   "id": "iron_s1",
+   "name": "落ちたボタン",
+   "shape": "button",
+   "color": "#fbf7ea",
+   "size": 22
+  },
+  {
+   "id": "iron_s2",
+   "name": "襟の芯",
+   "shape": "letter",
+   "color": "#dfe6ea",
+   "size": 24
+  },
+  {
+   "id": "iron_s3",
+   "name": "洗濯の札",
+   "shape": "care_tag",
+   "color": "#fbf7ea",
+   "size": 24
+  },
+  {
+   "id": "iron_s4",
+   "name": "糸くず",
+   "shape": "stitch",
+   "color": "#b9c3ce",
+   "size": 24
+  },
+  {
+   "id": "iron_s5",
+   "name": "針金",
+   "shape": "key",
+   "color": "#8d96a4",
+   "size": 28
+  },
+  {
+   "id": "iron_s6",
+   "name": "糊の霜",
+   "shape": "grass",
+   "color": "#cfdae4",
+   "size": 24
+  },
+  {
+   "id": "iron_s7",
+   "name": "替えのボタン",
+   "shape": "ring",
+   "color": "#9db8cf",
+   "size": 20
+  },
+  {
+   "id": "iron_s8",
+   "name": "名札",
+   "shape": "cushion",
+   "color": "#fbf7ea",
+   "size": 24
+  }
+ ],
+ "border_props": [],
+ "vignettes": [
+  {
+   "id": "iron_v1",
+   "name": "ボタンの足跡",
+   "items": [
+    {
+     "kind": "small",
+     "ref": "iron_s1",
+     "offset": [
+      -120,
+      40
+     ]
+    },
+    {
+     "kind": "small",
+     "ref": "iron_s1",
+     "offset": [
+      -70,
+      20
+     ]
+    },
+    {
+     "kind": "small",
+     "ref": "iron_s1",
+     "offset": [
+      -20,
+      40
+     ]
+    },
+    {
+     "kind": "small",
+     "ref": "iron_s1",
+     "offset": [
+      30,
+      20
+     ]
+    },
+    {
+     "kind": "small",
+     "ref": "iron_s1",
+     "offset": [
+      80,
+      40
+     ]
+    },
+    {
+     "kind": "large",
+     "ref": "shirt_drift",
+     "offset": [
+      150,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iron_v2",
+   "name": "干す順番",
+   "items": [
+    {
+     "kind": "large",
+     "ref": "clothes_rack",
+     "offset": [
+      -90,
+      0
+     ]
+    },
+    {
+     "kind": "large",
+     "ref": "clothes_rack",
+     "offset": [
+      90,
+      0
+     ]
+    },
+    {
+     "kind": "small",
+     "ref": "iron_s3",
+     "offset": [
+      0,
+      40
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iron_v3",
+   "name": "待っている台",
+   "items": [
+    {
+     "kind": "large",
+     "ref": "ironing_board",
+     "offset": [
+      0,
+      0
+     ]
+    },
+    {
+     "kind": "small",
+     "ref": "iron_s5",
+     "offset": [
+      -90,
+      50
+     ]
+    },
+    {
+     "kind": "small",
+     "ref": "iron_s2",
+     "offset": [
+      90,
+      44
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iron_v4",
+   "name": "ポケットの中の休み場",
+   "items": [
+    {
+     "kind": "large",
+     "ref": "giant_pocket",
+     "offset": [
+      0,
+      -10
+     ]
+    },
+    {
+     "kind": "small",
+     "ref": "iron_s1",
+     "offset": [
+      -60,
+      70
+     ]
+    },
+    {
+     "kind": "small",
+     "ref": "iron_s8",
+     "offset": [
+      60,
+      70
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iron_v5",
+   "name": "吹きだまり",
+   "items": [
+    {
+     "kind": "large",
+     "ref": "shirt_drift",
+     "offset": [
+      -110,
+      10
+     ]
+    },
+    {
+     "kind": "large",
+     "ref": "shirt_drift",
+     "offset": [
+      110,
+      -10
+     ]
+    },
+    {
+     "kind": "small",
+     "ref": "iron_s6",
+     "offset": [
+      0,
+      40
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iron_v6",
+   "name": "1つずれた列",
+   "items": [
+    {
+     "kind": "small",
+     "ref": "iron_s1",
+     "offset": [
+      -90,
+      0
+     ]
+    },
+    {
+     "kind": "small",
+     "ref": "iron_s1",
+     "offset": [
+      -30,
+      0
+     ]
+    },
+    {
+     "kind": "small",
+     "ref": "iron_s7",
+     "offset": [
+      30,
+      14
+     ]
+    },
+    {
+     "kind": "small",
+     "ref": "iron_s1",
+     "offset": [
+      90,
+      0
+     ]
+    },
+    {
+     "kind": "large",
+     "ref": "ironing_board",
+     "offset": [
+      0,
+      -90
+     ]
+    }
+   ]
+  }
+ ],
+ "enemies": [
+  {
+   "id": "iron_01",
+   "weight": 0.5
+  },
+  {
+   "id": "iron_02",
+   "weight": 0.5
+  }
+ ]
+}

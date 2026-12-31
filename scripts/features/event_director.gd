@@ -311,6 +311,7 @@ func _finish(won: bool) -> void:
 		main.hud.show_banner("%sは、通り過ぎました" % a["name"], 3.0)
 		return
 	AudioManager.play_sfx("quest_done", 0.0)
+	hub.life.maybe_head("event")
 	main.hud.show_banner("%sが終わりました。%s" % [a["name"], a["reward"]], 4.5)
 	var ps: RefCounted = main.player_state
 	match String(a["id"]):

@@ -87,10 +87,14 @@ func start_tide() -> void:
 	tide_left = C.num("field_rules/seabed_tide_sec", 10)
 	main.player.collision_mask = 0
 	AudioManager.play_sfx("broadcast", 0.0, -4.0)
+	hub.life.mark("tide")
 	main.hud.show_banner("満潮です。10秒間、岩を越えられます", 4.0)
 
 
 func turn_page() -> void:
+	if _trick_near("block_pages"):
+		return   # 栞の敵が、ページを押さえている
+	hub.life.mark("page")
 	var lay: RefCounted = main.layout
 	lay.valley_page = (int(lay.valley_page) + 1) % maxi(1, int(C.num("field_rules/valley_pages", 3)))
 	AudioManager.play_sfx("page_turn", 0.02)
@@ -112,9 +116,17 @@ func on_skill(fid: String) -> void:
 
 
 func attract_ears() -> bool:
-	if _ear_cd > 0.0:
+	if _ear_cd > 0.0 or hub.life.flag("quiet_ears") or _trick_near("quiet_ear"):
 		return false
 	_ear_cd = C.num("field_rules/ear_cooldown_sec", 20)
 	main.hud.show_banner("森の耳が、こちらを向きました。敵の群れが集まってきます", 3.6)
 	hub.summon_groups(2, "ear")
 	return true
+
+
+## 決まりを止める敵が、近くにいるか
+func _trick_near(flag: String) -> bool:
+	for e in main.spawner.get_active_enemies():
+		if bool(e.mv.get(flag, false)) and e.global_position.distance_to(main.player.global_position) < 620.0:
+			return true
+	return false

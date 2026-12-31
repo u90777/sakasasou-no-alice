@@ -44,6 +44,8 @@ func object_in_chunk(cx: int, cy: int) -> Array[Dictionary]:
 	if hub.is_reserved_world(mid, 200.0):
 		return out
 	var fid := field_at(mid)
+	if fid == "blank":
+		return out   # 余白には、普通の物だけ
 	var h: int = main.layout.hash_coords(cx, cy, 6006)
 	var by_field := {"receiver": ["phone", "phone_tree", "電話に出る", 150.0], "mail": ["mailbox", "great_mailbox", "郵便受けに入る", 170.0], "sewn": ["seam", "", "縫い目をほどく", 90.0], "desert": ["seat", "train_seat", "座る", 120.0], "parlor": ["switch", "lamp_switch", "照明を切り替える", 120.0]}
 	if by_field.has(fid):
@@ -52,6 +54,7 @@ func object_in_chunk(cx: int, cy: int) -> Array[Dictionary]:
 			out.append({"key": "%s_%d_%d" % [b[0], cx, cy], "kind": b[0], "pos": _spot(cx, cy, 611), "tex": b[1], "label": b[2], "size": b[3]})
 	if (h / 97) % every("notice") == 0 and fid != "":
 		out.append({"key": "notice_%d_%d" % [cx, cy], "kind": "notice", "pos": _spot(cx, cy, 612), "tex": "notice_paper", "label": "貼り紙を読む", "size": 88.0})
+	out.append_array(hub.life.objects_in_chunk(cx, cy, fid, mid))
 	return out
 
 
@@ -69,8 +72,8 @@ func _sphere_doors() -> Array[Dictionary]:
 		var n := int(s["sphere"])
 		if n <= 1:
 			continue
-		var p := Vector2(s["center"]) + Vector2(0, 150)
-		out.append({"key": "door_s%d" % n, "kind": "door", "pos": p, "tex": "door", "label": "扉を開ける", "size": 150.0, "name": "%sの真ん中" % GameData.get_field_name(field_at(Vector2(s["center"]))), "sphere": n})
+		var p := _door_spot(s)
+		out.append({"key": "door_s%d" % n, "kind": "door", "pos": p, "tex": "door", "label": "扉を開ける", "size": 150.0, "name": _door_name(field_at(Vector2(s["center"])), s), "sphere": n})
 	return out
 
 
@@ -82,8 +85,20 @@ func open_far_doors() -> void:
 	for s in main.layout.get_spheres():
 		if int(s["sphere"]) <= 1 or not active.has(String(s["canonical_field"])):
 			continue
-		var p := Vector2(s["center"]) + Vector2(0, 150)
-		ws.d["doors"]["door_s%d" % int(s["sphere"])] = {"name": "%sの真ん中" % GameData.get_field_name(String(s["canonical_field"])), "pos": [p.x, p.y]}
+		var p := _door_spot(s)
+		ws.d["doors"]["door_s%d" % int(s["sphere"])] = {"name": _door_name(String(s["canonical_field"]), s), "pos": [p.x, p.y]}
+
+
+## 街のある場所では、扉は街の中に立つ
+func _door_spot(s: Dictionary) -> Vector2:
+	var c := Vector2(s["center"])
+	var id: String = hub.TOWN.at(c)
+	return c + (hub.TOWN.DOOR_OFFSET if id != "" else Vector2(0, 150))
+
+
+func _door_name(fid: String, s: Dictionary) -> String:
+	var id: String = hub.TOWN.at(Vector2(s["center"]))
+	return hub.TOWN.name_of(id) if id != "" else "%sの真ん中" % GameData.get_field_name(fid)
 
 
 ## お忘れ物の場所。1つにつき1か所、いつも同じ所にある。
@@ -111,7 +126,7 @@ static func lost_list() -> Array:
 
 
 func lost_remaining() -> Array:
-	return lost_list().filter(func(x: Dictionary) -> bool: return not ws.d["lost_done"].has(x["id"]) and not ws.d["lost_carry"].has(x["id"]))
+	return lost_list().filter(func(x: Dictionary) -> bool: return not bool(x.get("sign", false)) and not ws.d["lost_done"].has(x["id"]) and not ws.d["lost_carry"].has(x["id"]))
 
 
 func rebuild() -> void:
@@ -124,14 +139,28 @@ func rebuild() -> void:
 			var cy := _center.y + y
 			items.append_array(object_in_chunk(cx, cy))
 			var lm: Dictionary = main.layout.get_landmark_for_chunk(cx, cy)
-			if not lm.is_empty():
+			if lm.has("right"):
+				items.append(hub.fin.right_object(lm))
+			elif not lm.is_empty():
 				var d := door_for_landmark(lm)
 				if not d.is_empty() and not hub.is_reserved_world(d["pos"], 60.0):
 					items.append(d)
 	for d in _sphere_doors():
 		if Vector2(d["pos"]).distance_to(wp) < 5000.0:
 			items.append(d)
+	for x in hub.book.spots():
+		var t: Dictionary = x["task"]
+		if Vector2(x["pos"]).distance_to(wp) < 5000.0:
+			items.append({"key": "spot_" + String(x["story"]["id"]), "kind": "story_spot", "pos": x["pos"], "tex": String(t["tex"]), "label": String(t["label"]), "size": float(t["size"]), "story": x["story"]})
+	items.append_array(hub.life.fixed_objects(wp))
+	if hub.deep != null:
+		items.append_array(hub.deep.fixed_objects(wp))
+		items.append_array(hub.deep.paths.objects(wp))
+	if hub.fin != null:
+		items.append_array(hub.fin.fixed_objects(wp))
 	for it in lost_remaining():
+		if bool(it.get("sign", false)):
+			continue   # 背を向けた人のそばにだけ残る
 		var p := lost_spot(it)
 		if p.distance_to(wp) < 5000.0:
 			items.append({"key": String(it["id"]), "kind": "lost", "pos": p, "tex": "lost_item", "label": "お忘れ物を拾う", "size": 84.0, "item": it})
@@ -189,8 +218,6 @@ func nearest(wp: Vector2) -> Dictionary:
 	var bd := REACH
 	for list in [temporary, items]:
 		for o in list:
-			if String(o["kind"]) == "notice" and ws.d["notice_spots"].has(o["key"]) and ws.d["notices"].size() >= hub.NOTICE_MAX:
-				pass
 			var dd := wp.distance_to(o["pos"])
 			if dd < bd:
 				bd = dd
@@ -235,7 +262,14 @@ func _draw() -> void:
 				continue
 			var sz := float(o["size"])
 			var kind := String(o["kind"])
-			if glow > 0.0 and kind in ["notice", "lost", "chest"]:
+			if kind == "fish" and String(o["tex"]) == "":
+				_draw_hole(p, String(o["field"]))
+				if hub.life.wanted(o):
+					draw_arc(p, 62.0, 0.0, TAU, 30, Color(1.0, 0.92, 0.6, 0.5 + 0.4 * sin(_t * 3.0)), 3.0)
+				continue
+			if kind == "gather" and hub.life.flag("glow"):
+				draw_circle(p + Vector2(0, -sz * 0.35), sz * 0.8, Color(1.0, 0.9, 0.55, 0.4))
+			if glow > 0.0 and kind in ["notice", "lost", "chest", "gather"]:
 				draw_circle(p + Vector2(0, -sz * 0.35), sz * 0.75, Color(1.0, 0.9, 0.55, 0.35 * minf(1.0, glow)))
 			draw_set_transform(p + Vector2(0, 2), 0.0, Vector2(1, 0.4))
 			draw_circle(Vector2.ZERO, sz * 0.32, Color(0.1, 0.09, 0.14, 0.26))
@@ -257,7 +291,7 @@ func _draw() -> void:
 			var tx := C.tex(String(o["tex"]))
 			if tx != null:
 				var m := Color.WHITE
-				if kind in ["phone"] and used(o["key"]):
+				if kind in ["phone", "question", "hidden_wall", "whisper"] and used(o["key"]):
 					m = Color(0.75, 0.75, 0.8)
 				var sway := 0.0
 				if kind == "phone" and not used(o["key"]):
@@ -265,6 +299,20 @@ func _draw() -> void:
 				draw_texture_rect(tx, Rect2(p + Vector2(-sz * 0.5 + sway, -sz * 0.93), Vector2(sz, sz)), false, m)
 			else:
 				draw_rect(Rect2(p + Vector2(-20, -50), Vector2(40, 50)), Color("#d6b25e"))
-			if kind == "lost":
+			if kind in ["lost", "story_spot", "last_point"] or hub.life.wanted(o):
 				var a := 0.5 + 0.4 * sin(_t * 3.0)
 				draw_arc(p + Vector2(0, -sz * 0.4), sz * 0.55, 0.0, TAU, 28, Color(1.0, 0.92, 0.6, a), 3.0)
+
+
+## 釣りのできる穴。形は同じで、色だけ場所に合わせる
+func _draw_hole(p: Vector2, fid: String) -> void:
+	var cols := {"parlor": "#4d7a8c", "seabed": "#3f7f9c", "ceiling": "#7d8fa8", "valley": "#2f3a55", "receiver": "#3a5f56", "ear": "#a86a74", "sleep": "#7a68a4", "mail": "#7f93a6", "sewn": "#3a62a4", "desert": "#7a5c34", "inside_out": "#5b8fa8", "iron": "#9fb8cc"}
+	draw_set_transform(p, 0.0, Vector2(1, 0.48))
+	draw_circle(Vector2.ZERO, 58.0, Color("#1d1a26"))
+	draw_circle(Vector2.ZERO, 52.0, Color(String(cols.get(fid, "#4d7a8c"))))
+	for i in range(2):
+		draw_arc(Vector2.ZERO, fposmod(_t * 16.0 + float(i) * 26.0, 52.0), 0.0, TAU, 26, Color(1, 1, 1, 0.3), 3.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var fl := C.tex("fishing_float")
+	if fl != null:
+		draw_texture_rect(fl, Rect2(p + Vector2(-16, -30 + sin(_t * 2.0) * 3.0), Vector2(32, 32)), false)

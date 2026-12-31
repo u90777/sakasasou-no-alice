@@ -128,7 +128,7 @@ func run() -> Variant:
 					"遠出":
 						if not made.has(tg):
 							bad.append(o)
-				if String(o["text"]).contains("{") or not String(o["type"]) in ["討伐", "素材", "遠出", "珍しさ", "弱点", "散歩", "まとめて", "身ぶり", "会話"]:
+				if String(o["text"]).contains("{") or not String(o["type"]) in ["討伐", "素材", "遠出", "珍しさ", "弱点", "散歩", "まとめて", "身ぶり", "会話", "釣り", "採集"]:
 					bad.append(o)
 	for x in bad.slice(0, 5):
 		print("    ", x)

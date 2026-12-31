@@ -6,6 +6,7 @@ signal enemy_defeated(enemy_id: String, world_pos: Vector2)
 signal enemy_defeated_detail(enemy: Node, enemy_id: String, world_pos: Vector2)
 
 const ENEMY_SCENE := preload("res://scenes/enemy/enemy.tscn")
+const DEPTH := preload("res://scripts/systems/depth.gd")
 const POOL_SIZE := 48
 const MOVES := preload("res://scripts/systems/content.gd")
 const SPAWN_MIN_DIST := 760.0   # 画面外から出現
@@ -130,6 +131,12 @@ func _physics_process(delta: float) -> void:
 				e.visual.set_level_danger(int(e.enemy_level), int(e.enemy_level) >= player_lv + 3)
 
 
+## 道の上では、敵が1.5倍になる
+func _limit() -> int:
+	var k := float(world_query_provider.spawn_mult()) if world_query_provider != null and world_query_provider.has_method("spawn_mult") else 1.0
+	return mini(POOL_SIZE - 14, int(round(float(_max_enemies) * k)))
+
+
 func _maintain_population() -> void:
 	var ppos := player_ref.global_position
 	var active_count := 0
@@ -141,7 +148,7 @@ func _maintain_population() -> void:
 				active_count += 1
 
 	# 周囲に2〜3群れ・合計20体ほどを維持
-	var target_low := maxi(6, _max_enemies - 6)
+	var target_low := maxi(6, _limit() - 6)
 	var safety := 0
 	while active_count < target_low and safety < 3:
 		safety += 1
@@ -154,7 +161,7 @@ func _maintain_population() -> void:
 func spawn_group_around_player(custom_angle: float = -999.0) -> int:
 	if player_ref == null:
 		return 0
-	var remaining := _max_enemies - get_active_count()
+	var remaining := _limit() - get_active_count()
 	if remaining <= 0:
 		return 0
 
@@ -163,7 +170,7 @@ func spawn_group_around_player(custom_angle: float = -999.0) -> int:
 	var center := player_ref.global_position + Vector2.from_angle(angle) * dist
 
 	# 街の中には出現させない
-	if world_query_provider != null and world_query_provider.has_method("is_spawn_blocked") and world_query_provider.is_spawn_blocked(center):
+	if world_query_provider != null and world_query_provider.has_method("is_spawn_blocked") and world_query_provider.is_spawn_blocked(center, 170.0):
 		return 0
 	# 世界の円の外側には出現させない
 	if world_query_provider != null and world_query_provider.has_method("clamp_local_pos_inside_world"):
@@ -185,6 +192,8 @@ func spawn_group_around_player(custom_angle: float = -999.0) -> int:
 	if world_query_provider != null and world_query_provider.has_method("sample_field_at_local_pos"):
 		var s: Dictionary = world_query_provider.sample_field_at_local_pos(center)
 		group_field = String(s.get("primary", group_field))
+	if bool(enemy_data.get("outline", false)):
+		group_field = String(enemy_data["field"])
 
 	return spawn_specific_group(enemy_data, center, desired, group_lv, group_field)
 
@@ -201,6 +210,7 @@ func spawn_specific_group(
 	var spawned := 0
 	var mates: Array = []
 	var mv: Dictionary = MOVES.move(eid)
+	var deep := int(world_query_provider.player_state.depth) if world_query_provider != null and world_query_provider.get("player_state") != null else 0
 	var hp_k := 1.0
 	if world_query_provider != null and world_query_provider.has_method("get_enemy_hp_mult"):
 		hp_k = float(world_query_provider.get_enemy_hp_mult())
@@ -218,12 +228,20 @@ func spawn_specific_group(
 			var a := float(i) * (TAU / float(max(count, 1))) + randf_range(-0.25, 0.25)
 			offset = Vector2.from_angle(a) * randf_range(28.0, 88.0)
 		slot.activate(enemy_data, center + offset, player_ref, self, combat_provider, enemy_level, fid)
+		if String(enemy_data.get("class", "")) in ["rare", "boss"] and eid != "special_01":
+			# 珍しい敵と主の体力と攻撃力は、図鑑の数のまま(レベルで増やさない)
+			slot.max_hp = int(enemy_data["hp"])
+			slot.current_hp = slot.max_hp
+			slot.attack_power = int(enemy_data["attack"])
 		if hp_k != 1.0:
 			slot.scale_hp(hp_k)
+		if deep > 0:
+			DEPTH.deepen_enemy(slot, deep)
 		mates.append(slot)
 		spawned += 1
 	for m in mates:
 		m.group = mates
+		m.trk["no"] = mates.find(m) + 1
 	if mates.size() > 0:
 		mates[0].is_leader = true
 	return spawned
@@ -239,6 +257,9 @@ func _pick_enemy_for_local_pos(local_pos: Vector2) -> Dictionary:
 		field_id = String(sample.get("primary", "parlor"))
 		secondary_field = String(sample.get("secondary", ""))
 		border_blend = float(sample.get("blend", 0.0))
+		if String(sample.get("foes", "")) != "":   # 樹の外では、景色と違うフィールドの敵が出る
+			field_id = String(sample["foes"])
+			secondary_field = ""
 	if field_id == "":
 		field_id = "parlor"
 
@@ -248,6 +269,13 @@ func _pick_enemy_for_local_pos(local_pos: Vector2) -> Dictionary:
 		if randf() < border_blend * 0.5:
 			chosen_field = secondary_field
 
+	if chosen_field == "hole":
+		return {}
+	if chosen_field == "blank":
+		return outline_of(String(world_query_provider.get_day_part_at(local_pos, "blank")))
+	var normal := _pick_normal(local_pos, chosen_field)
+	if not normal.is_empty():
+		return normal
 	var candidates := GameData.get_stage1_enemies_for_field(chosen_field)
 	if candidates.is_empty():
 		candidates = GameData.get_stage1_enemies_for_field("parlor")
@@ -273,6 +301,33 @@ func _pick_enemy_for_local_pos(local_pos: Vector2) -> Dictionary:
 		if r <= acc:
 			return c["data"]
 	return candidates[0]["data"]
+
+
+## 余白の「輪郭」。主な敵24種類の、線だけの姿。時間帯は、元の敵と同じ
+static func outline_of(part: String) -> Dictionary:
+	var may: Array = GameData.enemies.filter(func(e: Dictionary) -> bool: return String(e["class"]) == "main" and e["times"].has(part if part != "" else "朝"))
+	var d: Dictionary = may[randi() % may.size()].duplicate()
+	d["outline"] = true
+	d["group"] = MOVES.dict("config/stage9.json").get("blank", {}).get("group", [5, 6])
+	return d
+
+
+## ほかの敵(段階7)。今の時間帯と天気で出られる種類から選ぶ。いなければ主な敵になる
+func _pick_normal(local_pos: Vector2, fid: String) -> Dictionary:
+	if MOVES.stage() < 7 or world_query_provider == null or not world_query_provider.has_method("get_day_part_at"):
+		return {}
+	var share: Dictionary = GameData.get_spawn_setting("class_share_pct", {"main": 60, "normal": 40})
+	if randf() * 100.0 >= float(share.get("normal", 40)):
+		return {}
+	var list := normals_for(fid, String(world_query_provider.get_day_part_at(local_pos, fid)), String(world_query_provider.get_weather_name()))
+	return list[randi() % list.size()] if list.size() > 0 else {}
+
+
+## 朝は part が空なので「朝」とみなす
+static func normals_for(fid: String, part: String, weather: String) -> Array:
+	var p := part if part != "" else "朝"
+	return GameData.enemies_by_field.get(fid, []).filter(func(e: Dictionary) -> bool:
+		return String(e["class"]) == "normal" and e["times"].has(p) and e["weathers"].has(weather))
 
 
 func _acquire_pooled() -> Node:
@@ -306,7 +361,7 @@ func _process_extra_groups() -> void:
 	var ok := false
 	for i in range(12):
 		c = player_ref.global_position + Vector2.from_angle(randf() * TAU) * float(g["dist"])
-		if world_query_provider == null or not world_query_provider.has_method("is_spawn_blocked") or not world_query_provider.is_spawn_blocked(c):
+		if world_query_provider == null or not world_query_provider.has_method("is_spawn_blocked") or not world_query_provider.is_spawn_blocked(c, 170.0):
 			ok = true
 			break
 	if not ok:

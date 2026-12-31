@@ -9,6 +9,7 @@ signal bed_pressed
 signal emote_pressed
 signal map_pressed
 signal warp_pressed
+signal tool_pressed
 
 const MAP_R := 62.0
 
@@ -20,6 +21,7 @@ var action_btn: Button
 var bed_btn: Button
 var emote_btn: Button
 var warp_btn: Button
+var tool_btn: Button
 var map_area: Control
 var phone: Control
 var _t: float = 0.0
@@ -47,6 +49,9 @@ func setup(p_hub: Node2D) -> void:
 	add_child(emote_btn)
 	warp_btn = PANEL.make_button("ワープ", func() -> void: warp_pressed.emit(), 78, 44, true, Color("#ffd34d"))
 	add_child(warp_btn)
+	tool_btn = PANEL.make_button("道具", func() -> void: tool_pressed.emit(), 78, 44)
+	tool_btn.visible = C.stage() >= 7
+	add_child(tool_btn)
 	map_area = Control.new()
 	map_area.custom_minimum_size = Vector2(MAP_R * 2, MAP_R * 2)
 	map_area.size = Vector2(MAP_R * 2, MAP_R * 2)
@@ -60,7 +65,7 @@ func setup(p_hub: Node2D) -> void:
 	phone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	phone.draw.connect(_draw_phone)
 	add_child(phone)
-	main.hud.blocking_controls.append_array([action_btn, bed_btn, emote_btn, warp_btn, map_area])
+	main.hud.blocking_controls.append_array([action_btn, bed_btn, emote_btn, warp_btn, tool_btn, map_area])
 
 
 func layout() -> void:
@@ -71,6 +76,7 @@ func layout() -> void:
 	bed_btn.position = Vector2(s.x - 92, 150 + MAP_R * 2 + 8)
 	emote_btn.position = Vector2(s.x - 180, 150 + MAP_R * 2 + 8)
 	warp_btn.position = Vector2(s.x - 268, 150 + MAP_R * 2 + 8)
+	tool_btn.position = Vector2(s.x - 356, 150 + MAP_R * 2 + 8)
 	phone.position = Vector2(s.x - MAP_R * 2 - 64, 154)
 	action_btn.position = Vector2(s.x - 520, s.y - 136) if not left_handed else Vector2(290, s.y - 136)
 
@@ -144,6 +150,13 @@ func draw_cells(ci: Control, c: Vector2, r: float, center_world: Vector2, range_
 		var q2 := c + (Vector2(float(p[0]), float(p[1])) - center_world) * k
 		if q2.distance_to(c) < r - 3.0:
 			ci.draw_rect(Rect2(q2 - Vector2(2.5, 4), Vector2(5, 8)), Color("#ffd34d"))
+	for key in hub.ws.d["marks"].keys():
+		if main.chunk_manager.visited_landmarks.has(key):
+			continue
+		var mp: Array = hub.ws.d["marks"][key]["pos"]
+		var q4 := c + (Vector2(float(mp[0]), float(mp[1])) - center_world) * k
+		if q4.distance_to(c) < r - 3.0:
+			ci.draw_arc(q4, 4.0, 0.0, TAU, 10, Color("#ffe7a8"), 1.6)
 	for key in hub.companions_near():
 		var q3: Vector2 = c + (Vector2(key) - center_world) * k
 		if q3.distance_to(c) < r:

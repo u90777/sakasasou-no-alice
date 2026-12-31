@@ -88,5 +88,245 @@
   "count": 12.0,
   "reward_dust": 22.0,
   "client_line": "どなたからか、ご存じでしたか。いえ、結構です。"
+ },
+ {
+  "id": "quest_11",
+  "name": "寝返りの整理券",
+  "type": "討伐",
+  "target": "寝返り枕",
+  "count": 12.0,
+  "reward_dust": 20.0,
+  "client_line": "順番に寝返っていただくよう、お伝えください。",
+  "town": "town_sleep"
+ },
+ {
+  "id": "quest_12",
+  "name": "手すりの付き添い",
+  "type": "討伐",
+  "target": "歩く手すり",
+  "count": 15.0,
+  "reward_dust": 22.0,
+  "client_line": "つかまられる前に、つかまりに来るのです。",
+  "town": "town_sleep"
+ },
+ {
+  "id": "quest_13",
+  "name": "冷たい側の在庫",
+  "type": "素材",
+  "target": "冷たい側",
+  "count": 8.0,
+  "reward_dust": 28.0,
+  "client_line": "枕を裏返しましたら、裏返しでした。",
+  "town": "town_sleep"
+ },
+ {
+  "id": "quest_14",
+  "name": "椅子の落ちる時間",
+  "type": "討伐",
+  "target": "落下椅子",
+  "count": 15.0,
+  "reward_dust": 22.0,
+  "client_line": "お席の数が、日によって足りません。",
+  "town": "town_ceiling"
+ },
+ {
+  "id": "quest_15",
+  "name": "明かりの刈り入れ",
+  "type": "討伐",
+  "target": "シャンデリア羊",
+  "count": 24.0,
+  "reward_dust": 24.0,
+  "client_line": "まぶしくて、暗がりが痩せております。",
+  "town": "town_ceiling"
+ },
+ {
+  "id": "quest_16",
+  "name": "高さの両替",
+  "type": "素材",
+  "target": "椅子の高さ",
+  "count": 10.0,
+  "reward_dust": 28.0,
+  "client_line": "うちの天井は、三脚分、低いのです。",
+  "town": "town_ceiling"
+ },
+ {
+  "id": "quest_17",
+  "name": "辞書の食後",
+  "type": "討伐",
+  "target": "満腹の辞書",
+  "count": 12.0,
+  "reward_dust": 24.0,
+  "client_line": "「あ」の項まで食べられると、呼び方に困ります。",
+  "town": "town_valley"
+ },
+ {
+  "id": "quest_18",
+  "name": "しおりの回収",
+  "type": "討伐",
+  "target": "しおり魚",
+  "count": 20.0,
+  "reward_dust": 22.0,
+  "client_line": "読む人が、三か所にいることになっています。",
+  "town": "town_valley"
+ },
+ {
+  "id": "quest_19",
+  "name": "読み終えた所",
+  "type": "素材",
+  "target": "読み終えた所",
+  "count": 10.0,
+  "reward_dust": 28.0,
+  "client_line": "こちらで、続きにいたします。",
+  "town": "town_valley"
+ },
+ {
+  "id": "quest_20",
+  "name": "録音の空き",
+  "type": "討伐",
+  "target": "留守番の声",
+  "count": 12.0,
+  "reward_dust": 30.0,
+  "client_line": "空きがないと、黙っていることもできません。",
+  "town": "town_receiver"
+ },
+ {
+  "id": "quest_21",
+  "name": "曲の変更",
+  "type": "討伐",
+  "target": "保留音の鳥",
+  "count": 18.0,
+  "reward_dust": 30.0,
+  "client_line": "同じ所ばかり、鳴いております。",
+  "town": "town_receiver"
+ },
+ {
+  "id": "quest_22",
+  "name": "沈黙のお預かり",
+  "type": "素材",
+  "target": "録音された沈黙",
+  "count": 8.0,
+  "reward_dust": 38.0,
+  "client_line": "どなたの沈黙かは、お聞きになればわかります。",
+  "town": "town_receiver"
+ },
+ {
+  "id": "quest_23",
+  "name": "値札をはがす",
+  "type": "討伐",
+  "target": "値札蛾",
+  "count": 20.0,
+  "reward_dust": 32.0,
+  "client_line": "(町長に、値段が付いてしまいました)",
+  "town": "town_ear"
+ },
+ {
+  "id": "quest_24",
+  "name": "深い息の見回り",
+  "type": "討伐",
+  "target": "深呼吸箪笥",
+  "count": 10.0,
+  "reward_dust": 34.0,
+  "client_line": "(吸う前に、お願いします)",
+  "town": "town_ear"
+ },
+ {
+  "id": "quest_25",
+  "name": "割引の日",
+  "type": "素材",
+  "target": "割引券",
+  "count": 12.0,
+  "reward_dust": 38.0,
+  "client_line": "(聞いた話を、半額にしたいのです)",
+  "town": "town_ear"
+ },
+ {
+  "id": "quest_26",
+  "name": "宛先のない蛙",
+  "type": "討伐",
+  "target": "封筒蛙",
+  "count": 20.0,
+  "reward_dust": 32.0,
+  "client_line": "飲み込まれた分は、控えがございません。",
+  "town": "town_mail"
+ },
+ {
+  "id": "quest_27",
+  "name": "昨日の取り消し",
+  "type": "討伐",
+  "target": "消印の判子",
+  "count": 9.0,
+  "reward_dust": 34.0,
+  "client_line": "昨日ばかり、たまっております。",
+  "town": "town_mail"
+ },
+ {
+  "id": "quest_28",
+  "name": "使用済みの返事",
+  "type": "素材",
+  "target": "使用済みの返事",
+  "count": 12.0,
+  "reward_dust": 38.0,
+  "client_line": "もう一度、使えますので。",
+  "town": "town_mail"
+ },
+ {
+  "id": "quest_29",
+  "name": "額縁の寸法直し",
+  "type": "討伐",
+  "target": "額縁衛兵",
+  "count": 15.0,
+  "reward_dust": 42.0,
+  "client_line": "絵のほうを、詰めておきます。",
+  "town": "town_sewn"
+ },
+ {
+  "id": "quest_30",
+  "name": "拍手の乾燥",
+  "type": "討伐",
+  "target": "傘の歌手",
+  "count": 8.0,
+  "reward_dust": 42.0,
+  "client_line": "湿った拍手は、裾が重くなります。",
+  "town": "town_sewn"
+ },
+ {
+  "id": "quest_31",
+  "name": "絵の具の残り",
+  "type": "素材",
+  "target": "食べかけの絵の具",
+  "count": 12.0,
+  "reward_dust": 48.0,
+  "client_line": "海の色が、一段だけ足りません。",
+  "town": "town_sewn"
+ },
+ {
+  "id": "quest_32",
+  "name": "席の空き待ち",
+  "type": "討伐",
+  "target": "席を譲る影",
+  "count": 18.0,
+  "reward_dust": 42.0,
+  "client_line": "全員が譲ると、全員が立ちます。",
+  "town": "town_desert"
+ },
+ {
+  "id": "quest_33",
+  "name": "つり革の点呼",
+  "type": "討伐",
+  "target": "つり革の群れ",
+  "count": 24.0,
+  "reward_dust": 42.0,
+  "client_line": "つかまられた回数を、数えております。",
+  "town": "town_desert"
+ },
+ {
+  "id": "quest_34",
+  "name": "温かい席",
+  "type": "素材",
+  "target": "温かい空席",
+  "count": 12.0,
+  "reward_dust": 48.0,
+  "client_line": "さっきまで、どなたかが。",
+  "town": "town_desert"
  }
 ]

@@ -63,7 +63,8 @@ func run() -> Variant:
 
 	# ---- 4. 依頼10件
 	print("[4] 依頼10件")
-	var qs: Array = C.array("quests.json")
+	# 受付の街の依頼。遠くの街の依頼は verify_towns.gd で確かめる
+	var qs: Array = C.array("quests.json").filter(func(q: Dictionary) -> bool: return not q.has("town"))
 	var done := 0
 	for q in qs:
 		if not h.quests.accept(String(q["id"])):

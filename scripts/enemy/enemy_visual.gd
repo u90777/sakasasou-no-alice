@@ -9,6 +9,8 @@ static var shadow_boost: bool = false
 var mv: Dictionary = {}
 var attack_point_local: Vector2 = Vector2.ZERO
 var lean: float = 0.0
+var outlined: bool = false
+var size_k: float = 1.0                 # 絵の大きさだけを変える(当たる範囲の予告は変えない)
 var enemy_id: String = ""
 var enemy_level: int = 1
 var is_danger_level: bool = false
@@ -94,6 +96,8 @@ func setup_enemy(p_enemy_id: String, p_attack_range: float, p_level: int = 1) ->
 	_tex_signal = null
 	mv = C.move(enemy_id)
 	lean = 0.0
+	size_k = 1.0
+	position = Vector2.ZERO
 	attack_point_local = Vector2.ZERO
 	match enemy_id if mv.is_empty() else "段階4以降":
 		"段階4以降":
@@ -136,6 +140,42 @@ func setup_enemy(p_enemy_id: String, p_attack_range: float, p_level: int = 1) ->
 		_bubble_label.visible = false
 	set_level_danger(enemy_level, false)
 	queue_redraw()
+
+
+## 線だけの姿。合図の間は、線が太くなる
+static var _line_mat: Array = []
+## 描画の決まり。自動更新では .gdshader のファイルが届かないことがあるので、文字で持つ
+const LINE_CODE := """shader_type canvas_item;
+// 余白の「輪郭」: 縁取りの線だけを残し、中身を抜く。bold は、攻撃の合図の時の太さ。
+uniform float bold = 0.0;
+
+float ink(vec4 c) {
+	return c.a * (1.0 - smoothstep(0.22, 0.42, (c.r + c.g + c.b) / 3.0));
+}
+
+void fragment() {
+	vec2 px = TEXTURE_PIXEL_SIZE * (2.0 + 4.0 * bold);
+	vec4 mid = texture(TEXTURE, UV);
+	float side = max(max(ink(texture(TEXTURE, UV + vec2(px.x, 0.0))), ink(texture(TEXTURE, UV - vec2(px.x, 0.0)))),
+		max(ink(texture(TEXTURE, UV + vec2(0.0, px.y))), ink(texture(TEXTURE, UV - vec2(0.0, px.y)))));
+	float k = max(ink(mid), side * (0.5 + 0.5 * bold));
+	COLOR = vec4(mix(vec3(0.98, 0.98, 0.97), vec3(0.11, 0.10, 0.15), k), max(k, mid.a * 0.3));
+}
+"""
+
+
+func set_outlined(on: bool) -> void:
+	outlined = on
+	if on and _line_mat.is_empty():
+		var sh := Shader.new()
+		sh.code = LINE_CODE
+		for b in [0.0, 1.0]:
+			var m := ShaderMaterial.new()
+			m.shader = sh
+			m.set_shader_parameter("bold", b)
+			_line_mat.append(m)
+	_sprite.material = _line_mat[0] if on else null
+	_outline_sprite.visible = not on
 
 
 func set_level_danger(p_level: int, danger: bool) -> void:
@@ -202,6 +242,8 @@ func _apply_sprite_state() -> void:
 		tex = _tex_alt
 
 	_sprite.texture = tex
+	if outlined:
+		_sprite.material = _line_mat[1 if is_windup else 0]
 	_outline_sprite.texture = tex
 	_sprite.flip_h = _facing_left
 	_outline_sprite.flip_h = _facing_left
@@ -281,6 +323,10 @@ func _apply_sprite_state() -> void:
 		else:
 			_sprite.modulate = Color.WHITE
 
+	base_scale *= size_k
+	base_pos.y -= 32.0 * (size_k - 1.0)
+	_level_label.position.y = -96.0 - 60.0 * (size_k - 1.0)
+	_bubble_label.position.y = -124.0 - 60.0 * (size_k - 1.0)
 	_sprite.scale = base_scale
 	_sprite.position = base_pos
 	_sprite.rotation = rot
@@ -312,8 +358,19 @@ func _draw() -> void:
 		return
 
 	draw_set_transform(Vector2(0, 6), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, 26.0 if shadow_boost else 22.0, Color(0.114, 0.102, 0.149, 0.62 if shadow_boost else 0.28))
+	draw_circle(Vector2.ZERO, (26.0 if shadow_boost else 22.0) * size_k, Color(0.114, 0.102, 0.149, 0.62 if shadow_boost else 0.28))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if mv.has("guard_cycle") and not is_windup:
+		var op := bool(get_parent().trk.get("open", false))
+		draw_arc(Vector2(0, -92), 10.0, 0.0, TAU, 18, Color("#4f8fd0") if op else Color("#e4484d"), 4.0)
+		if not op:
+			draw_line(Vector2(-7, -99), Vector2(7, -85), Color("#e4484d"), 4.0)
+			draw_line(Vector2(7, -99), Vector2(-7, -85), Color("#e4484d"), 4.0)
+	if mv.has("front_guard") and not get_parent().trk.has("broken") and mv.has("guard_break"):
+		var gd: Vector2 = get_parent().facing
+		draw_arc(gd * 10.0 + Vector2(0, -20), 34.0, gd.angle() - 0.8, gd.angle() + 0.8, 12, Color("#fbf7ea", 0.9), 6.0)
+	if bool(mv.get("one_real", false)) and get_parent().is_leader:
+		draw_circle(Vector2(20, -58), 5.0, Color("#ffd34d"))
 	if bool(mv.get("burrow", false)) and not is_windup and not is_recover:
 		# しおり魚: 地面の行にもぐっている
 		draw_line(Vector2(-34, 4), Vector2(34, 4), Color("#6d4a3a"), 6.0)
@@ -361,10 +418,17 @@ func _draw() -> void:
 	# 4. 頭上HPバー（昼夜どちらの地面でもはっきり見える縁付き）
 	var bar_w := 52.0
 	var bar_h := 7.0
-	var bar_pos := Vector2(-bar_w * 0.5, -74.0)
+	if size_k > 1.5:
+		bar_w = 110.0
+	var bar_pos := Vector2(-bar_w * 0.5, -74.0 - 60.0 * (size_k - 1.0))
 	draw_rect(Rect2(bar_pos - Vector2(2, 2), Vector2(bar_w + 4, bar_h + 4)), Color("#ffffff", 0.85 if is_night else 0.35), true)
 	draw_rect(Rect2(bar_pos, Vector2(bar_w, bar_h)), Color("#1d1a26", 0.9), true)
 	draw_rect(Rect2(bar_pos + Vector2(1, 1), Vector2((bar_w - 2) * hp_ratio, bar_h - 2)), Color("#e4484d"), true)
+	var fx: Node = get_parent().combat_provider
+	if fx != null and fx.get("features") != null and fx.features.life != null and fx.features.life.flag("show_hp"):
+		var tx := "%d/%d" % [get_parent().current_hp, get_parent().max_hp]
+		draw_string_outline(ThemeDB.fallback_font, bar_pos + Vector2(-20, -6), tx, HORIZONTAL_ALIGNMENT_CENTER, bar_w + 40, 14, 5, Color("#1d1a26"))
+		draw_string(ThemeDB.fallback_font, bar_pos + Vector2(-20, -6), tx, HORIZONTAL_ALIGNMENT_CENTER, bar_w + 40, 14, Color("#fff6e0"))
 
 
 ## 攻撃する場所を、色だけでなく形でも示す。実際に当たる範囲と同じ大きさで描く。
@@ -376,6 +440,25 @@ func _draw_telegraph(edge: Color, sig: Color) -> void:
 			draw_circle(attack_point_local, attack_range, Color(0.114, 0.102, 0.149, 0.12 + 0.34 * windup_progress))
 			draw_arc(attack_point_local, attack_range, 0.0, TAU, 32, edge, w)
 			draw_arc(attack_point_local, attack_range * (1.0 - windup_progress) + 4.0, 0.0, TAU, 24, edge, 2.0)
+		"none_big":
+			# 弾や地面の予告は、このあとに出る。ここでは、始まることだけを輪で知らせる
+			draw_arc(Vector2.ZERO, 70.0, -PI * 0.5, -PI * 0.5 + TAU * windup_progress, 32, edge, w + 3.0)
+		"target_square":
+			var q := Rect2(attack_point_local - Vector2.ONE * attack_range, Vector2.ONE * attack_range * 2.0)
+			draw_rect(q, Color(0.114, 0.102, 0.149, 0.12 + 0.34 * windup_progress))
+			draw_rect(q, edge, false, w)
+		"row":
+			var gap: int = int(get_parent().trk.get("gap", 2))
+			for i in range(7):
+				var o := attack_dir.orthogonal() * (float(i) - 3.0) * 46.0
+				if i != gap:
+					draw_dashed_line(o + attack_dir * 20.0, o + attack_dir * attack_range, edge, w + 1.0, 14.0)
+		"one_aim":
+			draw_dashed_line(attack_dir * 24.0, attack_dir * attack_range, edge, w, 14.0)
+			draw_circle(attack_dir * attack_range * windup_progress, 8.0, edge)
+		"point":
+			draw_arc(attack_point_local, 26.0 - 14.0 * windup_progress, 0.0, TAU, 20, edge, w)
+			draw_line(attack_point_local - Vector2(34, 0), attack_point_local + Vector2(34, 0), edge, 2.0)
 		"self_circle":
 			draw_circle(Vector2.ZERO, attack_range * windup_progress, fill)
 			draw_arc(Vector2.ZERO, attack_range, 0.0, TAU, 36, edge, w)

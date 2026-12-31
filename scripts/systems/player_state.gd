@@ -9,6 +9,10 @@ signal equipment_changed(slot: String)
 signal inventory_changed
 signal materials_changed(material_id: String, new_count: int)
 
+const GEAR_FX := preload("res://scripts/systems/gear_fx.gd")
+const JOB := preload("res://scripts/systems/job.gd")
+const C_STAGE := preload("res://scripts/systems/content.gd")
+const DEPTH := preload("res://scripts/systems/depth.gd")
 const SKILL_TREE_SYS := preload("res://scripts/systems/skill_tree_system.gd")
 
 const INVENTORY_CAPACITY: int = 60
@@ -37,11 +41,13 @@ var dust: int = 0
 var auto_dismantle_max_rarity: String = ""  # "" | "普通" | "上質" | "希少"
 var favorite_materials: Dictionary = {}     # material_id -> true
 var skill_ranks: Dictionary = {}            # int(1..10) -> int(0..2)
+var respecs: int = 0                         # 技を振り直した回数
 var skill_branches: Dictionary = {}         # int(6..9) -> int(0|1)
 
 # 段階4追加状態：倉庫(引き出しの間借り)と、天気の飲み物などの一時的な補正
 var storage: Array[Dictionary] = []
 var storage_slots: int = 100
+var bonus_points: int = 0                    # 技の樹の、レベル以外でもらった点
 var temp_mods: Dictionary = {}              # 出どころ -> { 性能名: 値 } (保存しない)
 
 var pity_counter: int = 0
@@ -51,6 +57,7 @@ var _next_uid: int = 1
 
 
 func reset(game_data: Node = null) -> void:
+	bonus_points = 0
 	level = 1
 	exp = 0
 	max_level = int(game_data.get_exp_setting("max_level", 20)) if game_data != null else 20
@@ -255,16 +262,16 @@ func get_sorted_inventory(sort_mode: String = "newest") -> Array[Dictionary]:
 				var rb: int = int(RARITY_RANK.get(String(b.get("rarity", "普通")), 0))
 				if ra != rb:
 					return ra > rb
-				var la: int = int(a.get("level", 1))
-				var lb: int = int(b.get("level", 1))
+				var la: int = int(a.get("level", 1)) + int(a.get("depth", 0))
+				var lb: int = int(b.get("level", 1)) + int(b.get("depth", 0))
 				if la != lb:
 					return la > lb
 				return int(a.get("uid", 0)) > int(b.get("uid", 0))
 			)
 		"level":
 			arr.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-				var la: int = int(a.get("level", 1))
-				var lb: int = int(b.get("level", 1))
+				var la: int = int(a.get("level", 1)) + int(a.get("depth", 0))
+				var lb: int = int(b.get("level", 1)) + int(b.get("depth", 0))
 				if la != lb:
 					return la > lb
 				var ra: int = int(RARITY_RANK.get(String(a.get("rarity", "普通")), 0))
@@ -336,6 +343,10 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 			if mods.has(st):
 				mods[st] = float(mods[st]) + float(src[st])
 
+	var gm: Dictionary = GEAR_FX.mods(eq)
+	for st in gm.keys():
+		mods[st] = float(mods.get(st, 0.0)) + float(gm[st])
+
 	for slot_key in SLOTS:
 		var item: Variant = eq.get(slot_key, null)
 		if item == null or not (item is Dictionary) or item.is_empty():
@@ -358,18 +369,24 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 					mods[st] = float(mods[st]) + float(af.get("value", 0.0))
 
 	var final_atk: float = flat_atk * (1.0 + float(mods["attack_pct"]) / 100.0)
-	var final_hp: int = maxi(1, int(round(flat_hp * (1.0 + float(mods["max_hp_pct"]) / 100.0))))
+	var final_hp: int = maxi(1, DEPTH.big_int(flat_hp * maxf(0.1, 1.0 + float(mods["max_hp_pct"]) / 100.0)))
 	var crit_chance_pct: float = clampf(base_crit_pct + float(mods["crit_chance_pct"]), 0.0, 95.0)
 	var total_crit_dmg_pct: float = (base_crit_mult - 1.0) * 100.0 + equip_crit_dmg_pct + float(mods["crit_damage_pct"])
 	var final_crit_mult: float = 1.0 + total_crit_dmg_pct / 100.0
 	var final_atk_interval: float = maxf(0.15, base_interval / (1.0 + float(mods["attack_speed_pct"]) / 100.0))
 	var final_skill_mult: float = 1.0 + float(mods["skill_damage_pct"]) / 100.0
-	var final_cd_mult: float = clampf(1.0 - float(mods["cooldown_pct"]) / 100.0, 0.30, 1.0)
+	var final_cd_mult: float = clampf(1.0 - float(mods["cooldown_pct"]) / 100.0, 0.30, 1.6)
 	var final_dmg_reduce_pct: float = clampf(float(mods["damage_reduce_pct"]), 0.0, 65.0)
 	var final_move_speed: float = base_speed * (1.0 + float(mods["move_speed_pct"]) / 100.0)
 	var final_heal_on_kill: int = int(round(float(mods["heal_on_kill"])))
 	var final_pickup_mult: float = 1.0 + float(mods["pickup_range_pct"]) / 100.0
 	var final_heal_skill: int = int(round(float(base_heal) * float(tree_mods["skill_04_heal_mult"])))
+	if job == "swordsman" and C_STAGE.stage() >= 8:
+		# 体力が増えても回復の技が役に立つよう、最大HPの割合を下回らないようにする
+		final_heal_skill = maxi(final_heal_skill, int(round(float(final_hp) * 0.2 * float(tree_mods["skill_04_heal_mult"]))))
+	if job != "swordsman":
+		# 魔法使いは最大HPの25%、弓使いは20%
+		final_heal_skill = int(round(float(final_hp) * (0.25 if job == "mage" else 0.2) * float(tree_mods["skill_04_heal_mult"])))
 
 	return {
 		"level": level,
@@ -377,7 +394,7 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 		"max_hp": final_hp,
 		"move_speed": final_move_speed,
 		"attack_interval": final_atk_interval,
-		"attack_range": base_range,
+		"attack_range": JOB.attack_range(self, base_range),
 		"heal_skill_hp": final_heal_skill,
 		"crit_chance": crit_chance_pct / 100.0,
 		"crit_chance_pct": crit_chance_pct,
@@ -469,11 +486,20 @@ func deposit_precious() -> int:
 	return n
 
 
+## 今の深さ(段階8)。落ちる装備の強さに使う。保存は世界の記録のほうにある
+var depth: int = 0
+# 職業(段階8)。技の点は職業ごとに持つ
+var job: String = "swordsman"
+var job_trees: Dictionary = {}
+var skill_swaps: Dictionary = {}   # 段階10の上級職が、枠の技を置き換える所
+
+
 func to_dict() -> Dictionary:
 	return {
 		"schema_version": 4,
 		"storage": storage.duplicate(true),
 		"storage_slots": storage_slots,
+		"bonus_points": bonus_points, "respecs": respecs,
 		"level": level,
 		"exp": exp,
 		"equipment": equipment.duplicate(true),
@@ -488,6 +514,7 @@ func to_dict() -> Dictionary:
 		"total_gear_drops": total_gear_drops,
 		"total_legendary_drops": total_legendary_drops,
 		"next_uid": _next_uid,
+		"job": job, "job_trees": job_trees.duplicate(true),
 	}
 
 
@@ -526,6 +553,8 @@ func from_dict(d: Dictionary) -> void:
 			if item is Dictionary:
 				storage.append(item.duplicate(true))
 	storage_slots = maxi(100, int(d.get("storage_slots", 100)))
+	bonus_points = int(d.get("bonus_points", 0))
+	respecs = int(d.get("respecs", 0))
 	materials = d.get("materials", {}).duplicate(true)
 	dust = int(d.get("dust", 0))
 	auto_dismantle_max_rarity = String(d.get("auto_dismantle_max_rarity", ""))
@@ -544,4 +573,6 @@ func from_dict(d: Dictionary) -> void:
 	total_gear_drops = int(d.get("total_gear_drops", 0))
 	total_legendary_drops = int(d.get("total_legendary_drops", 0))
 	_next_uid = maxi(1, int(d.get("next_uid", 1)))
+	job = String(d.get("job", "swordsman"))
+	job_trees = d.get("job_trees", {}).duplicate(true)
 	state_changed.emit()

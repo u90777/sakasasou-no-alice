@@ -14,9 +14,10 @@ var _name: Label
 var _text: Label
 var _hint: Label
 var _portrait: TextureRect
-var _choices: HBoxContainer
+var _choices: HFlowContainer
 var _lines: Array = []
 var _i: int = 0
+var _speaker: Array = ["", ""]
 var _done: Callable
 var _on_choice: Callable
 var _waiting: bool = false
@@ -60,8 +61,9 @@ func _ready() -> void:
 	_text = PANEL.make_label("", 23)
 	_text.custom_minimum_size = Vector2(0, 68)
 	v.add_child(_text)
-	_choices = HBoxContainer.new()
-	_choices.add_theme_constant_override("separation", 14)
+	_choices = HFlowContainer.new()      # 入り切らない時は、次の行へ送る
+	_choices.add_theme_constant_override("h_separation", 14)
+	_choices.add_theme_constant_override("v_separation", 10)
 	v.add_child(_choices)
 	_hint = PANEL.make_label("画面を押すと次へ", 14, Color("#a9a1b3"))
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -100,7 +102,8 @@ func _press_at(pos: Vector2) -> void:
 	_hint.add_theme_color_override("font_color", Color("#ffe7a8"))
 
 
-## lines: 文字、または {"choices": [...]}。choices の後は、どれを選んでも次の文へ進む。
+## lines: 文字、または {"choices": [...], "replies": [[...], ...]}。選んだ番号の replies があれば、それを読んでから次へ進む。
+## {"text", "name", "tex"} の文は、その文から話す人を替える。文字だけの文は、最初の人に戻る。
 func open(speaker: String, tex: String, lines: Array, done: Callable = Callable(), on_choice: Callable = Callable()) -> void:
 	if not visible:
 		_was_paused = get_tree().paused
@@ -108,15 +111,20 @@ func open(speaker: String, tex: String, lines: Array, done: Callable = Callable(
 	_i = -1
 	_done = done
 	_on_choice = on_choice
-	_name.text = speaker
-	_portrait.texture = C.tex(tex) if tex != "" else null
-	_portrait.visible = tex != ""
+	_speaker = [speaker, tex]
+	_set_speaker(speaker, tex)
 	visible = true
 	get_tree().paused = true
 	Engine.time_scale = 1.0
 	DisplayServer.virtual_keyboard_hide()
 	_next()
 	SETTINGS.apply_font(_root)
+
+
+func _set_speaker(speaker: String, tex: String) -> void:
+	_name.text = speaker
+	_portrait.texture = C.tex(tex) if tex != "" else null
+	_portrait.visible = tex != ""
 
 
 ## 文の長さに合わせて、下の端にそろえる
@@ -155,6 +163,9 @@ func _choose(i: int) -> void:
 	if not visible or not _waiting or Time.get_ticks_msec() - _step_at < CHOICE_GAP_MS:
 		return
 	_waiting = false
+	var rs: Array = _lines[_i].get("replies", [])
+	if i < rs.size():
+		_lines = _lines.slice(0, _i + 1) + rs[i] + _lines.slice(_i + 1)
 	if _on_choice.is_valid():
 		_on_choice.call(i)
 	if visible:
@@ -175,7 +186,10 @@ func _next() -> void:
 	_hint.text = "画面を押すと次へ"
 	_hint.add_theme_color_override("font_color", Color("#a9a1b3"))
 	_next_btn.visible = true
-	if l is Dictionary:
+	if l is Dictionary and l.has("text"):
+		_set_speaker(String(l.get("name", "")), String(l.get("tex", "")))
+		_text.text = String(l["text"])
+	elif l is Dictionary:
 		_waiting = true
 		_hint.text = "▲ どれかを押すと次へ"
 		_next_btn.visible = false
@@ -184,6 +198,7 @@ func _next() -> void:
 			_choices.add_child(PANEL.make_button(String(cs[i]), func() -> void: _choose(i), 210, 64))
 		SETTINGS.apply_font(_choices)
 	else:
+		_set_speaker(_speaker[0], _speaker[1])
 		_text.text = String(l)
 	_fit()
 

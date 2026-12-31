@@ -211,9 +211,10 @@ static func get_basting_ingredients(recipe: Dictionary) -> Array:
 	return steps[0].get("ingredients", [])
 
 
-static func get_retailor_ingredients(recipe: Dictionary, game_data: Node) -> Array[Dictionary]:
+static func get_retailor_ingredients(recipe: Dictionary, game_data: Node, step: int = 1) -> Array[Dictionary]:
 	var ratio: float = float(game_data.tailoring_data.get("retailor_cost_ratio", 0.5))
-	var base_ings: Array = get_basting_ingredients(recipe)
+	var steps: Array = recipe.get("steps", [])
+	var base_ings: Array = steps[clampi(step - 1, 0, steps.size() - 1)].get("ingredients", []) if steps.size() > 0 else []
 	var out: Array[Dictionary] = []
 	for ing in base_ings:
 		if ing is Dictionary:
@@ -296,7 +297,7 @@ static func retailor_item(uid: int, player_state: RefCounted, game_data: Node) -
 		return {"ok": false, "reason": "already_at_level"}
 
 	var recipe: Dictionary = game_data.tailoring_by_id[tid]
-	var ings := get_retailor_ingredients(recipe, game_data)
+	var ings := get_retailor_ingredients(recipe, game_data, int(item.get("tailor_step", 1)))
 	if not has_ingredients(ings, player_state):
 		return {"ok": false, "reason": "insufficient_materials"}
 
@@ -311,6 +312,60 @@ static func retailor_item(uid: int, player_state: RefCounted, game_data: Node) -
 	player_state.inventory_changed.emit()
 	player_state.state_changed.emit()
 	return {"ok": true, "new_level": target_lv, "item": item}
+
+
+## 次の仕立て(本縫い、仕上げ)。まだ作れない段階や、最後まで終えた物なら空
+static func next_step(item: Dictionary, game_data: Node, max_stage: int) -> Dictionary:
+	var tid := String(item.get("tailor_id", ""))
+	if tid == "" or not game_data.tailoring_by_id.has(tid):
+		return {}
+	var steps: Array = game_data.tailoring_by_id[tid].get("steps", [])
+	var i := int(item.get("tailor_step", 1))
+	return steps[i] if i < steps.size() and int(steps[i].get("stage", 99)) <= max_stage else {}
+
+
+static func sew_next(uid: int, player_state: RefCounted, game_data: Node, max_stage: int, rng: RandomNumberGenerator = null) -> Dictionary:
+	var item: Dictionary = find_item_ref_by_uid(uid, player_state)
+	var step := next_step(item, game_data, max_stage)
+	if step.is_empty():
+		return {"ok": false, "reason": "no_step"}
+	if not has_ingredients(step["ingredients"], player_state):
+		return {"ok": false, "reason": "insufficient_materials"}
+	for ing in step["ingredients"]:
+		player_state.consume_material(String(ing["id"]), int(ing["count"]))
+	var affs: Array = item["affixes"]
+	var used := affs.map(func(a: Dictionary) -> String: return String(a.get("stat", "")))
+	var mark := String(game_data.tailoring_by_id[String(item["tailor_id"])].get("mark_affix", ""))
+	if int(item.get("tailor_step", 1)) + 1 == 3:
+		# 仕上げ: 印の性能を、いちばん大きい値にする
+		for a in game_data.affixes:
+			if String(a["stat"]) != mark:
+				continue
+			var found := false
+			for x in affs:
+				if String(x.get("stat", "")) == mark:
+					x["value"] = maxf(float(x["value"]), float(a.get("max", x["value"])))
+					found = true
+					break
+			if not found:
+				var top := _roll_specific_affix_by_stat(mark, game_data, rng)
+				top["value"] = maxf(float(top["value"]), float(a.get("max", top["value"])))
+				affs.append(top)
+	var slot := String(item.get("slot", "武器"))
+	var pool: Array = game_data.affixes.filter(func(a: Dictionary) -> bool: return not used.has(String(a["stat"])) and String(a["stat"]) != mark)
+	var fit := pool.filter(func(a: Dictionary) -> bool: return String(a.get("slot", slot)).contains(slot))
+	if fit.size() > 0:
+		pool = fit
+	if pool.size() > 0:
+		var pick: Dictionary = pool[rng.randi() % pool.size() if rng != null else randi() % pool.size()]
+		affs.append(_roll_specific_affix_by_stat(String(pick["stat"]), game_data, rng))
+	item["tailor_step"] = int(item.get("tailor_step", 1)) + 1
+	item["rarity"] = String(step.get("rarity", item["rarity"]))
+	if String(item.get("storage_location", "bag")) == "equipped":
+		player_state.equipment_changed.emit(slot)
+	player_state.inventory_changed.emit()
+	player_state.state_changed.emit()
+	return {"ok": true, "item": item, "step": step}
 
 
 # ============================================================
@@ -567,12 +622,15 @@ static func raise_legendary_level(uid: int, player_state: RefCounted, game_data:
 	var item: Dictionary = find_item_ref_by_uid(uid, player_state)
 	if item.is_empty() or String(item.get("rarity", "")) != "伝説":
 		return {"ok": false, "reason": "not_legendary"}
-	if int(item.get("level", 1)) >= int(player_state.level):
+	if int(item.get("level", 1)) >= int(player_state.level) and int(item.get("depth", 0)) >= int(player_state.depth):
 		return {"ok": false, "reason": "already_at_level"}
 	if not player_state.consume_material("mat_special_02", need):
 		return {"ok": false, "reason": "insufficient_materials"}
 	item["level"] = int(player_state.level)
 	item["base_value"] = _calc_slot_base(String(item.get("slot", "武器")), int(player_state.level), game_data)["value"]
+	item["depth"] = maxi(int(item.get("depth", 0)), int(player_state.depth))
+	if int(item["depth"]) > 0:
+		preload("res://scripts/systems/depth.gd").deepen_item(item, int(item["depth"]))
 	_notify_gear(item, player_state)
 	return {"ok": true, "new_level": item["level"]}
 

@@ -21,6 +21,18 @@ const FLIP_ZONE_PX := 3072.0
 var night_flips: Dictionary = {}
 # 読みかけの谷(段階4): 今めくられているページ(0〜2)。部品の並びが3通りに変わる
 var valley_page: int = 0
+# 地図の穴(段階7)。開くまでは何もない円。開くと裏返しの街になる
+const CONTENT := preload("res://scripts/systems/content.gd")
+var hidden_open: bool = false
+var hidden_center: Vector2 = Vector2(0, 120960)
+var blank_from: float = INF             # ここより遠くは、余白
+var hidden_radius: float = 0.0
+var hidden_level: Vector2i = Vector2i(16, 20)
+
+# 樹の外(段階8)。球ごとに、景色と敵を別々のフィールドから選ぶ。 "tx_ty_sphere" -> [景色, 敵]
+var _mixed: Dictionary = {}
+var _paths: Array = []                 # 球と球をつなぐ22本の道
+var _path_half: float = 1620.0
 
 var _spheres: Array[Dictionary] = []  # { "sphere": int, "center": Vector2, "canonical_field": String, "lv_min": int, "lv_max": int }
 var _active_fields: Array[String] = []
@@ -50,6 +62,14 @@ func refresh_from_data(game_data: Node = null) -> void:
 	if spacing.size() >= 2:
 		_copy_spacing = Vector2(float(spacing[0]), float(spacing[1]))
 
+	for f in _game_data._load_json_dict("hidden_fields.json").get("fields", []):
+		_game_data.field_defs[String(f["id"])] = f
+	var hs: Dictionary = _game_data.world_tree.get("hidden_sphere", {})
+	if CONTENT.stage() >= 7 and not hs.is_empty():
+		hidden_radius = float(hs.get("radius_px", 14040))
+		hidden_center = Vector2(float(hs["center_px"][0]), float(hs["center_px"][1]))
+		var hl: Array = _game_data.fields_by_id.get("inside_out", {}).get("level", [16, 20])
+		hidden_level = Vector2i(int(hl[0]), int(hl[1]))
 	_active_fields = _game_data.get_active_field_ids()
 	if _active_fields.is_empty():
 		_active_fields = ["parlor"]
@@ -78,9 +98,128 @@ func refresh_from_data(game_data: Node = null) -> void:
 	_spheres.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["sphere"]) < int(b["sphere"])
 	)
+	blank_from = float(outside.get("blank_from_px", 432000)) if CONTENT.stage() >= 9 else INF
+	_mixed.clear()
+	_paths.clear()
+	if CONTENT.stage() >= 8:
+		_build_mixed(float(outside.get("blank_from_px", 432000)))
+		_path_half = float(_game_data.world_tree.get("path_width_px", 3240)) * 0.5
+		_paths = _game_data.world_tree.get("paths", [])
+
+
+func _center_of(sphere_num: int) -> Vector2:
+	for s in _spheres:
+		if int(s["sphere"]) == sphere_num:
+			return Vector2(s["center"])
+	return Vector2.ZERO
+
+
+## 樹の外の組み合わせを、種から決める。景色12種類と、それとは違う敵11種類の132通りが、全部入るように並べるので、
+## 余白より手前の樹に、全部の組み合わせが必ず1か所以上ある。
+func _build_mixed(limit: float) -> void:
+	var ids: Array = []
+	for f in _game_data.fields:
+		ids.append(String(f["id"]))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash_coords(8, 132, 8008)
+	_shuffle(ids, rng)
+	var foes := {}
+	for a in ids:
+		var l: Array = ids.filter(func(b: String) -> bool: return b != a)
+		_shuffle(l, rng)
+		foes[a] = l
+	var near: Array = []
+	var far: Array = []
+	for ty in range(-3, 4):
+		for tx in range(-4, 5):
+			if tx == 0 and ty == 0:
+				continue
+			for s in _spheres:
+				var c: Vector2 = Vector2(s["center"]) + Vector2(float(tx), float(ty)) * _copy_spacing
+				(near if c.length() < limit - 16000.0 else far).append("%d_%d_%d" % [tx, ty, int(s["sphere"])])
+	var n := 0
+	for k in near + far:
+		var a := String(ids[n % ids.size()])
+		var i := (n / ids.size()) * 2
+		_mixed[k] = [a, foes[a][i % 11], foes[a][(i + 1) % 11]]
+		n += 1
+
+
+static func _shuffle(l: Array, rng: RandomNumberGenerator) -> void:
+	for i in range(l.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var t: Variant = l[i]
+		l[i] = l[j]
+		l[j] = t
+
+
+## 樹の外の、その場所の [景色, 敵]。元の樹の中なら空
+func mixed_at(world_pos: Vector2) -> Array:
+	var k := _nearest_key(world_pos)
+	return [_mixed[k][0], _foes_of(k, world_pos)] if _mixed.has(k) else []
+
+
+## 1つの場所の左半分と右半分で、違う敵が出る
+func _foes_of(k: String, world_pos: Vector2) -> String:
+	var q := k.split("_")
+	var c := _center_of(int(q[2])) + Vector2(float(int(q[0])), float(int(q[1]))) * _copy_spacing
+	return String(_mixed[k][1 if world_pos.x < c.x else 2])
+
+
+func _nearest_key(world_pos: Vector2) -> String:
+	var bd := 1e18
+	var out := ""
+	var bx := int(round(world_pos.x / _copy_spacing.x))
+	var by := int(round(world_pos.y / _copy_spacing.y))
+	for ty in range(by - 1, by + 2):
+		for tx in range(bx - 1, bx + 2):
+			for s in _spheres:
+				var dd := world_pos.distance_squared_to(Vector2(s["center"]) + Vector2(float(tx), float(ty)) * _copy_spacing)
+				if dd < bd:
+					bd = dd
+					out = "" if tx == 0 and ty == 0 else "%d_%d_%d" % [tx, ty, int(s["sphere"])]
+	return out
+
+
+## 球と球をつなぐ道。道の上なら { id, a, b(両端), t(0〜1), side(道の真ん中からのずれ), dir, from, to }
+func path_at(p: Vector2) -> Dictionary:
+	var best := {}
+	if _paths.is_empty() or in_hidden(p) or p.length() >= blank_from:
+		return best
+	var bd := _path_half
+	var bx := int(round(p.x / _copy_spacing.x))
+	var by := int(round(p.y / _copy_spacing.y))
+	for ty in range(by - 1, by + 2):
+		for tx in range(bx - 1, bx + 2):
+			var off := Vector2(float(tx), float(ty)) * _copy_spacing
+			for q in _paths:
+				var a := _center_of(int(q["spheres"][0])) + off
+				var b := _center_of(int(q["spheres"][1])) + off
+				if p.distance_squared_to((a + b) * 0.5) > a.distance_squared_to(b):
+					continue
+				var d := (b - a).normalized()
+				# 球の中心の近くは、球の景色のまま。道は、その外側から始まる
+				var cut := minf(sphere_core_radius_px * 0.72, a.distance_to(b) * 0.3)
+				var ln := a.distance_to(b) - cut * 2.0
+				var u := (p - a).dot(d) - cut
+				var side := (p - a).cross(d)
+				if u >= 0.0 and u <= ln and absf(side) < bd:
+					bd = absf(side)
+					best = {"id": String(q["id"]), "a": a + d * cut, "b": b - d * cut, "t": u / ln, "side": side, "dir": d, "from": int(q["spheres"][0]), "to": int(q["spheres"][1])}
+	return best
+
+
+func in_blank(p: Vector2) -> bool:
+	return p.length() >= blank_from
+
+
+func in_hidden(p: Vector2) -> bool:
+	return hidden_radius > 0.0 and p.distance_squared_to(hidden_center) < hidden_radius * hidden_radius
 
 
 func get_enemy_level_range_at(world_pos: Vector2) -> Vector2i:
+	if in_hidden(world_pos):
+		return hidden_level
 	if _spheres.is_empty():
 		refresh_from_data()
 	if _spheres.is_empty():
@@ -109,6 +248,9 @@ func get_enemy_level_range_at(world_pos: Vector2) -> Vector2i:
 
 
 func get_enemy_level_at(world_pos: Vector2, rng: RandomNumberGenerator = null) -> int:
+	if in_hidden(world_pos):
+		var hk := 1.0 - world_pos.distance_to(hidden_center) / hidden_radius   # 奥ほど強い
+		return clampi(int(round(lerpf(float(hidden_level.x), float(hidden_level.y), hk))), hidden_level.x, hidden_level.y)
 	if _spheres.is_empty():
 		refresh_from_data()
 	if _spheres.is_empty():
@@ -152,6 +294,12 @@ func sample_field(world_pos: Vector2) -> Dictionary:
 			"is_night": is_parlor_night(world_pos),
 		}
 
+	if dist_origin >= blank_from:
+		return {"primary": "blank", "secondary": "", "blend": 0.0, "is_border": false, "is_night": false}
+
+	if in_hidden(world_pos):
+		return {"primary": "inside_out" if hidden_open else "hole", "secondary": "", "blend": 0.0, "is_border": false, "is_night": false}
+
 	# 2. 元の樹または格子状に繰り返す樹のなかで最も近い2つの球を探す
 	var best1_dist := 1e18
 	var best2_dist := 1e18
@@ -159,6 +307,7 @@ func sample_field(world_pos: Vector2) -> Dictionary:
 	var best2_field := start_field
 	var best1_sphere := 1
 	var best1_center := Vector2.ZERO
+	var best1_key := ""
 
 	var base_tx := int(round(world_pos.x / _copy_spacing.x))
 	var base_ty := int(round(world_pos.y / _copy_spacing.y))
@@ -175,6 +324,7 @@ func sample_field(world_pos: Vector2) -> Dictionary:
 					best1_dist = d
 					best1_sphere = sp_num
 					best1_center = center
+					best1_key = "%d_%d_%d" % [tx, ty, sp_num]
 					best1_field = _resolve_sphere_field(sp_num, String(s["canonical_field"]), tx, ty)
 				elif d < best2_dist:
 					best2_dist = d
@@ -234,6 +384,7 @@ func sample_field(world_pos: Vector2) -> Dictionary:
 		"blend": blend_v,
 		"is_border": is_border,
 		"is_night": is_parlor_night(world_pos) if best1_field == "parlor" else false,
+		"foes": _foes_of(best1_key, world_pos) if _mixed.has(best1_key) else "",
 	}
 
 
@@ -243,6 +394,9 @@ func _resolve_sphere_field(sphere_num: int, canonical_field: String, tx: int, ty
 			return canonical_field
 		# まだ作っていない球には、できているフィールドを球の番号順に順番に入れる
 		return _active_fields[(sphere_num - 1) % _active_fields.size()]
+	var mk := "%d_%d_%d" % [tx, ty, sphere_num]
+	if _mixed.has(mk):
+		return String(_mixed[mk][0])
 	var h := hash_coords(tx * 31 + sphere_num, ty * 17 + sphere_num)
 	return _active_fields[posmod(h, _active_fields.size())]
 
@@ -302,6 +456,8 @@ func get_landmark_in_supercell(sx: int, sy: int) -> Dictionary:
 	var world_pos := Vector2((float(lx) + 0.5) * float(chunk_px), (float(ly) + 0.5) * float(chunk_px))
 	if world_pos.length() > radius_px - 2400.0:
 		return {}
+	if world_pos.length() >= blank_from:
+		return _right_thing(h, Vector2i(lx, ly), world_pos)
 	var kind_idx := posmod(h / 73, 3)
 	var kinds := [
 		{"id": "crossing", "name": "線路のない踏切", "texture": "res://assets/placeholder/landmark_crossing.png"},
@@ -317,6 +473,20 @@ func get_landmark_in_supercell(sx: int, sy: int) -> Dictionary:
 		"name": chosen["name"],
 		"texture": chosen["texture"],
 	}
+
+
+## 余白には、何も間違っていない物が、離れて1つずつ置いてある
+func _right_thing(h: int, at: Vector2i, world_pos: Vector2) -> Dictionary:
+	var l: Array = CONTENT.dict("config/stage9.json").get("blank", {}).get("things", [])
+	var all := 0
+	for x in l:
+		all += int(x["w"])
+	var r := posmod(h / 73, maxi(1, all))
+	for x in l:
+		r -= int(x["w"])
+		if r < 0:
+			return {"key": "%d_%d" % [at.x, at.y], "chunk": at, "world_pos": world_pos, "kind": x["id"], "name": x["name"], "texture": "res://assets/placeholder/%s.png" % x["id"], "right": x}
+	return {}
 
 
 func get_landmark_for_chunk(cx: int, cy: int) -> Dictionary:

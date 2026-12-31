@@ -6,6 +6,7 @@ const LOOT := preload("res://scripts/systems/loot_roller.gd")
 
 var ws: RefCounted
 var ps: RefCounted
+var listener: Callable                # 物語の本にも、同じ出来事を伝える
 
 
 func _init(p_ws: RefCounted, p_ps: RefCounted) -> void:
@@ -139,6 +140,8 @@ func _fill(t: Dictionary, serial: int, rng: RandomNumberGenerator) -> Dictionary
 		"身ぶり":
 			o["target"] = String(who["id"])
 			o["extra"] = String(ge["id"])
+		"採集":
+			o["target"] = fid
 		"遠出":
 			o["target"] = fid
 			o["count"] = int(C.num("daily/stay_seconds", 180))
@@ -214,12 +217,14 @@ static func make_gear(min_rarity: String, p_ps: RefCounted, field_id: String, le
 
 # ---------------- 出来事を受け取る
 func on_event(kind: String, key: String = "", n: int = 1) -> void:
+	if listener.is_valid():
+		listener.call(kind, key, n)
 	if kind == "kill":
 		var nm := String(GameData.enemies_by_id.get(key, {}).get("name", ""))
 		for q in C.array("quests.json"):
 			if String(q["type"]) == "討伐" and String(q["target"]) == nm and is_active(String(q["id"])):
 				ws.d["quests"][String(q["id"])] = mini(need(q), int(ws.d["quests"][String(q["id"])]) + n)
-	var want: String = {"kill": "討伐", "landmark": "散歩", "multi": "まとめて", "weak": "弱点", "gear": "珍しさ", "talk": "会話", "gesture": "身ぶり", "stay": "遠出"}.get(kind, "")
+	var want: String = {"kill": "討伐", "landmark": "散歩", "multi": "まとめて", "weak": "弱点", "gear": "珍しさ", "talk": "会話", "gesture": "身ぶり", "stay": "遠出", "fish": "釣り", "gather": "採集"}.get(kind, "")
 	if want == "":
 		return
 	for o in ws.d["daily"]["active"]:
@@ -227,7 +232,7 @@ func on_event(kind: String, key: String = "", n: int = 1) -> void:
 			continue
 		var hit := false
 		match kind:
-			"kill", "talk", "stay":
+			"kill", "talk", "stay", "gather":
 				hit = String(o["target"]) == key
 			"gesture":
 				hit = "%s:%s" % [o["target"], o["extra"]] == key

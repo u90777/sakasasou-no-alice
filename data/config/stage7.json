@@ -1,0 +1,464 @@
+{
+ "note": "段階7で決めた数値と文。釣り、採集、作る物、集める物、隠れた街。",
+ "weather_seconds": 600,
+ "every_chunks": {
+  "fish": 5,
+  "gather": 2,
+  "house": 9,
+  "question": 14,
+  "hidden_wall": 22,
+  "whisper": 5,
+  "pocket": 4,
+  "front_door": 3
+ },
+ "fish": {
+  "weights": {
+   "普通": 70,
+   "珍しい": 22,
+   "幻": 8
+  },
+  "pity_pct": 3,
+  "dust": {
+   "普通": 1,
+   "珍しい": 4,
+   "幻": 12
+  },
+  "rounds": {
+   "普通": 3,
+   "珍しい": 4,
+   "幻": 5
+  },
+  "zone": {
+   "普通": 0.3,
+   "珍しい": 0.25,
+   "幻": 0.21
+  },
+  "fill_sec": {
+   "普通": 1.5,
+   "珍しい": 1.35,
+   "幻": 1.2
+  },
+  "misses": 2,
+  "bait_phantom_mult": 8
+ },
+ "gather": {
+  "rare_pct": 4,
+  "rare_pity_pct": 2,
+  "count": [
+   1,
+   2
+  ]
+ },
+ "special_sec": {
+  "tide": 40,
+  "page": 40,
+  "seam": 60,
+  "phone_cut": 60,
+  "hill": 90,
+  "quiet": 60
+ },
+ "hidden": {
+  "hold_sec": 0.8,
+  "stand_sec": 5
+ },
+ "iron": {
+  "storm_every_sec": [
+   110,
+   160
+  ],
+  "storm_sec": 12,
+  "storm_speed": 0.72,
+  "slide_speed": 1.55,
+  "pocket_px": 170
+ },
+ "inside": {
+  "turn_every_sec": [
+   110,
+   170
+  ],
+  "turn_sec": 10
+ },
+ "sleep": {
+  "turn_every_sec": [
+   100,
+   150
+  ]
+ },
+ "back": {
+  "wait_sec": 25,
+  "dist_px": [
+   620,
+   900
+  ],
+  "near_px": 130,
+  "stand_sec": 3,
+  "again_parts": 2,
+  "phone_step": 0.03
+ },
+ "radio": {
+  "first_sec": 45,
+  "every_sec": 70,
+  "dist_px": [
+   1500,
+   2700
+  ],
+  "lost_px": 5200
+ },
+ "head": {
+  "chest_pct": 10,
+  "chest_pity_pct": 5,
+  "event_pct": 60
+ },
+ "tool_max": 10,
+ "pet": {
+  "feed_need": 5,
+  "max_affection": 10,
+  "pull_px": [
+   150,
+   330
+  ],
+  "attack_pct": [
+   6,
+   16
+  ],
+  "attack_every_sec": 2.0,
+  "reach_px": 230,
+  "gift_every": 10
+ },
+ "effects": {
+  "recipe_01": {
+   "sec": 300,
+   "mods": {
+    "max_hp_pct": 15
+   }
+  },
+  "recipe_02": {
+   "sec": 300,
+   "mods": {
+    "move_speed_pct": 8
+   }
+  },
+  "recipe_03": {
+   "do": "guard_drop"
+  },
+  "recipe_04": {
+   "sec": 300,
+   "flag": "show_hp"
+  },
+  "recipe_05": {
+   "sec": 180,
+   "flag": "call"
+  },
+  "recipe_06": {
+   "sec": 180,
+   "flag": "quiet_ears"
+  },
+  "recipe_07": {
+   "do": "to_door"
+  },
+  "recipe_08": {
+   "sec": 300,
+   "mods": {
+    "damage_reduce_pct": 8
+   }
+  },
+  "recipe_09": {
+   "sec": 300,
+   "mods": {
+    "attack_pct": 8
+   }
+  },
+  "recipe_10": {
+   "sec": 300,
+   "mods": {
+    "pickup_range_pct": 100
+   }
+  },
+  "recipe_11": {
+   "sec": 600,
+   "flag": "stop_time"
+  },
+  "recipe_12": {
+   "do": "heal",
+   "pct": 100
+  },
+  "recipe_13": {
+   "do": "bait",
+   "bait": "rare"
+  },
+  "recipe_14": {
+   "do": "bait",
+   "bait": "phantom"
+  },
+  "recipe_21": {
+   "sec": 60,
+   "flag": "slow_foes"
+  },
+  "recipe_22": {
+   "do": "again"
+  },
+  "recipe_23": {
+   "do": "heal",
+   "pct": 40
+  },
+  "recipe_24": {
+   "sec": 180,
+   "mods": {
+    "move_speed_pct": 10
+   }
+  },
+  "recipe_25": {
+   "sec": 10,
+   "flag": "no_drop"
+  },
+  "recipe_26": {
+   "sec": 300,
+   "flag": "glow"
+  },
+  "recipe_27": {
+   "sec": 180,
+   "mods": {
+    "skill_damage_pct": 15
+   }
+  },
+  "recipe_28": {
+   "do": "marks"
+  },
+  "recipe_29": {
+   "do": "stun"
+  },
+  "recipe_30": {
+   "sec": 180,
+   "mods": {
+    "cooldown_pct": 10
+   }
+  },
+  "recipe_31": {
+   "do": "half"
+  },
+  "recipe_32": {
+   "do": "heal",
+   "pct": 25,
+   "clear_slow": true
+  },
+  "recipe_33": {
+   "sec": 300,
+   "flag": "revive"
+  },
+  "recipe_34": {
+   "sec": 30,
+   "flag": "steady"
+  },
+  "recipe_35": {
+   "do": "to_fight"
+  },
+  "recipe_36": {
+   "do": "part_back"
+  },
+  "recipe_37": {
+   "sec": 180,
+   "flag": "front_guard"
+  },
+  "recipe_38": {
+   "do": "crit5"
+  },
+  "recipe_39": {
+   "do": "cushion"
+  },
+  "recipe_40": {
+   "sec": 180,
+   "mods": {
+    "attack_pct": 12
+   }
+  },
+  "recipe_41": {
+   "do": "mat"
+  },
+  "recipe_42": {
+   "do": "to_any"
+  },
+  "recipe_43": {
+   "sec": 180,
+   "mods": {
+    "attack_speed_pct": 12
+   }
+  },
+  "recipe_44": {
+   "sec": 60,
+   "flag": "unseen"
+  }
+ },
+ "swaps": [
+  {
+   "id": "swap_01",
+   "name": "宝箱 と 敵",
+   "text": "宝箱が走って逃げます。追い付くと開きます。敵は、ときどき鍵をかけて閉じこもります。強斬りで開けると、ほこりがもらえます。"
+  },
+  {
+   "id": "swap_02",
+   "name": "時計 と 天気",
+   "text": "天気が5分ごとに、時間帯が10分ごとに変わります。"
+  },
+  {
+   "id": "swap_03",
+   "name": "素材 と 主人公",
+   "text": "落ちた素材が、遠くからでも走ってきます。そのかわり、主人公はゆっくり歩きます。"
+  }
+ ],
+ "swap_chest": {
+  "every_sec": [
+   45,
+   80
+  ],
+  "speed": 150,
+  "life": 22,
+  "lock_pct": 25,
+  "lock_dust": 3
+ },
+ "rewards": [
+  [
+   "head",
+   "head"
+  ],
+  [
+   "head",
+   "tickets"
+  ],
+  [
+   "head",
+   "title"
+  ]
+ ],
+ "titles_note": "耳の森の大きな耳のそばで、1つずつ耳打ちされる。1か所につき、時間帯ごとに1つ",
+ "greets": [
+  "「%s」の%sさん、お疲れ様です。",
+  "ああ、「%s」の%sさん。お噂は、床からかねがね。",
+  "「%s」でしたら、二番窓口の%sさんですね。いえ、窓口はございません。"
+ ],
+ "tunes": [
+  [
+   0,
+   2,
+   4,
+   2,
+   0,
+   -1,
+   4,
+   5
+  ],
+  [
+   4,
+   4,
+   2,
+   2,
+   0,
+   0,
+   -1,
+   2
+  ],
+  [
+   0,
+   4,
+   7,
+   4,
+   5,
+   2,
+   4,
+   -1
+  ],
+  [
+   7,
+   5,
+   4,
+   2,
+   0,
+   2,
+   4,
+   -1
+  ],
+  [
+   2,
+   0,
+   2,
+   4,
+   2,
+   -1,
+   0,
+   -1
+  ],
+  [
+   4,
+   7,
+   4,
+   2,
+   4,
+   0,
+   2,
+   -1
+  ],
+  [
+   0,
+   -1,
+   0,
+   -1,
+   4,
+   -1,
+   7,
+   -1
+  ],
+  [
+   5,
+   4,
+   5,
+   7,
+   5,
+   4,
+   2,
+   -1
+  ],
+  [
+   7,
+   -1,
+   4,
+   0,
+   -1,
+   4,
+   2,
+   0
+  ],
+  [
+   0,
+   2,
+   -1,
+   2,
+   4,
+   -1,
+   4,
+   7
+  ]
+ ],
+ "weather_lines": {
+  "weather_01": "天気は「晴れ」になりました",
+  "weather_02": "雨が、下から降りはじめました",
+  "weather_03": "家具のあられです。頭の上に、ご注意ください",
+  "weather_04": "雷が、拍手をしています",
+  "weather_05": "霧が出てきました。敵の合図は、いつもどおり見えます"
+ },
+ "hidden_rooms": [
+  "壁の裏の、だれかの休憩室",
+  "引き出しだけの部屋",
+  "片付いた二階の、三階",
+  "椅子の寮",
+  "忘れ物の忘れ物置き場",
+  "電球の寝室",
+  "影の更衣室",
+  "廊下の断面",
+  "半分だけの応接間",
+  "しまい忘れた夕方"
+ ],
+ "odd_rooms": [
+  "床が答えた部屋",
+  "少し遅れている部屋",
+  "壁だけが四枚ある部屋"
+ ]
+}
