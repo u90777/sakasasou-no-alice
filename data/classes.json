@@ -56,7 +56,7 @@
    "skills": [
     {
      "name": "時計の針",
-     "mult": 2.8,
+     "mult": 3.6,
      "cooldown": 5,
      "effect": "まっすぐ貫く長い針を放つ"
     },

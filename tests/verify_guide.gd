@@ -27,8 +27,14 @@ func run() -> Variant:
 		h.residents.talk_lines(who)
 		h.residents.talk_lines(who)
 		if h.ws.d["heard"].size() < 8:
-			check(G.main_goal()["pos"] == G._station("bed"), "%d人目の後は、休む所を案内する" % (i + 1))
-		h.advance_part()
+			check(G.main_goal()["what"].contains("あと12体"), "%d人目の後は、敵を倒すと進むと案内する" % (i + 1))
+			var was: int = h.ws.d["heard"].size()
+			h.residents.talk_lines(String(h.residents.people[(i + 3) % 8]["id"]))
+			check(h.ws.d["heard"].size() == was, "倒していなければ、次の人の話はまだ聞けない")
+		if i % 2 == 0:
+			h.advance_part()
+		else:
+			main.kill_count += 12
 	check(order.size() == 8 and h.ws.d["heard"].size() == 8, "8人を、1人ずつ案内する %s" % [order])
 	check(G.main_goal()["pos"] == Vector2(0, -84), "8人の後は、受付係")
 	st["chapter2"] = true

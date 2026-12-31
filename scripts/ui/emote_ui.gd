@@ -24,7 +24,7 @@ var _next_player: int = 0
 func setup(p_hub: Node2D) -> void:
 	hub = p_hub
 	main = hub.main
-	add_theme_stylebox_override("panel", PANEL.style(Color(0.11, 0.09, 0.15, 0.94), Color("#d9b77a"), 12))
+	add_theme_stylebox_override("panel", PANEL.SOFT.box("panel", 14))
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 8)
 	add_child(_box)

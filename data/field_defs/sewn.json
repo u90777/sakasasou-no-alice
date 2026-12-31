@@ -5,7 +5,7 @@
   "stage": 6,
   "sphere": 8,
   "ambient_sound": "ambient_seabed_loop",
-  "bgm": "bgm_seabed",
+  "bgm": "bgm_sewn",
   "has_day_night_split": false,
   "colors": { "ground": "#3f7f97", "ground_alt": "#4a8aa1", "prop": "#f4f1ea", "accent": "#d94f5c" },
   "grounds": [

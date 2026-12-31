@@ -865,6 +865,7 @@ func menu() -> void:
 			["bag", "持ち物", _leave_to.bind(func() -> void: main._open_inventory("gear")), "↑" if better else ""],
 			["tree", "技の樹", _leave_to.bind(func() -> void: main._open_skill_tree()), str(pts) if pts > 0 else ""],
 			["party", "仲間", func() -> void: party()],
+			["sight", "名所帳", func() -> void: hub.sights.book()],
 		]
 		if st >= 7:
 			a.append(["tool", "道具と写真", func() -> void: L.tools()])

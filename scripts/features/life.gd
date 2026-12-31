@@ -518,6 +518,8 @@ func whisper(key: String) -> void:
 func title_name() -> String:
 	if String(ws.d["title"]).begins_with("title_group"):
 		return String(hub.days.REP.info(String(ws.d["title"]).trim_prefix("title_"))["title"])
+	if String(ws.d["title"]) == "title_sights":
+		return "名所の係"
 	return "柱の先" if String(ws.d["title"]) == "title_pillar" else String(C.by_id("titles.json", String(ws.d["title"])).get("name", ""))
 
 

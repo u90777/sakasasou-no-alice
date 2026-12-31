@@ -2,6 +2,7 @@ extends Node2D
 ## 街。最初の「受付の街」は、街全体が1本の長い受付台。遠くの場所の真ん中にも、小さな街が1つずつある(data/towns.json)。
 ## どの街でも、敵は入らず、体力が戻り、依頼を受けられる。
 
+const SOFT := preload("res://scripts/systems/soft.gd")
 const C := preload("res://scripts/systems/content.gd")
 const LOOK := preload("res://scripts/player/hero_look.gd")
 const VIEW_PX := 2600.0
@@ -189,15 +190,35 @@ func _draw() -> void:
 			_draw_small(tw)
 
 
+## 街の床: 石畳に街の色を掛け、金の線の敷物で縁を取る
+func _floor(r: Rect2, col: Color, edge: Color) -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	draw_texture_rect(SOFT.ui("paving"), r, true, Color(col.lightened(0.12), 0.94))
+	# 明かりの落ちた所と、奥の陰
+	SOFT.blob(self, r.get_center() + Vector2(0, -60), r.size.x * 0.52, Color(1.0, 0.92, 0.70, 0.26), 0.62)
+	draw_polygon(PackedVector2Array([r.position + Vector2(0, 190), r.position + Vector2(r.size.x, 190), r.position + Vector2(r.size.x, 330), r.position + Vector2(0, 330)]), PackedColorArray([Color(0.08, 0.06, 0.16, 0.34), Color(0.08, 0.06, 0.16, 0.34), Color(0.08, 0.06, 0.16, 0), Color(0.08, 0.06, 0.16, 0)]))
+	var rug := SOFT.shared("rug")
+	rug.modulate_color = edge.lightened(0.25)
+	draw_style_box(rug, r)
+
+
+## 受付台: 彫りのある木
+func _counter(r: Rect2, col: Color) -> void:
+	SOFT.blob(self, r.get_center() + Vector2(10, r.size.y * 0.62), r.size.x * 0.56, Color(0.07, 0.06, 0.16, 0.5), 0.10)
+	var n := int(ceil(r.size.x / 400.0))
+	for i in n:
+		var w := minf(400.0, r.size.x - 400.0 * float(i))
+		draw_texture_rect_region(SOFT.ui("counter"), Rect2(r.position + Vector2(400.0 * float(i), 0), Vector2(w, r.size.y)), Rect2(0, 0, w, 96), col.lightened(0.22))
+	draw_rect(r, Color("#2a1c1c"), false, 3.0)
+
+
 func _draw_small(tw: Dictionary) -> void:
 	var ink := Color("#1d1a26")
 	var c := center(tw)
 	var h := small_half(tw)
 	var edge := Color(String(tw["edge"]))
 	var wall := Color(String(tw["wall"]))
-	draw_rect(Rect2(c - h, h * 2.0), Color(Color(String(tw["floor"])), 0.82))
-	draw_rect(Rect2(c - h, h * 2.0), edge, false, 8.0)
-	draw_rect(Rect2(c - h + Vector2(16, 16), h * 2.0 - Vector2(32, 32)), Color("#fbf7ea", 0.8), false, 3.0)
+	_floor(Rect2(c - h, h * 2.0), Color(String(tw["floor"])), edge)
 	# 家並み。大きさと向きを少しずつ変える
 	var shut: bool = hub.deep != null and hub.deep.words.sold("word_12")   # 「窓」を売ると、窓が壁になる
 	var house := C.tex(String(tw["house"]) + ("_wall" if shut else ""))
@@ -215,19 +236,13 @@ func _draw_small(tw: Dictionary) -> void:
 	var keep := C.tex("npc_" + String(tw["keeper"]["id"]))
 	if keep != null:
 		draw_texture_rect(keep, Rect2(c + Vector2(-60, -296 + sin(_t * 1.4) * 1.5), Vector2(120, 120)), false)
-	draw_rect(Rect2(c + Vector2(-350, -200), Vector2(700, 74)), wall)
-	draw_rect(Rect2(c + Vector2(-350, -206), Vector2(700, 20)), wall.lightened(0.28))
-	draw_rect(Rect2(c + Vector2(-350, -206), Vector2(700, 80)), ink, false, 4.0)
-	for i in range(7):
-		draw_line(c + Vector2(-300 + i * 100, -184), c + Vector2(-300 + i * 100, -128), wall.darkened(0.25), 3.0)
+	_counter(Rect2(c + Vector2(-350, -206), Vector2(700, 80)), wall)
 	# 街の名前の看板
 	var nm := String(tw["name"])
 	var w := _font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 44.0
 	draw_line(c + Vector2(-w * 0.4, 392), c + Vector2(-w * 0.4, 430), ink, 6.0)
 	draw_line(c + Vector2(w * 0.4, 392), c + Vector2(w * 0.4, 430), ink, 6.0)
-	draw_rect(Rect2(c + Vector2(-w * 0.5, 352), Vector2(w, 42)), Color("#fbf7ea"))
-	draw_rect(Rect2(c + Vector2(-w * 0.5, 352), Vector2(w, 42)), edge, false, 4.0)
-	draw_string(_font, c + Vector2(-w * 0.5 + 22, 382), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, ink)
+	SOFT.plate(self, c + Vector2(0, 373), nm, 24)
 	_draw_stations(stations_of(String(tw["id"])))
 
 
@@ -241,22 +256,17 @@ func _draw_stations(sts: Array) -> void:
 			var y := -sz * 0.93
 			if String(s["id"]) in ["lost", "weather"]:
 				y -= 70.0
+			SOFT.blob(self, p + Vector2(sz * 0.05, y + sz * 0.90), sz * 0.60, Color(0.07, 0.06, 0.16, 0.5), 0.30)
 			draw_texture_rect(tx, Rect2(p + Vector2(-sz * 0.5, y), Vector2(sz, sz)), false)
 		var nm := String(s["name"])
-		var w := _font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 18.0
-		var ly := p.y + 22.0
-		draw_rect(Rect2(p.x - w * 0.5, ly - 18, w, 25), Color("#fbf7ea"))
-		draw_rect(Rect2(p.x - w * 0.5, ly - 18, w, 25), ink, false, 2.0)
-		draw_string(_font, Vector2(p.x - w * 0.5 + 9, ly), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, ink)
+		SOFT.plate(self, p + Vector2(0, 17), nm, 17)
 
 
 func _draw_main() -> void:
 	var ink := Color("#1d1a26")
 	var h := half()
 	# 床: 街の範囲を、縁取りのある敷物で示す
-	draw_rect(Rect2(-h, h * 2.0), Color("#e9dcc0", 0.55))
-	draw_rect(Rect2(-h, h * 2.0), Color("#8c5a4a"), false, 8.0)
-	draw_rect(Rect2(-h + Vector2(16, 16), h * 2.0 - Vector2(32, 32)), Color("#d6b25e"), false, 3.0)
+	_floor(Rect2(-h, h * 2.0), Color("#d9c8a2"), Color("#a5524c"))
 	# 引き出しの壁
 	var wall := C.tex("drawer_wall")
 	if wall != null:
@@ -271,11 +281,7 @@ func _draw_main() -> void:
 	if rec != null:
 		draw_texture_rect(rec, Rect2(Vector2(-60, -290), Vector2(120, 120)), false)
 	# 1本の長い受付台
-	draw_rect(Rect2(-750, -200, 1500, 74), Color("#8c5f45"))
-	draw_rect(Rect2(-750, -206, 1500, 20), Color("#b98a5e"))
-	draw_rect(Rect2(-750, -206, 1500, 80), ink, false, 4.0)
-	for i in range(15):
-		draw_line(Vector2(-700 + i * 100, -184), Vector2(-700 + i * 100, -128), Color("#6d4a3a"), 3.0)
+	_counter(Rect2(-750, -206, 1500, 80), Color("#b57a50"))
 	if hub.alice != null:
 		hub.alice.draw_bed(self, Vector2(-770, 306), _t)
 	_draw_stations(stations_of(MAIN_ID))

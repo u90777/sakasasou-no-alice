@@ -5,7 +5,7 @@
  "stage": 7,
  "sphere": 10,
  "ambient_sound": "ambient_parlor_loop",
- "bgm": "bgm_parlor",
+ "bgm": "bgm_iron",
  "has_day_night_split": false,
  "colors": {
   "ground": "#eef0f2",

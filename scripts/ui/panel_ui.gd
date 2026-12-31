@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal closed
 
+const SOFT := preload("res://scripts/systems/soft.gd")
 const TOUCH_SCROLL := preload("res://scripts/ui/touch_scroll.gd")
 const SETTINGS := preload("res://scripts/systems/settings_store.gd")
 
@@ -34,7 +35,7 @@ func _ready() -> void:
 	bg.color = Color(0.08, 0.07, 0.11, 0.8)
 	_root.add_child(bg)
 	_card = PanelContainer.new()
-	_card.add_theme_stylebox_override("panel", style(Color("#1d1a26"), Color("#d9b77a"), 18))
+	_card.add_theme_stylebox_override("panel", SOFT.box("panel", 20))
 	_root.add_child(_card)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
@@ -98,10 +99,11 @@ static func make_button(text: String, cb: Callable, w: float = 150, h: float = 4
 	b.add_theme_font_size_override("font_size", 17)
 	b.add_theme_color_override("font_color", Color("#fff6e0"))
 	b.add_theme_color_override("font_disabled_color", Color("#8d8798"))
-	b.add_theme_stylebox_override("normal", style(Color("#33283f"), accent, 7))
-	b.add_theme_stylebox_override("hover", style(Color("#43344f"), accent, 7))
-	b.add_theme_stylebox_override("pressed", style(Color("#5a4668"), accent, 7))
-	b.add_theme_stylebox_override("disabled", style(Color("#241f2e"), Color("#5c5668"), 7))
+	var face := "btn_on" if accent == Color("#ffd34d") else "btn"
+	b.add_theme_stylebox_override("normal", SOFT.box(face, 7))
+	b.add_theme_stylebox_override("hover", SOFT.box(face, 7, Color(1.1, 1.1, 1.1)))
+	b.add_theme_stylebox_override("pressed", SOFT.box("btn_down", 7))
+	b.add_theme_stylebox_override("disabled", SOFT.box("btn", 7, Color(0.62, 0.62, 0.68, 0.75)))
 	b.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_tap", 0.02)
 		cb.call())

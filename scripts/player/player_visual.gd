@@ -2,6 +2,7 @@ extends Node2D
 ## 主人公（アリス）の見た目専用コンポーネント。
 ## 動きのプログラム(player.gd)と分離しており、頭(かさ・明かり)・体・電源コードを個別に差し替えられる。
 
+const SOFT := preload("res://scripts/systems/soft.gd")
 const FLOWER := preload("res://scripts/effects/flower.gd")
 const LOOK := preload("res://scripts/player/hero_look.gd")
 const C := preload("res://scripts/systems/content.gd")
@@ -336,9 +337,7 @@ func _draw_tool(at: Vector2, sx: float, up: bool) -> void:
 
 func _draw() -> void:
 	# 1. 足元の丸い影
-	draw_set_transform(Vector2(0, 6), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, 24.0, Color(0.114, 0.102, 0.149, 0.28))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	SOFT.blob(self, Vector2(7, 5), 46.0, Color(0.07, 0.06, 0.16, 0.62), 0.42)
 
 	# 2. 足元から6時方向（+Y）へ長く伸びて画面外へ続く電源コード
 	var cord_pts := PackedVector2Array()
@@ -359,26 +358,18 @@ func _draw() -> void:
 	var brightness := lerpf(0.18, 1.0, _hp_ratio) * breathe * light_strength
 
 	# かさの下から足元へ落ちる温かい光の円錐（昼はほのかに、夜はくっきり）
-	var cone_alpha := (0.20 if _is_night else 0.09) * brightness
+	var cone_alpha := (0.26 if _is_night else 0.12) * brightness
 	var cone_w := lerpf(42.0, 88.0, _hp_ratio)
-	var cone_poly := PackedVector2Array([
-		head_pos + Vector2(-18.0, 12.0),
-		head_pos + Vector2(18.0, 12.0),
-		Vector2(cone_w, 20.0),
-		Vector2(-cone_w, 20.0),
-	])
-	draw_colored_polygon(cone_poly, Color(light_color.r, light_color.g, light_color.b, cone_alpha))
-
-	# 夜地面では周囲を広く照らす多層の温かい光輪
+	var ca := Color(light_color, cone_alpha)
+	var cz := Color(light_color, 0.0)
+	for sx: float in [-1.0, 1.0]:
+		draw_polygon(PackedVector2Array([head_pos + Vector2(0, 12), head_pos + Vector2(19.0 * sx, 12), Vector2(cone_w * sx, 24), Vector2(0, 24)]), PackedColorArray([ca, Color(ca, ca.a * 0.7), cz, Color(ca, ca.a * 0.35)]))
+	# 床に落ちる明かりの、だ円
+	SOFT.blob(self, Vector2(0, 14), cone_w * 1.9, Color(light_color, cone_alpha * 1.5), 0.46)
 	if _is_night:
-		var outer_r := lerpf(105.0, 235.0, _hp_ratio) * breathe
-		draw_circle(head_pos, outer_r, Color(light_color.r, light_color.g, light_color.b, 0.09 * brightness))
-		draw_circle(head_pos, outer_r * 0.66, Color(light_color.r, light_color.g, light_color.b, 0.14 * brightness))
-		draw_circle(head_pos, outer_r * 0.36, Color(1.0, 0.96, 0.82, 0.20 * brightness))
-
-	# 昼でも映えるアンティーク電球の柔らかな後光と芯の輝き
-	draw_circle(head_pos + Vector2(0, 6), 34.0 * brightness + 10.0, Color(light_color.r, light_color.g, light_color.b, 0.20 * brightness))
-	draw_circle(head_pos + Vector2(0, 14), 7.5 * lerpf(0.7, 1.0, _hp_ratio), Color(1.0, 0.99, 0.92, 0.65 + 0.35 * clampf(_hp_ratio, 0.0, 1.0)))
+		SOFT.blob(self, head_pos + Vector2(0, 20), lerpf(150.0, 340.0, _hp_ratio) * breathe, Color(light_color, 0.42 * brightness))
+	SOFT.blob(self, head_pos + Vector2(0, 8), 74.0 * brightness + 16.0, Color(light_color, 0.50 * brightness))
+	SOFT.blob(self, head_pos + Vector2(0, 14), 20.0 * lerpf(0.7, 1.0, _hp_ratio), Color(1.0, 0.99, 0.92, 0.65 + 0.35 * clampf(_hp_ratio, 0.0, 1.0)))
 
 	# 4. 攻撃・技の演出（デペイズマン表現）
 	if _skill_fx_timer > 0.0 and not _fx_on_top():

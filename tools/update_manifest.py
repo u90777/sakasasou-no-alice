@@ -2,17 +2,21 @@
 """
 逆さ葬のアリス OTA自動更新用パック生成スクリプト。
 - scripts/**/*.gd, scenes/**/*.tscn|.tres を Godot 4 PCK v2 形式の code_patch.pck にまとめる
-- code_patch.pck, data/**/*.json, assets/(placeholder|sounds|title) の SHA-256 を data_manifest.json に記録する
+- assets/placeholder の絵を、10個のまとめ art/art_NNof10.zip にする(1枚ずつ送ると、更新が途中で切れやすいため。広げるのは scripts/systems/art_pack.gd)
+- code_patch.pck, art/*.zip, data/**/*.json, assets/(sounds|music|title) の SHA-256 を data_manifest.json に記録する
 """
 import datetime
 import hashlib
 import json
 import os
 import struct
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_MANIFEST = os.path.join(ROOT, "data_manifest.json")
 OUT_PCK = os.path.join(ROOT, "code_patch.pck")
+OUT_ART = os.path.join(ROOT, "art")
+ART_PACKS = 10
 
 
 def sha256_file(path: str) -> str:
@@ -136,6 +140,25 @@ def build_code_patch_pck() -> int:
     return len(prepared)
 
 
+def build_art_packs() -> None:
+    """絵を名前で10組に分けて固める。中身が同じなら、いつ作っても同じファイルになる。"""
+    src = os.path.join(ROOT, "assets/placeholder")
+    groups = {i: [] for i in range(ART_PACKS)}
+    for fn in sorted(os.listdir(src)):
+        if fn.endswith(".png"):
+            groups[int(hashlib.md5(fn.encode()).hexdigest()[:6], 16) % ART_PACKS].append(fn)
+    os.makedirs(OUT_ART, exist_ok=True)
+    for old in os.listdir(OUT_ART):
+        if old.startswith("art_") and old.endswith(".zip"):
+            os.remove(os.path.join(OUT_ART, old))
+    for i, names in groups.items():
+        with zipfile.ZipFile(os.path.join(OUT_ART, f"art_{i:02d}of{ART_PACKS}.zip"), "w", zipfile.ZIP_STORED) as z:
+            for fn in names:
+                info = zipfile.ZipInfo(fn, (2026, 1, 1, 0, 0, 0))
+                with open(os.path.join(src, fn), "rb") as f:
+                    z.writestr(info, f.read())
+
+
 def collect_files() -> dict:
     files = {}
     if os.path.isfile(OUT_PCK):
@@ -143,6 +166,11 @@ def collect_files() -> dict:
             "sha256": sha256_file(OUT_PCK),
             "size": os.path.getsize(OUT_PCK),
         }
+
+    for fn in sorted(os.listdir(OUT_ART)):
+        if fn.endswith(".zip"):
+            full = os.path.join(OUT_ART, fn)
+            files["art/" + fn] = {"sha256": sha256_file(full), "size": os.path.getsize(full)}
 
     # data/**/*.json
     data_dir = os.path.join(ROOT, "data")
@@ -158,9 +186,8 @@ def collect_files() -> dict:
                         "size": os.path.getsize(full),
                     }
 
-    # assets/(placeholder|sounds|music|title) の実ファイル（.import や svg は除く）
+    # assets/(sounds|music|title) の実ファイル（.import や svg は除く）
     for sub, exts in (
-        ("assets/placeholder", (".png",)),
         ("assets/sounds", (".wav", ".ogg")),
         ("assets/music", (".ogg", ".wav")),
         ("assets/title", (".png",)),
@@ -181,6 +208,7 @@ def collect_files() -> dict:
 
 def main() -> None:
     count = build_code_patch_pck()
+    build_art_packs()
     files = collect_files()
 
     # 既存マニフェストとファイル内容が完全に同じならタイムスタンプを変えない

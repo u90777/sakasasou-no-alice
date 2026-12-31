@@ -1,18 +1,16 @@
 extends RefCounted
 ## 逆さに咲く白い花。題名の画面と同じ形で、茎の根元が上、花が下を向く。
 
+const C := preload("res://scripts/systems/content.gd")
+
 
 ## p: 茎の根元。s: 大きさ(1で高さ約60)。open: 0(つぼみ)〜1(満開)
 static func draw(ci: CanvasItem, p: Vector2, s: float = 1.0, a: float = 1.0, open: float = 1.0) -> void:
-	var ink := Color("#1d1a26", a)
 	var q := p + Vector2(2.0, 30.0) * s
-	ci.draw_line(p, q, ink, 6.0 * s)
-	ci.draw_line(p, q, Color("#7f9d6c", a), 3.2 * s)
-	var w := 17.0 * s * (0.35 + 0.65 * open)
-	var h := 27.0 * s
-	var body := PackedVector2Array([q, q + Vector2(w * 0.75, h * 0.35), q + Vector2(w, h * 0.85), q + Vector2(w * 0.42, h * 0.62), q + Vector2(0, h), q + Vector2(-w * 0.42, h * 0.62), q + Vector2(-w, h * 0.85), q + Vector2(-w * 0.75, h * 0.35)])
-	ci.draw_colored_polygon(body, Color("#f8f4e8", a))
-	body.append(body[0])
-	ci.draw_polyline(body, ink, maxf(1.0, 2.6 * s))
-	if open > 0.5:
-		ci.draw_circle(q + Vector2(0, h * 0.5), 3.6 * s, Color("#e0b64e", a))
+	ci.draw_line(p, q, Color(0.16, 0.20, 0.20, a), 4.6 * s, true)
+	ci.draw_line(p + Vector2(-0.5, 0) * s, q + Vector2(-0.5, 0) * s, Color(0.47, 0.60, 0.40, a), 2.2 * s, true)
+	var tex := C.tex("fx_flower")
+	if tex == null:
+		return
+	var w := 38.0 * s * (0.35 + 0.65 * open)
+	ci.draw_texture_rect(tex, Rect2(q.x - w * 0.5, q.y - 1.5 * s, w, 31.0 * s), false, Color(1, 1, 1, a))

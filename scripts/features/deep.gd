@@ -359,9 +359,15 @@ func apply_music() -> void:
 	if is_equal_approx(k, 1.0) and is_equal_approx(_music_k, 1.0):
 		return
 	_music_k = k
-	AudioManager._apply_volumes()
+	hub._apply_phone()
+
+
+## 音量を付け直した後に、今の静けさを掛ける
+func hush_music() -> void:
+	if is_equal_approx(_music_k, 1.0):
+		return
 	for b in AudioManager._bgm_players:
-		b.volume_db = maxf(-80.0, b.volume_db + linear_to_db(maxf(k, 0.0001)))
+		b.volume_db = maxf(-80.0, b.volume_db + linear_to_db(maxf(_music_k, 0.0001)))
 
 
 func tracker_lines() -> Array:

@@ -3,6 +3,9 @@ extends Node2D
 ## 野でも、ときどき他のプレイヤー役として戦っている(見た目だけで、敵も戦利品も取らない)。
 
 const C := preload("res://scripts/systems/content.gd")
+const SOFT := preload("res://scripts/systems/soft.gd")
+static var _bubble: StyleBoxFlat
+const HEAR_KILLS := 12                 # 敵をこの数だけ倒すたびに、物語2章の話を1人分聞ける
 
 var hub: Node2D
 var main: Node
@@ -120,7 +123,16 @@ func next_line(id: String) -> String:
 	return pick
 
 
-## 話しかけた時の言葉。初対面 → 絆の新しい会話 → 物語2章(1つの時間帯に1人だけ) → ふだん
+## 物語2章の話を、いま聞けるか。時間帯が変わるか、敵を決まった数だけ倒すたびに1人ずつ。先に倒した分もたまる
+func can_hear() -> bool:
+	return int(ws.d["chapter2_part"]) != hub.part_serial() or hear_left() <= 0
+
+
+func hear_left() -> int:
+	return maxi(0, int(ws.d["heard_kills"]) + HEAR_KILLS - int(main.kill_count))
+
+
+## 話しかけた時の言葉。初対面 → 絆の新しい会話 → 物語2章 → ふだん
 func talk_lines(id: String) -> Array:
 	var ls := _lines_of(id)
 	if not ws.d["met"].has(id):
@@ -135,8 +147,10 @@ func talk_lines(id: String) -> Array:
 		if t != "":
 			ws.d["bond_seen"][key] = true
 			return [t]
-	if ws.d["story"].has("chapter1") and not ws.d["heard"].has(id) and int(ws.d["chapter2_part"]) != hub.part_serial():
+	if ws.d["story"].has("chapter1") and not ws.d["heard"].has(id) and can_hear():
 		ws.d["heard"][id] = true
+		if int(ws.d["chapter2_part"]) == hub.part_serial():
+			ws.d["heard_kills"] = int(ws.d["heard_kills"]) + HEAR_KILLS
 		ws.d["chapter2_part"] = hub.part_serial()
 		return [ls.get("物語2章", "")]
 	# 物語4章の後と、電話に出た後に、1度ずつ話す
@@ -284,8 +298,19 @@ static func draw_label(ci: CanvasItem, at: Vector2, text: String, size: int, col
 	var lh := float(size) * 1.35
 	var h := lh * float(lines.size())
 	var r := Rect2(at.x - w * 0.5 - 8, at.y - h - 4 if border else at.y - 4, w + 16, h + 8)
-	ci.draw_rect(r, bg)
+	if _bubble == null:
+		# 話し言葉は、角の丸い紙。名前は、金の縁の札
+		_bubble = StyleBoxFlat.new()
+		_bubble.set_corner_radius_all(11)
+		_bubble.set_border_width_all(2)
+		_bubble.border_color = Color("#8a6a3c")
+		_bubble.shadow_color = Color(0.05, 0.04, 0.1, 0.35)
+		_bubble.shadow_size = 5
+		_bubble.shadow_offset = Vector2(0, 3)
 	if border:
-		ci.draw_rect(r, Color("#1d1a26"), false, 2.0)
+		_bubble.bg_color = bg
+		ci.draw_style_box(_bubble, r.grow_individual(3, 1, 3, 1))
+	else:
+		ci.draw_style_box(SOFT.shared("card"), r.grow_individual(2, -1, 2, -1))
 	for i in range(lines.size()):
 		ci.draw_string(f, Vector2(at.x - w * 0.5, r.position.y + 4 + lh * float(i) + float(size)), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
