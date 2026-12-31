@@ -3,6 +3,7 @@ extends RefCounted
 ## 数値は data/balance.json の depth と、data/config/stage8.json の depth。
 
 const C := preload("res://scripts/systems/content.gd")
+const ACT := preload("res://scripts/systems/action.gd")
 const MAX_INT := 4.0e18
 
 
@@ -60,10 +61,15 @@ static func big_int(v: float) -> int:
 	return int(round(minf(v, MAX_INT)))
 
 
+## 深い所はもともと体力が多いので、増やした分を少しずつ戻す(深さ20で、増やす前と同じ)
+static func ease_hp(d: int) -> float:
+	return lerpf(1.0, ACT.num("enemy/hp_deep_k", 1.45) / maxf(0.1, ACT.num("enemy/hp_k", 1.45)), clampf(float(d) / 20.0, 0.0, 1.0))
+
+
 static func deepen_enemy(e: Node2D, d: int) -> void:
 	if d <= 0:
 		return
-	e.max_hp = maxi(1, big_int(float(e.max_hp) * hp_k(d)))
+	e.max_hp = maxi(1, big_int(float(e.max_hp) * hp_k(d) * ease_hp(d)))
 	e.current_hp = e.max_hp
 	e.attack_power = big_int(float(e.attack_power) * attack_k(d)) if e.attack_power > 0 else 0
 

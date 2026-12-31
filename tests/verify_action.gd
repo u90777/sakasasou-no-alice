@@ -289,13 +289,13 @@ func _dense() -> void:
 	main.spawner.natural = true
 	await seconds(4.0)
 	var n: int = main.spawner.get_active_count()
-	check(n >= 16 and n <= 24, "まわりの敵は、24体まで (%d体)" % n)
+	check(n >= 12 and n <= 20, "まわりの敵は、20体まで (%d体)" % n)
 	check(not main.spawner._pool.any(func(e: Node2D) -> bool: return e.hunting), "戦っていない時は、集まってこない")
 	pl._invuln_timer = 99.0
 	main.spawner.note_fight()
 	await seconds(3.0)
 	var near: int = main.get_active_enemies().filter(func(e: Node2D) -> bool: return e.global_position.distance_to(pl.global_position) < 520.0).size()
-	check(near >= 4, "戦い始めると、次の敵が走って集まってくる (%d体)" % near)
+	check(near >= 3, "戦い始めると、次の敵が走って集まってくる (%d体)" % near)
 	main.spawner._fight_t = 0.0
 	await seconds(0.7)
 	check(not main.spawner._pool.any(func(e: Node2D) -> bool: return e.hunting), "戦うのをやめると、集まらなくなる")
@@ -374,6 +374,10 @@ func _hold_only() -> void:
 	var a: Array = await _bout(false)
 	var b: Array = await _bout(true)
 	check(int(a[1]) >= int(b[1]) * 3 + 3, "長押しだけだと、たくさん攻撃を受ける (受けた割合 %d%% と %d%%)" % [a[1], b[1]])
+	main.spawner.clear_all()
+	main.spawner.spawn_specific_group(GD.enemies_by_id["parlor_01"], pl.global_position + Vector2(70, 0), 1, 8)
+	var tub: Node2D = main.get_active_enemies()[0]
+	check(tub.max_hp >= 130, "レベル8の通勤浴槽の体力 %d(前は49)" % tub.max_hp)
 	check(int(b[0]) >= int(a[0]) * 1.4, "回避と技を使うと、ずっと早く倒せる (%d体と%d体)" % [b[0], a[0]])
 
 

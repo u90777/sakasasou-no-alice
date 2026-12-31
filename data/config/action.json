@@ -12,7 +12,7 @@
     "aim_weight_px": 80,
     "buffer_sec": 0.3
   },
-  "plain": { "note": "普通の攻撃だけにかかる倍率。side は狙った敵の、まわりの敵へ。guard は攻撃の合図を出している敵へ(技、突き抜け斬り、弱点にはかからない)", "side_mult": 0.4, "guard_mult": 0.15 },
+  "plain": { "note": "普通の攻撃だけにかかる倍率。side は狙った敵の、まわりの敵へ。guard は攻撃の合図を出している敵へ(技、突き抜け斬り、弱点にはかからない)", "side_mult": 0.5, "guard_mult": 0.25 },
   "move": { "fight_speed": 1.45, "fight_range_px": 460 },
   "roll": { "sec": 0.17, "speed": 1100, "safe_after_sec": 0.06, "cooldown_sec": 0.45, "after_hit_sec": 0.08, "auto_away_px": 260 },
   "pierce": { "note": "回避のすぐ後の攻撃。敵を突き抜けて斬る", "after_sec": 0.18, "find_px": 250, "past_px": 95, "sec": 0.11, "width_px": 58, "mult": 1.8, "knock": 260 },
@@ -24,7 +24,7 @@
   "break": { "note": "強い技か突き抜け斬りで。同じ敵は、again_sec の間は二度くずれない", "again_sec": 8, "sec": 0.9, "mult": 1.5 },
   "pop": { "again_sec": 4, "sec": 0.34, "height_px": 46 },
   "enemy": {
-    "hp_k": 1.45, "hp_ramp_lv": 7,
+    "hp_k": 4.0, "hp_ramp_lv": 4, "exp_k": 1.5, "hp_deep_k": 1.45,
     "windup_k": 0.72, "windup_min_sec": 0.42, "interval_k": 0.5, "first_wait_k": 0.2,
     "chase_k": 1.55, "chase_near_k": 1.2, "chase_near_px": 150, "chase_min": 105,
     "flinch_sec": 0.1, "circle_px": 118, "circle_k": 0.8, "apart_px": 74, "apart_speed": 170,

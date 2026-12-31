@@ -34,12 +34,12 @@
   "speed_multiplier": 2.5
  },
  "spawn": {
-  "groups_near_player": [3, 4],
-  "max_enemies": 24,
-  "near_enemies": [4, 7],
-  "call_step": 3,
+  "groups_near_player": [2, 3],
+  "max_enemies": 20,
+  "near_enemies": [3, 5],
+  "call_step": 2,
   "fight_keep_sec": 7,
-  "max_attackers": 4,
+  "max_attackers": 3,
   "main_enemy_ratio": [
    0.7,
    0.3
