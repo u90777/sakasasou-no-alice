@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "version": "stage9-20261231-072232",
-  "updated_at": "2026-12-31T07:22:32.792806+00:00",
+  "version": "stage9-20261231-085001",
+  "updated_at": "2026-12-31T08:50:01.235160+00:00",
   "files": {
     "code_patch.pck": {
-      "sha256": "e924a809d174a6334826f0f3064273c727504bf09e346246995c3e83622789d3",
-      "size": 1097760
+      "sha256": "d14054a861e071381cdeadc447f5ca5694200992d2176580dbe7fb0683ed3884",
+      "size": 1101888
     },
     "data/achievements.json": {
       "sha256": "bb8e5cc018fda4824984221b85735f0c22e59d95c99e3bebb7eedc310d75ac78",
@@ -24,8 +24,8 @@
       "size": 2478
     },
     "data/balance.json": {
-      "sha256": "80c18cae1d03429fc2d6827f34cbe49bf07f38d2cdbc6cac3516807d7b656a0c",
-      "size": 3892
+      "sha256": "424345fb48a9fe901a71d7e9713fb53174bb0534300ad8e407166b3cf22c0382",
+      "size": 3871
     },
     "data/broadcasts.json": {
       "sha256": "31e822b23256ad02036dcc9b32fe202df26fb5c04f96f8e2885a690accdea033",
@@ -240,8 +240,8 @@
       "size": 4943
     },
     "data/config/action.json": {
-      "sha256": "6f5057c393a2aec613d286681b77483a3407ab1c856f879bb1ecbe9b82ff18aa",
-      "size": 3627
+      "sha256": "c9189c17095279cab49da019179533bf8051fe3f0481dfe94d8623bc41913225",
+      "size": 3915
     },
     "data/config/combat_feel.json": {
       "sha256": "962c9d15d92939657f3d9cf95abf39fb7d658b3aa6b495eb20969cbab02ed9eb",
@@ -264,7 +264,7 @@
       "size": 26926
     },
     "data/config/stage9.json": {
-      "sha256": "4bba35d159581a191c8a582a364d18e32de43eb5d36bb712f3a096162ce8f696",
+      "sha256": "ed9ce3aef855402470aa24368e5f4764690bf5cd80d8abf6b0f48e8e35a90820",
       "size": 11743
     },
     "data/config/town_people.json": {
