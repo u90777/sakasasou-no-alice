@@ -62,6 +62,8 @@ var hits_taken: int = 0
 var called_back: bool = false         # 呼び戻した敵は素材を落とさない
 var event_tag: String = ""            # 点呼などの出来事で出た敵
 var enraged: bool = false
+var _around_t: float = 0.0           # 置き物に引っかかった時、横へ回り込む残り時間
+var _around_side: float = 1.0
 var hold_attack: float = 0.0          # 放送などで攻撃しない時間
 var slow_timer: float = 0.0
 var life_left: float = -1.0           # 0になると消える(金色の馬脚電話)
@@ -165,6 +167,8 @@ func activate(
 	event_tag = ""
 	enraged = false
 	hold_attack = 0.0
+	_around_t = 0.0
+	_around_side = 1.0 if randf() < 0.5 else -1.0
 	slow_timer = 0.0
 	life_left = -1.0
 	_taunt_timer = 0.0
@@ -409,6 +413,9 @@ func _physics_process(delta: float) -> void:
 					_start_windup(dir)
 				else:
 					move_vel = _compute_chase_velocity(to_p)
+					if _around_t > 0.0:
+						_around_t -= delta
+						move_vel = move_vel.rotated(_around_side * 1.35)
 
 		State.WINDUP:
 			_state_timer -= delta
@@ -449,7 +456,13 @@ func _physics_process(delta: float) -> void:
 	if move_vel.length_squared() > 4.0 and state != State.WINDUP and state != State.ATTACK:
 		facing = move_vel.normalized()
 
+	var want := velocity.length()
 	var collided := move_and_slide()
+	# 置き物の真裏で止まったら、横へ回り込む。行った先でも止まったら、反対側へ
+	if collided and state == State.CHASE and want > 20.0 and velocity.length() < want * 0.3:
+		if _around_t > 0.0:
+			_around_side = -_around_side
+		_around_t = 1.0
 	# 溺れ傘：突進中に岩や障害物に当たると開いて1.5秒動けなくなる
 	if collided and state == State.ATTACK and String(mv.get("style", "")) == "charge":
 		TR.on_wall(self)
