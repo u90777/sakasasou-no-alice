@@ -78,7 +78,7 @@ func jobs() -> void:
 			p.row("%s%s  届く距離 %d" % [c["name"], "(今の職業)" if on else "", int(c["attack_range"])], "%s\n技: %s" % [JOB.cfg(id).get("note", ""), "、".join(names)], [["この職業にする", func() -> void:
 				deep.change_job(id)
 				p.refresh()
-				p.note("「%s」になりました。技の樹の点は、右上の「技の樹」で振れます" % c["name"]), not on]], HEAD if on else Color("#fff6e0"))
+				p.note("「%s」になりました。技の樹の点は、「メニュー」の「技の樹」で振れます" % c["name"]), not on]], HEAD if on else Color("#fff6e0"))
 		p.text("今の技", 18, HEAD)
 		for sid in ["skill_01", "skill_02", "skill_03", "skill_04"]:
 			var s := JOB.skill(ps, sid)

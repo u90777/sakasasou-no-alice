@@ -1,6 +1,7 @@
 extends Node2D
 ## 突発イベント4種類、館内放送15種類、金色の馬脚電話。放送は、言ったことを必ず起こす。
 
+const SETTINGS := preload("res://scripts/systems/settings_store.gd")
 const C := preload("res://scripts/systems/content.gd")
 const TARGET := preload("res://scripts/features/target.gd")
 const VIS := preload("res://scripts/enemy/enemy_visual.gd")
@@ -96,8 +97,9 @@ func broadcast(id: String) -> void:
 		return
 	_last_cast = id
 	casts_done[id] = int(casts_done.get(id, 0)) + 1
-	AudioManager.play_sfx("broadcast", 0.0)
-	main.hud.show_banner("♪ 館内放送「%s」" % row["text"], 6.0)
+	if int(SETTINGS.fetch("notes")) == 1:
+		AudioManager.play_sfx("broadcast", 0.0)
+	main.hud.whisper("♪ 館内放送「%s」" % row["text"], Color("#e7d2a8"), 6.0)
 	var wp: Vector2 = main.get_player_world_pos()
 	match id:
 		"cast_01":
@@ -184,7 +186,7 @@ func spawn_golden() -> void:
 	main.spawner.queue_group(data, 1, func(e: Node2D) -> void:
 		e.life_left = C.num("golden_phone/seconds", 20)
 		golden = e
-		main.hud.show_banner("金色の馬脚電話が走っています。%d秒で消えます" % int(e.life_left), 4.0), 360.0)
+		main.hud.show_banner("金色の電話が近くを走っています。%d秒以内に倒すと、良い装備が出ます" % int(e.life_left), 4.0), 360.0)
 
 
 # ---------------- 出来事
@@ -196,7 +198,7 @@ func start_event(id: String) -> bool:
 	var need: int = {"event_01": 30, "event_02": 10, "event_03": 3, "event_04": 8}.get(id, 1)
 	active = {"id": id, "name": String(row["name"]), "left": float(row["seconds"]), "need": need, "got": 0, "tick": 0.0, "wave": 0, "alive": 0, "reward": String(row["reward"])}
 	AudioManager.play_sfx("fifty_done", 0.0)
-	main.hud.show_banner("%s:%s" % [row["name"], row["what"]], 6.0)
+	main.hud.show_banner("挑戦「%s」 %s\nごほうび: %s" % [row["name"], row["what"], row["reward"]], 6.0)
 	if id == "event_04":
 		var wp: Vector2 = main.get_player_world_pos()
 		active["house"] = wp + Vector2(-760, -120)
@@ -251,7 +253,7 @@ func _tick_event(delta: float) -> void:
 					for e in main.spawner.get_active_enemies():
 						if hub.to_local(e.global_position).distance_to(o["pos"]) < 34.0:
 							hub.objects.remove_temporary(o["key"])
-							main.hud.show_toast("荷物を1つ、敵に持っていかれました", Color("#d8ccb4"), 2.0)
+							main.hud.whisper("荷物を1つ、敵に持っていかれました", Color("#d8ccb4"), 2.0)
 							break
 			queue_redraw()
 	if active.is_empty():
@@ -308,7 +310,7 @@ func _finish(won: bool) -> void:
 			hub.objects.remove_temporary(o["key"])
 	queue_redraw()
 	if not won:
-		main.hud.show_banner("%sは、通り過ぎました" % a["name"], 3.0)
+		main.hud.whisper("%sは、通り過ぎました" % a["name"], Color("#e7d2a8"), 3.0)
 		return
 	AudioManager.play_sfx("quest_done", 0.0)
 	hub.life.maybe_head("event")

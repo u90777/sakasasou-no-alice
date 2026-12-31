@@ -8,6 +8,7 @@ signal enemy_defeated_detail(enemy: Node, enemy_id: String, world_pos: Vector2)
 const ENEMY_SCENE := preload("res://scenes/enemy/enemy.tscn")
 const DEPTH := preload("res://scripts/systems/depth.gd")
 const POOL_SIZE := 48
+const ACT := preload("res://scripts/systems/action.gd")
 const MOVES := preload("res://scripts/systems/content.gd")
 const SPAWN_MIN_DIST := 760.0   # 画面外から出現
 const SPAWN_MAX_DIST := 1080.0
@@ -195,7 +196,20 @@ func spawn_group_around_player(custom_angle: float = -999.0) -> int:
 	if bool(enemy_data.get("outline", false)):
 		group_field = String(enemy_data["field"])
 
-	return spawn_specific_group(enemy_data, center, desired, group_lv, group_field)
+	var made := spawn_specific_group(enemy_data, center, desired, group_lv, group_field)
+	if made >= int(ACT.num("chief/min_group", 4.0)) and randf() * 100.0 < ACT.num("chief/pct", 0.0):
+		_add_chief(center, group_field)
+	return made
+
+
+## 今出した群れの1体を、班長にする
+func _add_chief(center: Vector2, _fid: String) -> void:
+	var best: Node = null
+	for e in _pool:
+		if e.is_active() and not e.trk.has("chief") and e.move_speed > 0.0 and String(e.mv.get("style", "")) != "flee" and (best == null or e.global_position.distance_squared_to(center) < best.global_position.distance_squared_to(center)):
+			best = e
+	if best != null:
+		best.make_chief()
 
 
 func spawn_specific_group(

@@ -18,6 +18,7 @@ func run() -> Variant:
 	await _big_font()
 	await _continue()
 	await _warp()
+	await _guide()
 	return true
 
 
@@ -65,7 +66,7 @@ func go_through(idx: int = 0) -> int:
 
 
 func done_ok(n: int) -> bool:
-	return n == 6 and not h.dialogue.is_open() and not paused and h.ws.d["story"].has("chapter1")
+	return n == h.C.dict("story.json")["chapter1"].size() and not h.dialogue.is_open() and not paused and h.ws.d["story"].has("chapter1")
 
 
 func _find(n: Node, t: String) -> Button:
@@ -88,8 +89,17 @@ func _first_start() -> void:
 	pl = main.player
 	ps = main.player_state
 	main.spawner.natural = false
+	var ui: CanvasLayer = h.alice.ui
+	check(ui.is_open(), "最初に、始まりの場面が出る")
+	await rest()
+	var slides := 0
+	while ui.is_open() and slides < 20:
+		await tap(TEXT_AT)
+		await rest()
+		slides += 1
+	check(slides == ui.slides().size(), "始まりの場面を、指だけで最後まで進める(%d枚)" % slides)
 	var b := _find(h.panel, "この姿で始める")
-	check(b != null, "最初に身支度の画面が出る")
+	check(b != null, "次に身支度の画面が出る")
 	await tap(mid(b))
 	check(h.dialogue.is_open() and h.dialogue._i == 0, "姿を決めると、受付係の会話が始まる")
 	await rest()
@@ -132,7 +142,7 @@ func _next_button() -> void:
 
 func _back_key() -> void:
 	await talk_again()
-	for i in 6:
+	for i in h.C.dict("story.json")["chapter1"].size():
 		main._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 		await rest()
 	check(not h.dialogue.is_open() and h.ws.d["story"].has("chapter1"), "端末の「戻る」でも、最後まで進む")
@@ -143,9 +153,10 @@ func _guards() -> void:
 	await tap(TEXT_AT)
 	await tap(TEXT_AT)
 	check(h.dialogue._i == 1, "素早い2度押しで、文を飛ばさない")
-	await rest()
-	await tap(TEXT_AT)
 	var d: CanvasLayer = h.dialogue
+	while not d._waiting and d.is_open():   # 選択肢の出る所まで進める
+		await rest()
+		await tap(TEXT_AT)
 	check(d._waiting and d._hint.is_visible_in_tree() and "どれか" in d._hint.text, "選択肢では、選ぶことが文字で分かる")
 	var n: int = d._i
 	await rest()
@@ -198,7 +209,7 @@ func _warp() -> void:
 	var fields: Array = GD.get_active_field_ids().filter(func(f: String) -> bool: return Vector2(C.field_of(f)["center_px"][0], C.field_of(f)["center_px"][1]).length() > 1.0)
 	var spots: Array = h.ws.d["doors"].keys().filter(func(k: String) -> bool: return k.begins_with("door_s"))
 	check(spots.size() == fields.size() and fields.size() >= 8, "遠くの場所%dか所の扉が、最初から開いている" % spots.size())
-	for b in [hx.bed_btn, hx.emote_btn, hx.map_area]:
+	for b in [hx.bed_btn, main.hud._bag_btn, main.hud._pause_btn, hx.map_area]:
 		check(not b.get_global_rect().intersects(hx.warp_btn.get_global_rect()), "ワープのボタンが、ほかと重ならない")
 	var bad: Array = []
 	for f in fields:
@@ -237,3 +248,21 @@ func _warp() -> void:
 	h.open_warp()
 	h.court.running = false
 	check(not h.panel.is_open(), "裁判の間は、扉を呼べない")
+
+
+## 右上の道案内を指で押すと、一覧が開く。押しても、歩いたり攻撃したりしない
+func _guide() -> void:
+	h.panel.close()
+	await frames(40)
+	var gb: Button = h.hud_extra.guide_btn
+	check(gb.visible, "右上に、次にすることが出ている")
+	await tap(mid(gb))
+	check(h.panel.visible and _find(h.panel, "話を聞ける人") != null, "押すと「依頼と物語」が開く")
+	await tap(mid(_find(h.panel, "話を聞ける人")))
+	var b := _find(h.panel, "案内する")
+	check(b != null, "話を聞ける人が並ぶ")
+	await tap(mid(b))
+	check(h.guide.chosen().begins_with("side:"), "「案内する」で、案内が切り替わる")
+	await tap(mid(_find(h.panel, "閉じる")))
+	await frames(40)
+	check(not h.panel.visible and h.hud_extra.guide_tag.text.begins_with("話"), "閉じると、右上に選んだ話が出ている")

@@ -16,6 +16,7 @@ var _time: float = 0.0
 func _ready() -> void:
 	_ensure_autoloads_upgraded()
 	SETTINGS.load_all()
+	SETTINGS.apply_weight()
 	_build_ui()
 	_panel = PANEL.new()
 	_panel.pause_game = false
@@ -106,7 +107,7 @@ func _build_ui() -> void:
 		vbox.add_child(title_lbl)
 
 	var sub := Label.new()
-	sub.text = "本日も館内はおおむね静かです"
+	sub.text = String(preload("res://scripts/systems/content.gd").dict("alice.json").get("tagline", ""))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 17)
 	sub.add_theme_color_override("font_color", Color("#f4f1ea"))

@@ -64,7 +64,7 @@ func _build_ui() -> void:
 	row.add_theme_constant_override("separation", 12)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	vbox.add_child(row)
-	row.add_child(_btn("館内のご案内", func() -> void: menu_requested.emit()))
+	row.add_child(_btn("メニュー", func() -> void: menu_requested.emit()))
 	row.add_child(_btn("設定", func() -> void: settings_requested.emit()))
 
 	# 自動更新（OTA）の確認欄

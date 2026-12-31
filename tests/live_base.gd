@@ -85,6 +85,9 @@ func start(mode: String, quiet: bool = true) -> void:
 		h.panel.can_close = true
 		h.panel.close()
 	h.ws.d["story"]["chapter1"] = true
+	if h.alice.ui.is_open():
+		h.alice.ui.skip()
+		h.panel.close()
 	if h.dialogue.is_open():
 		h.dialogue.close()
 	h.events.enabled = not quiet

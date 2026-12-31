@@ -199,7 +199,7 @@ static func on_hit_player(e: Node2D, tgt: Node2D) -> void:
 	if mv.has("delay_attack") and tgt.get("_attack_timer") != null:
 		tgt._attack_timer = maxf(tgt._attack_timer, float(mv["delay_attack"]))
 		if e.combat_provider != null and e.combat_provider.get("hud") != null:
-			e.combat_provider.hud.show_toast("(内緒ですが…)次の攻撃が少し遅れます", Color("#ffd9c9"), 1.6)
+			e.combat_provider.hud.whisper("(内緒ですが…)次の攻撃が少し遅れます", Color("#ffd9c9"), 1.6)
 	if mv.has("carry"):
 		e.trk["carry"] = float(mv["carry"])
 		e.trk["carry_dir"] = Vector2.from_angle(randf() * TAU)

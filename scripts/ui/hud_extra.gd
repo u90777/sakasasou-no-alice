@@ -6,12 +6,12 @@ const PANEL := preload("res://scripts/ui/panel_ui.gd")
 
 signal action_pressed
 signal bed_pressed
-signal emote_pressed
 signal map_pressed
+signal guide_pressed
 signal warp_pressed
-signal tool_pressed
 
 const MAP_R := 62.0
+const GUIDE_W := 344.0
 
 var hub: Node2D
 var main: Node
@@ -19,10 +19,14 @@ var tracker: Label
 var tracker_panel: PanelContainer
 var action_btn: Button
 var bed_btn: Button
-var emote_btn: Button
 var warp_btn: Button
-var tool_btn: Button
 var map_area: Control
+var guide_btn: Button                   # 右上の道案内。押すと、依頼と物語の一覧が開く
+var guide_tag: Label
+var guide_what: Label
+var guide_way: Label
+var guide_arrow: Control
+var _guide_h: float = 0.0
 var phone: Control
 var _t: float = 0.0
 var left_handed: bool = false
@@ -43,15 +47,13 @@ func setup(p_hub: Node2D) -> void:
 	action_btn = PANEL.make_button("", func() -> void: action_pressed.emit(), 230, 56, true, Color("#ffd34d"))
 	add_child(action_btn)
 	action_btn.visible = false
-	bed_btn = PANEL.make_button("寝台", func() -> void: bed_pressed.emit(), 78, 44)
-	add_child(bed_btn)
-	emote_btn = PANEL.make_button("身ぶり", func() -> void: emote_pressed.emit(), 78, 44)
-	add_child(emote_btn)
-	warp_btn = PANEL.make_button("ワープ", func() -> void: warp_pressed.emit(), 78, 44, true, Color("#ffd34d"))
-	add_child(warp_btn)
-	tool_btn = PANEL.make_button("道具", func() -> void: tool_pressed.emit(), 78, 44)
-	tool_btn.visible = C.stage() >= 7
-	add_child(tool_btn)
+	# よく使う4つだけを、絵のボタンで並べる。ほかは「メニュー」の中
+	var row: Control = main.hud._safe_container.get_node("TopRight")
+	warp_btn = main.hud.icon_button("warp", "ワープ", func() -> void: warp_pressed.emit())
+	row.add_child(warp_btn)
+	bed_btn = main.hud.icon_button("bed", "寝台", func() -> void: bed_pressed.emit())
+	row.add_child(bed_btn)
+	row.add_child(main.hud._pause_btn)
 	map_area = Control.new()
 	map_area.custom_minimum_size = Vector2(MAP_R * 2, MAP_R * 2)
 	map_area.size = Vector2(MAP_R * 2, MAP_R * 2)
@@ -65,20 +67,21 @@ func setup(p_hub: Node2D) -> void:
 	phone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	phone.draw.connect(_draw_phone)
 	add_child(phone)
-	main.hud.blocking_controls.append_array([action_btn, bed_btn, emote_btn, warp_btn, tool_btn, map_area])
+	_build_guide()
+	main.hud.blocking_controls.append_array([action_btn, bed_btn, warp_btn, main.hud._bag_btn, main.hud._pause_btn, map_area, guide_btn])
 
 
 func layout() -> void:
 	var s: Vector2 = get_parent().size
 	size = s
-	tracker_panel.position = Vector2(14, 134)
-	map_area.position = Vector2(s.x - MAP_R * 2 - 14, 150)
-	bed_btn.position = Vector2(s.x - 92, 150 + MAP_R * 2 + 8)
-	emote_btn.position = Vector2(s.x - 180, 150 + MAP_R * 2 + 8)
-	warp_btn.position = Vector2(s.x - 268, 150 + MAP_R * 2 + 8)
-	tool_btn.position = Vector2(s.x - 356, 150 + MAP_R * 2 + 8)
-	phone.position = Vector2(s.x - MAP_R * 2 - 64, 154)
-	action_btn.position = Vector2(s.x - 520, s.y - 136) if not left_handed else Vector2(290, s.y - 136)
+	tracker_panel.position = Vector2(4, 108)
+	map_area.position = Vector2(s.x - MAP_R * 2 - 4, 2)
+	# 道案内は、小さい地図の左どなり
+	guide_btn.position = Vector2(map_area.position.x - GUIDE_W - 10, 2)
+	phone.position = Vector2(map_area.position.x - 52 - (GUIDE_W + 8 if _guide_h > 0.0 else 0.0), 6)
+	var hud: CanvasLayer = main.hud
+	var ac: Vector2 = hud._attack_center - hud._safe_container.position
+	action_btn.position = ac + Vector2(-232.0 * hud._k - 236.0 if not left_handed else 232.0 * hud._k, -146.0 * hud._k)
 
 
 func _process(delta: float) -> void:
@@ -86,7 +89,79 @@ func _process(delta: float) -> void:
 	if hub == null:
 		return
 	map_area.queue_redraw()
+	guide_arrow.queue_redraw()
 	phone.queue_redraw()
+
+
+# ================ 右上の道案内
+func _build_guide() -> void:
+	guide_btn = PANEL.make_button("", func() -> void: guide_pressed.emit(), GUIDE_W, 60)
+	for k in ["normal", "hover", "pressed"]:
+		guide_btn.add_theme_stylebox_override(k, PANEL.style(Color(0.11, 0.09, 0.15, 0.86 if k != "pressed" else 1.0), Color("#ffd34d"), 8, 2))
+	guide_btn.visible = false
+	add_child(guide_btn)
+	guide_tag = PANEL.make_label("", 14, Color("#ffd870"))
+	guide_what = PANEL.make_label("", 16, Color("#fff6e0"))
+	guide_way = PANEL.make_label("", 15, Color("#c7f5d9"))
+	guide_what.max_lines_visible = 2
+	guide_what.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	guide_tag.autowrap_mode = TextServer.AUTOWRAP_OFF
+	guide_tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	guide_way.autowrap_mode = TextServer.AUTOWRAP_OFF
+	for l in [guide_tag, guide_what, guide_way]:
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		guide_btn.add_child(l)
+	guide_arrow = Control.new()
+	guide_arrow.size = Vector2(24, 24)
+	guide_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	guide_arrow.draw.connect(_draw_arrow)
+	guide_btn.add_child(guide_arrow)
+
+
+func set_guide(g: Dictionary) -> void:
+	guide_btn.visible = not g.is_empty()
+	main.hud.guide_shown = guide_btn.visible
+	var h := 0.0
+	if not g.is_empty():
+		var head := String(g["tag"]) if String(g["tag"]) == String(g["title"]) else "%s  %s" % [g["tag"], g["title"]]
+		guide_tag.text = head + ("   " + String(g["prog"]) if String(g["prog"]) != "" else "")
+		guide_what.text = String(g["what"])
+		guide_way.text = hub.guide.way_line(g)
+		var w := GUIDE_W - 20.0
+		var y := 5.0
+		# 文字の大きさの設定に合わせて広げる。下のボタンに重ならない大きさまで
+		var k := minf(main.hud.SETTINGS_STORE.font_scale(), 1.25)
+		for x in [[guide_tag, 14], [guide_what, 16], [guide_way, 15]]:
+			x[0].add_theme_font_size_override("font_size", int(round(float(x[1]) * k)))
+		guide_tag.position = Vector2(10, y)
+		guide_tag.size = Vector2(w, 20 * k)
+		y += 21.0 * k
+		var f := guide_what.get_theme_font("font")
+		var one := f.get_string_size(guide_what.text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(16.0 * k))).x <= w
+		guide_what.position = Vector2(10, y)
+		guide_what.size = Vector2(w, (23.0 if one else 47.0) * k)
+		y += guide_what.size.y + 1.0
+		if guide_way.text != "":
+			var off := 28.0 if hub.guide.has_arrow() else 0.0
+			guide_arrow.position = Vector2(10, y)
+			guide_way.position = Vector2(10 + off, y)
+			guide_way.size = Vector2(w - off, 22 * k)
+			y += 22.0 * k
+		h = y + 6.0
+		guide_btn.size = Vector2(GUIDE_W, h)
+	if h != _guide_h:
+		_guide_h = h
+		layout()
+
+
+## 行き先の方角を、いつも正しく指す矢印
+func _draw_arrow() -> void:
+	if not guide_btn.visible or not hub.guide.has_arrow():
+		return
+	var d: Vector2 = (Vector2(hub.guide.goal["pos"]) - main.get_player_world_pos()).normalized()
+	var c := Vector2(12, 12)
+	var n := d.orthogonal()
+	guide_arrow.draw_colored_polygon(PackedVector2Array([c + d * 11.0, c - d * 8.0 + n * 8.0, c - d * 3.0, c - d * 8.0 - n * 8.0]), Color("#ffd34d"))
 
 
 func set_action(label: String) -> void:
@@ -157,6 +232,12 @@ func draw_cells(ci: Control, c: Vector2, r: float, center_world: Vector2, range_
 		var q4 := c + (Vector2(float(mp[0]), float(mp[1])) - center_world) * k
 		if q4.distance_to(c) < r - 3.0:
 			ci.draw_arc(q4, 4.0, 0.0, TAU, 10, Color("#ffe7a8"), 1.6)
+	if hub.guide != null and not hub.guide.goal.is_empty() and Vector2(hub.guide.goal["pos"]) != Vector2.INF and not hub.guide.indoors():
+		# 案内中の行き先。範囲の外にある時は、縁に出す
+		var gd: Vector2 = (Vector2(hub.guide.goal["pos"]) - center_world) * k
+		var gp := c + gd.limit_length(r - 5.0)
+		ci.draw_circle(gp, 6.0, Color("#1d1a26"))
+		ci.draw_circle(gp, 4.5, Color("#ff9d3d"))
 	for key in hub.companions_near():
 		var q3: Vector2 = c + (Vector2(key) - center_world) * k
 		if q3.distance_to(c) < r:

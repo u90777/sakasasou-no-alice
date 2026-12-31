@@ -18,6 +18,7 @@ const STATIONS := [
 	{"id": "market", "pos": [-800, 40], "label": "百貨店の昇降機に乗る", "tex": "lift_panel", "size": 150, "name": "市場のない百貨店", "stage": 8},
 	{"id": "home", "pos": [800, 40], "label": "玄関に入る", "tex": "front_door", "size": 150, "name": "自分の家", "stage": 8},
 	{"id": "maze", "pos": [-480, 420], "label": "引き出しをのぞく", "tex": "maze_drawer", "size": 140, "name": "引き出しの迷宮", "stage": 8},
+	{"id": "flowers", "pos": [-770, 330], "label": "逆さの花畑を見る", "tex": "", "size": 0, "name": "逆さの花畑"},
 	{"id": "job", "pos": [470, 370], "label": "職業を選ぶ", "tex": "job_rack", "size": 140, "name": "職業の棚", "stage": 8},
 	{"id": "guild", "pos": [-250, 180], "label": "会の旗を見る", "tex": "guild_flag", "size": 150, "name": "会の旗", "stage": 9},
 	{"id": "festival", "pos": [250, 190], "label": "祭りの札を見る", "tex": "fest_board", "size": 130, "name": "祭りの札", "stage": 9},
@@ -273,6 +274,8 @@ func _draw_main() -> void:
 	draw_rect(Rect2(-750, -206, 1500, 80), ink, false, 4.0)
 	for i in range(15):
 		draw_line(Vector2(-700 + i * 100, -184), Vector2(-700 + i * 100, -128), Color("#6d4a3a"), 3.0)
+	if hub.alice != null:
+		hub.alice.draw_bed(self, Vector2(-770, 306), _t)
 	_draw_stations(stations_of(MAIN_ID))
 	if hub.fin != null:
 		hub.fin.draw_town(self)

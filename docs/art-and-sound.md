@@ -32,7 +32,7 @@
 
 - ロゴは「葬」の1文字だけを上下逆さにする。`logo_light.png` は暗い背景用、`logo_dark.png` は明るい背景用。
 - 題名の画面は `title_screen.png`。文字を別に重ねるときは `title_background.png` を使う。
-- アイコンは `a_sakasa`(逆さのアリス)を使う。`_foreground` と `_background` はAndroidの切り抜き用。
+- アイコンは `lamp`(逆さのランプ。依頼者が選んだ)を使う。`_foreground` と `_background` はAndroidの切り抜き用。描き方は `tools/art/render_icon.py`。前の `a_sakasa` も残してある。
 - ロゴの書体は Shippori Mincho B1(SIL Open Font License)。画像にしてあるので、書体のファイルは要らない。
 
 ## 音

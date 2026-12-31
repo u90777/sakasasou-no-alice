@@ -105,7 +105,7 @@ func on_enemy_defeated(e: Node2D, id: String, local_pos: Vector2) -> void:
 	bigs.on_defeated(e, id, local_pos)
 	if DEPTH.on_kill(ws, ps):
 		AudioManager.play_sfx("level_up", 0.0)
-		main.hud.show_banner("深さ%dへ、進めるようになりました\n「館内のご案内」の「深さ」で選べます" % DEPTH.deepest(ws), 5.0)
+		main.hud.show_banner("深さ%dへ、進めるようになりました\n「メニュー」の「深さ」で選べます" % DEPTH.deepest(ws), 5.0)
 	home.on_kill()
 
 
@@ -309,7 +309,7 @@ func interact(o: Dictionary) -> bool:
 			o["gone"] = true
 			add_coins(int(o["n"]))
 			AudioManager.play_sfx("pickup", 0.0)
-			main.hud.show_toast("お釣り+%d(今 %d)" % [int(o["n"]), int(ws.d["coins"])], Color("#ffe7a8"), 2.4)
+			main.hud.whisper("お釣り+%d(今 %d)" % [int(o["n"]), int(ws.d["coins"])], Color("#ffe7a8"), 2.4)
 		"market":
 			pages.floor_page(int(o["floor"]))
 		_:

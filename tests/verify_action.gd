@@ -1,0 +1,199 @@
+extends "res://tests/verify_touch.gd"
+## 戦いの動き(連続攻撃、回避、くずし、大技、追い打ち、班長)、画面のボタン、題名の意味、お知らせの整理を確かめる。
+
+
+
+func run() -> Variant:
+	await start("new")
+	await _town_ui()
+	await _alice()
+	await _notes()
+	main.teleport_to_world_pos(Vector2(9000, 3000))
+	await frames(20)
+	await _combo()
+	await _roll_and_break()
+	await _ult()
+	await _foes()
+	return true
+
+
+func foes(n: int, dist: float, hp: int = 100000) -> Array:
+	main.spawner.clear_all()
+	await frames(2)
+	var es: Array = await spawn("parlor_01", n, dist)
+	for e in es:
+		e.max_hp = hp
+		e.current_hp = hp
+	return es
+
+
+func ready_player() -> void:
+	pl.current_hp = pl.max_hp
+	pl._attack_timer = 0.0
+	pl._roll_cd = 0.0
+	pl._roll_t = 0.0
+	pl._invuln_timer = 0.0
+	pl.combo_step = 0
+
+
+func _town_ui() -> void:
+	print("[1] 画面")
+	main.teleport_to_world_pos(Vector2(0, -20))
+	await frames(20)
+	check(main.hud.context == "調べる", "受付の前では、攻撃のボタンが「調べる」になる")
+	await touch(main.hud._attack_center, true)
+	await frames(3)
+	check(h.panel.is_open() or h.dialogue.is_open(), "「調べる」を指で押すと、受付の画面が開く")
+	await touch(main.hud._attack_center, false)
+	h.panel.close()
+	h.dialogue.close()
+	await frames(3)
+	await tap(mid(main.hud._pause_btn))
+	await frames(3)
+	var tiles: Array = h.panel.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.has_meta("tile"))
+	var vis := root.get_visible_rect()
+	check(tiles.size() >= 20 and tiles.all(func(b: Button) -> bool: return vis.encloses(b.get_global_rect())), "メニューの絵のボタン%d個が、全部画面の中に収まる" % tiles.size())
+	check(tiles.all(func(b: Button) -> bool: return b.size.x >= 80.0 and b.size.y >= 80.0), "メニューのボタンは、指で押せる大きさがある")
+	h.panel.close()
+	var weak := gear("普通", 1)
+	var good := gear("希少", 12)
+	for g in [weak, good]:
+		g["slot"] = "武器"
+		g["base_stat"] = "attack"
+	weak["base_value"] = 1
+	good["base_value"] = 60
+	ps.add_gear(weak)
+	ps.add_gear(good)
+	check(h.BEST.has_better(ps), "持ち物に、今より強い装備があるとわかる")
+	h.BEST.wear_best(ps)
+	check(int(ps.equipment["武器"].get("uid", -1)) == int(good["uid"]) and not h.BEST.has_better(ps), "「おすすめ」で、いちばん強い武器を着ける")
+
+
+func _alice() -> void:
+	print("[2] 逆さ葬とアリス")
+	var A: RefCounted = h.alice
+	h.ws.d["story"].erase("prologue")
+	A.prologue()
+	check(A.ui.is_open() and paused, "始まりの場面が開き、ゲームが止まる")
+	var all := ""
+	for s in A.ui.slides():
+		all += String(s["text"])
+	check("アリス" in all and "逆さ葬" in all and "葬る" in all, "アリスがだれか、逆さ葬が何かを、始まりの場面で言う")
+	await rest()
+	main._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(A.ui._i == 1, "端末の「戻る」でも進む")
+	await tap(mid(A.ui._skip_btn))
+	check(not A.ui.is_open() and not paused and not A.needs_prologue(), "「飛ばす」で終わり、次からは出ない")
+	check(A.returned() == 0 and is_equal_approx(pl.gauge_k, 1.0), "まだ、花は咲いていない")
+	for i in 15:
+		h.ws.d["kills"][A._list[i]] = 1
+	A.refresh()
+	check(A.returned() == 15 and A.unread() == 2 and is_equal_approx(pl.gauge_k, 1.1), "15種類を返すと、花が15咲き、話が2つ読め、大技のたまる早さが10%上がる")
+	A.book()
+	await frames(3)
+	check(h.panel.is_open(), "帳面が開く")
+	h.panel.close()
+	h.ws.d["kills"].clear()
+	A.refresh()
+	check(h.TOWN.STATIONS.any(func(s: Dictionary) -> bool: return String(s["id"]) == "flowers"), "受付の街に、花畑がある")
+
+
+func _notes() -> void:
+	print("[3] お知らせ")
+	SETTINGS.store("notes", 0)
+	main.hud._toast_panel.visible = false
+	main.hud._banner_panel.visible = false
+	h.events.broadcast("cast_10")
+	main.hud.whisper("試し")
+	check(not main.hud._toast_panel.visible and not main.hud._banner_panel.visible, "館内放送などのお知らせは、出ない")
+	SETTINGS.store("notes", 1)
+	main.hud.whisper("試し")
+	check(main.hud._toast_panel.visible, "設定で「全部出す」にすると、出る")
+	SETTINGS.store("notes", 0)
+	main.hud.show_banner("長いお知らせの文です。長いお知らせの文です。長いお知らせの文です。\n二行目です", 1.0)
+	await frames(3)
+	check(main.hud._banner_panel.size.y < 130.0, "お知らせの枠が、画面をふさがない (高さ%.0f)" % main.hud._banner_panel.size.y)
+
+
+func _combo() -> void:
+	print("[4] 連続攻撃")
+	var es := await foes(1, 150.0)
+	ready_player()
+	var x0: float = pl.global_position.x
+	pl.touch_attack_held = true
+	var hp: int = es[0].current_hp
+	var hits := []
+	for i in 150:
+		await physics_frame
+		if es[0].current_hp < hp:
+			hits.append(hp - es[0].current_hp)
+			hp = es[0].current_hp
+	pl.touch_attack_held = false
+	check(pl.global_position.x > x0 + 20.0, "少し離れた敵には、踏み込んで斬る (%.0f)" % (pl.global_position.x - x0))
+	check(hits.size() >= 5 and hits.max() >= hits.min() * 1.4, "3回目の一撃が重い %s" % [hits])
+
+
+func _roll_and_break() -> void:
+	print("[5] 回避とくずし")
+	var es := await foes(1, 90.0)
+	es[0].hold_attack = 99.0
+	ready_player()
+	pl.gauge = 0.0
+	var p0: Vector2 = pl.global_position
+	await tap(main.hud._roll_center)
+	var hp: int = pl.current_hp
+	pl.take_damage(20)
+	check(pl.current_hp == hp, "回避のボタンでかわしている間は、当たらない")
+	check(main.foe_time() < 0.5 and pl.gauge >= 19.0, "ぎりぎりでかわすと、敵がゆっくりになり、大技がたまる (%.0f%%)" % pl.gauge)
+	await frames(20)
+	check(pl.global_position.distance_to(p0) > 80.0, "回避で、すばやく動く (%.0f)" % pl.global_position.distance_to(p0))
+	await seconds(1.6)
+	check(is_equal_approx(main.foe_time(), 1.0), "敵の速さが、元に戻る")
+	ready_player()
+	pl.take_damage(5)
+	check(pl.current_hp < pl.max_hp, "かわしていない時は、当たる")
+	es = await foes(1, 70.0)
+	es[0].state = es[0].State.WINDUP
+	es[0]._state_timer = 5.0
+	check(es[0].try_break() and es[0].state == es[0].State.RECOVER, "攻撃の構えをくずすと、敵がよろける")
+	check(not es[0].try_break(), "構えていない敵は、くずれない")
+
+
+func _ult() -> void:
+	print("[6] 大技「逆さ葬」")
+	var es := await foes(5, 120.0)
+	ready_player()
+	pl.gauge = 50.0
+	check(not pl.use_ult(), "たまるまでは、使えない")
+	pl.gauge = 100.0
+	await tap(main.hud._ult_center)
+	check(pl.gauge < 5.0, "ボタンを押すと、大技が出る")
+	await frames(10)
+	check(es.all(func(e: Node2D) -> bool: return e.visual.lift > 20.0), "まわりの敵が、全部浮く")
+	await seconds(1.0)
+	check(es.all(func(e: Node2D) -> bool: return e.current_hp < e.max_hp), "落ちた時に、全部に当たる")
+
+
+func _foes() -> void:
+	print("[7] 敵と仲間")
+	var es := await foes(5, 300.0)
+	var before: int = es[0].max_hp
+	es[0].make_chief()
+	check(es[0].is_chief() and es[0].max_hp > before * 4 and es[0].visual.size_k > 1.2, "班長は、体が大きく、手ごわい")
+	es[1].trk["big_kind"] = "boss"
+	for i in 60:
+		es[1].take_damage(1, Vector2.ZERO, false, false)
+	check(es[1].is_stunned(), "主は、攻撃を続けると体勢をくずす")
+	es = await foes(1, 90.0)
+	es[0].take_damage(9999999, Vector2.ZERO, false, false)
+	await frames(20)
+	check(es[0].state == es[0].State.DYING and absf(es[0].visual._sprite.rotation) > 2.5, "倒した物は、逆さになって上へ返る")
+	await seconds(1.0)
+	h.set_party("kado", true)
+	await frames(5)
+	es = await foes(1, 90.0)
+	ready_player()
+	pl.touch_attack_held = true
+	await seconds(3.0)
+	pl.touch_attack_held = false
+	check(h.companions[0].follows_done > 0, "3回目の攻撃に、仲間が追い打ちする (%d回)" % h.companions[0].follows_done)

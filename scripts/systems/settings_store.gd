@@ -4,7 +4,7 @@ extends RefCounted
 static var path: String = "user://settings.json"
 const DEFAULTS := {
 	"difficulty": 1, "font": 0, "left_handed": false, "button_size": 1.0, "button_raise": 0.0,
-	"shake": 1.0, "light": 1.0, "music": 0.65, "sfx": 0.85, "phone": 0.35,
+	"shake": 1.0, "light": 1.0, "music": 0.65, "sfx": 0.85, "phone": 0.35, "notes": 0,
 }
 
 static var values: Dictionary = {}
@@ -37,6 +37,22 @@ static func store(key: String, v: Variant) -> void:
 		f.store_string(JSON.stringify(values))
 		f.close()
 		DirAccess.rename_absolute(ProjectSettings.globalize_path(path + ".tmp"), ProjectSettings.globalize_path(path))
+
+
+static var _bold: FontVariation = null
+
+
+## 文字を、小さくても読める太さにする。元の文字の形は、いちばん細い太さで表示されてしまうため
+static func apply_weight() -> void:
+	if _bold == null:
+		var base: Variant = load("res://assets/fonts/NotoSansJP-Variable.ttf")
+		if not base is Font:
+			return
+		_bold = FontVariation.new()
+		_bold.base_font = base
+		_bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 600}
+	ThemeDB.fallback_font = _bold
+	ThemeDB.get_default_theme().default_font = _bold
 
 
 static func apply_audio() -> void:

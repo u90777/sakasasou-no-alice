@@ -96,7 +96,7 @@ jobs:
           run() { a=""; s=$1; [ "$1" = stage8 ] && a="-- -職業"; [ "$1" = stage8jobs ] && { a="-- 職業"; s=stage8; }
             timeout 300 "$G" --headless --fixed-fps 60 --path . --script "res://tests/verify_$s.gd" $a > "/tmp/$1.log" 2>&1 && echo 0 > "/tmp/$1.code" || echo 1 > "/tmp/$1.code"; }
           # 段階2は画面を開く速さを測るので、ほかと重ねずに1つだけで動かす。残りは4つずつ
-          ALL="stage2 stage3 stage4 stage5 stage6 stage7 stage8 stage8jobs stage9 touch towns"
+          ALL="stage2 stage3 stage4 stage5 stage6 stage7 stage8 stage8jobs stage9 touch towns guide action"
           run stage2
           for n in ${ALL#stage2 }; do
             while [ "$(jobs -rp | wc -l)" -ge 4 ]; do wait -n || true; done

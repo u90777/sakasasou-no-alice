@@ -132,6 +132,7 @@ func _physics_process(delta: float) -> void:
 	if main == null or (shots.is_empty() and drops.is_empty() and lines.is_empty() and dates.is_empty() and waves.is_empty() and patches.is_empty()):
 		on_slide = false
 		return
+	delta *= float(main.foe_time())
 	var pl: Node2D = main.player
 	var pp: Vector2 = main.get_player_world_pos()
 	var body: float = 14.0 * float(pl.body_scale)

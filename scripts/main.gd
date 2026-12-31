@@ -22,6 +22,7 @@ const SKILL_TREE_SYS_SCRIPT := preload("res://scripts/systems/skill_tree_system.
 const FEATURE_HUB := preload("res://scripts/features/feature_hub.gd")
 const DEBUG_OVERLAY_SCRIPT := preload("res://scripts/ui/debug_overlay.gd")
 
+const PLAYER_ACT := preload("res://scripts/systems/action.gd")
 const DMG_POOL_SIZE := 32
 const LOOT_POOL_SIZE := 48
 const ORIGIN_SHIFT_THRESHOLD := 4096.0
@@ -58,6 +59,10 @@ var _current_field_id: String = ""
 var _compass_timer: float = 0.0
 var _step_dust_timer: float = 0.0
 var _shake_timer: float = 0.0
+var _slow_t: float = 0.0                # 敵の時間がゆっくりになっている残り
+var _tilt_t: float = 0.0
+var _word_last: String = ""
+var _word_ms: int = 0
 var _shake_strength: float = 0.0
 var _hitstop_timer: float = 0.0
 var _dmg_pool: Array[Node2D] = []
@@ -172,6 +177,8 @@ func _ready() -> void:
 
 	player.hp_changed.connect(hud.update_hp)
 	player.skill_cooldown_changed.connect(hud.update_skill_cooldown)
+	player.gauge_changed.connect(hud.update_gauge)
+	player.rolled.connect(func(_p: bool) -> void: hud.update_roll(PLAYER_ACT.num("roll/cooldown_sec", 0.75) if not _p else 0.0))
 	player.player_died.connect(_on_player_died)
 	player.player_respawned.connect(_on_player_respawned)
 
@@ -187,6 +194,8 @@ func _ready() -> void:
 	hud.skill_pressed.connect(func(sid: String) -> void:
 		player.use_skill(sid)
 	)
+	hud.roll_pressed.connect(func() -> void: player.roll())
+	hud.ult_pressed.connect(func() -> void: player.use_ult())
 	hud.pause_requested.connect(_open_pause)
 	hud.inventory_requested.connect(_open_inventory)
 	hud.skill_tree_requested.connect(_open_skill_tree)
@@ -230,9 +239,6 @@ func _sync_hud_from_state() -> void:
 		player_state.max_level
 	)
 	hud.update_bag_count(player_state.inventory.size(), player_state.INVENTORY_CAPACITY)
-	var avail_pts: int = SKILL_TREE_SYS_SCRIPT.get_available_points(player_state)
-	var tree_lbl := "技の樹(+%d)" % avail_pts if avail_pts > 0 else "技の樹"
-	hud.set_skill_tree_button_visible(true, tree_lbl)
 	for ld in _loot_pool:
 		ld.set_pickup_range_multiplier(player.pickup_range_mult)
 
@@ -268,6 +274,10 @@ func _notification(what: int) -> void:
 func _close_feature_ui(back: bool) -> bool:
 	if features == null or features.panel == null:
 		return false
+	if features.alice != null and features.alice.ui.is_open():
+		if back:
+			features.alice.ui.advance()
+		return true
 	if features.dialogue.is_open():
 		if back:
 			features.dialogue.back()
@@ -377,6 +387,34 @@ func trigger_hitstop(duration: float) -> void:
 	Engine.time_scale = 0.18
 
 
+# ---------------- 戦いのキレ(回避、大技、文字)
+func slow_foes(sec: float) -> void:
+	_slow_t = maxf(_slow_t, sec)
+
+
+## 敵と、敵の弾の時間の進み方
+func foe_time() -> float:
+	return PLAYER_ACT.num("perfect/slow_k", 0.25) if _slow_t > 0.0 else 1.0
+
+
+func spawn_word(pos: Vector2, text: String, col: Color) -> void:
+	# 同じ言葉が重なって読めなくならないように、少し間をあける
+	if text == _word_last and Time.get_ticks_msec() - _word_ms < 260:
+		return
+	_word_last = text
+	_word_ms = Time.get_ticks_msec()
+	for dn in _dmg_pool:
+		if not dn.is_active():
+			dn.show_word(pos, text, col)
+			return
+
+
+## 大技の間、画面をゆっくり少しだけ傾けて戻す(「画面の揺れ」の設定に従う)
+func on_ult(sec: float) -> void:
+	_tilt_t = sec
+	spawn_word(player.global_position + Vector2(0, -120), "逆さ葬", Color("#ffe08a"))
+
+
 func on_hit_impact(local_pos: Vector2, is_heavy: bool) -> void:
 	if hit_sparks != null:
 		hit_sparks.spawn_hit_sparks(local_pos, is_heavy)
@@ -407,6 +445,14 @@ func _process(delta: float) -> void:
 		if _hitstop_timer <= 0.0:
 			_hitstop_timer = 0.0
 			Engine.time_scale = 1.0
+
+	_slow_t = maxf(0.0, _slow_t - delta)
+	hud.set_slow(_slow_t > 0.0)
+	if _tilt_t > 0.0:
+		_tilt_t = maxf(0.0, _tilt_t - delta)
+		var tk := sin(PI * clampf(_tilt_t / PLAYER_ACT.num("ult/air_sec", 0.75), 0.0, 1.0)) if _tilt_t > 0.0 else 0.0
+		camera.ignore_rotation = false
+		camera.rotation = 0.09 * tk * shake_scale
 
 	if _shake_timer > 0.0:
 		_shake_timer = maxf(0.0, _shake_timer - delta)
@@ -674,14 +720,14 @@ func heal_party(pct: float) -> void:
 func take_loot(kind: String, payload: Dictionary, direct: bool = false) -> void:
 	if not direct and features.deep != null and features.deep.maze.active():
 		features.deep.maze.put(kind, payload)
-		hud.show_toast("包みに入れました: %s" % String(payload.get("name", "")), Color("#d8ccb4"), 1.6)
+		hud.whisper("包みに入れました: %s" % String(payload.get("name", "")), Color("#d8ccb4"), 1.6)
 		return
 	if kind == "material":
 		var mid: String = String(payload.get("id", ""))
 		var cnt: int = int(payload.get("count", 1))
 		cnt += player.fx.on_pick(true)
 		var total: int = player_state.add_material(mid, cnt)
-		hud.show_toast("素材 +%d：%s（計 %d）" % [cnt, String(payload.get("name", "")), total], Color("#e7d2a8"), 2.0)
+		hud.whisper("素材 +%d：%s（計 %d）" % [cnt, String(payload.get("name", "")), total], Color("#e7d2a8"), 2.0)
 	elif kind == "gear":
 		player.fx.on_pick(false)
 		features.log_gear(payload)
@@ -690,11 +736,11 @@ func take_loot(kind: String, payload: Dictionary, direct: bool = false) -> void:
 			var d_gain: int = CRAFT_SYS_SCRIPT.get_disassemble_dust(payload, GameData)
 			player_state.dust += d_gain
 			player_state.state_changed.emit()
-			hud.show_toast("自動分解：%s → ほこり +%d（計 %d）" % [String(payload.get("name", "")), d_gain, player_state.dust], Color("#d8ccb4"), 2.1)
+			hud.whisper("自動分解：%s → ほこり +%d（計 %d）" % [String(payload.get("name", "")), d_gain, player_state.dust], Color("#d8ccb4"), 2.1)
 			return
 		if player_state.add_gear(payload):
 			var rar: String = String(payload.get("rarity", "普通"))
-			hud.show_toast(
+			hud.whisper(
 				"拾いました：【%s】%s (Lv.%d)" % [rar, String(payload.get("name", "")), int(payload.get("level", 1))],
 				LOOT_ROLLER_SCRIPT.get_rarity_color(rar),
 				2.4
@@ -711,7 +757,7 @@ func _on_loot_inventory_full(_drop_node: Node2D, _payload: Dictionary) -> void:
 func _on_landmark_discovered(landmark_name: String, world_pos: Vector2) -> void:
 	_last_landmark_world_pos = world_pos
 	features.on_landmark()
-	hud.show_banner("目印を確認いたしました：%s" % landmark_name, 3.6)
+	hud.whisper("目印を確認いたしました：%s" % landmark_name, Color("#e7d2a8"), 3.6)
 
 
 func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2) -> void:
@@ -722,6 +768,8 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 	_combo_timer = _combo_window
 	hud.update_kills(kill_count, combo_count)
 	player.on_enemy_killed()
+	if combo_count % int(PLAYER_ACT.num("gauge/chain_every", 10.0)) == 0:
+		player.gauge += PLAYER_ACT.num("gauge/chain", 8.0)
 	features.on_enemy_defeated(enemy, enemy_id, local_pos)
 
 	# 段階3：設定ファイル(combat_feel.json)による撃破時の間と揺れ
@@ -734,6 +782,11 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 	var enemy_lv: int = int(enemy.get("enemy_level")) if enemy != null else 1
 	var enemy_field: String = String(enemy.get("field_id")) if enemy != null else _current_field_id
 	var exp_gain: int = player_state.calc_kill_exp(enemy_lv)
+	var chief: bool = enemy != null and enemy.has_method("is_chief") and enemy.is_chief()
+	if chief:
+		exp_gain *= int(PLAYER_ACT.num("chief/exp_k", 3.0))
+		player.gauge += PLAYER_ACT.num("chief/gauge", 15.0)
+		hud.whisper("班長を倒しました", Color("#ffd34d"), 2.0)
 	player_state.add_exp(exp_gain)
 
 	# 装備ドロップ抽選（12% + 天井120個）
@@ -747,10 +800,12 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 		features.deep.dress(gear_item, "drop")
 		spawn_gear_drop_at(gear_item, local_pos)
 
-	# 素材ドロップ抽選（35%）
+	# 素材ドロップ抽選（35%。班長は必ず）
 	var mat_drop: Dictionary = {}
 	if not bool(enemy.called_back):   # 呼び戻した敵は素材を落とさない
 		mat_drop = LOOT_ROLLER_SCRIPT.roll_material_drop(enemy_id, player.material_bonus_pct, GameData)
+	if chief and mat_drop.is_empty() and not bool(enemy.called_back):
+		drop_material_of(enemy_id, local_pos)
 	if not mat_drop.is_empty():
 		spawn_material_drop_at(mat_drop, local_pos)
 
@@ -759,12 +814,12 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 		var murmur: String = player.legendary_fx.try_roll_murmur(player_state, GameData)
 		murmur = features.deep.on_murmur(murmur)
 		if murmur != "":
-			hud.show_toast(murmur, Color("#f5d68a"), 3.8)
+			hud.whisper(murmur, Color("#f5d68a"), 3.8)
 
 	if kill_count == 50 and not _fifty_announced:
 		_fifty_announced = true
 		AudioManager.play_sfx("fifty_done", 0.0)
-		hud.show_banner(GameData.get_text("kill50", "お手入れが完了いたしました"), 5.0)
+		hud.whisper(GameData.get_text("kill50", "お手入れが完了いたしました"), Color("#e7d2a8"), 5.0)
 
 
 func _on_player_leveled_up(new_level: int, _gained: int) -> void:
@@ -785,4 +840,4 @@ func _on_player_died() -> void:
 func _on_player_respawned(respawn_world: Vector2) -> void:
 	teleport_to_world_pos(respawn_world)
 	features.on_player_respawned()
-	hud.show_banner("お明かりを交換いたしました", 2.0)
+	hud.whisper("お明かりを交換いたしました", Color("#e7d2a8"), 2.0)

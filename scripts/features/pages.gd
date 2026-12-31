@@ -38,6 +38,9 @@ func _init(p_hub: Node2D) -> void:
 
 
 # ================ 受付
+var _qtab: int = 0
+
+
 func reception(tab: int = 0) -> void:
 	_tab = tab
 	panel.open("受付" if hub.town_id in ["", hub.TOWN.MAIN_ID] else "%sの窓口" % hub.TOWN.name_of(hub.town_id), _build_reception)
@@ -72,7 +75,9 @@ func _quests(p: CanvasLayer) -> void:
 		var act: bool = q.is_active(id)
 		var pr: int = q.progress(row)
 		var title := "%s  %s ×%d" % [row["name"], row["target"], q.need(row)]
+		var gg: Dictionary = hub.guide.quest_goal(row)
 		var sub := "「%s」 ほこり %d%s" % [row["client_line"], int(row["reward_dust"]), "  報告 %d回" % int(ws.d["quests_done"][id]) if ws.d["quests_done"].has(id) else ""]
+		sub += "\n%s%s" % [gg["how"], "(%s)" % hub.guide.way_line(gg) if not bool(gg["ready"]) and hub.guide.way_line(gg) != "" else ""]
 		if act:
 			title += "  (%d/%d)" % [pr, q.need(row)]
 			p.row(title, sub, [["報告する", func() -> void: hub.report_quest(id); p.refresh(), q.can_report(row)], ["やめる", func() -> void: q.abandon(id); p.refresh()]], Color("#ffd870"))
@@ -80,19 +85,144 @@ func _quests(p: CanvasLayer) -> void:
 			p.row(title, sub, [["受ける", func() -> void: q.accept(id); p.refresh(), q.active_count() < int(C.cfg("quest_active_limit", 3))]])
 
 
-## 依頼だけの画面(どこからでも開ける)
-func quest_list() -> void:
-	panel.open("受けている依頼", func(p: CanvasLayer) -> void:
-		var q: RefCounted = hub.quests
-		var any := _side_active(p)
-		for row in C.array("quests.json"):
-			var id := String(row["id"])
-			if q.is_active(id):
-				any = true
-				p.row("%s  %s %d/%d" % [row["name"], row["target"], q.progress(row), q.need(row)], "ほこり %d" % int(row["reward_dust"]), [["報告する", func() -> void: hub.report_quest(id); p.refresh(), q.can_report(row)]])
-		any = _daily_active(p) or any
-		if not any:
-			p.text("受けている依頼はありません。どの街の窓口でも受けられます。"))
+## 依頼と物語の一覧(どこからでも開ける)。何をするか、どこでするかを並べ、選んだ1つを右上で案内する
+func quest_list(tab: int = 0) -> void:
+	_qtab = tab
+	if panel.visible and panel.get("_builder") == _build_list:
+		panel.refresh()
+	else:
+		panel.open("依頼と物語", _build_list)
+
+
+func _build_list(p: CanvasLayer) -> void:
+	p.tabs(["今すること", "話を聞ける人", "街の依頼"], _qtab, func(i: int) -> void: _qtab = i)
+	match _qtab:
+		0:
+			_list_now(p)
+		1:
+			_list_people(p)
+		2:
+			_list_towns(p)
+
+
+## 1件分: すること、進み、場所、ボタン
+func _goal_row(p: CanvasLayer, g: Dictionary, extra: Array = []) -> void:
+	var G: Node2D = hub.guide
+	var key := String(g["key"])
+	var on: bool = G.chosen() == key
+	var a := PackedStringArray()
+	if String(g["how"]) != "":
+		a.append(String(g["how"]))
+	var way: String = G.way_line(g)
+	if way != "":
+		a.append("場所: " + way)
+	var short: Dictionary = G.shortcut(g)
+	var bs := extra.duplicate()
+	if not short.is_empty():
+		a.append("「%s」へワープすると、残りは歩いて%s" % [short["name"], _walk_time(float(short["d"]))])
+		bs.append(["近くへワープ", func() -> void: _go_near(short)])
+	bs.append(["案内をやめる" if on else "案内する", func() -> void: _guide_to(p, G.OFF if on else key, g)])
+	var head := String(g["title"]) + (" " + String(g["prog"]) if String(g["prog"]) != "" else "")
+	p.row("%s%s\n%s" % ["▶ " if on else "", head, g["what"]] if String(g["title"]) != "本編" else "%s%s" % ["▶ " if on else "", String(g["what"]) + ("  " + String(g["prog"]) if String(g["prog"]) != "" else "")], "\n".join(a), bs, Color("#ffd870") if on or bool(g["ready"]) else Color("#fff6e0"))
+
+
+func _walk_time(d: float) -> String:
+	var sec := d / 180.0
+	return "%d秒" % maxi(1, int(sec)) if sec < 60.0 else "%d分" % int(round(sec / 60.0))
+
+
+func _guide_to(p: CanvasLayer, key: String, g: Dictionary) -> void:
+	hub.guide.choose(key)
+	p.refresh()
+	p.note("右上の案内を消しました" if key == hub.guide.OFF else "右上で案内します: %s" % g["what"])
+
+
+func _go_near(short: Dictionary) -> void:
+	if hub.court.running or hub.life.rooms.active() or main.player.is_dead:
+		panel.note("今は、扉を呼べません", false)
+		return
+	panel.close()
+	if main.pause_menu.visible:
+		main.pause_menu.close_pause()
+	hub.warp_from_list(short["pos"])
+
+
+func _list_now(p: CanvasLayer) -> void:
+	p.text("「案内する」を押すと、画面の右上に、行き先の方角と時間が出ます。", 16, SUB)
+	p.text("本編", 20, HEAD)
+	var m: Dictionary = hub.guide.main_goal()
+	if m.is_empty():
+		p.text("本編で、今すぐ行く所はありません。好きに過ごして大丈夫です。", 17)
+	else:
+		_goal_row(p, m)
+	var sg: Dictionary = hub.guide.signs_goal()
+	if not sg.is_empty():
+		_goal_row(p, sg)
+	var act: Array = hub.book.active()
+	p.text("受けている話  %d件" % act.size(), 20, HEAD)
+	if act.is_empty():
+		p.text("ありません。上の「話を聞ける人」から探せます。", 16, SUB)
+	for s in act:
+		_goal_row(p, hub.guide.side_goal(s))
+	var q: RefCounted = hub.quests
+	p.text("受けている依頼  %d/%d件" % [q.active_count(), int(C.cfg("quest_active_limit", 3))], 20, HEAD)
+	if q.active_count() == 0:
+		p.text("ありません。上の「街の依頼」から探せます。", 16, SUB)
+	for row in C.array("quests.json"):
+		var id := String(row["id"])
+		if q.is_active(id):
+			var g: Dictionary = hub.guide.quest_goal(row)
+			_goal_row(p, g, [["報告する", func() -> void: hub.report_quest(id); p.refresh()]] if bool(g["ready"]) else [])
+	var ds: Array = ws.d["daily"]["active"]
+	if ds.size() > 0:
+		p.text("本日のご用件  %d件" % ds.size(), 20, HEAD)
+	for i in range(ds.size()):
+		var g2: Dictionary = hub.guide.daily_goal(ds[i])
+		_goal_row(p, g2, [["報告する", func() -> void:
+			var it: Dictionary = hub.report_daily(i)
+			p.refresh()
+			p.note("持ち物がいっぱいです。空けてから、もう一度押してください" if it.is_empty() else "%s を受け取りました" % it["name"], not it.is_empty())]] if bool(g2["ready"]) else [])
+
+
+## まだ受けていない話。今のレベルに近いものから
+func _list_people(p: CanvasLayer) -> void:
+	if not ws.d["story"].has("chapter1"):
+		p.text("先に、受付の街の受付係に話してください。", 17)
+		return
+	p.text("頭の上に「話」の札が出ている人です。話しかけて「話を聞く」を選ぶと、受けられます。期限はなく、いくつでも受けられます。", 16, SUB)
+	var list: Array = hub.book.stories().filter(func(s: Dictionary) -> bool: return not hub.book.finished(s) and not hub.book.is_on(s) and String(hub.book.story_of(String(s["giver"])).get("id", "")) == String(s["id"]))
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["level"]) < int(b["level"]))
+	if list.is_empty():
+		p.text("今、新しく聞ける話はありません。", 17)
+	for s in list:
+		var g: Dictionary = hub.guide.side_goal(s).duplicate()
+		g["title"] = "「%s」  %s  目安 Lv.%d" % [s["title"], "つづき 第%d話" % (int(hub.book.state(String(s["id"]))["ep"]) + 1) if hub.book.started(String(s["id"])) else "はじめから", int(s["level"])]
+		_goal_row(p, g)
+
+
+## 街ごとの依頼。受けるのは、その街の窓口
+func _list_towns(p: CanvasLayer) -> void:
+	p.text("依頼は、それぞれの街の窓口で受けます。同時に%d件まで。報告は、どこからでもできます。" % int(C.cfg("quest_active_limit", 3)), 16, SUB)
+	var ids: Array = [hub.TOWN.MAIN_ID]
+	for tw in hub.TOWN.list():
+		ids.append(String(tw["id"]))
+	for id in ids:
+		var ls := PackedStringArray()
+		for r in C.array("quests.json"):
+			if String(r.get("town", hub.TOWN.MAIN_ID)) == id:
+				ls.append("「%s」%s ×%d%s" % [r["name"], r["target"], int(r["count"]), "(受けています)" if hub.quests.is_active(String(r["id"])) else ""])
+		var g: Dictionary = hub.guide._goal("town:" + id, "街", hub.TOWN.name_of(id), "、".join(ls), "", hub.TOWN.spawn_point(id))
+		if hub.town_id == id:
+			p.row("%s(今いる街)\n%s" % [g["title"], g["what"]], "", [["窓口を開く", func() -> void: _open_desk()]])
+		else:
+			_goal_row(p, g)
+
+
+func _open_desk() -> void:
+	if ws.d["story"].has("chapter1"):
+		reception(0)
+	else:
+		panel.note("先に、受付係に話してください", false)
 
 
 # ================ 呼び戻し
@@ -345,31 +475,12 @@ func _side_active(p: CanvasLayer) -> bool:
 
 ## 次に何をすると本編が進むか。まだ作られていない章のことは書かない。
 func main_hint() -> String:
-	var st: Dictionary = ws.d["story"]
-	if not st.has("chapter1"):
-		return "受付の街で、受付係に話す"
-	if hub.fin.hint() != "":
-		return hub.fin.hint()
-	if not st.has("chapter2"):
-		var n: int = ws.d["heard"].size()
-		return "受付の街の8人に話しかける(%d/8。時間帯が変わるたびに、1人ずつ聞けます)" % n if n < 8 else "受付係に話す"
-	if not hub.book.stamp_scene().is_empty():
-		return "受付の街の、受付係に話す"
-	if not st.has("chapter3"):
-		return "街から5時のほうにある、浴室の法廷へ行く(歩いて約12分)"
-	if hub.life.signs_found() >= 12 and not st.has("chapter4"):
-		return "受付の街の、受付係に話す"
-	var need: int = hub.book.next_stamp_need()
-	if need > 0:
-		return "遠くの街の窓口で、番号札に判をもらう(%d/%d)" % [hub.book.stamp_count(), need]
-	return hub.fin.last_hint()
+	return String(hub.guide.main_goal().get("what", ""))
 
 
 func _story(p: CanvasLayer) -> void:
-	var hint := main_hint()
 	p.text("本編", 20, HEAD)
-	if hint != "":
-		p.row("次は: " + hint, "番号札の判 %d/%d" % [hub.book.stamp_count(), hub.TOWN.list().size()], [], Color("#ffd870"))
+	p.row("次に何をするか、どこへ行くか", "番号札の判 %d/%d" % [hub.book.stamp_count(), hub.TOWN.list().size()], [["一覧を開く", func() -> void: quest_list()]], Color("#ffd870"))
 	var sj := C.dict("story.json")
 	for x in C.dict("story_extra.json").get("chapters", []):
 		var id := String(x["id"])
@@ -701,7 +812,7 @@ func _door_pos(k: String) -> Vector2:
 
 func map() -> void:
 	panel.open("地図", func(p: CanvasLayer) -> void:
-		p.text("歩いた所だけ、色が浮かびます。白い印は街、黄色い印は見つけた扉です。上が12時のほう。", 16, SUB)
+		p.text("歩いた所だけ、色が浮かびます。白い印は街、黄色い印は見つけた扉、橙色の丸は案内中の行き先です。上が12時のほう。", 16, SUB)
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 20)
 		p.add(h)
@@ -733,32 +844,59 @@ func map() -> void:
 				v.add_child(PANEL.make_label("%s  Lv.%d〜%d%s" % [f["name"], int(f["level"][0]), int(f["level"][1]), "  %d時のほう" % main.WORLD_LAYOUT_SCRIPT.vector_to_clock_hour(cv) if cv.length() > 1.0 else ""], 16)))
 
 
-# ================ 一時停止からの一覧
+# ================ メニュー
 func menu() -> void:
-	panel.open("館内のご案内", func(p: CanvasLayer) -> void:
-		p.row("受けている依頼", "報告も、ここからできます", [["開く", func() -> void: quest_list()]])
-		p.row("地図", "歩いた所と、見つけた扉", [["開く", func() -> void: map()]])
-		p.row("物語", "次に進む所、受けている話、読み返し", [["開く", func() -> void: records(0)]])
-		p.row("記録", "敵の履歴書、装備の記録、お知らせ、お忘れ物", [["開く", func() -> void: records(1)]])
-		p.row("技の樹と確率", "画面の右上のボタンからも開けます", [["確率を見る", func() -> void: panel.close(); main.pause_menu.close_pause(); main._open_inventory("probability")]])
-		if C.stage() >= 7:
-			var L: RefCounted = hub.life.pages
-			p.row("図鑑", "敵、魚、採集物。まだの物は、影と手がかりが見られます", [["開く", func() -> void: L.book()]])
-			p.row("アイテム作り", "採集物と素材から、食べ物、道具、家具を作ります", [["開く", func() -> void: L.craft()]])
-			p.row("道具と写真", "持っている道具を使う。写真を撮る", [["開く", func() -> void: L.tools()]])
-			p.row("ペット", "好物をあげると、付いてきます", [["開く", func() -> void: L.pets()]])
-			p.row("着せ替え", "頭、武器、防具、飾り。強さは変わりません", [["開く", func() -> void: L.wear()]])
-			p.row("集めた物", "集まり具合とごほうび、肩書き、放送、隠し部屋", [["開く", func() -> void: L.collection()]])
-		if C.stage() >= 8:
-			var D: RefCounted = hub.deep.pages
-			p.row("深さ", "今 %d段。レベル20の後、敵と装備の強さを選べます" % int(ps.depth), [["開く", func() -> void: D.depth_page()]])
-			p.row("職業", "今は「%s」。いつでも無料で変えられます" % D.JOB.data(String(ps.job)).get("name", ""), [["開く", func() -> void: D.jobs()]])
-			p.row("主と珍しい敵", "出る場所と、出る条件", [["開く", func() -> void: D.bigs()]])
-			p.row("合わない鍵", "%d/24本" % ws.d["keys"].size(), [["開く", func() -> void: D.keys()]])
-		if C.stage() >= 9:
-			var F: RefCounted = hub.fin.pages
-			p.row("会の旗と実績", "会、入っている人、働き手。実績は %d/%d" % [ws.d["ach"].size(), hub.fin.achieve.list().size()], [["実績", func() -> void: F.achievements()], ["開く", func() -> void: F.guild()]])
-		p.row("仲間", "今 %d人" % ws.d["party"].size(), [["開く", func() -> void: party()]]))
+	panel.open("メニュー", func(p: CanvasLayer) -> void:
+		var st: int = C.stage()
+		var L: RefCounted = hub.life.pages
+		var D: RefCounted = hub.deep.pages
+		var F: RefCounted = hub.fin.pages
+		var pts: int = main.SKILL_TREE_SYS_SCRIPT.get_available_points(ps)
+		var better: bool = hub.BEST.has_better(ps)
+		var a := [
+			["quest", "依頼と物語", func() -> void: quest_list()],
+			["map", "地図", func() -> void: map()],
+			["bag", "持ち物", _leave_to.bind(func() -> void: main._open_inventory("gear")), "↑" if better else ""],
+			["tree", "技の樹", _leave_to.bind(func() -> void: main._open_skill_tree()), str(pts) if pts > 0 else ""],
+			["party", "仲間", func() -> void: party()],
+		]
+		if st >= 7:
+			a.append(["tool", "道具と写真", func() -> void: L.tools()])
+		a.append(["flower", "逆さ葬", func() -> void: hub.alice.book(), str(hub.alice.unread()) if hub.alice.unread() > 0 else ""])
+		if st >= 8:
+			a.append(["job", "職業", func() -> void: D.jobs()])
+		p.tiles("よく使う", a)
+		var b := [["talk", "物語", func() -> void: records(0)], ["record", "記録", func() -> void: records(1)]]
+		if st >= 7:
+			b.append_array([
+				["book", "図鑑", func() -> void: L.book()],
+				["collect", "集めた物", func() -> void: L.collection()],
+				["craft", "アイテム作り", func() -> void: L.craft()],
+				["pet", "ペット", func() -> void: L.pets()],
+				["wear", "着せ替え", func() -> void: L.wear()],
+			])
+		if st >= 8:
+			b.append(["key", "合わない鍵", func() -> void: D.keys()])
+		p.tiles("集める", b)
+		var c := []
+		if st >= 8:
+			c.append_array([["depth", "深さ", func() -> void: D.depth_page()], ["boss", "主と珍しい敵", func() -> void: D.bigs()]])
+		if st >= 9:
+			c.append_array([["guild", "会の旗", func() -> void: F.guild()], ["ach", "実績", func() -> void: F.achievements()]])
+		c.append_array([
+			["emote", "身ぶりと演奏", _leave_to.bind(func() -> void: hub.emote.open())],
+			["prob", "確率", _leave_to.bind(func() -> void: main._open_inventory("probability"))],
+			["settings", "設定", func() -> void: settings()],
+			["leave", "更新と終了", _leave_to.bind(func() -> void: main._open_pause())],
+		])
+		p.tiles("挑む・そのほか", c))
+
+
+## 画面を閉じてから、別の画面を開く
+func _leave_to(open_it: Callable) -> void:
+	panel.close()
+	main.pause_menu.close_pause()
+	open_it.call()
 
 
 func party() -> void:

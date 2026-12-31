@@ -97,7 +97,7 @@ func _locate(wp: Vector2) -> void:
 		_say_i = 0
 		if not here.is_empty():
 			hub.ws.d["paths"][here["id"]] = true
-			main.hud.show_toast(String(cfg.get("text", "")), Color("#cfe6f2"), 3.6)
+			main.hud.whisper(String(cfg.get("text", "")), Color("#cfe6f2"), 3.6)
 			hub.quests.on_event("path", String(here["id"]))
 
 
@@ -133,7 +133,7 @@ func _tick_act(delta: float, wp: Vector2) -> void:
 			if _say_t <= 0.0:
 				_say_t = float(cfg.get("every", 9))
 				var ls: Array = cfg["lines"]
-				main.hud.show_toast(String(ls[_say_i % ls.size()]), Color("#e7d2a8"), 3.4)
+				main.hud.whisper(String(ls[_say_i % ls.size()]), Color("#e7d2a8"), 3.4)
 				_say_i += 1
 		"ears_hush":
 			hush = fposmod(u, float(cfg["every"])) < 520.0
@@ -161,7 +161,7 @@ func _tick_act(delta: float, wp: Vector2) -> void:
 			_say_t -= delta
 			if hub.mounted and _say_t <= 0.0 and fposmod(u, float(cfg["every"])) < 200.0:
 				_say_t = 14.0
-				main.hud.show_toast("家具が1つ、起きました", Color("#ffb3a8"), 2.4)
+				main.hud.whisper("家具が1つ、起きました", Color("#ffb3a8"), 2.4)
 				main.spawner.queue_group(GameData.enemies_by_id["ceiling_01"], 1, Callable(), 320.0)
 		"crossing":
 			_tick_crossing(delta, wp, u)

@@ -2,6 +2,7 @@ extends Node2D
 ## 主人公（アリス）の見た目専用コンポーネント。
 ## 動きのプログラム(player.gd)と分離しており、頭(かさ・明かり)・体・電源コードを個別に差し替えられる。
 
+const FLOWER := preload("res://scripts/effects/flower.gd")
 const LOOK := preload("res://scripts/player/hero_look.gd")
 const C := preload("res://scripts/systems/content.gd")
 
@@ -29,11 +30,19 @@ var _skill_fx_dir: Vector2 = Vector2.RIGHT
 
 
 const JOB_FX_SEC := 0.45
+const SLASH_SEC := [0.16, 0.16, 0.24]
 var _job_to: Vector2 = Vector2.ZERO
 var _job_r: float = 0.0
 var job: String = "swordsman"
 var _cord_node: Node2D
 var _body_node: Node2D
+var _ghost_node: Node2D                 # 残像
+var _ghosts: Array[Dictionary] = []      # 世界の座標で覚える { p, t, flip }
+var _ghost_t: float = 0.0
+var _step: int = 0                       # 何回目の攻撃か
+var _roll_t: float = 0.0
+var _roll_len: float = 0.2
+var _roll_dir: Vector2 = Vector2.RIGHT
 var _head_node: Node2D
 var _fx_node: Node2D
 var _cord_phase: float = 0.0
@@ -49,6 +58,11 @@ func _build_layers() -> void:
 	_cord_node.name = "CordPart"
 	_cord_node.z_index = -2
 	add_child(_cord_node)
+
+	_ghost_node = Node2D.new()
+	_ghost_node.name = "Ghosts"
+	_ghost_node.draw.connect(_draw_ghosts)
+	add_child(_ghost_node)
 
 	# 2. 体（差し替え可能なSprite層＋夜の明るい縁取り層）
 	_body_node = Node2D.new()
@@ -67,6 +81,9 @@ func _build_layers() -> void:
 	_fx_node = Node2D.new()
 	_fx_node.name = "FxLayer"
 	_fx_node.z_index = 5
+	_fx_node.draw.connect(func() -> void:
+		if _skill_fx_timer > 0.0 and _fx_on_top():
+			_draw_skill_fx(_fx_node))
 	add_child(_fx_node)
 
 
@@ -93,7 +110,7 @@ func update_state(delta: float, is_moving: bool, facing: Vector2, hp_ratio: floa
 	_is_night = is_night
 
 	if is_moving:
-		_walk_timer += delta * 7.5
+		_walk_timer += delta * 9.5
 		_cord_phase += delta * 5.0
 	else:
 		_walk_timer = 0.0
@@ -106,16 +123,20 @@ func update_state(delta: float, is_moving: bool, facing: Vector2, hp_ratio: floa
 	if _skill_fx_timer > 0.0:
 		_skill_fx_timer = maxf(0.0, _skill_fx_timer - delta)
 
+	_roll_t = maxf(0.0, _roll_t - delta)
+	_tick_ghosts(delta)
 	_update_body_sprite()
+	_fx_node.queue_redraw()
 	queue_redraw()
 
 
-func play_attack_anim(dir: Vector2) -> void:
-	_attack_anim_timer = 0.18
+func play_attack_anim(dir: Vector2, step: int = 0) -> void:
+	_step = step
+	_attack_anim_timer = 0.24 if step == 2 else 0.18
 	if dir.length_squared() > 0.001:
 		_facing = dir.normalized()
 	_skill_fx_type = "slash"
-	_skill_fx_timer = 0.16
+	_skill_fx_timer = SLASH_SEC[step]
 	_skill_fx_dir = _facing
 	queue_redraw()
 
@@ -157,6 +178,63 @@ func play_job_fx(kind: String, to: Vector2, r: float) -> void:
 	queue_redraw()
 
 
+func play_roll(dir: Vector2, sec: float) -> void:
+	_roll_t = sec
+	_roll_len = maxf(sec, 0.01)
+	_roll_dir = dir
+	if absf(dir.x) > 0.1:
+		_facing = dir
+	queue_redraw()
+
+
+## 速く動いた時だけ、うすい残像を残す
+func _tick_ghosts(delta: float) -> void:
+	for i in range(_ghosts.size() - 1, -1, -1):
+		_ghosts[i]["t"] = float(_ghosts[i]["t"]) - delta * 4.5
+		if float(_ghosts[i]["t"]) <= 0.0:
+			_ghosts.remove_at(i)
+	_ghost_t -= delta
+	var v: Variant = get_parent().get("velocity")
+	if v is Vector2 and v.length() > 520.0 and not mounted and _ghost_t <= 0.0:
+		_ghost_t = 0.035
+		_ghosts.append({"p": global_position, "t": 1.0, "flip": _facing.x < -0.1})
+	if _ghost_node != null:
+		_ghost_node.queue_redraw()
+
+
+func _draw_ghosts() -> void:
+	for g in _ghosts:
+		var at := to_local(g["p"])
+		if at.length() < 400.0:
+			LOOK.draw(_ghost_node, at, look, "walk1", bool(g["flip"]), 0.4, Color(0.75, 0.88, 1.0, 0.34 * float(g["t"])))
+
+
+## 体の傾きと伸び縮み。攻撃では前へ乗り出し、回避では低くなって傾く
+func _lean_body() -> void:
+	var rot := 0.0
+	var off := Vector2.ZERO
+	var sc := Vector2.ONE
+	var sx := -1.0 if _facing.x < 0.0 else 1.0
+	if _roll_t > 0.0:
+		var k := sin(clampf(_roll_t / _roll_len, 0.0, 1.0) * PI)
+		rot = signf(_roll_dir.x if absf(_roll_dir.x) > 0.1 else sx) * 0.75 * k
+		sc = Vector2(1.0 + 0.16 * k, 1.0 - 0.26 * k)
+	elif _attack_anim_timer > 0.0 and gesture_id == "" and not mounted:
+		var len := 0.24 if _step == 2 else 0.18
+		var k := clampf(_attack_anim_timer / len, 0.0, 1.0)
+		var push := sin(k * PI)
+		off = _facing * (16.0 if _step == 2 else 10.0) * push
+		rot = sx * [0.16, -0.12, 0.3][_step] * push
+		sc = Vector2(1.0 + 0.07 * push, 1.0 - 0.05 * push)
+	elif _is_moving and not mounted and gesture_id == "":
+		var hop := absf(sin(_walk_timer * PI * 0.5))
+		off.y = -4.0 * hop
+		rot = _facing.x * 0.07
+	_body_node.position = off
+	_body_node.rotation = rot
+	_body_node.scale = sc
+
+
 func play_hurt_flash() -> void:
 	_hurt_flash_timer = 0.16
 	queue_redraw()
@@ -164,6 +242,7 @@ func play_hurt_flash() -> void:
 
 func _update_body_sprite() -> void:
 	if _body_node != null:
+		_lean_body()
 		_body_node.queue_redraw()
 	if gesture_id != "":
 		gesture_time += 1.0 / 60.0
@@ -288,11 +367,16 @@ func _draw() -> void:
 	draw_circle(head_pos + Vector2(0, 14), 7.5 * lerpf(0.7, 1.0, _hp_ratio), Color(1.0, 0.99, 0.92, 0.65 + 0.35 * clampf(_hp_ratio, 0.0, 1.0)))
 
 	# 4. 攻撃・技の演出（デペイズマン表現）
-	if _skill_fx_timer > 0.0:
-		_draw_skill_fx()
+	if _skill_fx_timer > 0.0 and not _fx_on_top():
+		_draw_skill_fx(self)
 
 
-func _draw_skill_fx() -> void:
+## 振った跡や飛ぶ物は敵の上に、床に広がる物は敵の下に描く
+func _fx_on_top() -> bool:
+	return _skill_fx_type in ["slash", "shot_mage", "shot_archer", "skill_01", "skill_02", "job_needle", "job_twelve"]
+
+
+func _draw_skill_fx(ci: Node2D) -> void:
 	var ang := _skill_fx_dir.angle()
 	var jp := clampf(_skill_fx_timer / JOB_FX_SEC, 0.0, 1.0)
 	var ink := Color("#1d1a26")
@@ -300,86 +384,118 @@ func _draw_skill_fx() -> void:
 		"shot_mage":
 			var q := clampf(_skill_fx_timer / 0.16, 0.0, 1.0)
 			var tip := Vector2(0, -30).lerp(_job_to + Vector2(0, -16), 1.0 - q * 0.6)
-			draw_line(Vector2(0, -30), tip, Color("#8fc4e8", 0.55 * q), 5.0)
-			draw_circle(tip, 11.0, ink)
-			draw_circle(tip, 8.0, Color("#bfe6ff"))
-			draw_arc(_job_to + Vector2(0, -8), 80.0 * (1.0 - q * 0.5), 0.0, TAU, 24, Color("#bfe6ff", 0.7 * q), 4.0)
+			ci.draw_line(Vector2(0, -30), tip, Color("#8fc4e8", 0.55 * q), 5.0)
+			ci.draw_circle(tip, 11.0, ink)
+			ci.draw_circle(tip, 8.0, Color("#bfe6ff"))
+			ci.draw_arc(_job_to + Vector2(0, -8), 80.0 * (1.0 - q * 0.5), 0.0, TAU, 24, Color("#bfe6ff", 0.7 * q), 4.0)
 		"shot_archer":
 			var q := clampf(_skill_fx_timer / 0.16, 0.0, 1.0)
-			draw_line(Vector2(0, -26), _job_to + Vector2(0, -26), Color(ink, 0.8 * q), 8.0)
-			draw_line(Vector2(0, -26), _job_to + Vector2(0, -26), Color("#fbf7ea", q), 4.0)
-			draw_circle(_job_to + Vector2(0, -26), 7.0, Color(ink, q))
+			ci.draw_line(Vector2(0, -26), _job_to + Vector2(0, -26), Color(ink, 0.8 * q), 8.0)
+			ci.draw_line(Vector2(0, -26), _job_to + Vector2(0, -26), Color("#fbf7ea", q), 4.0)
+			ci.draw_circle(_job_to + Vector2(0, -26), 7.0, Color(ink, q))
 		"job_rain":
-			draw_circle(_job_to, _job_r, Color(0.36, 0.55, 0.75, 0.24 * jp))
-			draw_arc(_job_to, _job_r, 0.0, TAU, 40, Color("#bfe6ff", jp), 5.0)
+			ci.draw_circle(_job_to, _job_r, Color(0.36, 0.55, 0.75, 0.24 * jp))
+			ci.draw_arc(_job_to, _job_r, 0.0, TAU, 40, Color("#bfe6ff", jp), 5.0)
 			for i in range(16):
 				var a := float(i) * 2.4
 				var c := _job_to + Vector2.from_angle(a) * _job_r * sqrt(float(i + 1) / 17.0) * 0.95 + Vector2(0, -90.0 * (1.0 - jp))
-				draw_line(c, c + Vector2(0, 24), Color("#8fc4e8", jp), 5.0)
+				ci.draw_line(c, c + Vector2(0, 24), Color("#8fc4e8", jp), 5.0)
 		"job_blackout":
-			draw_circle(Vector2.ZERO, _job_r, Color(0.07, 0.06, 0.12, 0.42 * jp))
-			draw_arc(Vector2.ZERO, _job_r, 0.0, TAU, 44, Color("#ffe7a8", jp), 5.0)
+			ci.draw_circle(Vector2.ZERO, _job_r, Color(0.07, 0.06, 0.12, 0.42 * jp))
+			ci.draw_arc(Vector2.ZERO, _job_r, 0.0, TAU, 44, Color("#ffe7a8", jp), 5.0)
 		"job_needle":
 			var d := _job_to.normalized()
 			var n := d.orthogonal() * 16.0
-			draw_colored_polygon(PackedVector2Array([Vector2(0, -20) + n * 0.4, _job_to + Vector2(0, -20), Vector2(0, -20) - n * 0.4, Vector2(0, -20) - d * 26.0]), Color(ink, jp))
-			draw_line(Vector2(0, -20), _job_to * 0.96 + Vector2(0, -20), Color("#e8c373", jp), 5.0)
-			draw_circle(Vector2(0, -20), 12.0, Color(ink, jp))
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(0, -20) + n * 0.4, _job_to + Vector2(0, -20), Vector2(0, -20) - n * 0.4, Vector2(0, -20) - d * 26.0]), Color(ink, jp))
+			ci.draw_line(Vector2(0, -20), _job_to * 0.96 + Vector2(0, -20), Color("#e8c373", jp), 5.0)
+			ci.draw_circle(Vector2(0, -20), 12.0, Color(ink, jp))
 		"job_twelve":
 			for i in range(12):
 				var d := Vector2.from_angle(TAU * float(i) / 12.0)
 				var a := d * _job_r * (1.0 - jp) + Vector2(0, -20)
-				draw_line(a, a + d * 64.0, Color(ink, jp), 10.0)
-				draw_line(a, a + d * 60.0, Color("#e8c373", jp), 5.0)
-			draw_arc(Vector2.ZERO, _job_r, 0.0, TAU, 44, Color("#e8c373", 0.6 * jp), 3.0)
+				ci.draw_line(a, a + d * 64.0, Color(ink, jp), 10.0)
+				ci.draw_line(a, a + d * 60.0, Color("#e8c373", jp), 5.0)
+			ci.draw_arc(Vector2.ZERO, _job_r, 0.0, TAU, 44, Color("#e8c373", 0.6 * jp), 3.0)
 		"job_drawer", "job_hop":
 			# 入った所と、出た所
 			for q: Vector2 in ([_job_to, Vector2.ZERO] if _skill_fx_type == "job_drawer" else [_job_to]):
-				draw_rect(Rect2(q + Vector2(-34, -16), Vector2(68, 34)), Color("#a8734a", jp))
-				draw_rect(Rect2(q + Vector2(-34, -16), Vector2(68, 34)), Color(ink, jp), false, 4.0)
-				draw_circle(q + Vector2(0, 10), 5.0, Color("#e8c373", jp))
-			draw_dashed_line(_job_to, Vector2.ZERO, Color("#fbf7ea", jp), 4.0, 14.0)
+				ci.draw_rect(Rect2(q + Vector2(-34, -16), Vector2(68, 34)), Color("#a8734a", jp))
+				ci.draw_rect(Rect2(q + Vector2(-34, -16), Vector2(68, 34)), Color(ink, jp), false, 4.0)
+				ci.draw_circle(q + Vector2(0, 10), 5.0, Color("#e8c373", jp))
+			ci.draw_dashed_line(_job_to, Vector2.ZERO, Color("#fbf7ea", jp), 4.0, 14.0)
 		"slash":
-			var a := clampf(_skill_fx_timer / 0.16, 0.0, 1.0)
-			draw_arc(Vector2(0, -24), 76.0, ang - 0.9, ang + 0.9, 14, Color(0.98, 0.96, 0.88, a * 0.9), 8.0)
-			draw_arc(Vector2(0, -24), 76.0, ang - 0.9, ang + 0.9, 14, Color(0.114, 0.102, 0.149, a * 0.8), 2.5)
+			# 1回目と2回目は逆向きに振り、3回目は大きく振り抜く
+			var a := 1.0 - clampf(_skill_fx_timer / float(SLASH_SEC[_step]), 0.0, 1.0)
+			var wide: float = [1.15, 1.15, 1.95][_step]
+			var rad: float = [92.0, 98.0, 128.0][_step]
+			var dir := -1.0 if _step == 1 else 1.0
+			var from := ang - wide * dir
+			var head := from + 2.0 * wide * dir * minf(1.0, a * 1.7)
+			var tail := from + 2.0 * wide * dir * clampf(a * 1.8 - 0.8, 0.0, 1.0)
+			_crescent(ci, Vector2(0, -24), rad + 4.0, 34.0 if _step == 2 else 24.0, tail, head, Color(ink, 0.75 * (1.0 - a)))
+			_crescent(ci, Vector2(0, -24), rad, 26.0 if _step == 2 else 17.0, tail, head, Color("#ffe08a" if _step == 2 else "#fffaf0", 1.0 - a * 0.7))
+		"job_flip":
+			# 逆さ葬: 床の輪が開き、白い花が逆さに咲く
+			var u := 1.0 - jp
+			ci.draw_circle(Vector2.ZERO, _job_r * smoothstep(0.0, 0.4, u), Color(0.16, 0.13, 0.3, 0.3 * jp))
+			for i in range(3):
+				ci.draw_arc(Vector2.ZERO, _job_r * smoothstep(0.0, 0.5, u) * (1.0 - 0.16 * float(i)), 0.0, TAU, 60, Color("#ffe08a", jp), 7.0 - 2.0 * float(i))
+			for i in range(12):
+				var q := Vector2.from_angle(TAU * float(i) / 12.0) * _job_r * 0.72
+				FLOWER.draw(ci, q + Vector2(0, -110.0 * smoothstep(0.0, 0.6, u)), 1.5, minf(1.0, jp * 2.0), smoothstep(0.0, 0.5, u))
 		"skill_01":
 			# 強斬り：剣が一瞬だけ踏切の遮断機になる（黄と黒の縞棒）
 			var p := clampf(_skill_fx_timer / 0.32, 0.0, 1.0)
-			draw_set_transform(Vector2(0, -24), ang, Vector2.ONE)
+			ci.draw_set_transform(Vector2(0, -24), ang, Vector2.ONE)
 			var bar_len := 165.0
 			var bar_h := 22.0
-			draw_rect(Rect2(10.0, -bar_h * 0.5, bar_len, bar_h), Color("#f2c94c", p), true)
+			ci.draw_rect(Rect2(10.0, -bar_h * 0.5, bar_len, bar_h), Color("#f2c94c", p), true)
 			for i in range(6):
 				var sx := 18.0 + float(i) * 26.0
-				draw_rect(Rect2(sx, -bar_h * 0.5, 13.0, bar_h), Color("#1d1a26", p), true)
-			draw_rect(Rect2(10.0, -bar_h * 0.5, bar_len, bar_h), Color("#1d1a26", p), false, 3.0)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				ci.draw_rect(Rect2(sx, -bar_h * 0.5, 13.0, bar_h), Color("#1d1a26", p), true)
+			ci.draw_rect(Rect2(10.0, -bar_h * 0.5, bar_len, bar_h), Color("#1d1a26", p), false, 3.0)
+			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		"skill_02":
 			# 回転斬り：白い皿が周囲へ飛び散る
 			var t := 1.0 - clampf(_skill_fx_timer / 0.42, 0.0, 1.0)
 			var alpha := 1.0 - t * 0.85
 			var radius := lerpf(36.0, 180.0, t)
-			draw_arc(Vector2(0, -20), radius, 0.0, TAU, 32, Color(0.97, 0.96, 0.93, alpha * 0.65), 4.0)
+			ci.draw_arc(Vector2(0, -20), radius, 0.0, TAU, 32, Color(0.97, 0.96, 0.93, alpha * 0.65), 4.0)
 			for i in range(8):
 				var pa := float(i) * (TAU / 8.0) + t * 4.5
 				var pos := Vector2(0, -20) + Vector2(cos(pa), sin(pa)) * radius
-				draw_circle(pos, 13.0, Color("#f7f4ec", alpha))
-				draw_arc(pos, 13.0, 0.0, TAU, 16, Color("#1d1a26", alpha), 2.5)
-				draw_arc(pos, 7.0, 0.0, TAU, 12, Color("#9cc3d8", alpha * 0.7), 1.8)
+				ci.draw_circle(pos, 13.0, Color("#f7f4ec", alpha))
+				ci.draw_arc(pos, 13.0, 0.0, TAU, 16, Color("#1d1a26", alpha), 2.5)
+				ci.draw_arc(pos, 7.0, 0.0, TAU, 12, Color("#9cc3d8", alpha * 0.7), 1.8)
 		"skill_03":
 			# 突進：足元に廊下が敷かれる
 			var p := clampf(_skill_fx_timer / 0.36, 0.0, 1.0)
-			draw_set_transform(Vector2(0, 0), ang, Vector2.ONE)
-			draw_rect(Rect2(-190.0, -26.0, 220.0, 52.0), Color("#c69c6d", p * 0.85), true)
-			draw_rect(Rect2(-190.0, -14.0, 220.0, 28.0), Color("#a8434b", p * 0.85), true)
-			draw_rect(Rect2(-190.0, -26.0, 220.0, 52.0), Color("#1d1a26", p * 0.9), false, 3.0)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			ci.draw_set_transform(Vector2(0, 0), ang, Vector2.ONE)
+			ci.draw_rect(Rect2(-190.0, -26.0, 220.0, 52.0), Color("#c69c6d", p * 0.85), true)
+			ci.draw_rect(Rect2(-190.0, -14.0, 220.0, 28.0), Color("#a8434b", p * 0.85), true)
+			ci.draw_rect(Rect2(-190.0, -26.0, 220.0, 52.0), Color("#1d1a26", p * 0.9), false, 3.0)
+			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		"skill_04":
 			# 回復：胸の引き出しから牛乳を1杯注いで飲む
 			var t := 1.0 - clampf(_skill_fx_timer / 0.55, 0.0, 1.0)
 			var alpha := 1.0 - t * 0.85
 			var rise := Vector2(0, -34.0 - t * 28.0)
-			draw_rect(Rect2(rise.x - 10.0, rise.y - 12.0, 20.0, 24.0), Color("#f8f7f2", alpha), true)
-			draw_rect(Rect2(rise.x - 10.0, rise.y - 12.0, 20.0, 24.0), Color("#1d1a26", alpha), false, 2.5)
-			draw_arc(Vector2(0, -24), 24.0 + t * 36.0, 0.0, TAU, 24, Color("#f5f3ea", alpha * 0.75), 3.0)
+			ci.draw_rect(Rect2(rise.x - 10.0, rise.y - 12.0, 20.0, 24.0), Color("#f8f7f2", alpha), true)
+			ci.draw_rect(Rect2(rise.x - 10.0, rise.y - 12.0, 20.0, 24.0), Color("#1d1a26", alpha), false, 2.5)
+			ci.draw_arc(Vector2(0, -24), 24.0 + t * 36.0, 0.0, TAU, 24, Color("#f5f3ea", alpha * 0.75), 3.0)
+
+
+## 三日月の形。a から b まで、先へ行くほど太い
+func _crescent(ci: Node2D, c: Vector2, r: float, w: float, a: float, b: float, col: Color) -> void:
+	if absf(b - a) < 0.12:
+		return
+	var outer := PackedVector2Array()
+	var inner := PackedVector2Array()
+	for i in range(13):
+		var t := float(i) / 12.0
+		var d := Vector2.from_angle(lerpf(a, b, t))
+		outer.append(c + d * r)
+		inner.append(c + d * (r - w * sin(PI * minf(1.0, 0.08 + t * 0.86)) - 0.8))
+	inner.reverse()
+	outer.append_array(inner)
+	ci.draw_colored_polygon(outer, col)

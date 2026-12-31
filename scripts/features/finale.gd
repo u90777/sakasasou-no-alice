@@ -76,7 +76,7 @@ func tick(delta: float, blocked: bool) -> void:
 		_was_blank = bl
 		if bl:
 			ws.d["marks9"]["blank"] = true
-			main.hud.show_banner(String(CIRCLE.cfg("blank")["enter"]), 4.5)
+			main.hud.whisper(String(CIRCLE.cfg("blank")["enter"]), Color("#e7d2a8"), 4.5)
 	if bl and not blocked:
 		_keep_cups(wp)
 	var kn: bool = kitchen.active()

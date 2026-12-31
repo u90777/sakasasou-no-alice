@@ -14,7 +14,7 @@ config/name="逆さ葬のアリス"
 config/version="0.6.0"
 run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
-config/icon="res://assets/icon/a_sakasa_512.png"
+config/icon="res://assets/icon/lamp_512.png"
 
 [autoload]
 
