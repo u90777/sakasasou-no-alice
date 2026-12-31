@@ -690,11 +690,13 @@ func _action_move(to_p: Vector2, delta: float) -> Vector2:
 	var base := _compute_chase_velocity(to_p)
 	if is_big():
 		return MOV.boss_move(self, base, to_p, delta)
-	if move_speed <= 0.0 or enemy_id == "seabed_02":
+	if move_speed <= 0.0:
 		return base
 	var d := to_p.length()
 	if hunting and d > ACT.num("moves/hunt_run_px", 330.0):
 		return to_p.normalized() * maxf(base.length(), ACT.num("moves/hunt_speed", 330.0))
+	if enemy_id == "seabed_02":   # 横にだけ歩く。集まってくる間だけは、まっすぐ走る
+		return base
 	var dir := to_p.normalized()
 	if _hop_t > 0.0:
 		_hop_t -= delta
