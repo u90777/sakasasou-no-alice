@@ -132,6 +132,10 @@ func props_around(p: Vector2) -> Array:
 			_probe.configure(c.x + x, c.y + y, main.layout, Vector2.ZERO, {})
 			for l in _probe._large_items:
 				out.append({"pos": Vector2(c.x + x, c.y + y) * 1024.0 + Vector2(l["pos"]), "tex": l["tex"], "h": float(l["height"]), "field": String(_probe.primary_field_id)})
+			# 大きな名所の足元には埋めない(目印の絵には使わないので、絵は空)
+			for pc in _probe._pieces:
+				for dx in [-170.0, 0.0, 170.0]:
+					out.append({"pos": Vector2(c.x + x, c.y + y) * 1024.0 + Vector2(pc["pos"]) + Vector2(dx, 0), "tex": null, "h": 0.0, "field": String(_probe.primary_field_id)})
 	_probe.visible = false
 	_probe.process_mode = Node.PROCESS_MODE_DISABLED
 	for sb in _probe._colliders:

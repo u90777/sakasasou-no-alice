@@ -7,7 +7,7 @@ signal landmark_discovered(landmark_name: String, world_pos: Vector2)
 const CHUNK_SCRIPT := preload("res://scripts/world/world_chunk.gd")
 const VIEW_RADIUS_CHUNKS := 3         # 7x7 = 49区画（2.5倍速でも十分先読みできる）
 const POOL_SIZE := 64
-const MAX_CHUNKS_PER_FRAME := 2       # 少しずつ作って画面の一瞬の停止を防ぐ
+const MAX_CHUNKS_PER_FRAME := 1       # 少しずつ作って画面の一瞬の停止を防ぐ
 const LANDMARK_DISCOVER_RADIUS := 230.0
 
 var layout: RefCounted
@@ -17,6 +17,7 @@ var visited_landmarks: Dictionary = {}  # key -> world_pos
 var _pool: Array[Node2D] = []
 var _active: Dictionary = {}            # Vector2i -> WorldChunk
 var _pending_queue: Array[Vector2i] = []
+var _time: float = 0.0
 var _pending_set: Dictionary = {}
 var _last_center_chunk: Vector2i = Vector2i(999999, 999999)
 
@@ -83,6 +84,12 @@ func update_around(player_world_pos: Vector2, p_world_origin: Vector2, immediate
 		built += 1
 
 	_check_landmark_discovery(player_world_pos)
+	_time += get_process_delta_time()
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var c: Node2D = _active.get(center + Vector2i(dx, dy), null)
+			if c != null:
+				c.animate(_time, player_world_pos - Vector2(c.chunk_coord) * csize)
 
 
 func get_active_chunk_count() -> int:

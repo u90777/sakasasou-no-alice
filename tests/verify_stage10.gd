@@ -283,7 +283,7 @@ func _advanced() -> Variant:
 	A.set_advanced("adv_05")
 	for i in range(10):
 		pl.adv.on_hit(e)
-	check(absf(1.0 / pl.adv.pace() - 1.16) < 0.01, "秒針係: 同じ敵に当て続けて+16%")
+	check(absf(1.0 / pl.adv.pace() - 1.28) < 0.01, "秒針係: 同じ敵に当て続けて+28%")
 	A.set_advanced("adv_06")
 	e.global_position = pl.global_position + Vector2(300, 0)
 	check(is_equal_approx(pl.adv.mult_for(e), 1.2), "長針係: 遠い敵へ+20%")

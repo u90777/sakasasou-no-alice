@@ -1184,7 +1184,12 @@ func flip_lights(p: Vector2) -> void:
 	else:
 		ws.d["night_flips"][k] = true
 	AudioManager.play_sfx("ui_tap", 0.0)
-	main.chunk_manager.rebuild_where(func(c: Vector2i) -> bool: return main.WORLD_LAYOUT_SCRIPT.flip_zone_key((Vector2(c) + Vector2(0.5, 0.5)) * 1024.0) == k or main.WORLD_LAYOUT_SCRIPT.flip_zone_key(Vector2(c) * 1024.0 + Vector2(900, 900)) == k)
+	# 地面の境目は3x3の点で決まるので、縁がかかる区画も作り直す
+	main.chunk_manager.rebuild_where(func(c: Vector2i) -> bool:
+		for i in 9:
+			if main.WORLD_LAYOUT_SCRIPT.flip_zone_key((Vector2(c) + Vector2(i % 3, i / 3) * 0.5) * 1024.0) == k:
+				return true
+		return false)
 	main._update_field_and_compass(true)
 	main.hud.show_toast("この一帯の、昼と夜が入れ替わりました", Color("#ffe7a8"), 3.0)
 

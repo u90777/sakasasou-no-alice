@@ -2,6 +2,7 @@ extends CanvasLayer
 ## 現代的な空気感を加える環境エフェクト層（光の粒・シャンデリアの斜光・繊細なビネット）。
 ## 激しい点滅は一切使わず、応接間の野と乾いた海底で色調と粒子の動きを滑らかに切り替える。
 
+const SCENERY := preload("res://scripts/world/scenery.gd")
 var light: float = 1.0          # 設定の「光の強さ」
 var _canvas: Control
 var _field_id: String = "parlor"
@@ -10,6 +11,10 @@ var _time: float = 0.0
 var _motes: Array[Dictionary] = []
 var _blend_seabed: float = 0.0
 var _blend_night: float = 0.0
+var _air: Dictionary = {}          # 今のエリアの、舞う物と光
+var _air_key: String = ""
+var _show: float = 1.0             # 入れ替える時、いったん薄くする
+var _wash := Color(1, 1, 1, 0)
 
 
 func _ready() -> void:
@@ -23,7 +28,7 @@ func _ready() -> void:
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261230
-	for _i in range(38):
+	for _i in range(64):
 		_motes.append({
 			"nx": rng.randf(),
 			"ny": rng.randf(),
@@ -47,9 +52,22 @@ func _process(delta: float) -> void:
 	_blend_seabed = lerpf(_blend_seabed, target_sea, clampf(delta * 2.4, 0.0, 1.0))
 	_blend_night = lerpf(_blend_night, target_night, clampf(delta * 3.0, 0.0, 1.0))
 
+	var key := "parlor_night" if _field_id == "parlor" and _is_night else _field_id
+	if key != _air_key:
+		_show = maxf(0.0, _show - delta * 1.6)
+		if _show <= 0.0 or _air.is_empty():
+			_air_key = key
+			_air = SCENERY.field(key).get("air", {})
+	else:
+		_show = minf(1.0, _show + delta * 1.2)
+	var want := Color(String(_air.get("light", "#ffffff")), float(_air.get("light_a", 0.0)))
+	_wash = _wash.lerp(want, clampf(delta * 1.5, 0.0, 1.0))
+	var ax := float(_air.get("vx", 0.0))
+	var ay := float(_air.get("vy", -0.015))
+
 	for m in _motes:
-		var wind_x: float = float(m["vx"]) + _blend_seabed * 0.026
-		var wind_y: float = float(m["vy"]) * (1.0 - _blend_seabed * 0.45)
+		var wind_x: float = float(m["vx"]) * 0.6 + ax * float(m["speed"])
+		var wind_y: float = (float(m["vy"]) + 0.015) * 0.6 + ay * float(m["speed"])
 		var nx: float = fposmod(float(m["nx"]) + wind_x * delta, 1.0)
 		var ny: float = fposmod(float(m["ny"]) + wind_y * delta, 1.0)
 		m["nx"] = nx
@@ -66,7 +84,8 @@ func _on_draw() -> void:
 
 	# 1. やわらかな斜光（昼の応接間はシャンデリアの暖光、乾いた海底は白い日差し）
 	var ray_alpha: float = (1.0 - _blend_night * 0.72) * 0.055 * light
-	var ray_col: Color = Color(1.0, 0.92, 0.72, ray_alpha).lerp(Color(0.86, 0.95, 1.0, ray_alpha * 0.85), _blend_seabed)
+	var ray_col := Color(String(_air.get("ray", "#ffeab8")), ray_alpha * _show)
+	_canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color(_wash.r, _wash.g, _wash.b, _wash.a * light))
 	for i in range(3):
 		var bx: float = sz.x * (0.18 + float(i) * 0.31) + sin(_time * 0.25 + float(i)) * 28.0
 		var poly := PackedVector2Array([
@@ -78,15 +97,15 @@ func _on_draw() -> void:
 		_canvas.draw_colored_polygon(poly, ray_col)
 
 	# 2. 舞う光の粒（ホコリ／乾いた砂と糸くず）
-	var mote_day := Color("#ffe9b8").lerp(Color("#f4f6fa"), _blend_seabed)
-	var mote_col := mote_day.lerp(Color("#d8e6ff"), _blend_night * 0.65)
-	for m in _motes:
-		var x: float = float(m["nx"]) * sz.x
-		var y: float = float(m["ny"]) * sz.y
-		var a: float = 0.22 + 0.24 * (0.5 + 0.5 * sin(_time * float(m["speed"]) + float(m["phase"]))) * light
-		var r: float = float(m["r"])
-		_canvas.draw_circle(Vector2(x, y), r * 1.9, Color(mote_col.r, mote_col.g, mote_col.b, a * 0.26))
-		_canvas.draw_circle(Vector2(x, y), r, Color(mote_col.r, mote_col.g, mote_col.b, a))
+	var col := Color(String(_air.get("color", "#ffe9b8")))
+	var shape := String(_air.get("shape", "dust"))
+	var big := float(_air.get("size", 3.0))
+	for i in mini(int(_air.get("count", 38)), _motes.size()):
+		var m: Dictionary = _motes[i]
+		var at := Vector2(float(m["nx"]) * sz.x, float(m["ny"]) * sz.y)
+		var wave := sin(_time * float(m["speed"]) + float(m["phase"]))
+		var a: float = (0.30 + 0.24 * (0.5 + 0.5 * wave) * light) * _show
+		_draw_mote(shape, at, big * (0.6 + float(m["r"]) * 0.2), wave, Color(col, a), float(m["phase"]))
 
 	# 3. 上下左右の柔らかなビネット（画面に奥行きを出し、HUDの文字も読みやすくする）
 	var vig_base := Color(0.07, 0.05, 0.09, 0.26 + _blend_night * 0.16)
@@ -97,6 +116,27 @@ func _on_draw() -> void:
 	_fade_edge(Vector2(0, sz.y), Vector2(sz.x, sz.y), Vector2(0, -edge_h), vig_base, 0.65)
 	_fade_edge(Vector2(0, 0), Vector2(0, sz.y), Vector2(edge_w, 0), vig_base, 0.35)
 	_fade_edge(Vector2(sz.x, 0), Vector2(sz.x, sz.y), Vector2(-edge_w, 0), vig_base, 0.35)
+
+
+func _draw_mote(shape: String, at: Vector2, r: float, wave: float, c: Color, ph: float) -> void:
+	match shape:
+		"bubble", "ring":
+			_canvas.draw_arc(at + Vector2(wave * 9.0, 0), r * 1.4, 0.0, TAU, 14, c, 1.8)
+		"streak":
+			_canvas.draw_line(at, at + Vector2(-r * 4.5, -r * 0.4), c, 2.0)
+		"leaf", "paper", "feather":
+			var u := Vector2.from_angle(ph + wave * 0.9)
+			var v := u.orthogonal() * (0.35 + 0.35 * absf(wave))
+			var w := 1.5 if shape == "feather" else 1.0
+			if shape == "paper":
+				_canvas.draw_colored_polygon(PackedVector2Array([at - u * r - v * r, at + u * r - v * r, at + u * r + v * r, at - u * r + v * r]), c)
+			else:
+				_canvas.draw_colored_polygon(PackedVector2Array([at - u * r * w, at - v * r * 0.8, at + u * r * w, at + v * r * 0.8]), c)
+		"thread":
+			_canvas.draw_polyline(PackedVector2Array([at, at + Vector2(r * 0.8, wave * 5.0), at + Vector2(r * 1.7, -wave * 4.0), at + Vector2(r * 2.6, wave * 3.0)]), c, 2.0)
+		_:
+			_canvas.draw_circle(at, r * 1.9, Color(c, c.a * 0.26))
+			_canvas.draw_circle(at, r, c)
 
 
 func _fade_edge(a: Vector2, b: Vector2, inward: Vector2, col: Color, k: float) -> void:

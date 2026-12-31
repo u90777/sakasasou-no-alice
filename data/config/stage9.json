@@ -226,7 +226,7 @@
   ],
   "help_sec": 40,
   "help_every_sec": 0.9,
-  "help_attack_pct": 65,
+  "help_attack_pct": 80,
   "help_n": 3,
   "gift_lines": [
    "「拾いました。落とした人がいないので、どうぞ」",
