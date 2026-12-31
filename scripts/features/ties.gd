@@ -91,7 +91,7 @@ func add_bond(id: String, n: int) -> void:
 	if ws.bond_level(id) > before:
 		AudioManager.play_sfx("quest_done", 0.0)
 		if ws.bond_level(id) == 5:
-			days.tell("%sとの絆が5になりました。\n受付の「届け出」で、続柄を届け出られます" % name_of(id))
+			days.tell("%sとの絆が5になりました。\n受付の「届け出」で、相棒・結婚を届け出られます" % name_of(id))
 
 
 ## 話すと、時間帯ごとに1回、絆が深まる

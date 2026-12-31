@@ -34,6 +34,7 @@ const SIGHTS := preload("res://scripts/features/sights.gd")
 const MUSIC := preload("res://scripts/features/music.gd")
 const DAYS := preload("res://scripts/features/days.gd")
 const GUIDE := preload("res://scripts/features/guide.gd")
+const STORY := preload("res://scripts/features/main_story.gd")
 const BEST := preload("res://scripts/systems/best_gear.gd")
 const PARTY_IDS := ["nemu", "kado", "yoru"]
 const TOWN_SPAWN := Vector2(0, 60)
@@ -42,6 +43,7 @@ var main: Node
 var ws: RefCounted
 var quests: RefCounted
 var pages: RefCounted
+var story: Node2D                      # 本編の12話
 var guide: Node2D                      # 道案内。次に何をするか、どこへ行くか
 var life: Node2D                        # 段階7: 釣り、採集、集める物、隠れた街
 var deep: Node2D                        # 段階8: 深さ、道、主、迷宮、市場、家
@@ -189,6 +191,9 @@ func start() -> void:
 	move_child(sights, hazards.get_index())
 	sights.setup(self)
 	music = MUSIC.new(self)
+	story = STORY.new()
+	add_child(story)
+	story.setup(self)
 	guide = GUIDE.new()
 	add_child(guide)
 	guide.setup(self)
@@ -203,7 +208,9 @@ func start() -> void:
 	main.hud.laid_out.connect(_layout_hud)
 	hud_extra.action_pressed.connect(func() -> void: interact(action))
 	hud_extra.bed_pressed.connect(toggle_bed)
-	hud_extra.guide_pressed.connect(func() -> void: pages.quest_list())
+	hud_extra.guide_pressed.connect(func() -> void:
+		if guide.chosen() != GUIDE.MAIN or not story.poke():
+			pages.quest_list())
 	hud_extra.map_pressed.connect(func() -> void: pages.map())
 	hud_extra.warp_pressed.connect(open_warp)
 	main.inventory_ui.buttons_requested.connect(func(it: Dictionary) -> void: again.pages.sew_on(it))
@@ -463,6 +470,7 @@ func tick(delta: float) -> void:
 		events.tick(delta, in_town or court.running or life.rooms.active() or pl.is_dead or not live or fin.busy() or again.busy() or field_id == "blank")
 	rules.tick(delta, field_id, in_town or court.running or life.rooms.active() or not live)
 	if live:
+		story.tick(delta)
 		guide.tick(delta)
 	weather_layer.wind = field_id == "sleep" and rules.is_exhaling()
 
@@ -523,7 +531,7 @@ func _every_second(wp: Vector2) -> void:
 	if live:
 		var g: int = quests.tick_date(QUESTS.today())
 		if g > 0:
-			main.hud.whisper("本日のご用件の札が、%d枚増えました" % g, Color("#e7d2a8"), 4.0)
+			main.hud.whisper("本日の依頼の札が、%d枚増えました" % g, Color("#e7d2a8"), 4.0)
 	if not in_town:
 		quests.on_event("stay", field_id)
 	else:
@@ -657,7 +665,7 @@ func on_enemy_defeated(enemy: Node2D, enemy_id: String, local_pos: Vector2) -> v
 	for s in C.cfg("records/resume_steps", [10, 100, 1000]):
 		if n == int(s):
 			var e: Dictionary = GameData.enemies_by_id.get(enemy_id, {})
-			main.hud.whisper("「%s」の履歴書に、1行書き加えました" % e.get("name", ""), Color("#e7d2a8"), 3.4)
+			main.hud.whisper("「%s」のことが、敵図鑑に書き加えられました" % e.get("name", ""), Color("#e7d2a8"), 3.4)
 	if enemy_id == "special_01":
 		drop_gear("希少", local_pos)
 		main.hud.whisper(String(C.dict("config/town_people.json").get("golden_voice", "")), Color("#e7d2a8"), 5.0)
@@ -825,8 +833,8 @@ func report_quest(id: String) -> void:
 	if dust > 0:
 		days.rep.act("group_01")
 		AudioManager.play_sfx("quest_done", 0.0)
-		panel.note("報告しました。ほこり+%d" % dust)
-		main.hud.show_toast("報告しました。ほこり+%d" % dust, Color("#ffe7a8"), 2.6)
+		panel.note("報告しました。銀貨+%d" % dust)
+		main.hud.show_toast("報告しました。銀貨+%d" % dust, Color("#ffe7a8"), 2.6)
 		save("quest")
 
 
@@ -905,7 +913,7 @@ func toggle_bed() -> void:
 		mounted = true
 		main.player.speed_mults["mount"] = float(GameData.balance.get("mount", {}).get("speed_multiplier", 2.5))
 		main.player.visual.mounted = true
-		main.hud.show_toast("走る寝台に横たわりました。戦うと起きます", Color("#ffe7a8"), 2.6)
+		main.hud.show_toast("走るベッドに横たわりました。戦うと起きます", Color("#ffe7a8"), 2.6)
 
 
 func dismount() -> void:
@@ -1063,7 +1071,7 @@ func interact(o: Dictionary) -> void:
 	dismount()
 	cancel_gesture()
 	var key := String(o.get("key", ""))
-	if life.interact(o) or deep.interact(o) or fin.interact(o) or again.interact(o) or days.interact(o) or sights.interact(o):
+	if story.interact(o) or life.interact(o) or deep.interact(o) or fin.interact(o) or again.interact(o) or days.interact(o) or sights.interact(o):
 		return
 	match String(o["kind"]):
 		"town":
@@ -1092,7 +1100,7 @@ func interact(o: Dictionary) -> void:
 			objects.rebuild()
 			AudioManager.play_sfx("pickup", 0.0)
 			_apply_phone()
-			main.hud.whisper("お忘れ物「%s」を拾いました。街の窓口へ届けられます" % it["name"], Color("#e7d2a8"), 4.0)
+			main.hud.whisper("忘れ物「%s」を拾いました。街の窓口へ届けられます" % it["name"], Color("#e7d2a8"), 4.0)
 			save("lost")
 		"notice":
 			read_notice(key)
@@ -1229,7 +1237,7 @@ func answer_phone(o: Dictionary) -> void:
 		else:
 			dialogue.open("電話の声", "", tp.get("phone_request", ["…"]), func() -> void:
 				ws.d["daily"]["cards"] = int(ws.d["daily"]["cards"]) + 1
-				main.hud.show_toast("本日のご用件の札が、1枚増えました", Color("#e7d2a8"), 3.0)),
+				main.hud.show_toast("本日の依頼の札が、1枚増えました", Color("#e7d2a8"), 3.0)),
 		func(i: int) -> void: pick["v"] = i)
 
 
@@ -1242,16 +1250,18 @@ func _station(id: String) -> void:
 				talk_keeper()
 			elif not ws.d["story"].has("chapter1"):
 				chapter1()
+			elif story.talk("receptionist"):
+				pass
 			elif ws.d["heard"].size() >= 8 and not ws.d["story"].has("chapter2"):
 				dialogue.open("受付係", "receptionist", C.dict("story.json").get("chapter2", []), func() -> void:
 					ws.d["story"]["chapter2"] = true
 					save("story"))
 			elif life.signs_found() >= 12 and ws.d["story"].has("chapter3") and not ws.d["story"].has("chapter4"):
-				dialogue.open("受付係", "receptionist", C.dict("story.json").get("chapter4", []), func() -> void:
+				dialogue.open("受付係", "receptionist", story.script(C.dict("story.json").get("chapter4", []), "receptionist"), func() -> void:
 					ws.d["story"]["chapter4"] = true
 					save("story"))
 			elif bool(ws.d["answered"]) and not ws.d["story"].has("after"):
-				dialogue.open("受付係", "receptionist", C.dict("story.json").get("after", []), func() -> void:
+				dialogue.open("受付係", "receptionist", story.script(C.dict("story.json").get("after", []), "receptionist"), func() -> void:
 					ws.d["story"]["after"] = true
 					save("story"))
 			elif not book.stamp_scene().is_empty():
@@ -1315,6 +1325,8 @@ func chapter1() -> void:
 
 ## 街の人と話す。だれかの話の届け先 → 報告 → いつもの一言(話があれば、聞くかどうかを選ぶ)
 func talk(id: String) -> void:
+	if story.talk(id):
+		return
 	var local: bool = not folk.person(id).is_empty()
 	var p: Dictionary = folk.person(id) if local else residents.person(id)
 	p["quiet"] = 20.0
@@ -1401,7 +1413,7 @@ func _finish_episode(s: Dictionary, nm: String, tex: String) -> void:
 		var rw: Dictionary = book.complete(s)
 		if rw.is_empty():
 			return
-		var got := "ほこり+%d" % int(rw.get("dust", 0))
+		var got := "銀貨+%d" % int(rw.get("dust", 0))
 		if rw.has("gear"):
 			drop_gear(String(rw["gear"]))
 			got += "、%s以上の装備1個" % rw["gear"]
@@ -1545,7 +1557,7 @@ const TUTORIAL := [
 	"街を出て「攻撃」しましょう。続けて斬ると、3回目が重い一撃です",
 	"赤い印の敵は、普通の攻撃を受け止めます。「回避」してすぐ「攻撃」か、技を使いましょう",
 	"右上の「持ち物」の「おすすめを着ける」で、強い装備に着替えられます",
-	"遠くへ行く時は「寝台」が便利です。困ったら、右上の「メニュー」へ",
+	"遠くへ行く時は「ベッド」が便利です。困ったら、右上の「メニュー」へ",
 ]
 
 

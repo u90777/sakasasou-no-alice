@@ -9,6 +9,7 @@ signal equipment_changed(slot: String)
 signal inventory_changed
 signal materials_changed(material_id: String, new_count: int)
 
+const KIT := preload("res://scripts/systems/kit.gd")
 const GEAR_FX := preload("res://scripts/systems/gear_fx.gd")
 const JOB := preload("res://scripts/systems/job.gd")
 const C_STAGE := preload("res://scripts/systems/content.gd")
@@ -93,6 +94,8 @@ func reset(game_data: Node = null) -> void:
 	advanced = ""
 	adv = {"count": {}, "got": {}, "tried": {}}
 	skill_swaps.clear()
+	kits.clear()
+	kit_got.clear()
 	job = "swordsman"
 	job_trees.clear()
 	pity_counter = 0
@@ -376,7 +379,7 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 				extra[st] = float(extra.get(st, 0.0)) + float(src[st])
 	_put(mods, sources, "会の印、天気の飲み物など", extra)
 	_put(mods, sources, "そろいの効果", GEAR_FX.mods(eq))
-	_put(mods, sources, "番号札の強化", REBIRTH.mods(self))
+	_put(mods, sources, "転生の強化", REBIRTH.mods(self))
 
 	for slot_key in SLOTS:
 		var item: Variant = eq.get(slot_key, null)
@@ -399,7 +402,7 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 				if mods.has(st):
 					af_sum[st] = float(af_sum.get(st, 0.0)) + float(af.get("value", 0.0))
 		_put(mods, sources, "%sの追加性能" % slot_key, af_sum)
-		_put(mods, sources, "%sのボタン" % slot_key, BUTTONS.mods(item))
+		_put(mods, sources, "%sの飾りボタン" % slot_key, BUTTONS.mods(item))
 
 	var final_atk: float = flat_atk * (1.0 + float(mods["attack_pct"]) / 100.0)
 	var final_hp: int = maxi(1, DEPTH.big_int(flat_hp * maxf(0.1, 1.0 + float(mods["max_hp_pct"]) / 100.0)))
@@ -537,6 +540,9 @@ var depth: int = 0
 # 職業(段階8)。技の点は職業ごとに持つ
 var job: String = "swordsman"
 var job_trees: Dictionary = {}
+var kits: Dictionary = {}          # 技の入れ替え(systems/kit.gd)
+var kit_news: int = 0                # 読み込んだ時に、まとめて覚えた技の数(まだ知らせていない)
+var kit_got: Dictionary = {}       # 覚えた技
 var skill_swaps: Dictionary = {}   # 段階10の上級職が、枠の技を置き換える所
 
 
@@ -564,6 +570,7 @@ func to_dict() -> Dictionary:
 		"buttons": buttons.duplicate(), "button_best": button_best,
 		"rebirths": rebirths, "cores": cores.duplicate(), "tree_order": tree_order.duplicate(), "plans": plans.duplicate(true),
 		"advanced": advanced, "adv": adv.duplicate(true),
+		"kits": kits.duplicate(true), "kit_got": kit_got.keys(),
 	}
 
 
@@ -624,6 +631,11 @@ func from_dict(d: Dictionary) -> void:
 	_next_uid = maxi(1, int(d.get("next_uid", 1)))
 	job = String(d.get("job", "swordsman"))
 	job_trees = d.get("job_trees", {}).duplicate(true)
+	kits = KIT.clean(d.get("kits", {}))
+	kit_got = {}
+	for k in d.get("kit_got", []):
+		kit_got[String(k)] = true
+	kit_news = KIT.learn(self).size()
 	buttons = {}
 	for k in d.get("buttons", {}).keys():
 		buttons[String(k)] = int(d["buttons"][k])

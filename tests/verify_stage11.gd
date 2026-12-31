@@ -10,7 +10,7 @@ var B: GDScript
 func run() -> Variant:
 	D = load("res://scripts/features/days.gd")
 	B = load("res://scripts/systems/buttons.gd")
-	var parts := {"評判": _rep, "花壇": _garden, "地図": _maps, "続柄": _ties, "技": _skills, "留守番": _idle, "画面": _screens, "記録": _old}
+	var parts := {"評判": _rep, "畑": _garden, "地図": _maps, "相棒・結婚": _ties, "技": _skills, "留守番": _idle, "画面": _screens, "記録": _old}
 	for k in parts.keys():
 		if OS.get_cmdline_user_args().is_empty() or OS.get_cmdline_user_args().has(k):
 			print("[%s]" % k)
@@ -78,12 +78,12 @@ func _rep() -> void:
 		B.sew(ps, g, String(fit[0]["id"]), 1)
 		h.on_sewn(g)
 		B.unsew(ps, g, 0)
-	check(r.points("group_06") == 10, "同じボタンを付け外ししても、1回だけ数える (%d)" % r.points("group_06"))
+	check(r.points("group_06") == 10, "同じ飾りボタンを付け外ししても、1回だけ数える (%d)" % r.points("group_06"))
 	h.on_sewn()
 	check(r.points("group_06") == 20, "仕立てで10点")
 	# 寄付と、段ごとのごほうび
 	ps.dust = 25
-	check(r.donate("group_06", 25) == 2 and ps.dust == 5 and r.points("group_06") == 22, "ほこり10で1点。端数は残る")
+	check(r.donate("group_06", 25) == 2 and ps.dust == 5 and r.points("group_06") == 22, "銀貨10で1点。端数は残る")
 	r.add("group_06", 178)
 	check(r.level("group_06") == 2 and int(h.ws.d["rep"]["tickets"]) == 2 and r.goods().size() == 1, "2段で、種2つと、店の品1つ")
 	r.add("group_06", 300)
@@ -99,7 +99,7 @@ func _rep() -> void:
 	r.add("group_06", 1000)
 	var n0: int = B.count_grade(ps, 3)
 	r.add("group_06", 2000)
-	check(r.level("group_06") == 5 and B.count_grade(ps, 3) == n0 + 2, "5段の後は、1000点ごとに等級3のボタン1個")
+	check(r.level("group_06") == 5 and B.count_grade(ps, 3) == n0 + 2, "5段の後は、1000点ごとに等級3の飾りボタン1個")
 	h.ws.d["title"] = "title_group_06"
 	check(h.life.title_name() == "裏地のほうの人", "5段で、呼び名を名乗れる")
 	for x in r.groups():
@@ -126,7 +126,7 @@ func _rep() -> void:
 func _garden() -> void:
 	await start("new")
 	var g: RefCounted = h.days.garden
-	check(h.ws.d["garden"]["beds"].size() == 8 and g.crops().size() == 12, "寝台8台、種12種類")
+	check(h.ws.d["garden"]["beds"].size() == 8 and g.crops().size() == 12, "ベッド8台、種12種類")
 	var used := {}
 	for r in h.life.BENCH.recipes():
 		for p in h.life.BENCH.parts(r):
@@ -187,7 +187,7 @@ func _garden() -> void:
 	await frames(4)
 	var bed: Dictionary = h.life.rooms.spec["items"].filter(func(x: Dictionary) -> bool: return String(x["key"]) == "h_bed_1")[0]
 	h.interact(bed)
-	check(h.panel.visible, "家の花壇を調べると、画面が開く")
+	check(h.panel.visible, "家の畑を調べると、画面が開く")
 	h.panel.close()
 	D.clock_shift = 0.0
 
@@ -264,7 +264,7 @@ func _maps() -> void:
 	var bt: int = B.count_grade(ps, 2)
 	h.interact(h.action)
 	await frames(3)
-	check(m.held().size() == 9 and ps.dust == d0 + 30 and B.count_grade(ps, 2) == bt + 1, "掘ると、装備、等級2のボタン、ほこり30")
+	check(m.held().size() == 9 and ps.dust == d0 + 30 and B.count_grade(ps, 2) == bt + 1, "掘ると、装備、等級2の飾りボタン、銀貨30")
 	await seconds(0.5)
 	check(m.near.is_empty() and pl.visual.light_strength > 0.9, "掘った後は、明かりが元に戻る")
 	# 12枚ごとの特別な宝
@@ -404,10 +404,10 @@ func _skills() -> void:
 	await seconds(10.2)
 	check(h.days.material_mult() == 1 and is_equal_approx(h.days.hurt_mult(), 1.0), "10秒で終わる")
 	h.days._half_second()
-	check(h.days.btn.visible, "野では、2人の技のボタンが出る")
+	check(h.days.btn.visible, "野では、2人の技の飾りボタンが出る")
 	t.finish()
 	h.days._half_second()
-	check(not h.days.btn.visible, "届け出がなければ、ボタンは出ない")
+	check(not h.days.btn.visible, "届け出がなければ、飾りボタンは出ない")
 
 
 func _idle() -> void:
@@ -419,10 +419,10 @@ func _idle() -> void:
 	D.clock_shift = HOUR
 	await start("continue")
 	var r: Dictionary = h.days.last_report
-	check(int(r.get("n", 0)) == 36 and ps.dust == base + 11 and int(r["exp"]) == 36 * int(ps.calc_kill_exp(10)), "1時間で36体分。経験値と、ほこり11 (%s)" % str(r))
+	check(int(r.get("n", 0)) == 36 and ps.dust == base + 11 and int(r["exp"]) == 36 * int(ps.calc_kill_exp(10)), "1時間で36体分。経験値と、銀貨11 (%s)" % str(r))
 	check(ps.exp != x0 or ps.level > 10, "経験値が入っている")
 	var kinds: int = ps.inventory.size() + ps.buttons.size() + h.ws.d["gather"].size()
-	check(kinds == 0, "装備、ボタン、採集物は出ない")
+	check(kinds == 0, "装備、飾りボタン、採集物は出ない")
 	h.days.pages.greet()
 	check(h.dialogue.is_open(), "受付から、短い報告が届く")
 	await skip_talk()
@@ -454,7 +454,7 @@ func _idle() -> void:
 	h.save("t")
 	D.clock_shift += HOUR
 	await start("continue")
-	check(int(h.days.last_report["exp"]) == 0 and int(h.days.last_report["dust"]) == 11, "レベル20では、経験値は入らず、ほこりだけ")
+	check(int(h.days.last_report["exp"]) == 0 and int(h.days.last_report["dust"]) == 11, "レベル20では、経験値は入らず、銀貨だけ")
 	SETTINGS.store("idle", false)
 	h.save("t")
 	D.clock_shift += 8.0 * HOUR
@@ -502,7 +502,7 @@ func _screens() -> void:
 		for id in ["ach_34", "ach_35", "ach_37", "ach_38"]:
 			var q: Array = A.progress(id)
 			ok.append(int(q[0]) >= int(q[1]))
-		check(ok == [true, true, true, true], "続柄、満室、ご用件、よく寝た人の実績が数えられる %s" % str(ok))
+		check(ok == [true, true, true, true], "相棒・結婚、満室、ご用件、よく寝た人の実績が数えられる %s" % str(ok))
 
 
 func _old() -> void:

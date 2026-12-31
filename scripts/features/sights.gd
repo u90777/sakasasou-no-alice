@@ -197,7 +197,7 @@ func _say(tex: String, what: String) -> void:
 	var fid: String = parse(tex)[0]
 	var ps: RefCounted = main.player_state
 	ps.dust += int(cfg()["first_dust"])
-	var gift := "ほこり +%d" % int(cfg()["first_dust"])
+	var gift := "銀貨 +%d" % int(cfg()["first_dust"])
 	var es: Array = GameData.get_stage1_enemies_for_field(fid)
 	if es.size() > 0:
 		var m: Dictionary = GameData.materials_by_id.get(String(es[randi() % es.size()]["data"].get("material_id", "")), {})
@@ -217,7 +217,7 @@ func _say(tex: String, what: String) -> void:
 
 func book() -> void:
 	hub.panel.open("名所帳", func(p: CanvasLayer) -> void:
-		p.text("野にある大きな物のそばで「調べる」を押すと、ここに残ります。初めての名所では、ほこりと素材がもらえます。同じエリアの3つがそろうと、%sの装備を1つ。全部そろうと、肩書き「名所の係」を名乗れます。" % cfg()["area_gear"], 16, SUB)
+		p.text("野にある大きな物のそばで「調べる」を押すと、ここに残ります。初めての名所では、銀貨と素材がもらえます。同じエリアの3つがそろうと、%sの装備を1つ。全部そろうと、肩書き「名所の係」を名乗れます。" % cfg()["area_gear"], 16, SUB)
 		p.text("高い物に上る: まわりの地図が分かる   休む: 体力が全部戻り、大技がたまる   床の物: 敵が出て、全部倒すと宝箱", 16, Color("#ffe7a8"))
 		for fid in cfg()["places"].keys():
 			if fid == HIDDEN and count(fid) == 0:

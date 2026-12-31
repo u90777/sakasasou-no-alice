@@ -4,6 +4,7 @@ extends RefCounted
 const C := preload("res://scripts/systems/content.gd")
 const DEPTH := preload("res://scripts/systems/depth.gd")
 const JOB := preload("res://scripts/systems/job.gd")
+const KIT := preload("res://scripts/systems/kit.gd")
 const WORDS := preload("res://scripts/systems/words.gd")
 const CARDS := preload("res://scripts/features/cards.gd")
 const BENCH := preload("res://scripts/systems/workbench.gd")
@@ -21,6 +22,7 @@ var ws: RefCounted
 var ps: RefCounted
 var panel: CanvasLayer
 var _big: int = 0
+var _kit: int = 0
 var _sell: int = 0
 var _floor: int = 0
 var _peek: Dictionary = {}
@@ -37,22 +39,22 @@ func _init(p_deep: Node2D) -> void:
 
 # ================ 深さ
 func depth_page() -> void:
-	panel.open("深さ", func(p: CanvasLayer) -> void:
+	panel.open("難易度", func(p: CanvasLayer) -> void:
 		if not DEPTH.unlocked(ps):
 			p.text("レベル%dになると、選べるようになります。敵も、手に入る装備も、1段ずつ強くなります。" % int(ps.max_level))
 			return
 		var cur: int = DEPTH.current(ws, ps)
 		var deepest: int = DEPTH.deepest(ws)
-		p.text("今の深さ %d   いちばん深い所 %d" % [cur, deepest], 22, HEAD)
-		p.text("1段ごとに、敵の体力+%d%%、敵の攻撃力+%d%%、落ちる装備の性能+%d%%。どれも掛け算で増えます。いつでも下げられ、下げても、何も失いません。いちばん深い所で%d体倒すと、次の段が開きます。" % [int(DEPTH.cfg("enemy_hp_pct", 18)), int(DEPTH.cfg("enemy_attack_pct", 8)), int(DEPTH.cfg("gear_pct", 10)), DEPTH.need()], 16, SUB)
+		p.text("今の難易度 %d   いちばん高い難易度 %d" % [cur, deepest], 22, HEAD)
+		p.text("1段ごとに、敵の体力+%d%%、敵の攻撃力+%d%%、落ちる装備の性能+%d%%。どれも掛け算で増えます。いつでも下げられ、下げても、何も失いません。いちばん高い難易度で%d体倒すと、次の段が開きます。" % [int(DEPTH.cfg("enemy_hp_pct", 18)), int(DEPTH.cfg("enemy_attack_pct", 8)), int(DEPTH.cfg("gear_pct", 10)), DEPTH.need()], 16, SUB)
 		p.text("次の段まで あと%d体" % (DEPTH.need() - int(ws.d["depth_kills"])), 17)
 		p.buttons([["0に戻す", func() -> void: _set_depth(0), cur > 0], ["1段下げる", func() -> void: _set_depth(cur - 1), cur > 0], ["1段上げる", func() -> void: _set_depth(cur + 1), cur < deepest, "#ffd34d"], ["いちばん深くする", func() -> void: _set_depth(deepest), cur < deepest]])
-		var lines := ["深さ%d: 敵の体力 ×%s、攻撃力 ×%s、装備 ×%s" % [cur, _x(DEPTH.hp_k(cur)), _x(DEPTH.attack_k(cur)), _x(DEPTH.gear_k(cur))]]
+		var lines := ["難易度%d: 敵の体力 ×%s、攻撃力 ×%s、装備 ×%s" % [cur, _x(DEPTH.hp_k(cur)), _x(DEPTH.attack_k(cur)), _x(DEPTH.gear_k(cur))]]
 		if cur < deepest:
-			lines.append("深さ%d: 敵の体力 ×%s、攻撃力 ×%s、装備 ×%s" % [cur + 1, _x(DEPTH.hp_k(cur + 1)), _x(DEPTH.attack_k(cur + 1)), _x(DEPTH.gear_k(cur + 1))])
+			lines.append("難易度%d: 敵の体力 ×%s、攻撃力 ×%s、装備 ×%s" % [cur + 1, _x(DEPTH.hp_k(cur + 1)), _x(DEPTH.attack_k(cur + 1)), _x(DEPTH.gear_k(cur + 1))])
 		p.text("\n".join(PackedStringArray(lines)), 17)
 		if cur > 0:
-			p.text("深さが1以上の間は、どこの敵もレベル%dになります。" % int(ps.max_level), 16, SUB))
+			p.text("難易度が1以上の間は、どこの敵もレベル%dになります。" % int(ps.max_level), 16, SUB))
 
 
 static func _x(v: float) -> String:
@@ -62,7 +64,7 @@ static func _x(v: float) -> String:
 func _set_depth(d: int) -> void:
 	deep.set_depth(d)
 	panel.refresh()
-	panel.note("深さを%dにしました" % int(ps.depth))
+	panel.note("難易度を%dにしました" % int(ps.depth))
 
 
 # ================ 職業
@@ -82,10 +84,50 @@ func jobs() -> void:
 		if C.stage() >= 10:
 			p.text("%sの上級職" % JOB.data(String(ps.job))["name"], 18, HEAD)
 			hub.again.pages.advanced_rows(p)
-		p.text("今の技", 18, HEAD)
+		p.row("今の技", "", [["技を入れ替える", func() -> void: kit()]], HEAD)
 		for sid in ["skill_01", "skill_02", "skill_03", "skill_04"]:
 			var s := JOB.skill(ps, sid)
 			p.row("%s  待ち時間%s秒" % [s["name"], str(s["cooldown"]).trim_suffix(".0")], String(s.get("effect", s.get("description", "")))))
+
+
+# ================ 技の入れ替え
+func kit(set_no: int = -1) -> void:
+	_kit = KIT.on(ps) if set_no < 0 else set_no
+	panel.open("技の入れ替え", _build_kit)
+
+
+func _build_kit(p: CanvasLayer) -> void:
+	p.tabs(["型1", "型2"], _kit, func(i: int) -> void: _kit = i)
+	var c: Dictionary = KIT.cfg()
+	p.text("2つの型を作っておき、戦いの途中で「型」のボタンで切り替えます。切り替えてから%s秒以内の最初の技は、%d%%強くなります。待ち時間は、しまっている間も進みます。" % [str(c["swap"]["bonus_sec"]), int(round(float(c["swap"]["bonus"]) * 100.0 - 100.0))], 16, SUB)
+	for i in range(1, 5):
+		var id := String(KIT.data(ps)["sets"][_kit][i - 1])
+		var s := KIT.by_id(id) if id != "" else JOB.own_skill(ps, "skill_0%d" % i)
+		var row: HBoxContainer = p.row("%s: %s  待ち時間%s秒" % [c["slots"][i - 1], s["name"], str(s["cooldown"]).trim_suffix(".0")], String(s.get("effect", s.get("description", ""))), [["替える", func() -> void: _pick_kit(i)]])
+		LIFE_PAGES._front_icon(row, _kit_icon(id, i), false, 60.0)
+
+
+func _kit_icon(id: String, slot: int) -> Texture2D:
+	if id != "":
+		return C.tex("kit_" + id)
+	var own := JOB.own_icon(ps, "skill_0%d" % slot)
+	return C.tex(own if own != "" else ["skill_1_strong", "skill_2_spin", "skill_3_dash", "skill_4_milk"][slot - 1])
+
+
+func _pick_kit(slot: int) -> void:
+	var set_no := _kit
+	panel.open("型%dの「%s」を選ぶ" % [set_no + 1, KIT.cfg()["slots"][slot - 1]], func(p: CanvasLayer) -> void:
+		var now := String(KIT.data(ps)["sets"][set_no][slot - 1])
+		var list := [{"id": ""}]
+		list.append_array(KIT.in_slot(slot))
+		for x in list:
+			var id := String(x["id"])
+			var s: Dictionary = x if id != "" else JOB.own_skill(ps, "skill_0%d" % slot)
+			var ok: bool = id == "" or KIT.known(ps, id)
+			var row: HBoxContainer = p.row("%s%s  待ち時間%s秒" % [s["name"], "(今の技)" if id == now else ("(元の技)" if id == "" else ""), str(s["cooldown"]).trim_suffix(".0")], "%s%s" % [s.get("effect", s.get("description", "")), "\n向いている時: " + String(s["use"]) if id != "" else ""], [["選ぶ", func() -> void:
+				deep.put_kit(set_no, slot, id)
+				kit(set_no), id != now] if ok else ["Lv.%dで覚えます" % int(x["lv"]), func() -> void: pass, false]], HEAD if id == now else (Color("#fff6e0") if ok else Color("#8d8798")))
+			LIFE_PAGES._front_icon(row, _kit_icon(id, slot), false, 60.0))
 
 
 # ================ 主と珍しい敵
@@ -110,7 +152,7 @@ func bigs(tab: int = 0) -> void:
 
 # ================ 鍵
 func keys() -> void:
-	panel.open("合わない鍵", func(p: CanvasLayer) -> void:
+	panel.open("拾った鍵", func(p: CanvasLayer) -> void:
 		p.text("%d/24本  合った鍵 %d本。主、珍しい敵、迷宮から見つかります。" % [ws.d["keys"].size(), ws.d["keys_opened"].size()], 18, HEAD)
 		for k in C.array("keys.json"):
 			var id := String(k["id"])
@@ -148,7 +190,7 @@ func floor_page(i: int) -> void:
 
 
 func _build_floor(p: CanvasLayer) -> void:
-	p.text("お釣り %d" % int(ws.d["coins"]), 20, HEAD)
+	p.text("金貨 %d" % int(ws.d["coins"]), 20, HEAD)
 	match _floor:
 		0:
 			_buy_back(p)
@@ -183,14 +225,14 @@ func _buy_back(p: CanvasLayer) -> void:
 				continue
 			var sum := int(pr[r]) * g.size()
 			p.row("%sの装備 %d個" % [r, g.size()], "1個 %s" % price(int(pr[r])), [["全部売る", func() -> void:
-				p.confirm("%sの装備%d個を売ります。お釣り+%d。売った装備は戻りません。" % [r, g.size(), sum], "売る", func() -> void:
+				p.confirm("%sの装備%d個を売ります。金貨+%d。売った装備は戻りません。" % [r, g.size(), sum], "売る", func() -> void:
 					for x in g:
 						sell_gear(int(x["uid"]))
-					hub.save("market"); p.refresh(); p.note("お釣り+%d" % sum))]], LOOT.get_rarity_color(r))
+					hub.save("market"); p.refresh(); p.note("金貨+%d" % sum))]], LOOT.get_rarity_color(r))
 		for x in list.slice(0, 60):
 			var u := int(x["uid"])
 			p.row("【%s】%s %s" % [x["rarity"], x["name"], FMT.lv(x)], hub.PAGES._affix_text(x), [["売る %s" % price(int(pr[x["rarity"]])), func() -> void:
-				p.confirm("「%s」を売ります。お釣り+%d。" % [x["name"], int(pr[x["rarity"]])], "売る", func() -> void:
+				p.confirm("「%s」を売ります。金貨+%d。" % [x["name"], int(pr[x["rarity"]])], "売る", func() -> void:
 					sell_gear(u); hub.save("market"); p.refresh())]], LOOT.get_rarity_color(String(x["rarity"])))
 		return
 	p.text("お気に入りの素材は出ません。", 16, SUB)
@@ -204,7 +246,7 @@ func _buy_back(p: CanvasLayer) -> void:
 		any = true
 		var one := int(mp.get(String(m.get("class", "main")), 1))
 		var n := mini(have, 10)
-		p.row("%s  %d個" % [m["name"], have], "1個 %s" % price(one), [["%d個売る" % n, func() -> void: p.confirm("「%s」%d個を売ります。お釣り+%d。" % [m["name"], n, n * one], "売る", func() -> void:
+		p.row("%s  %d個" % [m["name"], have], "1個 %s" % price(one), [["%d個売る" % n, func() -> void: p.confirm("「%s」%d個を売ります。金貨+%d。" % [m["name"], n, n * one], "売る", func() -> void:
 			if ps.consume_material(id, n):
 				deep.add_coins(n * one)
 				if hub.days.on():
@@ -238,21 +280,21 @@ func _goods(p: CanvasLayer, key: String) -> void:
 	elif key == "deep":
 		p.text("いちばん下の階です。窓の外に、街の底が見えます。", 16, SUB)
 	else:
-		p.text("お代は、お釣りで承ります。お釣りのお釣りは、ございません。", 16, SUB)
+		p.text("代金は、金貨でお願いします。", 16, SUB)
 	if key == "goods" and hub.days.on():
 		if hub.days.rep.line("group_03") != "":
 			p.text("「%s」" % hub.days.rep.line("group_03"), 16, HEAD)
 		for x in hub.days.rep.goods():
 			var cc := int(x["coins"])
 			p.row("%s  (%s)" % [x["name"], hub.days.REP.data(String(x["group"]))["name"]], price(cc), [["買う", func() -> void:
-				p.confirm("「%s」を買います。お釣り%dを使います。" % [x["name"], cc], "買う", func() -> void:
+				p.confirm("「%s」を買います。金貨%dを使います。" % [x["name"], cc], "買う", func() -> void:
 					var s: String = hub.days.rep.buy(x)
 					p.refresh()
 					p.note(s if s != "" else "今は、お渡しできる物がありません", s != "")), int(ws.d["coins"]) >= cc]], HEAD)
 	for g in _mk()[key]:
 		var c := int(g[2])
 		p.row(String(g[1]), price(c), [["買う", func() -> void:
-			p.confirm("「%s」を買います。お釣り%dを使います。" % [g[1], c], "買う", func() -> void:
+			p.confirm("「%s」を買います。金貨%dを使います。" % [g[1], c], "買う", func() -> void:
 				var got := buy(String(g[0]), c)
 				p.refresh()
 				p.note(got if got != "" else "今は、お渡しできる物がありません", got != "")), int(ws.d["coins"]) >= c]])
@@ -269,7 +311,7 @@ func buy(id: String, cost: int) -> String:
 			got = "縮尺の切符、1枚です"
 		"dust50":
 			ps.dust += 50
-			got = "ほこりを50、お包みしました"
+			got = "銀貨を50枚、受け取りました"
 		"recipe_mat":
 			var l := C.array("gathering.json").filter(func(x: Dictionary) -> bool: return String(x["rarity"]) == "普通" and int(x.get("stage", 7)) <= C.stage())
 			var x: Dictionary = l[randi() % l.size()]
@@ -324,7 +366,7 @@ func _words(p: CanvasLayer) -> void:
 		var c := int(w["price"])
 		var sold: bool = deep.words.sold(id)
 		p.row("「%s」%s  %s" % [w["name"], "(売りました)" if sold else "", price(c)], String(w["what_disappears"]), [["買い戻す" if sold else "売る", func() -> void:
-			p.confirm(("「%s」を、お釣り%dで買い戻します。" if sold else "「%s」を売ります。お釣り+%d。") % [w["name"], c], "買い戻す" if sold else "売る", func() -> void:
+			p.confirm(("「%s」を、金貨%dで買い戻します。" if sold else "「%s」を売ります。金貨+%d。") % [w["name"], c], "買い戻す" if sold else "売る", func() -> void:
 				if sold:
 					deep.words.buy_back(id)
 				else:
@@ -500,7 +542,7 @@ func savings() -> void:
 	panel.open("一枚足りない貯金箱", func(p: CanvasLayer) -> void:
 		var n := int(hm.h["savings"])
 		p.text("数えると、%d枚ありました。" % maxi(0, n - 1), 20, HEAD)
-		p.text("何度数えても、1枚少なく見えます。出す時は、入れた分が全部出ます。手持ちのお釣り %d" % int(ws.d["coins"]), 16, SUB)
+		p.text("何度数えても、1枚少なく見えます。出す時は、入れた分が全部出ます。手持ちの金貨 %d" % int(ws.d["coins"]), 16, SUB)
 		p.buttons([["10枚入れる", func() -> void: _save_coins(10); p.refresh(), int(ws.d["coins"]) >= 10], ["全部入れる", func() -> void: _save_coins(int(ws.d["coins"])); p.refresh(), int(ws.d["coins"]) > 0], ["全部出す", func() -> void: _save_coins(-n); p.refresh(), n > 0]]))
 
 

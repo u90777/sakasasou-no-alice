@@ -41,13 +41,13 @@ func desk(p: CanvasLayer) -> void:
 	if not days.on():
 		return
 	var tie: String = days.ties.who()
-	_icon(p.row("続柄の届け出", "いまの届け出: %s(%s)" % [TIES.name_of(tie), ws.d["tie"]["kind"]] if tie != "" else "絆が5になった住人を1人、相棒か結婚で届け出られます。しなくても、すべて遊べます。", [["見る", ties]]), "ui_letter")
-	_icon(p.row("6つの集まりの評判", "依頼、家具作り、売り買い、釣り、演奏、仕立てで上がります。余ったほこりの寄付も承ります。", [["見る", reputation]]), "ui_rep")
+	_icon(p.row("相棒・結婚の届け出", "いまの届け出: %s(%s)" % [TIES.name_of(tie), ws.d["tie"]["kind"]] if tie != "" else "絆が5になった住人を1人、相棒か結婚で届け出られます。しなくても、すべて遊べます。", [["見る", ties]]), "ui_letter")
+	_icon(p.row("6つの集まりの評判", "依頼、家具作り、売り買い、釣り、演奏、仕立てで上がります。余った銀貨の寄付も承ります。", [["見る", reputation]]), "ui_rep")
 	var tk := int(ws.d["rep"]["tickets"])
-	_icon(p.row("花壇の種%s" % ("  (%dつ選べます)" % tk if tk > 0 else ""), "種は、野で採集すると時々まじっています。どれかの評判が2段になると、ここでもお渡しします。", [["選ぶ", seed_desk]]), "ui_garden")
+	_icon(p.row("畑の種%s" % ("  (%dつ選べます)" % tk if tk > 0 else ""), "種は、野で採集すると時々まじっています。どれかの評判が2段になると、ここでもお渡しします。", [["選ぶ", seed_desk]]), "ui_garden")
 	var st: Dictionary = ws.d["idle"]
 	var on := bool(hub.SETTINGS.fetch("idle"))
-	p.row("寝台の留守番  %s" % ("入" if on else "切"), "アプリを閉じている間、寝台が少しだけ狩りをします。8時間分まで。もらえるのは経験値とほこりだけで、普通に狩る速さの3%%です。報告を受け取った回数 %d" % int(st["got"]), [["切る" if on else "入れる", func() -> void: hub.SETTINGS.store("idle", not on); p.refresh()]])
+	p.row("留守番  %s" % ("入" if on else "切"), "アプリを閉じている間、ベッドが少しだけ狩りをします。8時間分まで。もらえるのは経験値と銀貨だけで、普通に狩る速さの3%%です。報告を受け取った回数 %d" % int(st["got"]), [["切る" if on else "入れる", func() -> void: hub.SETTINGS.store("idle", not on); p.refresh()]])
 
 
 # ================ 評判
@@ -56,7 +56,7 @@ func reputation() -> void:
 
 
 func _reputation(p: CanvasLayer) -> void:
-	p.text("評判は上がるだけで、下がりません。1つを上げても、ほかは減りません。ほこり10の寄付で1点です。今のほこり %d" % int(ps.dust), 16, SUB)
+	p.text("評判は上がるだけで、下がりません。1つを上げても、ほかは減りません。銀貨10の寄付で1点です。今の銀貨 %d" % int(ps.dust), 16, SUB)
 	for g in REP.groups():
 		var id := String(g["id"])
 		var i := REP.info(id)
@@ -82,17 +82,17 @@ func _reputation(p: CanvasLayer) -> void:
 
 static func _next(id: String, lv: int) -> String:
 	var i := REP.info(id)
-	return ["挨拶が変わる", "花壇の種を2つ選べる。百貨店の品が増える", "宝の地図を、毎回1枚もらえる", "飾り「%s」と、たすき" % i["decor"], "呼び名「%s」と、専用の部屋「%s」" % [i["title"], i["room"]], "1000点ごとに、等級3のボタン1個"][lv]
+	return ["挨拶が変わる", "畑の種を2つ選べる。百貨店の品が増える", "宝の地図を、毎回1枚もらえる", "飾り「%s」と、たすき" % i["decor"], "呼び名「%s」と、専用の部屋「%s」" % [i["title"], i["room"]], "1000点ごとに、等級3の飾りボタン1個"][lv]
 
 
 func _donate(id: String) -> void:
 	panel.open("寄付", func(p: CanvasLayer) -> void:
-		p.text("%sへ、余ったほこりを寄付します。10で1点。今のほこり %d" % [REP.data(id)["name"], int(ps.dust)], 18, HEAD)
+		p.text("%sへ、余った銀貨を寄付します。10で1点。今の銀貨 %d" % [REP.data(id)["name"], int(ps.dust)], 18, HEAD)
 		var bs := []
 		for n in [100, 1000, int(ps.dust) / 10 * 10]:
 			bs.append(["%d寄付する" % n, func() -> void:
 				var k: int = n
-				p.confirm("ほこり%dを寄付します。評判が%d点上がります。" % [k, k / 10], "寄付する", func() -> void:
+				p.confirm("銀貨%dを寄付します。評判が%d点上がります。" % [k, k / 10], "寄付する", func() -> void:
 					var got: int = days.rep.donate(id, k)
 					AudioManager.play_sfx("quest_done", 0.0)
 					p.refresh()
@@ -103,15 +103,15 @@ func _donate(id: String) -> void:
 
 # ================ 花壇
 func seed_desk() -> void:
-	panel.open("花壇の種", func(p: CanvasLayer) -> void:
+	panel.open("畑の種", func(p: CanvasLayer) -> void:
 		var tk := int(ws.d["rep"]["tickets"])
 		var open: bool = REP.groups().any(func(g: Dictionary) -> bool: return days.rep.level(String(g["id"])) >= 2)
 		var cost := int(REP.cfg()["seed_dust"])
-		p.text("無料で選べる数 %d。使い切った後は、ほこり%dで1つです。今のほこり %d" % [tk, cost, int(ps.dust)] if open else "どれかの集まりの評判が2段になると、ここで種を選べます。野で採集すると、5%で、その場所の種がまじっています。", 16, SUB)
+		p.text("無料で選べる数 %d。使い切った後は、銀貨%dで1つです。今の銀貨 %d" % [tk, cost, int(ps.dust)] if open else "どれかの集まりの評判が2段になると、ここで種を選べます。野で採集すると、5%で、その場所の種がまじっています。", 16, SUB)
 		var f: Array = days.fields()
 		for c in GARDEN.crops():
 			var been := f.has(String(c["field"]))
-			_icon(p.row("%s  持っている数 %d" % [c["name"], days.garden.seeds(String(c["id"]))], _crop_text(c) if been else "まだ行っていない場所の種です", [["もらう" if tk > 0 else "ほこり%d" % cost, func() -> void:
+			_icon(p.row("%s  持っている数 %d" % [c["name"], days.garden.seeds(String(c["id"]))], _crop_text(c) if been else "まだ行っていない場所の種です", [["もらう" if tk > 0 else "銀貨%d" % cost, func() -> void:
 				if int(ws.d["rep"]["tickets"]) > 0:
 					ws.d["rep"]["tickets"] = int(ws.d["rep"]["tickets"]) - 1
 				else:
@@ -133,26 +133,26 @@ static func _crop_text(c: Dictionary) -> String:
 
 ## メニューから: 8台の様子を見る。植えるのは家で
 func garden() -> void:
-	panel.open("花壇", func(p: CanvasLayer) -> void:
+	panel.open("畑", func(p: CanvasLayer) -> void:
 		days.garden.update()
-		p.text("自分の家の寝台8台に、種を植えます。アプリを閉じている間も育ちます。枯れません。実ったまま、いつまでも待ちます。", 16, SUB)
+		p.text("自分の家のベッド8台に、種を植えます。アプリを閉じている間も育ちます。枯れません。実ったまま、いつまでも待ちます。", 16, SUB)
 		for i in range(ws.d["garden"]["beds"].size()):
 			var b: Dictionary = days.garden.bed(i)
 			var c: Dictionary = GARDEN.crop(String(b.get("id", "")))
 			_icon(p.row("%d台目  %s" % [i + 1, c.get("name", "空いています")], days.bed_text(i) if b.has("id") else "", [], HEAD if days.garden.ripe(i) else PLAIN), String(c.get("id", "planter")), 44.0)
-		p.text("家は、受付の街の右側の「自分の家」です。花壇は、部屋の手前に並んでいます。", 16, SUB))
+		p.text("家は、受付の街の右側の「自分の家」です。畑は、部屋の手前に並んでいます。", 16, SUB))
 
 
 func bed(i: int) -> void:
 	_bed = i
 	if not days.on():
-		hub.dialogue.open("花壇", "planter", ["(花壇が1つ、空いている)", "土はございます。種は、まだ話し合い中です。"])
+		hub.dialogue.open("畑", "planter", ["(畑が1つ、空いている)", "家で、種を植えられます。種は、野で採集すると、時々見つかります。"])
 		return
 	if not ws.d["told"].has("first_seed"):
 		ws.d["told"]["first_seed"] = true
 		days.garden.add_seed("seed_parlor")
 		hub.save("seed")
-	panel.open("花壇", _build_bed)
+	panel.open("畑", _build_bed)
 
 
 func _build_bed(p: CanvasLayer) -> void:
@@ -283,7 +283,7 @@ func dug(r: Dictionary) -> void:
 	if r.is_empty():
 		return
 	AudioManager.play_sfx("quest_done", 0.0)
-	var t := "掘り出しました。【%s】%s、%s(等級%d)、ほこり+%d" % [r["gear"]["rarity"], r["gear"]["name"], "、".join(PackedStringArray(r["button"])), int(MAPS.cfg()["button_grade"]), int(r["dust"])]
+	var t := "掘り出しました。【%s】%s、%s(等級%d)、銀貨+%d" % [r["gear"]["rarity"], r["gear"]["name"], "、".join(PackedStringArray(r["button"])), int(MAPS.cfg()["button_grade"]), int(r["dust"])]
 	if not r["treasure"].is_empty():
 		t += "\n特別な宝「%s」  %s" % [r["treasure"]["name"], r["treasure"]["description"]]
 	main.hud.show_banner(t, 5.0)
@@ -291,7 +291,7 @@ func dug(r: Dictionary) -> void:
 
 # ================ 続柄
 func ties() -> void:
-	panel.open("続柄の届け出", _ties)
+	panel.open("相棒・結婚の届け出", _ties)
 
 
 func _ties(p: CanvasLayer) -> void:
@@ -359,7 +359,7 @@ func greet() -> bool:
 	if not days.last_report.is_empty():
 		var r: Dictionary = days.last_report
 		days.last_report = {}
-		hub.dialogue.open("受付係", "receptionist", [String(r["line"]), "お留守のあいだの分: ほこり+%d%s" % [int(r["dust"]), "、経験値+%d" % int(r["exp"]) if int(r["exp"]) > 0 else ""]])
+		hub.dialogue.open("受付係", "receptionist", [String(r["line"]), "お留守のあいだの分: 銀貨+%d%s" % [int(r["dust"]), "、経験値+%d" % int(r["exp"]) if int(r["exp"]) > 0 else ""]])
 		return true
 	if days.on() and not ws.d["told"].has("stage11") and float(ws.d["play_seconds"]) > 600.0 and ws.d["story"].has("chapter1"):
 		ws.d["told"]["stage11"] = true
@@ -373,10 +373,10 @@ func news() -> void:
 		p.text("どれも、しなくても困りません。気になった物からどうぞ。あとから「メニュー」でいつでも開けます。", 17, SUB)
 		var A: RefCounted = hub.again.pages
 		for x in [
-			["button", "ボタン", "敵が落とすボタンを、装備の穴に縫い付けて強くします", func() -> void: A.buttons()],
-			["pillar", "柱の背比べ", "街の住人たちと、1対1で戦って順位を上げます", func() -> void: A.arena()],
-			["menu10", "献立会議", "3つの会の1つに入り、野の土地を取り合います", func() -> void: A.council()],
-			["rep", "評判、番号札の取り直し、上級職、続柄", "受付の「届け出」にまとまっています", func() -> void: hub.pages.reception(7)],
+			["button", "飾りボタン", "敵が落とす飾りボタンを、装備の穴に付けて強くします", func() -> void: A.buttons()],
+			["pillar", "闘技場", "街の住人たちと、1対1で戦って順位を上げます", func() -> void: A.arena()],
+			["menu10", "陣取り", "3つの会の1つに入り、野の土地を取り合います", func() -> void: A.council()],
+			["rep", "評判、転生、上級職、相棒・結婚", "受付の「届け出」にまとまっています", func() -> void: hub.pages.reception(7)],
 			["dig", "宝の地図", "敵や釣りで手に入る絵を頼りに、宝を掘ります", maps],
-			["garden", "花壇と、寝台の留守番", "家で種を育てます。閉じている間も育ち、少しだけ経験値も入ります", garden]]:
+			["garden", "畑と、留守番", "家で種を育てます。閉じている間も育ち、少しだけ経験値も入ります", garden]]:
 			_icon(p.row(String(x[1]), String(x[2]), [["見る", x[3]]]), "ui_" + String(x[0])))

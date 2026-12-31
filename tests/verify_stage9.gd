@@ -164,7 +164,7 @@ func _kitchen() -> Variant:
 	# 後にする
 	h.interact(phone)
 	var a: Array = await talk_through([1])
-	check(a.has("[後にする]") and a.any(func(s: String) -> bool: return s.contains("承りました")) and int(h.ws.d["laters"]) == 1 and ringing() and not bool(h.ws.d["answered"]), "「後にする」と、電話はそのまま")
+	check(a.has("[後にする]") and a.any(func(s: String) -> bool: return s.contains("わかりました")) and int(h.ws.d["laters"]) == 1 and ringing() and not bool(h.ws.d["answered"]), "「後にする」と、電話はそのまま")
 	# 0、1、12個で出る
 	var lines: Dictionary = C.dict("story.json")["answer_lines"]
 	for n in [0, 1, 12]:
@@ -202,7 +202,7 @@ func _kitchen() -> Variant:
 	h.ws.d["heard"] = {}
 	h._station("reception")
 	var af: Array = await talk_through()
-	check(af.has("お電話、終わりましたか。") and h.ws.d["story"].has("after"), "受付係の、後の言葉")
+	check(not af.is_empty() and String(af[0]).contains("お帰りなさいませ") and h.ws.d["story"].has("after"), "受付係の、後の言葉")
 	check(h.pages.main_hint().contains("初心者"), "次は、初心者")
 	h.pages.records(0)
 	await frames(2)
@@ -423,7 +423,7 @@ func _race() -> Variant:
 	var co := int(h.ws.d["coins"])
 	for i in range(100):
 		c.on_kill()
-	check(int(h.ws.d["coins"]) == co + hired, "働き手から、お釣りが届く")
+	check(int(h.ws.d["coins"]) == co + hired, "働き手から、金貨が届く")
 	var got := 0
 	h.warp(Vector2(0, 1500))
 	for i in range(300):
@@ -435,7 +435,7 @@ func _race() -> Variant:
 		got += h.objects.temporary.size()
 		if got > 0:
 			break
-	check(got > 0, "弱った敵が、ときどき履歴書を出す")
+	check(got > 0, "弱った敵が、ときどき図鑑の記録を出す")
 	return true
 
 
@@ -469,7 +469,7 @@ func _fest() -> Variant:
 	for i in range(7):
 		ps.dust += 3
 		await frames(1)
-	check(ps.dust == d0 + 20 and int(h.ws.d["dust_hold"]) == 1, "ほこりは10ずつ届き、端数は取ってある (%d, %d)" % [ps.dust - d0, h.ws.d["dust_hold"]])
+	check(ps.dust == d0 + 20 and int(h.ws.d["dust_hold"]) == 1, "銀貨は10ずつ届き、端数は取ってある (%d, %d)" % [ps.dust - d0, h.ws.d["dust_hold"]])
 	h.deep.words.buy_back("word_11")
 	await frames(2)
 	check(ps.dust == d0 + 21, "買い戻すと、端数も届く")
@@ -598,6 +598,7 @@ func _through() -> Variant:
 	F = h.fin
 	pl.damage_taken_mult = 0.0
 	check(int(ps.level) == 3 and int(ps.dust) == 7, "段階1の記録を読める")
+	h.ws.d["main"]["ch"] = 99     # 本編の12話は verify_story.gd で確かめる
 	var hints := []
 	hints.append(h.pages.main_hint())
 	for i in range(9):
@@ -626,7 +627,7 @@ func _through() -> Variant:
 	check(h.ws.d["story"].has("chapter4"), "第4章")
 	h.talk("nemu")
 	var l: Array = await talk_through()
-	check(l.any(func(s: String) -> bool: return s.contains("残りの半分")), "第4章の後の、住人の言葉")
+	check(l.any(func(s: String) -> bool: return s.contains("湯のみ")), "第4章の後の、住人の言葉")
 	hints.append(h.pages.main_hint())
 	# 遠くの街の判
 	for tw in h.TOWN.list():

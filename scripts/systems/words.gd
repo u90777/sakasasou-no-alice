@@ -53,4 +53,4 @@ func resident_name(n: String) -> String:
 
 
 func price(n: int) -> String:
-	return "　　" if sold("word_08") else "お釣り%d" % n
+	return "　　" if sold("word_08") else "金貨%d" % n

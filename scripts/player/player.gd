@@ -8,6 +8,7 @@ signal player_respawned(world_pos: Vector2)
 signal attack_performed(hit_count: int)
 # 段階4以降: 依頼、身ぶり、寝台、耳の森などが聞く知らせ
 signal acted(kind: String)                 # attack / skill / hurt / move
+signal kit_swapped(set_no: int)             # 技の型を切り替えた
 signal skill_used(skill_id: String)
 signal hit_landed(weak: bool)
 signal multi_hit(count: int)
@@ -21,6 +22,8 @@ const VISUAL_SCRIPT := preload("res://scripts/player/player_visual.gd")
 const LEGENDARY_FX_SCRIPT := preload("res://scripts/systems/legendary_effects.gd")
 const CRAFT := preload("res://scripts/systems/craft_system.gd")
 const JOB := preload("res://scripts/systems/job.gd")
+const KIT := preload("res://scripts/systems/kit.gd")
+const KIT_LAYER := preload("res://scripts/player/kit_layer.gd")
 const SKILL_TREE_SYS := preload("res://scripts/systems/skill_tree_system.gd")
 
 var max_hp: int = 100
@@ -63,6 +66,10 @@ var touch_attack_held: bool = false
 
 # クールダウン・段階3技枝・伝説タイマー
 var skill_cooldowns: Dictionary = {}
+var kit: Node2D                            # 入れ替えた技の動き(kit_layer.gd)
+var kit_cds: Dictionary = {}               # しまってある型の、技の待ち時間
+var _swap_cd: float = 0.0
+var _swap_t: float = 0.0                   # 型を切り替えた直後
 var skill_totals: Dictionary = {}
 var _attack_timer: float = 0.0
 var _respawn_timer: float = 0.0
@@ -427,6 +434,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				roll()
 			KEY_R:
 				use_ult()
+			KEY_Q:
+				swap_kit()
 
 
 func _get_move_vector() -> Vector2:
@@ -453,6 +462,70 @@ func _tick_cooldowns(delta: float) -> void:
 			var next_v := maxf(0.0, cur - delta)
 			skill_cooldowns[sid] = next_v
 			skill_cooldown_changed.emit(String(sid), next_v, float(skill_totals.get(sid, 1.0)))
+	for k in kit_cds.keys():
+		kit_cds[k] = float(kit_cds[k]) - delta
+		if float(kit_cds[k]) <= 0.0:
+			kit_cds.erase(k)
+	_swap_cd = maxf(0.0, _swap_cd - delta)
+	_swap_t = maxf(0.0, _swap_t - delta)
+
+
+## 今の技の待ち時間を、技の名前でしまう / 出す。同じ技を2つの型に入れても、待ち時間は消えない
+func stow_kit() -> void:
+	for i in range(1, 5):
+		var left := float(skill_cooldowns.get("skill_0%d" % i, 0.0))
+		if left > 0.0:
+			kit_cds[KIT.cd_key(player_state, KIT.on(player_state), i)] = left
+
+
+func draw_kit() -> void:
+	for i in range(1, 5):
+		var sid := "skill_0%d" % i
+		var key: String = KIT.cd_key(player_state, KIT.on(player_state), i)
+		var left := float(kit_cds.get(key, 0.0))
+		kit_cds.erase(key)
+		var full := _base_cooldown(sid) * cooldown_mult
+		skill_cooldowns[sid] = left
+		skill_totals[sid] = maxf(full, left)
+		skill_cooldown_changed.emit(sid, left, maxf(full, left))
+	_queued = ""
+	_dash_chain_remaining = 0
+
+
+## 技の型を切り替える。直後の1つ目の技は強くなる
+func swap_kit() -> bool:
+	if is_dead or _swap_cd > 0.0 or not KIT.has_two(player_state):
+		return false
+	stow_kit()
+	var d: Dictionary = KIT.data(player_state)
+	d["on"] = 1 - int(d["on"])
+	draw_kit()
+	var c: Dictionary = KIT.cfg().get("swap", {})
+	_swap_cd = float(c.get("every_sec", 1.2))
+	_swap_t = float(c.get("bonus_sec", 2.5))
+	AudioManager.play_sfx("clash", 0.1, -8.0)
+	kit_swapped.emit(int(d["on"]))
+	return true
+
+
+## ほかの技の待ち時間を縮める(2つの型とも)
+func cut_cooldowns(sec: float, but: String) -> void:
+	for sid in skill_cooldowns.keys():
+		if sid != but and float(skill_cooldowns[sid]) > 0.0:
+			skill_cooldowns[sid] = maxf(0.02, float(skill_cooldowns[sid]) - sec)
+	var own: String = KIT.cd_key(player_state, KIT.on(player_state), KIT.slot_no(but))
+	for k in kit_cds.keys():
+		if k != own:
+			kit_cds[k] = float(kit_cds[k]) - sec
+
+
+func kit_layer() -> Node2D:
+	if (kit == null or not is_instance_valid(kit)) and combat_provider != null and combat_provider.get("hazards") != null:
+		kit = KIT_LAYER.new()
+		kit.pl = self
+		combat_provider.hazards.add_child(kit)
+		combat_provider.hazards.kit = kit
+	return kit
 
 
 ## 移動の技の威力の節は、攻撃のない職業では、待ち時間を短くする
@@ -807,16 +880,18 @@ func use_skill(skill_id: String) -> bool:
 	if float(skill_cooldowns.get(skill_id, 0.0)) > 0.0:
 		_queue(skill_id, float(skill_cooldowns[skill_id]))
 		return false
-	if skill_id == "skill_04" and fx.odd.has("odd_01"):
+	var ks: Dictionary = KIT.current(player_state, skill_id)
+	var heals: bool = skill_id == "skill_04" and (ks.is_empty() or bool(ks.get("heal", false)))
+	if heals and fx.odd.has("odd_01"):
 		if combat_provider != null and combat_provider.get("hud") != null:
 			combat_provider.hud.show_toast("「断れない剣」を持っている間、回復の技は使えません", Color("#ffb3a8"), 2.2)
 		return false
 
-	if skill_id == "skill_04" and heals_left == 0:
+	if heals and heals_left == 0:
 		if combat_provider != null and combat_provider.get("hud") != null:
-			combat_provider.hud.show_toast("背比べで回復の技を使えるのは、1回につき3度までです", Color("#ffb3a8"), 2.2)
+			combat_provider.hud.show_toast("闘技場で回復の技を使えるのは、1回につき3度までです", Color("#ffb3a8"), 2.2)
 		return false
-	if skill_id == "skill_04" and heals_left > 0:
+	if heals and heals_left > 0:
 		heals_left -= 1
 
 	var s: Dictionary = JOB.skill(player_state, skill_id)
@@ -824,8 +899,15 @@ func use_skill(skill_id: String) -> bool:
 	var enemies := _get_active_enemies()
 
 	_skill_k = fx.use_skill(skill_id)
+	if _swap_t > 0.0:
+		_swap_t = 0.0
+		_skill_k *= float(KIT.cfg().get("swap", {}).get("bonus", 1.0))
 	acted.emit("skill")
 	skill_used.emit(skill_id)
+	if not ks.is_empty() and kit_layer() != null:
+		_start_skill_cooldown(skill_id)
+		kit_layer().use(ks, skill_id)
+		return true
 	if skill_id in ["skill_01", "skill_02"] and adv.use(skill_id, s, enemies):
 		return true
 	if job() != JOB.SWORD and skill_id != "skill_04":
@@ -1184,7 +1266,7 @@ func _apply_damage_to_enemy(
 		crowd_mult = legendary_fx.get_crowd_attack_multiplier(player_state, global_position, _get_active_enemies())
 		counter_mult = legendary_fx.consume_next_hit_multiplier(player_state)
 
-	var raw_dmg: float = attack_power * crowd_mult * counter_mult * skill_mult * (skill_damage_mult * _skill_k if is_skill else 1.0) * fx.power() * adv.mult_for(enemy)
+	var raw_dmg: float = attack_power * crowd_mult * counter_mult * skill_mult * (skill_damage_mult * _skill_k if is_skill else 1.0) * fx.power() * adv.mult_for(enemy) * (kit.power() if kit != null else 1.0)
 	if combat_provider != null and combat_provider.has_method("get_damage_mult_for"):
 		raw_dmg *= float(combat_provider.get_damage_mult_for(enemy))
 	var hit_weakness := false
@@ -1241,6 +1323,8 @@ func take_damage(amount: int) -> void:
 		return
 	if _invuln_timer > 0.0 or _pierce_t > 0.0:
 		return
+	if kit != null and kit.blocked():
+		return
 	if _try_clash():
 		return
 	if combat_provider != null and combat_provider.has_method("guarded") and combat_provider.guarded():   # 2人の技「同じ箱」
@@ -1256,7 +1340,11 @@ func take_damage(amount: int) -> void:
 	# 技の枝「特濃」: 回復後3秒〜4.5秒は受けるダメージ半分
 	if _milk_shield_timer > 0.0:
 		reduced *= 0.5
+	if kit != null:
+		reduced *= kit.hurt()
 	var dmg := maxi(1, int(round(reduced)))
+	if kit != null:
+		dmg = kit.soak(dmg)
 	current_hp = maxi(0, current_hp - dmg)
 	_invuln_timer = ACT.num("hurt/safe_sec", 0.9)
 	var foe := _find_nearest_enemy(_get_active_enemies(), 260.0)

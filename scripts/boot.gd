@@ -38,7 +38,7 @@ func _build_ui() -> void:
 	vbox.add_child(title)
 
 	_status_label = Label.new()
-	_status_label.text = "館内のご案内を準備しております…"
+	_status_label.text = "館を準備しております…"
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status_label.add_theme_font_size_override("font_size", 16)
 	_status_label.add_theme_color_override("font_color", Color("#d9d0bd"))

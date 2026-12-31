@@ -216,7 +216,7 @@ static func line(id: String, g: int) -> String:
 	return "%s 等級%d  %s" % [b.get("name", ""), g, stat_text(String(b.get("stat", "")), value(id, g))]
 
 
-const STAT_NAMES := {"attack_pct": "攻撃力", "crit_chance_pct": "会心率", "crit_damage_pct": "会心ダメージ", "attack_speed_pct": "攻撃の速さ", "skill_damage_pct": "技のダメージ", "cooldown_pct": "技の待ち時間", "max_hp_pct": "最大HP", "damage_reduce_pct": "受けるダメージ", "move_speed_pct": "歩く速さ", "heal_on_kill": "倒すと回復", "pickup_range_pct": "拾う範囲", "material_pct": "素材の量", "dust_pct": "ほこりの量", "exp_pct": "経験値", "button_drop_pct": "ボタンの出やすさ"}
+const STAT_NAMES := {"attack_pct": "攻撃力", "crit_chance_pct": "会心率", "crit_damage_pct": "会心ダメージ", "attack_speed_pct": "攻撃の速さ", "skill_damage_pct": "技のダメージ", "cooldown_pct": "技の待ち時間", "max_hp_pct": "最大HP", "damage_reduce_pct": "受けるダメージ", "move_speed_pct": "歩く速さ", "heal_on_kill": "倒すと回復", "pickup_range_pct": "拾う範囲", "material_pct": "素材の量", "dust_pct": "銀貨の量", "exp_pct": "経験値", "button_drop_pct": "飾りボタンの出やすさ"}
 
 
 static func stat_text(st: String, v: float) -> String:

@@ -80,6 +80,7 @@ func do_task(s: Dictionary) -> void:
 func run() -> Variant:
 	print("\n--- 街の場所")
 	await start("new")
+	h.ws.d["main"]["ch"] = 99     # 本編の12話は verify_story.gd で確かめる
 	var towns: Array = h.TOWN.list()
 	check(towns.size() == 8, "遠くの街が8つある")
 	var ok_field := true
@@ -237,7 +238,7 @@ func run() -> Variant:
 	check(h.book.finished_count() == 24 and h.book.stamp_count() == 8 and h.ws.d["scenes"].size() == 3, "閉じて開き直しても、物語の進みが残る")
 	# 前の版の記録(物語の項目がない)でも始められる
 	var r: Dictionary = SAVE.read()["data"]
-	for k in ["side", "stamps", "scenes"]:
+	for k in ["side", "stamps", "scenes", "main"]:
 		r["world"].erase(k)
 	SAVE.write(r)
 	await start("continue")

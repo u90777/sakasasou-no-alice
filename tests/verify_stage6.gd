@@ -292,7 +292,7 @@ func _story_to_verdict() -> Variant:
 	var said := ""
 	for l in ls:
 		said += str(l)
-	check(said.contains("あなたは、何もしていません。よって、無罪。"), "最後の判決の文が出る")
+	check(said.contains("では、無罪。奥へ進むことを許可します。"), "最後の判決の文が出る")
 	await skip_talk()
 	await frames(5)
 	check(h.ws.d["story"].has("chapter3") and int(h.ws.d["judge_wins"]) == 1, "第3章の終わりを記録した")

@@ -20,7 +20,7 @@ func run() -> Variant:
 	MAZE = load("res://scripts/features/maze.gd")
 	CARDS = load("res://scripts/features/cards.gd")
 	var only := OS.get_cmdline_user_args()
-	var parts := {"樹の外": _outside, "道": _paths, "深さ": _depth, "職業": _jobs, "迷宮": _maze, "主": _boss, "珍しい敵": _rare, "市場": _market, "家": _home, "札と鍵": _cards_keys, "装備": _gear, "記録": _old_save}
+	var parts := {"樹の外": _outside, "道": _paths, "難易度": _depth, "職業": _jobs, "迷宮": _maze, "主": _boss, "珍しい敵": _rare, "市場": _market, "家": _home, "札と鍵": _cards_keys, "装備": _gear, "記録": _old_save}
 	for k in parts.keys():
 		if only.is_empty() or only.has(k) or (String(only[0]).begins_with("-") and not only.has("-" + k)):
 			await start("new")
@@ -42,7 +42,7 @@ func outfit(rar: String, depth: int, up: int = 0) -> void:
 		var it: Dictionary = LOOT.create_gear_item(20, "parlor", ps, GD, null, rar, s)
 		it["affixes"] = []
 		it["upgrade"] = up
-		check(int(it.get("depth", 0)) == depth, "落ちる装備の深さが違う %s" % it) if int(it.get("depth", 0)) != depth else null
+		check(int(it.get("depth", 0)) == depth, "落ちる装備の難易度が違う %s" % it) if int(it.get("depth", 0)) != depth else null
 		it["is_equipped"] = true
 		ps.equipment[s] = it
 	pl.reload_stats(true)
@@ -155,7 +155,7 @@ func foe20() -> Array:
 
 
 func _depth() -> Variant:
-	print("[3] 深さ")
+	print("[3] 難易度")
 	check(not DEPTH.unlocked(ps), "レベル20より前は選べない")
 	D.set_depth(5)
 	check(int(ps.depth) == 0, "選べない間は0のまま")
@@ -164,7 +164,7 @@ func _depth() -> Variant:
 	await go(sphere_of("valley") + Vector2(3000, 2300))
 	h.ws.d["depth_open"] = 31
 	var e0: Dictionary = GD.enemies_by_id["valley_01"]
-	print("    深さ | 敵の体力 | 敵の攻撃 | 自分の攻撃 | 倒すまでの秒(同じ深さの希少+10、普通の攻撃だけ)")
+	print("    難易度 | 敵の体力 | 敵の攻撃 | 自分の攻撃 | 倒すまでの秒(同じ難易度の希少+10、普通の攻撃だけ)")
 	var last_hp := 0.0
 	var last_atk := 0.0
 	var grew := true
@@ -195,7 +195,7 @@ func _depth() -> Variant:
 		if main.spawner.get_active_enemies().is_empty():
 			break
 	pl.touch_attack_held = false
-	check(es2.size() == 3 and h.ws.d["kills"].get("valley_01", 0) > 0, "深さ30でも、敵を倒せる")
+	check(es2.size() == 3 and h.ws.d["kills"].get("valley_01", 0) > 0, "難易度30でも、敵を倒せる")
 	D.set_depth(4)
 	check(int(ps.depth) == 4, "いつでも下げられる")
 	var es3: Array = await foe20()
@@ -205,7 +205,7 @@ func _depth() -> Variant:
 	D.set_depth(400)
 	outfit("希少", 400, 10)
 	var es4: Array = await foe20()
-	check(es4[0].max_hp > 0 and pl.attack_power > 0 and pl.max_hp > 0, "深さ400でも、数が裏返らない (%s、%s)" % [FMT.num(es4[0].max_hp), FMT.num(pl.attack_power)])
+	check(es4[0].max_hp > 0 and pl.attack_power > 0 and pl.max_hp > 0, "難易度400でも、数が裏返らない (%s、%s)" % [FMT.num(es4[0].max_hp), FMT.num(pl.attack_power)])
 	es4[0].take_damage(pl.attack_power, Vector2.ZERO, false, true)
 	await frames(3)
 	# 次の段が開く
@@ -215,7 +215,7 @@ func _depth() -> Variant:
 	D.set_depth(1)
 	for i in range(DEPTH.need()):
 		DEPTH.on_kill(h.ws, ps)
-	check(DEPTH.deepest(h.ws) == 2 and int(h.ws.d["depth"]) == 1, "いちばん深い所で%d体倒すと、次の段が開く" % DEPTH.need())
+	check(DEPTH.deepest(h.ws) == 2 and int(h.ws.d["depth"]) == 1, "いちばん高い難易度で%d体倒すと、次の段が開く" % DEPTH.need())
 	check(FMT.num(12345678.0).contains("万") and FMT.num(999.0) == "999", "大きい数は短く書く (%s)" % FMT.num(12345678.0))
 	D.pages.depth_page()
 	await frames(2)
@@ -293,7 +293,7 @@ func _jobs() -> Variant:
 			tm[id].sort()
 			tm[id] = (float(tm[id][1]) + float(tm[id][2])) / 2.0
 		tw[dep] = tm
-		print("    深さ%d 30体: 剣士%.0f秒 魔法使い%.0f秒 弓使い%.0f秒" % [dep, tm["swordsman"], tm["mage"], tm["archer"]])
+		print("    難易度%d 30体: 剣士%.0f秒 魔法使い%.0f秒 弓使い%.0f秒" % [dep, tm["swordsman"], tm["mage"], tm["archer"]])
 	var sum: Array = JOB.IDS.map(func(id: String) -> float: return float(tw[0][id]) + float(tw[5][id]))
 	check(sum.max() / sum.min() <= 1.25, "同じ装備なら、3つの職業が同じくらいの時間で倒せる (差%.0f%%)" % (sum.max() / sum.min() * 100.0 - 100.0))
 	# 技がどれも使える
@@ -545,7 +545,7 @@ func _market() -> Variant:
 	ps.add_gear(leg)
 	var c0 := int(h.ws.d["coins"])
 	check(P.sell_gear(int(ps.inventory[-1]["uid"])) == 0 and ps.inventory.size() >= 2, "伝説の装備は売れない")
-	check(P.sell_gear(int(ps.inventory[-2]["uid"])) > 0 and int(h.ws.d["coins"]) > c0, "希少の装備は、お釣りになる")
+	check(P.sell_gear(int(ps.inventory[-2]["uid"])) > 0 and int(h.ws.d["coins"]) > c0, "希少の装備は、金貨になる")
 	h.ws.d["coins"] = 100000
 	for e in GD.enemies:
 		h.ws.d["kills"][e["id"]] = 50
@@ -560,7 +560,7 @@ func _market() -> Variant:
 				legend = true
 	check(none.is_empty() and not legend, "売り場の物が、どれも買える。伝説は売っていない %s" % [none])
 	h.ws.d["coins"] = 0
-	check(P.buy("ticket", 10) == "" and int(h.ws.d["coins"]) == 0, "お釣りが足りないと買えず、減りもしない")
+	check(P.buy("ticket", 10) == "" and int(h.ws.d["coins"]) == 0, "金貨が足りないと買えず、減りもしない")
 	# 言葉
 	var bad := []
 	for w in D.words.list():
@@ -597,7 +597,7 @@ func _home() -> Variant:
 	check(String(h.action.get("station", "")) == "home", "街の東に、玄関がある %s" % h.action)
 	h.interact(h.action)
 	await frames(4)
-	check(H.active() and h.life.rooms.spec["items"].filter(func(o: Dictionary) -> bool: return o["kind"] == "home_bed").size() == 8, "花壇8台を置く場所がある")
+	check(H.active() and h.life.rooms.spec["items"].filter(func(o: Dictionary) -> bool: return o["kind"] == "home_bed").size() == 8, "畑8台を置く場所がある")
 	var ids := []
 	for r in h.life.bench.recipes():
 		if String(r["id"]) >= "recipe_45" or String(r["id"]) in ["recipe_15", "recipe_16", "recipe_17", "recipe_18"]:
@@ -656,7 +656,7 @@ func _home() -> Variant:
 
 
 func _cards_keys() -> Variant:
-	print("[10] 札遊び、合わない鍵、寝言")
+	print("[10] 札遊び、拾った鍵、寝言")
 	var stuck := 0
 	var wins: int = 0
 	var ids: Array = CARDS.all_rules().map(func(r: Dictionary) -> String: return r["id"])
@@ -840,7 +840,7 @@ func _old_save() -> Variant:
 	SAVE.write(d)
 	await start("continue")
 	D = h.deep
-	check(ps.level == 17 and ps.dust == 321 and ps.inventory.size() == 1 and String(ps.job) == "swordsman", "段階7までの記録で、続きから遊べる (Lv.%d ほこり%d 装備%d)" % [ps.level, ps.dust, ps.inventory.size()])
+	check(ps.level == 17 and ps.dust == 321 and ps.inventory.size() == 1 and String(ps.job) == "swordsman", "段階7までの記録で、続きから遊べる (Lv.%d 銀貨%d 装備%d)" % [ps.level, ps.dust, ps.inventory.size()])
 	check(h.ws.d["home"].has("items") and int(h.ws.d["depth_open"]) == 1, "新しい項目は、はじめの値で足される")
 	D.home.enter()
 	await frames(3)

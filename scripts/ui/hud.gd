@@ -8,6 +8,7 @@ signal attack_held_changed(held: bool)
 signal skill_pressed(skill_id: String)
 signal roll_pressed
 signal ult_pressed
+signal kit_pressed                       # 技の型を切り替える
 signal context_pressed                 # 攻撃ボタンが「話す」などになっている時
 signal world_tapped(pos: Vector2)      # 何もない所を押した(そばの人や物に触れる)
 signal pause_requested
@@ -28,6 +29,8 @@ const ULT_RADIUS := 44.0
 const SKILL_AT := [Vector2(-140, -46), Vector2(-93, -118), Vector2(-14, -147), Vector2(68, -132)]
 const ROLL_AT := Vector2(-154, 48)
 const ULT_AT := Vector2(-236, -18)
+const KIT_AT := Vector2(-240, 71)       # 技の型の切り替え。技を入れ替えると出る
+const KIT_RADIUS := 29.0
 
 signal laid_out
 
@@ -67,6 +70,7 @@ var _stick_center: Vector2 = Vector2(145, 565)
 var _stick_knob_offset: Vector2 = Vector2.ZERO
 var _attack_center: Vector2 = Vector2(1135, 565)
 const JOB := preload("res://scripts/systems/job.gd")
+const KIT := preload("res://scripts/systems/kit.gd")
 const FMT := preload("res://scripts/systems/fmt.gd")
 var skill_names: Dictionary = {}       # 職業を変えた時の、技の名前
 var _skill_centers: Dictionary = {}
@@ -81,6 +85,9 @@ var _stick_home: Vector2 = Vector2(145, 565)
 var _icons: Dictionary = {}
 var _gauge: float = 0.0
 var _roll_left: float = 0.0
+var _kit_center: Vector2 = Vector2.ZERO
+var kit_on: int = -1                    # -1: ボタンを出さない / 0 / 1: 今の型
+var _kit_glow: float = 0.0              # 切り替えた直後
 var _roll_total: float = 1.0
 var _press: Dictionary = {}             # ボタン -> 押した時の光の残り
 var _t: float = 0.0
@@ -114,7 +121,7 @@ func _load_skill_icons() -> void:
 		_skill_icons[sid] = GameData.load_texture(paths[sid])
 		_skill_cd_rem[sid] = 0.0
 		_skill_cd_tot[sid] = 1.0
-	for k in ["attack", "roll", "ult", "talk", "look"]:
+	for k in ["attack", "roll", "ult", "kit", "talk", "look"]:
 		_icons[k] = JOB.C.tex("ui_" + k)
 
 
@@ -397,6 +404,7 @@ func _layout_controls() -> void:
 		_skill_centers[_skill_ids[i]] = _attack_center + _side(SKILL_AT[i])
 	_roll_center = _attack_center + _side(ROLL_AT)
 	_ult_center = _attack_center + _side(ULT_AT)
+	_kit_center = _attack_center + _side(KIT_AT)
 	_touch_layer.queue_redraw()
 	laid_out.emit()
 
@@ -421,6 +429,9 @@ func _process(delta: float) -> void:
 		redraw = true
 		if float(_press[k]) <= 0.0:
 			_press.erase(k)
+	if _kit_glow > 0.0:
+		_kit_glow = maxf(0.0, _kit_glow - delta / 2.5)
+		_touch_layer.queue_redraw()
 	if _roll_left > 0.0:
 		_roll_left = maxf(0.0, _roll_left - delta)
 		redraw = true
@@ -543,7 +554,9 @@ func _press_button(pos: Vector2) -> bool:
 		if d < bd:
 			bd = d
 			best = sid
-	for x in [["roll", _roll_center, ROLL_RADIUS], ["ult", _ult_center, ULT_RADIUS]]:
+	for x in [["roll", _roll_center, ROLL_RADIUS], ["ult", _ult_center, ULT_RADIUS], ["kit", _kit_center, KIT_RADIUS]]:
+		if x[0] == "kit" and kit_on < 0:
+			continue
 		var d := pos.distance_to(x[1]) - float(x[2]) * _k
 		if d < bd:
 			bd = d
@@ -556,6 +569,8 @@ func _press_button(pos: Vector2) -> bool:
 			roll_pressed.emit()
 		"ult":
 			ult_pressed.emit()
+		"kit":
+			kit_pressed.emit()
 		_:
 			skill_pressed.emit(best)
 	_touch_layer.queue_redraw()
@@ -672,6 +687,7 @@ func update_compass(has_target: bool, clock_hour: int, angle_rad: float, dist_px
 
 ## 職業に合わせて、技の名前と絵を変える
 func set_job(ps: RefCounted) -> void:
+	kit_on = KIT.on(ps) if KIT.has_two(ps) else -1
 	skill_names.clear()
 	_load_skill_icons()
 	for sid in _skill_ids:
@@ -680,6 +696,14 @@ func set_job(ps: RefCounted) -> void:
 		if ic != "":
 			_skill_icons[sid] = JOB.C.tex(ic)
 	_touch_layer.queue_redraw()
+
+
+## 型を切り替えた
+func kit_changed(ps: RefCounted) -> void:
+	set_job(ps)
+	_kit_glow = 1.0
+	for sid in _skill_ids:
+		_press[sid] = 0.6
 
 
 func update_skill_cooldown(skill_id: String, remaining: float, total: float) -> void:
@@ -739,6 +763,17 @@ func _draw_touch_controls() -> void:
 		var rem := float(_skill_cd_rem.get(sid, 0.0))
 		_round(_skill_centers.get(sid, Vector2.ZERO), SKILL_RADIUS, _skill_icons.get(sid, null), String(skill_names.get(sid, GameData.skills_by_id.get(sid, {}).get("name", ""))), rem, float(_skill_cd_tot.get(sid, 1.0)), sid)
 	_round(_roll_center, ROLL_RADIUS, _icons.get("roll", null), "回避", _roll_left if _roll_left > 0.05 else 0.0, _roll_total, "roll")
+
+	# 技の型の切り替え。直後の1つ目の技が強い間は、輪が減っていく
+	if kit_on >= 0:
+		var kr := KIT_RADIUS * _k
+		_round(_kit_center, KIT_RADIUS, null, "型%d" % (kit_on + 1), 0.0, 1.0, "kit")
+		var kt: Texture2D = _icons.get("kit", null)
+		if kt != null:
+			var ks := kr * 1.45
+			L.draw_texture_rect(kt, Rect2(_kit_center - Vector2(ks, ks) * 0.5 - Vector2(0, 3), Vector2(ks, ks)), false)
+		if _kit_glow > 0.0:
+			L.draw_arc(_kit_center, kr + 4.0, -PI * 0.5, -PI * 0.5 + TAU * _kit_glow, 32, Color("#ffd34d"), 5.0)
 
 	# 大技。ふちの輪がいっぱいになると使える
 	var full := _gauge >= 100.0

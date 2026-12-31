@@ -131,6 +131,8 @@ func _detail(p: CanvasLayer, x: Dictionary) -> void:
 			var ls: Array = preload("res://scripts/features/pages.gd").resume_lines(x, n)
 			for l in ls:
 				v.add_child(PANEL.make_label(String(l), 17))
+			for a in preload("res://scripts/enemy/enemy_arts.gd").of(id):
+				v.add_child(PANEL.make_label("芸「%s」 %s" % [a["name"], a["how"]], 16, SUB))
 			if n >= 100 and String(x.get("material", "")) != "":
 				v.add_child(PANEL.make_label("落とす物: %s" % x["material"], 17))
 			var foods := _pet_of(String(x.get("material_id", "")))
@@ -177,7 +179,7 @@ func _build_craft(p: CanvasLayer) -> void:
 	if bool(ws.d["half"]) and _make == 1:
 		p.text("次に作る道具1個は、材料が半分です", 17, HEAD)
 	if _make == 2:
-		p.text("作った家具は、自分の家に置けます。寝台の見た目は、作るとすぐに変えられます。", 16, SUB)
+		p.text("作った家具は、自分の家に置けます。ベッドの見た目は、作るとすぐに変えられます。", 16, SUB)
 	var later := 0
 	for r in BENCH.recipes():
 		if BENCH.cat(r) != cats[_make]:
@@ -300,7 +302,7 @@ func _feed(p: CanvasLayer, x: Dictionary, mat: String) -> void:
 	elif int(st["love"]) > int(COL.num("pet/max_affection", 10)) and int(st["love"]) % 3 == 0:
 		ps.dust += 10
 		ps.state_changed.emit()
-		t = "%sが、ほこりを10個くれました" % x["name"]
+		t = "%sが、銀貨を10個くれました" % x["name"]
 	hub.save("pet")
 	p.refresh()
 	p.note(t)
@@ -313,7 +315,7 @@ func wear(tab: int = 0) -> void:
 
 
 func _build_wear(p: CanvasLayer) -> void:
-	p.tabs(["頭", "武器の見た目", "防具の見た目", "飾りの見た目", "寝台", "たすき"].slice(0, 6 if C.stage() >= 11 else 5), _wear, func(i: int) -> void: _wear = i)
+	p.tabs(["頭", "武器の見た目", "防具の見た目", "飾りの見た目", "ベッド", "たすき"].slice(0, 6 if C.stage() >= 11 else 5), _wear, func(i: int) -> void: _wear = i)
 	p.text("見た目だけが変わります。強さは変わりません。", 16, SUB)
 	match _wear:
 		0:
@@ -350,11 +352,11 @@ func _build_wear(p: CanvasLayer) -> void:
 				h.add_child(c)
 				h.move_child(c, 0)
 		4:
-			var opts := [["", "走る寝台", "いつもの寝台"]]
+			var opts := [["", "走るベッド", "いつものベッド"]]
 			for id in ["recipe_19", "recipe_20"]:
 				if ws.d["furniture"].has(id):
 					var r := BENCH.by_id(id)
-					opts.append([id, String(r["name"]), "作った寝台の飾り"])
+					opts.append([id, String(r["name"]), "作ったベッドの飾り"])
 			for o in opts:
 				var cur3: bool = String(ws.d["outfit"].get("寝台", "")) == String(o[0])
 				p.row(String(o[1]) + ("  (今の見た目)" if cur3 else ""), String(o[2]), [["これにする", func() -> void:

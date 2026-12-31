@@ -22,7 +22,7 @@ static func num(v: float) -> String:
 static func lv(item: Dictionary) -> String:
 	var t := "Lv.%d" % int(item.get("level", 1))
 	var dp := int(item.get("depth", 0))
-	return t if dp <= 0 else "%s 深さ%d" % [t, dp]
+	return t if dp <= 0 else "%s 難易度%d" % [t, dp]
 
 
 ## 攻撃力やHPの元の値。小さいうちは、小数も出す

@@ -95,7 +95,7 @@ func _build(first: bool = false) -> void:
 	items.append({"key": "h_fish", "kind": "home_fish", "pos": p + Vector2(-340, -210), "tex": "fish_shelf", "label": "魚の本棚を見る", "size": 130.0, "caption": "魚の本棚"})
 	items.append({"key": "h_plan", "kind": "home_plan", "pos": p + Vector2(-180, -210), "tex": "notice_paper", "label": "模様替えをする", "size": 90.0, "caption": "模様替え"})
 	for i in range(8):
-		items.append({"key": "h_bed_%d" % i, "kind": "home_bed", "pos": p + Vector2((-540 if i < 4 else -106) + 92 * i, 300), "tex": "planter", "label": "花壇を見る", "size": 74.0, "paint": func(ci: CanvasItem, q: Vector2) -> void: hub.days.garden.paint(ci, q, i, hub.days.t)})
+		items.append({"key": "h_bed_%d" % i, "kind": "home_bed", "pos": p + Vector2((-540 if i < 4 else -106) + 92 * i, 300), "tex": "planter", "label": "畑を見る", "size": 74.0, "paint": func(ci: CanvasItem, q: Vector2) -> void: hub.days.garden.paint(ci, q, i, hub.days.t)})
 	var tie := String(ws.d["tie"]["who"])
 	if C.stage() >= 11 and tie != "":
 		items.append({"key": "tie_door", "kind": "tie_door", "pos": p + Vector2(380, -190), "tex": "front_door", "label": "%sの部屋に入る" % hub.days.TIES.name_of(tie), "size": 130.0, "caption": "%sの部屋" % hub.days.TIES.name_of(tie)})
@@ -235,11 +235,11 @@ func _lot() -> String:
 	match randi() % 4:
 		0:
 			deep.add_coins(12)
-			return "お釣り+12"
+			return "金貨+12"
 		1:
 			main.player_state.dust += 25
 			main.player_state.state_changed.emit()
-			return "ほこり+25"
+			return "銀貨+25"
 		2:
 			ws.d["tickets"] = int(ws.d["tickets"]) + 1
 			return "縮尺の切符1枚"
@@ -271,7 +271,7 @@ func _letter() -> void:
 		h["letter_new"] = false
 		main.player_state.dust += 15
 		main.player_state.state_changed.emit()
-		hub.life.say_later("手紙「%s」\nほこりが15、同封されていました" % _letter_text())
+		hub.life.say_later("手紙「%s」\n銀貨が15、同封されていました" % _letter_text())
 
 
 # ---------------- 毎コマ

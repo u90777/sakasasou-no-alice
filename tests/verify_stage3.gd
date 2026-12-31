@@ -100,13 +100,13 @@ func _run() -> void:
 		var junk: Dictionary = roller_script.create_gear_item(5, "parlor", state, game_data, rng, "普通", "防具")
 		state.add_gear(junk)
 	var bulk_res: Dictionary = craft_script.execute_bulk_disassemble("普通", state, game_data)
-	_check(int(bulk_res["count"]) == 4 and int(bulk_res["dust"]) == 4 and state.inventory.size() == 1, "まとめて分解で通常4個→ほこり4、お気に入り1個と装備中は保護")
+	_check(int(bulk_res["count"]) == 4 and int(bulk_res["dust"]) == 4 and state.inventory.size() == 1, "まとめて分解で通常4個→銀貨4、お気に入り1個と装備中は保護")
 
 	state.auto_dismantle_max_rarity = "上質"
 	var auto_item: Dictionary = roller_script.create_gear_item(5, "seabed", state, game_data, rng, "上質", "飾り")
 	var dust_before: int = int(state.dust)
 	main_inst._on_loot_picked_up(null, "gear", auto_item)
-	_check(state.dust == dust_before + 3 and state.inventory.size() == 1, "自動分解（上質以下）で拾得時にほこり+3へ変換")
+	_check(state.dust == dust_before + 3 and state.inventory.size() == 1, "自動分解（上質以下）で拾得時に銀貨+3へ変換")
 	state.auto_dismantle_max_rarity = ""
 
 	# ------------------------------------------------------------
@@ -317,7 +317,7 @@ func _run() -> void:
 	state.favorite_materials.clear()
 	state.toggle_material_favorite("mat_parlor_01")  # お気に入り保護テスト
 	var bulk_u: Dictionary = craft_script.execute_bulk_unravel(state, game_data)
-	_check(int(state.materials["mat_parlor_01"]) == 100 and int(state.materials["mat_parlor_02"]) == 0 and int(state.materials["mat_seabed_01"]) == 0 and int(state.materials["mat_seabed_02"]) == 0, "まとめてほどくで非お気に入り3種300個→ほこり+%d、お気に入り素材は100個保護" % int(bulk_u["total_dust"]))
+	_check(int(state.materials["mat_parlor_01"]) == 100 and int(state.materials["mat_parlor_02"]) == 0 and int(state.materials["mat_seabed_01"]) == 0 and int(state.materials["mat_seabed_02"]) == 0, "まとめてほどくで非お気に入り3種300個→銀貨+%d、お気に入り素材は100個保護" % int(bulk_u["total_dust"]))
 
 	# 保護解除して残り100個も縫い込み＋ほどくで消費可能
 	state.toggle_material_favorite("mat_parlor_01")

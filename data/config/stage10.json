@@ -13,7 +13,7 @@
     "second_pct": 28, "second_hits": 8,
     "rain_r": 215, "flood_r": 250, "blackout_r": 230, "stop_r": 175, "plate_r": 165, "bell_r": 300, "sixty_len": 420, "fast_len": 480, "noon_len": 560
   },
-  "rebirth": {"ask": ["番号札を、お返しいただけますか。", "戻る物と残る物を、もう一度ご覧ください。取り消しは、いたしかねます。"]},
+  "rebirth": {"ask": ["転生しますか。", "戻る物と残る物を、もう一度ご覧ください。取り消しは、いたしかねます。"]},
   "arena": {
     "half_px": [430, 290], "speed": 150, "special_every": 4, "special_k": 1.4,
     "heals": 3, "hurt_pct": 100

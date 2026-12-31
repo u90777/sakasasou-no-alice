@@ -91,15 +91,14 @@ func run() -> Variant:
 			last = l
 	check(rep == 0, "同じ文が続けて出ない (8人×60回)")
 	h.ws.d["heard"].clear()
-	h.ws.d["chapter2_part"] = -1
 	for p in h.residents.people:
 		h.ws.d["met"][p["id"]] = true
 	for p in h.residents.people:
 		h.residents.talk_lines(p["id"])
-	check(h.ws.d["heard"].size() == 1, "物語2章は、1つの時間帯に1人だけ")
+	check(h.ws.d["heard"].size() == 8 and main.kill_count < 12, "電話の話は、戦わなくても8人から聞ける")
 
 	# ---- 4. 本日のご用件
-	print("[4] 本日のご用件")
+	print("[4] 本日の依頼")
 	var q: RefCounted = h.quests
 	var dl: Dictionary = h.ws.d["daily"]
 	dl["last_day"] = 20000
@@ -144,7 +143,7 @@ func run() -> Variant:
 		ps.add_material(String(o0["target"]), int(o0["count"]))
 	var dust0: int = ps.dust
 	var it: Dictionary = h.report_daily(0)
-	check(ps.dust - dust0 == 20 and String(it.get("rarity", "")) in ["上質", "希少", "伝説"], "報酬は、ほこり20と、上質以上の装備1個 (%s)" % it.get("rarity", "なし"))
+	check(ps.dust - dust0 == 20 and String(it.get("rarity", "")) in ["上質", "希少", "伝説"], "報酬は、銀貨20と、上質以上の装備1個 (%s)" % it.get("rarity", "なし"))
 
 	# ---- 5. 身ぶりと演奏
 	print("[5] 身ぶりと演奏")

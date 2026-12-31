@@ -330,6 +330,7 @@ func _collect() -> Variant:
 	h.ws.d["story"]["chapter2"] = true
 	h.ws.d["story"]["chapter3"] = true
 	h.ws.d["heard"] = {}
+	h.ws.d["main"]["ch"] = 99     # 本編の12話は verify_story.gd で確かめる
 	check(h.pages.main_hint() == "受付の街の、受付係に話す", "次に進む所が案内される")
 	# ごほうび、肩書き、放送、頭
 	for i in range(60):

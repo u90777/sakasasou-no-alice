@@ -119,7 +119,7 @@ func _draw() -> void:
 		if pos.distance_to(wp) > 1600.0:
 			continue
 		PEOPLE.draw_person(self, String(p["id"]), pos, float(p["face"]), _t, 1)
-		draw_mark(self, pos, hub.book.mark_for(String(p["id"])), _t)
+		draw_mark(self, pos, hub.story.mark(String(p["id"]), hub.book.mark_for(String(p["id"]))), _t)
 		PEOPLE.draw_label(self, pos + Vector2(0, 24), "どなたか" if PEOPLE.nameless else String(p["name"]), 14, Color("#fff6e0"), Color(0.11, 0.09, 0.15, 0.7))
 		if float(p["say_t"]) > 0.0:
 			PEOPLE.draw_label(self, pos + Vector2(0, -124), String(p["say"]), 17, Color("#1d1a26"), Color("#fbf7ea", 0.96), true)
@@ -141,6 +141,11 @@ static func draw_mark(ci: CanvasItem, pos: Vector2, mark: String, t: float) -> v
 			ci.draw_circle(c, 20.0, Color("#ffe7a8"))
 			ci.draw_arc(c, 20.0, 0.0, TAU, 24, ink, 3.0)
 			ci.draw_string(f, c + Vector2(-10, 7), "済", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, ink)
+		"story":
+			# 本編の相手。金の菱形に「!」
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -28), c + Vector2(22, -2), c + Vector2(0, 24), c + Vector2(-22, -2)]), Color("#ffd34d"))
+			ci.draw_polyline(PackedVector2Array([c + Vector2(0, -28), c + Vector2(22, -2), c + Vector2(0, 24), c + Vector2(-22, -2), c + Vector2(0, -28)]), ink, 3.0)
+			ci.draw_string(f, c + Vector2(-5, 9), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, ink)
 		"wait":
 			for i in range(3):
 				ci.draw_circle(c + Vector2(-10 + i * 10, 6), 4.0, Color("#fbf7ea"))

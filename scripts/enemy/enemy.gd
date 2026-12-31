@@ -21,6 +21,7 @@ const C := preload("res://scripts/systems/content.gd")
 const ACT := preload("res://scripts/systems/action.gd")
 const TR := preload("res://scripts/enemy/enemy_tricks.gd")
 const MOV := preload("res://scripts/enemy/enemy_moves.gd")
+const ART := preload("res://scripts/enemy/enemy_arts.gd")
 const CHASE_DETECT_RANGE := 380.0
 const LEASH_DISTANCE := 680.0
 
@@ -227,6 +228,7 @@ func activate(
 
 
 func deactivate() -> void:
+	ART.cancel(self)
 	_release_slot()
 	state = State.POOLED
 	visible = false
@@ -260,6 +262,7 @@ func apply_stun(duration: float) -> void:
 	if String(trk.get("big_kind", "")) == "boss":
 		duration *= 0.5   # 主は、止まる時間が半分
 	MOV.cancel(self)
+	ART.cancel(self)
 	_stun_timer = maxf(_stun_timer, duration)
 	if state == State.WINDUP or state == State.ATTACK:
 		_release_slot()
@@ -308,6 +311,7 @@ func pop(height: float, sec: float) -> void:
 		trk["heavy_until"] = Engine.get_physics_frames() + ACT.num("pop/again_sec", 4.0) * 60.0
 		_cooldown_timer = 0.0
 	MOV.cancel(self)
+	ART.cancel(self)
 	_air_t = sec
 	_air_len = maxf(sec, 0.05)
 	_air_h = height
@@ -342,6 +346,7 @@ func guards_plain() -> bool:
 
 
 func show_guard() -> void:
+	ART.on_guard(self)
 	trk["guard_ms"] = Time.get_ticks_msec()
 	if Time.get_ticks_msec() - _guard_sfx_ms > 120:
 		_guard_sfx_ms = Time.get_ticks_msec()
@@ -478,6 +483,7 @@ func _add_poise() -> void:
 func _begin_death() -> void:
 	_dying_from_windup = state == State.WINDUP
 	MOV.cancel(self)
+	ART.cancel(self)
 	_fly = Vector2.ZERO if is_big() or move_speed <= 0.0 else _knockback_vel.limit_length(1.0) * ACT.num("enemy/die_fly", 420.0)
 	_release_slot()
 	state = State.DYING
@@ -577,7 +583,7 @@ func _physics_process(delta: float) -> void:
 			TR._show(self, delta, false)
 		return
 
-	if MOV.tick(self, delta):
+	if MOV.tick(self, delta) or ART.tick(self, delta):
 		return
 
 	if _slip_t > 0.0:
@@ -629,10 +635,13 @@ func _physics_process(delta: float) -> void:
 				var to_p := (player_ref.global_position - global_position)
 				var dir := to_p.normalized()
 				facing = dir
-				if hold_attack <= 0.0 and _can_start_attack(to_p) and _cooldown_timer <= 0.0 and _try_claim_slot():
+				if hold_attack <= 0.0 and _cooldown_timer <= 0.0 and (_can_start_attack(to_p) or ART.can(self, to_p)) and _try_claim_slot():
 					trk.erase("called")
-					if not MOV.chief_turn(self):
-						_start_windup(dir)
+					if not MOV.chief_turn(self) and not ART.turn(self):
+						if _can_start_attack(to_p):
+							_start_windup(dir)
+						else:
+							_release_slot()   # 芸が込み合っていた。いつもの間合いまで寄る
 				else:
 					move_vel = _action_move(to_p, delta)
 					if _around_t > 0.0:

@@ -79,12 +79,12 @@ func on_enemy_defeated(e: Node2D, id: String, local_pos: Vector2) -> void:
 	var b := BUTTONS.roll(int(ps.depth), main.player.button_pct, kind)
 	if not b.is_empty():
 		BUTTONS.give(ps, b[0], b[1])
-		main.spawn_word(local_pos + Vector2(0, -70), "ボタン", Color("#ffd34d"))
+		main.spawn_word(local_pos + Vector2(0, -70), "飾りボタン", Color("#ffd34d"))
 		AudioManager.play_sfx("pickup", 0.05)
 		main.hud.whisper("%s(等級%d)を拾いました" % [BUTTONS.by_id(b[0])["name"], b[1]], Color("#ffe7a8"), 2.4)
 		if not ws.d["told"].has("button"):
 			ws.d["told"]["button"] = true
-			hub.days.tell("ボタンを拾いました。\n「メニュー」の「ボタン」で、装備の穴に縫い付けられます")
+			hub.days.tell("飾りボタンを拾いました。\n「メニュー」の「飾りボタン」で、装備の穴に付けられます")
 	council.on_kill()
 	_count_quest()
 
@@ -172,7 +172,7 @@ func tracker_lines() -> Array:
 	if not on():
 		return []
 	if arena.running:
-		return ["背比べ 残り%d秒  回復 残り%d回" % [int(ceil(arena.left)), maxi(0, int(main.player.heals_left))]]
+		return ["闘技場 残り%d秒  回復 残り%d回" % [int(ceil(arena.left)), maxi(0, int(main.player.heals_left))]]
 	var l: String = council.line()
 	return [l] if l != "" else []
 

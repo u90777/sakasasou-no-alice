@@ -4,7 +4,7 @@ extends CanvasLayer
 ## 仮縫い6種の制作、上限なし素材の全用途表示＆お気に入り＆ほどく（すべて実行前に確認表示付き）を提供する。
 
 signal closed
-signal buttons_requested(item: Dictionary)      # この装備にボタンを縫う(段階10)
+signal buttons_requested(item: Dictionary)      # この装備に飾りボタンを付ける(段階10)
 
 const TOUCH_SCROLL := preload("res://scripts/ui/touch_scroll.gd")
 const BUTTONS := preload("res://scripts/systems/buttons.gd")
@@ -156,7 +156,7 @@ func _build_ui() -> void:
 	header.add_child(title)
 
 	_dust_label = Label.new()
-	_dust_label.text = "ほこり：0"
+	_dust_label.text = "銀貨：0"
 	_dust_label.add_theme_font_size_override("font_size", 17)
 	_dust_label.add_theme_color_override("font_color", Color("#ffd870"))
 	header.add_child(_dust_label)
@@ -480,7 +480,7 @@ func _build_gear_page(parent: Control) -> void:
 	row2.add_child(_dismantle_btn)
 
 	_hole_btn = Button.new()
-	_hole_btn.text = "ボタンを縫う"
+	_hole_btn.text = "飾りボタンを付ける"
 	_hole_btn.custom_minimum_size = Vector2(0, 40)
 	_hole_btn.add_theme_font_size_override("font_size", 14)
 	_hole_btn.visible = false
@@ -661,7 +661,7 @@ func _switch_tab(tab_id: String) -> void:
 func refresh_all() -> void:
 	if _state == null:
 		return
-	_dust_label.text = "　ほこり：%d" % _state.dust
+	_dust_label.text = "　銀貨：%d" % _state.dust
 	_refresh_equipped_and_stats()
 	_refresh_gear_list()
 	_refresh_tailoring()
@@ -846,8 +846,8 @@ func _refresh_detail_panel(item: Dictionary) -> void:
 	_hole_btn.visible = BUTTONS.holes(item) > 0
 	if BUTTONS.holes(item) > 0:
 		var sl := BUTTONS.sewn(item)
-		_hole_btn.text = "ボタンを縫う・外す (%d/%d)" % [sl.size(), BUTTONS.holes(item)]
-		lines.append("[color=#ffd34d]ボタンの穴（%d/%d）：[/color]" % [sl.size(), BUTTONS.holes(item)])
+		_hole_btn.text = "飾りボタンを付ける・外す (%d/%d)" % [sl.size(), BUTTONS.holes(item)]
+		lines.append("[color=#ffd34d]飾りボタンの穴（%d/%d）：[/color]" % [sl.size(), BUTTONS.holes(item)])
 		for x in sl:
 			lines.append("  ・" + BUTTONS.line(String(x["id"]), int(x["g"])))
 
@@ -902,7 +902,7 @@ func _refresh_detail_panel(item: Dictionary) -> void:
 		_upgrade_btn.disabled = true
 	else:
 		var u_cost: int = CRAFT_SYS.get_upgrade_dust_cost(upg, GameData)
-		_upgrade_btn.text = "強化 +%d (ほこり%d)" % [upg + 1, u_cost]
+		_upgrade_btn.text = "強化 +%d (銀貨%d)" % [upg + 1, u_cost]
 		_upgrade_btn.disabled = (_state.dust < u_cost)
 
 	var dust_gain: int = CRAFT_SYS.get_disassemble_dust(item, GameData)
@@ -940,7 +940,7 @@ func _on_bulk_dismantle_pressed() -> void:
 		return
 	_ask_confirm(
 		"まとめて分解の確認",
-		"%s以下の装備 %d 個を分解し、ほこり +%d を得ます。\n（装備中と★お気に入りは分解されません）" % [target_rar, int(prev["count"]), int(prev["dust"])],
+		"%s以下の装備 %d 個を分解し、銀貨 +%d を得ます。\n（装備中と★お気に入りは分解されません）" % [target_rar, int(prev["count"]), int(prev["dust"])],
 		func() -> void: CRAFT_SYS.execute_bulk_disassemble(target_rar, _state, GameData)
 	)
 
@@ -971,7 +971,7 @@ func _on_dismantle_pressed() -> void:
 	var gain: int = CRAFT_SYS.get_disassemble_dust(item, GameData)
 	_ask_confirm(
 		"装備を分解しますか？",
-		"「%s」を分解して、ほこり +%d を得ます。" % [String(item.get("name", "")), gain],
+		"「%s」を分解して、銀貨 +%d を得ます。" % [String(item.get("name", "")), gain],
 		func() -> void:
 			CRAFT_SYS.disassemble_item(_selected_uid, _state, GameData)
 			_selected_uid = -1
@@ -1086,7 +1086,7 @@ func _on_bulk_unravel_pressed() -> void:
 		return
 	_ask_confirm(
 		"まとめて「ほどく」の確認",
-		"お気に入り以外の素材 計 %d 個をほどき、ほこり +%d にします。\n（★お気に入りの素材は残ります）" % [int(prev["total_consumed"]), int(prev["total_dust"])],
+		"お気に入り以外の素材 計 %d 個をほどき、銀貨 +%d にします。\n（★お気に入りの素材は残ります）" % [int(prev["total_consumed"]), int(prev["total_dust"])],
 		func() -> void: CRAFT_SYS.execute_bulk_unravel(_state, GameData)
 	)
 
@@ -1161,7 +1161,7 @@ func _refresh_materials() -> void:
 			if bool(p["ok"]):
 				_ask_confirm(
 					"「ほどく」の確認",
-					"%s を %d 個消費し、ほこり +%d にします。（残り %d 個）" % [String(p["material_name"]), int(p["consumed"]), int(p["dust"]), int(p["remaining"])],
+					"%s を %d 個消費し、銀貨 +%d にします。（残り %d 個）" % [String(p["material_name"]), int(p["consumed"]), int(p["dust"]), int(p["remaining"])],
 					func() -> void: CRAFT_SYS.execute_unravel_material(mid_cap, 1, _state, GameData, true)
 				)
 		)
@@ -1210,15 +1210,15 @@ func _refresh_probability() -> void:
 		+ "　敵を1体倒すごとに [b]%.1f%%[/b] で装備が落ちます。\n" % drop_pct
 		+ "　部位は「武器」「防具」「飾り」から均等に選ばれます。\n\n"
 		+ "[color=#f2d08a]■ 珍しさの内訳（装備が落ちたとき）[/color]\n"
-		+ "　・[color=#e6dfd3]普通[/color]：%.1f%%（追加効果 0個 ／ 分解ほこり 1）\n" % float(rar.get("普通", 60.0))
-		+ "　・[color=#6ad692]上質[/color]：%.1f%%（追加効果 1個 ／ 分解ほこり 3）\n" % float(rar.get("上質", 30.0))
-		+ "　・[color=#6eb4ff]希少[/color]：%.1f%%（追加効果 2〜3個 ／ 分解ほこり 10）\n" % float(rar.get("希少", 9.5))
-		+ "　・[color=#f5c25b]伝説[/color]：%.1f%%（追加効果 3個・固有効果あり ／ 分解ほこり 60）\n\n" % float(rar.get("伝説", 0.5))
+		+ "　・[color=#e6dfd3]普通[/color]：%.1f%%（追加効果 0個 ／ 分解で銀貨 1）\n" % float(rar.get("普通", 60.0))
+		+ "　・[color=#6ad692]上質[/color]：%.1f%%（追加効果 1個 ／ 分解で銀貨 3）\n" % float(rar.get("上質", 30.0))
+		+ "　・[color=#6eb4ff]希少[/color]：%.1f%%（追加効果 2〜3個 ／ 分解で銀貨 10）\n" % float(rar.get("希少", 9.5))
+		+ "　・[color=#f5c25b]伝説[/color]：%.1f%%（追加効果 3個・固有効果あり ／ 分解で銀貨 60）\n\n" % float(rar.get("伝説", 0.5))
 		+ "[color=#f2d08a]■ 天井のしくみ[/color]\n"
 		+ "　伝説以外の装備が [b]%d個[/b] 連続で落ちると、次の装備は必ず「伝説」になります。\n" % pity_limit
 		+ "　（装備ドロップ累計：%d個 ／ うち伝説：%d個）\n\n" % [_state.total_gear_drops, _state.total_legendary_drops]
 		+ "[color=#f2d08a]■ 強化のしくみ[/color]\n"
-		+ "　ほこりを使って最大 +10 まで強化でき、1段階ごとに基本性能が +8% 上がります（失敗なし）。"
+		+ "　銀貨を使って最大 +10 まで強化でき、1段階ごとに基本性能が +8% 上がります（失敗なし）。"
 	)
 
 

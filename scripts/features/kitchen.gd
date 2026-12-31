@@ -142,7 +142,9 @@ func answer() -> void:
 	ring(false)
 	AudioManager.play_sfx("receiver_up", 0.0, -4.0)
 	var left := noticed()
-	if left.is_empty():
+	if hub.story.finished():
+		hub.dialogue.open("", "", hub.story.script(["@- " + String(cfg()["lift"][0])] + hub.story.data()["answer"]["ask"], "tomo"), func() -> void: _say(left, [], 0))
+	elif left.is_empty():
 		hub.dialogue.open("", "", cfg()["lift"] + [String(C.dict("story.json")["answer_none"]), cfg()["breath"][0]], _end)
 	else:
 		_say(left, cfg()["lift"], 0)
@@ -165,7 +167,7 @@ func _say(left: Array, before: Array, page: int) -> void:
 			var f := String(show[i])
 			var br: Array = cfg()["breath"]
 			ws.d["said"][f] = true
-			var after := [String(lines[f]), String(br[said % br.size()])]
+			var after: Array = hub.story.script(["@me " + String(lines[f]), String(C.dict("story.json")["answer_replies"][f]), "@- " + String(br[said % br.size()])], "tomo")
 			said += 1
 			AudioManager.play_sfx("breath", 0.0, -14.0)
 			var rest := left.filter(func(x: String) -> bool: return x != f)
@@ -181,7 +183,8 @@ func _say(left: Array, before: Array, page: int) -> void:
 
 func _end() -> void:
 	AudioManager.play_sfx("line_end", 0.0, -8.0)
-	hub.dialogue.open("", "", ["「%s」" % C.dict("story.json")["answer_end"]] + cfg()["end"], func() -> void:
+	var talk: Array = hub.story.script(hub.story.data()["answer"]["end"], "tomo") if hub.story.finished() else ["「%s」" % C.dict("story.json")["answer_end"]]
+	hub.dialogue.open("", "", talk + cfg()["end"], func() -> void:
 		lifted = false
 		ws.d["answered"] = true
 		ws.d["marks9"]["answered"] = true
