@@ -15,7 +15,7 @@ func run() -> Variant:
 	var only := OS.get_cmdline_user_args()
 	var parts := {"ボタン": _buttons, "取り直し": _rebirth, "昇格": _advanced, "強さ": _balance, "背比べ": _arena, "会議": _council, "画面": _pages, "記録": _old}
 	for k in parts.keys():
-		if only.is_empty() or only.has(k):
+		if only.is_empty() or only.has(k) or (String(only[0]).begins_with("-") and not only.has("-" + k)):
 			await start("new")
 			A = h.again
 			pl.damage_taken_mult = 0.0
@@ -311,14 +311,16 @@ func _balance() -> Variant:
 	pl.reload_stats(true)
 	var tm := {}
 	var ids: Array = ["adv_01", "adv_02", "adv_03", "adv_04", "adv_05", "adv_06"]
-	for lap in range(5):
+	# 回ごとの揺れが大きいので、9回測り、上下1回ずつを除いて平均する
+	for lap in range(9):
 		for id in ids:
 			seed(900 + lap)
 			tm[id] = tm.get(id, []) + [await hunt(id, 40)]
 	var avg := {}
 	for id in ids:
 		tm[id].sort()
-		avg[id] = (tm[id][1] + tm[id][2] + tm[id][3]) / 3.0
+		var mid: Array = tm[id].slice(1, -1)
+		avg[id] = mid.reduce(func(a: float, b: float) -> float: return a + b, 0.0) / mid.size()
 		print("    %s 40体 %.1f秒 %s" % [JOB.advanced(id)["name"], avg[id], tm[id]])
 	var r: float = avg.values().max() / avg.values().min()
 	check(r <= 1.2, "同じ深さの倒す時間の差が、2割以内 (%.0f%%)" % (r * 100.0 - 100.0))

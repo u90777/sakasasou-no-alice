@@ -141,14 +141,14 @@
      {
       "name": "計画停電",
       "replaces": "停電",
-      "mult": 2.5,
+      "mult": 2.0,
       "cooldown": 9,
       "effect": "周りの敵を3秒止める"
      },
      {
       "name": "非常灯",
       "replaces": "夕立",
-      "mult": 3.0,
+      "mult": 2.6,
       "cooldown": 5,
       "effect": "3体に明かりを落とす"
      }
