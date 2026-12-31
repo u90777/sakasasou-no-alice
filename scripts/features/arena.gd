@@ -121,7 +121,7 @@ func start(r: int) -> bool:
 	var a: Array = cfg()["half_px"]
 	var half := Vector2(float(a[0]), float(a[1]))
 	var at: Vector2 = hub.LIFE.ROOMS.POS
-	hub.life.rooms.enter({"title": "柱の背比べ  %d位に挑む" % r, "size": half * 2.0, "floor": "ground_iron_1", "wall": "#a8734a", "no_exit": true, "items": [],
+	hub.life.rooms.enter({"title": "闘技場  %d位に挑む" % r, "size": half * 2.0, "floor": "ground_iron_1", "wall": "#a8734a", "no_exit": true, "items": [],
 		"props": [{"tex": "arena_pillar", "pos": at + Vector2(0, -half.y + 30.0), "size": 210.0}]})
 	main.player.in_safe_zone = false
 	hub.hazards.clear()

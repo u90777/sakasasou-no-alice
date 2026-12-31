@@ -1,322 +1,322 @@
 [
  {
   "id": "quest_01",
-  "name": "お風呂の遅刻",
+  "name": "歩く浴槽を減らす",
   "type": "討伐",
   "target": "通勤浴槽",
   "count": 20.0,
   "reward_dust": 10.0,
-  "client_line": "本日、三分の遅れが出ております。"
+  "client_line": "浴槽が列を作って歩き回り、熱い湯をこぼして困っています。減らしてください。"
  },
  {
   "id": "quest_02",
-  "name": "間違い電話の回収",
+  "name": "走る電話を静かに",
   "type": "討伐",
   "target": "馬脚電話",
   "count": 15.0,
   "reward_dust": 12.0,
-  "client_line": "お客様の足音が、ほかのお客様のご迷惑に。"
+  "client_line": "走る電話が、夜中もうるさくて眠れません。静かにさせてください。"
  },
  {
   "id": "quest_03",
-  "name": "干しっぱなし",
+  "name": "洗濯物どろぼう",
   "type": "討伐",
   "target": "洗濯ばさみ蟹",
   "count": 20.0,
   "reward_dust": 14.0,
-  "client_line": "取り込むのは、また今度で結構です。"
+  "client_line": "洗濯ばさみの蟹が、干した物を片方ずつ持っていきます。追い払ってください。"
  },
  {
   "id": "quest_04",
-  "name": "溺れる方へ",
+  "name": "溺れた傘を返す",
   "type": "討伐",
   "target": "溺れ傘",
   "count": 15.0,
   "reward_dust": 14.0,
-  "client_line": "水はございません。ご案内だけお願いします。"
+  "client_line": "傘が、海だと思って溺れたまま暴れています。上の世界へ返してあげてください。"
  },
  {
   "id": "quest_05",
-  "name": "天井のお掃除",
+  "name": "まぶしい羊",
   "type": "討伐",
   "target": "シャンデリア羊",
   "count": 24.0,
   "reward_dust": 18.0,
-  "client_line": "明るすぎて、暗い所が見えません。"
+  "client_line": "明るい羊が増えすぎて、まぶしくて休めません。減らしてください。"
  },
  {
   "id": "quest_06",
-  "name": "椅子の指定",
+  "name": "落ちてくる椅子",
   "type": "討伐",
   "target": "落下椅子",
   "count": 15.0,
   "reward_dust": 18.0,
-  "client_line": "お席は、落ちた所になります。"
+  "client_line": "椅子が落ちてきて危ないので、片付けてください。"
  },
  {
   "id": "quest_07",
-  "name": "言葉の食べ残し",
+  "name": "食べられた言葉",
   "type": "素材",
   "target": "未消化の単語",
   "count": 10.0,
   "reward_dust": 24.0,
-  "client_line": "「だいじょうぶ」が三つ入っているはずです。"
+  "client_line": "辞書が食べた言葉を、取り返してください。図書の係が困っています。"
  },
  {
   "id": "quest_08",
-  "name": "もう片方",
+  "name": "片方だけの靴下",
   "type": "素材",
   "target": "片方の靴下",
   "count": 12.0,
   "reward_dust": 24.0,
-  "client_line": "そろえる必要はございません。"
+  "client_line": "蟹が持っていった靴下を、集めてください。持ち主に返します。"
  },
  {
   "id": "quest_09",
-  "name": "冷めないうちに",
+  "name": "お風呂の栓",
   "type": "素材",
   "target": "抜けた栓",
   "count": 12.0,
   "reward_dust": 20.0,
-  "client_line": "お湯は、もう冷めておりますが。"
+  "client_line": "お風呂の栓が、足りません。通勤浴槽が落とす物を、集めてください。"
  },
  {
   "id": "quest_10",
-  "name": "切れた用件",
+  "name": "切れた電話",
   "type": "素材",
   "target": "切れた通話",
   "count": 12.0,
   "reward_dust": 22.0,
-  "client_line": "どなたからか、ご存じでしたか。いえ、結構です。"
+  "client_line": "途中で切れた通話を集めてください。交換台で、つなぎ直します。"
  },
  {
   "id": "quest_11",
-  "name": "寝返りの整理券",
+  "name": "転がる枕",
   "type": "討伐",
   "target": "寝返り枕",
   "count": 12.0,
   "reward_dust": 20.0,
-  "client_line": "順番に寝返っていただくよう、お伝えください。",
+  "client_line": "枕が転がってきて、町の人が起きてしまいます。静かにさせてください。",
   "town": "town_sleep"
  },
  {
   "id": "quest_12",
-  "name": "手すりの付き添い",
+  "name": "歩く手すり",
   "type": "討伐",
   "target": "歩く手すり",
   "count": 15.0,
   "reward_dust": 22.0,
-  "client_line": "つかまられる前に、つかまりに来るのです。",
+  "client_line": "手すりが勝手に歩いて、階段が危なくなっています。連れ戻してください。",
   "town": "town_sleep"
  },
  {
   "id": "quest_13",
-  "name": "冷たい側の在庫",
+  "name": "枕の冷たい側",
   "type": "素材",
   "target": "冷たい側",
   "count": 8.0,
   "reward_dust": 28.0,
-  "client_line": "枕を裏返しましたら、裏返しでした。",
+  "client_line": "暑くて眠れない人のために、枕の冷たい側を集めてください。",
   "town": "town_sleep"
  },
  {
   "id": "quest_14",
-  "name": "椅子の落ちる時間",
+  "name": "屋根を守る",
   "type": "討伐",
   "target": "落下椅子",
   "count": 15.0,
   "reward_dust": 22.0,
-  "client_line": "お席の数が、日によって足りません。",
+  "client_line": "椅子が落ちてきて、町の屋根が壊れそうです。減らしてください。",
   "town": "town_ceiling"
  },
  {
   "id": "quest_15",
-  "name": "明かりの刈り入れ",
+  "name": "夜の明かり",
   "type": "討伐",
   "target": "シャンデリア羊",
   "count": 24.0,
   "reward_dust": 24.0,
-  "client_line": "まぶしくて、暗がりが痩せております。",
+  "client_line": "羊の明かりで、夜も明るくて困っています。減らしてください。",
   "town": "town_ceiling"
  },
  {
   "id": "quest_16",
-  "name": "高さの両替",
+  "name": "椅子の高さ",
   "type": "素材",
   "target": "椅子の高さ",
   "count": 10.0,
   "reward_dust": 28.0,
-  "client_line": "うちの天井は、三脚分、低いのです。",
+  "client_line": "低い椅子しかなくて、天井に手が届きません。高さを分けてもらってください。",
   "town": "town_ceiling"
  },
  {
   "id": "quest_17",
-  "name": "辞書の食後",
+  "name": "本を食べる辞書",
   "type": "討伐",
   "target": "満腹の辞書",
   "count": 12.0,
   "reward_dust": 24.0,
-  "client_line": "「あ」の項まで食べられると、呼び方に困ります。",
+  "client_line": "辞書が、町の本まで食べ始めました。止めてください。",
   "town": "town_valley"
  },
  {
   "id": "quest_18",
-  "name": "しおりの回収",
+  "name": "にせのしおり",
   "type": "討伐",
   "target": "しおり魚",
   "count": 20.0,
   "reward_dust": 22.0,
-  "client_line": "読む人が、三か所にいることになっています。",
+  "client_line": "にせのしおりが泳いで、どこまで読んだかわからなくなります。片付けてください。",
   "town": "town_valley"
  },
  {
   "id": "quest_19",
-  "name": "読み終えた所",
+  "name": "続きの印",
   "type": "素材",
   "target": "読み終えた所",
   "count": 10.0,
   "reward_dust": 28.0,
-  "client_line": "こちらで、続きにいたします。",
+  "client_line": "本の続きを読みたい人のために、読み終えた所の印を集めてください。",
   "town": "town_valley"
  },
  {
   "id": "quest_20",
-  "name": "録音の空き",
+  "name": "おしゃべりな留守番",
   "type": "討伐",
   "target": "留守番の声",
   "count": 12.0,
   "reward_dust": 30.0,
-  "client_line": "空きがないと、黙っていることもできません。",
+  "client_line": "留守番の声が、一日じゅう話し続けています。静かにさせてください。",
   "town": "town_receiver"
  },
  {
   "id": "quest_21",
-  "name": "曲の変更",
+  "name": "歌いすぎる鳥",
   "type": "討伐",
   "target": "保留音の鳥",
   "count": 18.0,
   "reward_dust": 30.0,
-  "client_line": "同じ所ばかり、鳴いております。",
+  "client_line": "保留の曲を歌う鳥が多すぎて、電話が聞こえません。減らしてください。",
   "town": "town_receiver"
  },
  {
   "id": "quest_22",
-  "name": "沈黙のお預かり",
+  "name": "静かな電話",
   "type": "素材",
   "target": "録音された沈黙",
   "count": 8.0,
   "reward_dust": 38.0,
-  "client_line": "どなたの沈黙かは、お聞きになればわかります。",
+  "client_line": "静かな電話を直すのに、録音された沈黙が要ります。集めてください。",
   "town": "town_receiver"
  },
  {
   "id": "quest_23",
-  "name": "値札をはがす",
+  "name": "値札はがし",
   "type": "討伐",
   "target": "値札蛾",
   "count": 20.0,
   "reward_dust": 32.0,
-  "client_line": "(町長に、値段が付いてしまいました)",
+  "client_line": "(蛾が、町の物に勝手に値札を付けます。追い払ってください)",
   "town": "town_ear"
  },
  {
   "id": "quest_24",
-  "name": "深い息の見回り",
+  "name": "息を吸う箪笥",
   "type": "討伐",
   "target": "深呼吸箪笥",
   "count": 10.0,
   "reward_dust": 34.0,
-  "client_line": "(吸う前に、お願いします)",
+  "client_line": "(箪笥が大きく息を吸うと、洗濯物が飛びます。止めてください)",
   "town": "town_ear"
  },
  {
   "id": "quest_25",
-  "name": "割引の日",
+  "name": "割引券集め",
   "type": "素材",
   "target": "割引券",
   "count": 12.0,
   "reward_dust": 38.0,
-  "client_line": "(聞いた話を、半額にしたいのです)",
+  "client_line": "(買い物に使う割引券を、集めてください)",
   "town": "town_ear"
  },
  {
   "id": "quest_26",
-  "name": "宛先のない蛙",
+  "name": "手紙を飲む蛙",
   "type": "討伐",
   "target": "封筒蛙",
   "count": 20.0,
   "reward_dust": 32.0,
-  "client_line": "飲み込まれた分は、控えがございません。",
+  "client_line": "蛙が、届けるはずの手紙を飲み込んでしまいます。止めてください。",
   "town": "town_mail"
  },
  {
   "id": "quest_27",
-  "name": "昨日の取り消し",
+  "name": "昨日の判子",
   "type": "討伐",
   "target": "消印の判子",
   "count": 9.0,
   "reward_dust": 34.0,
-  "client_line": "昨日ばかり、たまっております。",
+  "client_line": "判子が、勝手に昨日の日付を押して回っています。止めてください。",
   "town": "town_mail"
  },
  {
   "id": "quest_28",
-  "name": "使用済みの返事",
+  "name": "返事の紙",
   "type": "素材",
   "target": "使用済みの返事",
   "count": 12.0,
   "reward_dust": 38.0,
-  "client_line": "もう一度、使えますので。",
+  "client_line": "返事の紙が足りません。蛙の中から、使える分を集めてください。",
   "town": "town_mail"
  },
  {
   "id": "quest_29",
-  "name": "額縁の寸法直し",
+  "name": "道をふさぐ衛兵",
   "type": "討伐",
   "target": "額縁衛兵",
   "count": 15.0,
   "reward_dust": 42.0,
-  "client_line": "絵のほうを、詰めておきます。",
+  "client_line": "額縁の衛兵が、道をふさいで通してくれません。どかしてください。",
   "town": "town_sewn"
  },
  {
   "id": "quest_30",
-  "name": "拍手の乾燥",
+  "name": "夜どおしの歌",
   "type": "討伐",
   "target": "傘の歌手",
   "count": 8.0,
   "reward_dust": 42.0,
-  "client_line": "湿った拍手は、裾が重くなります。",
+  "client_line": "傘の歌手が、夜どおし歌って眠れません。静かにさせてください。",
   "town": "town_sewn"
  },
  {
   "id": "quest_31",
-  "name": "絵の具の残り",
+  "name": "海の色の絵の具",
   "type": "素材",
   "target": "食べかけの絵の具",
   "count": 12.0,
   "reward_dust": 48.0,
-  "client_line": "海の色が、一段だけ足りません。",
+  "client_line": "海の布を塗り直すのに、絵の具が要ります。集めてください。",
   "town": "town_sewn"
  },
  {
   "id": "quest_32",
-  "name": "席の空き待ち",
+  "name": "席を譲る影",
   "type": "討伐",
   "target": "席を譲る影",
   "count": 18.0,
   "reward_dust": 42.0,
-  "client_line": "全員が譲ると、全員が立ちます。",
+  "client_line": "影が次々に席を譲りに来て、だれも座れません。減らしてください。",
   "town": "town_desert"
  },
  {
   "id": "quest_33",
-  "name": "つり革の点呼",
+  "name": "つかむつり革",
   "type": "討伐",
   "target": "つり革の群れ",
   "count": 24.0,
   "reward_dust": 42.0,
-  "client_line": "つかまられた回数を、数えております。",
+  "client_line": "つり革の群れが、通る人をつかんで離しません。減らしてください。",
   "town": "town_desert"
  },
  {
@@ -326,7 +326,7 @@
   "target": "温かい空席",
   "count": 12.0,
   "reward_dust": 48.0,
-  "client_line": "さっきまで、どなたかが。",
+  "client_line": "冷えた待合室を暖めるのに、温かい空席が要ります。集めてください。",
   "town": "town_desert"
  }
 ]

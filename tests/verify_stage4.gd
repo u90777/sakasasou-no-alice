@@ -18,7 +18,7 @@ func run() -> Variant:
 	check(h.save("test"), "記録を書けた")
 	var before := same_form(ps.to_dict()["inventory"])
 	await start("continue")          # 終了の処理を通さずに開き直す
-	check(ps.level == lv and ps.dust == 77, "強さとほこりが続きから (Lv.%d, ほこり%d)" % [ps.level, ps.dust])
+	check(ps.level == lv and ps.dust == 77, "強さと銀貨が続きから (Lv.%d, 銀貨%d)" % [ps.level, ps.dust])
 	check(same_form(ps.to_dict()["inventory"]) == before, "持ち物6個の中身が、1字も変わらない")
 	check(main.get_player_world_pos().distance_to(Vector2(5200, 3100)) < 60.0, "場所が続きから")
 	check(h.ws.d["name"] == "ためし" and int(h.ws.d["kills"]["parlor_01"]) == 12, "名前と討伐の記録が続きから")
@@ -33,7 +33,7 @@ func run() -> Variant:
 	f.store_string("こわれた記録{{{")
 	f.close()
 	await start("continue")
-	check(ps.dust == 100, "1つ前の控えから始まる (ほこり%d)" % ps.dust)
+	check(ps.dust == 100, "1つ前の控えから始まる (銀貨%d)" % ps.dust)
 	check(h.load_message != "", "画面で知らせる: 「%s」" % h.load_message)
 	h.save("c")
 	check(not SAVE.decode(FileAccess.get_file_as_string(SAVE.bak_path())).is_empty(), "壊れた記録で、控えを上書きしない")
@@ -100,10 +100,10 @@ func run() -> Variant:
 	check(int(h.ws.d["quests"]["quest_01"]) == 3, "本当に倒した3体が、依頼に数えられる")
 
 	# ---- 5. 寝台で5分
-	print("[5] 寝台で5分")
+	print("[5] ベッドで5分")
 	main.teleport_to_world_pos(Vector2(2000, 9000))
 	h.toggle_bed()
-	check(h.mounted and is_equal_approx(pl.ext_speed_mult(), 2.5), "寝台は、歩く速さの2.5倍")
+	check(h.mounted and is_equal_approx(pl.ext_speed_mult(), 2.5), "ベッドは、歩く速さの2.5倍")
 	var from: Vector2 = main.get_player_world_pos()
 	var worst := 0
 	var prev := Time.get_ticks_usec()
@@ -127,7 +127,7 @@ func run() -> Variant:
 	check(far.length() > 60000.0, "5分走り続けられた (出発点から %d万画素、1コマの最長 %.1fミリ秒、引っかかり %d回)" % [int(far.length() / 10000.0), worst / 1000.0, stuck])
 	check(pl.global_position.length() < 20000.0, "遠くでも、位置の計算が粗くならない (手元の座標 %d)" % int(pl.global_position.length()))
 	pl.perform_basic_attack()
-	check(not h.mounted, "攻撃すると、寝台から起きる")
+	check(not h.mounted, "攻撃すると、ベッドから起きる")
 
 	# ---- 6. 見た目
 	print("[6] 見た目")

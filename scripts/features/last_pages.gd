@@ -28,7 +28,7 @@ func _init(p_fin: Node2D) -> void:
 func guild(tab: int = 0) -> void:
 	_tab = tab
 	_edit = {}
-	panel.open("会の旗", _guild)
+	panel.open("ギルド", _guild)
 
 
 func _guild(p: CanvasLayer) -> void:
@@ -126,7 +126,7 @@ func _people(p: CanvasLayer) -> void:
 
 func _hired(p: CanvasLayer) -> void:
 	var h: Dictionary = ws.d["hired"]
-	p.text("弱った敵が、ときどき戦うのをやめて、履歴書を差し出します。採用すると、受付の街で働きます。%d体片付けるごとに、働き手1人につきお釣り1(最大%d)が届きます。" % [int(fin.circle.cfg("hire")["pay_every"]), int(fin.circle.cfg("hire")["pay_max"])], 16, SUB)
+	p.text("弱った敵が、ときどき戦うのをやめて、街で働きたいと言います。雇うと、受付の街で働きます。%d体倒すごとに、働き手1人につき金貨1枚(最大%d)が届きます。" % [int(fin.circle.cfg("hire")["pay_every"]), int(fin.circle.cfg("hire")["pay_max"])], 16, SUB)
 	p.text("採用 %d人" % h.size(), 18, HEAD)
 	for id in h.keys():
 		p.row(String(GameData.enemies_by_id[id]["name"]), fin.circle.job_of(String(id)))
@@ -152,9 +152,9 @@ func race() -> void:
 		var r: Dictionary = ws.d["race"]
 		var cf: Dictionary = fin.circle.cfg("race")
 		p.text("%s\n負けても、何も減りません。続けて勝つと少しずつ速くなり、負けると少し遅くなります。今までに %d勝%d敗" % [cf["ask"], int(r["won"]), int(r["lost"])], 17, SUB)
-		p.row("上りの競走", "街の外から、6時のほうの旗まで。十三番の速さは、あなたの歩く速さの%d%%。寝台は使えません" % fin.circle.run_pct(), [["競う", func() -> void: panel.close(); fin.circle.start_race("run")]])
+		p.row("上りの競走", "街の外から、6時のほうの旗まで。十三番の速さは、あなたの歩く速さの%d%%。ベッドは使えません" % fin.circle.run_pct(), [["競う", func() -> void: panel.close(); fin.circle.start_race("run")]])
 		p.row("片付けの競争", "%d秒で、敵を多く片付けた方の勝ち。十三番は%d体片付けます" % [int(cf["hunt_sec"]), fin.circle.hunt_need()], [["競う", func() -> void: panel.close(); fin.circle.start_race("hunt")]])
-		p.text("勝つと、ほこり%dとお釣り%d。1勝目と、その後%d勝ごとに、希少以上の装備1個" % [int(cf["dust"]), int(cf["coins"]), int(cf["gear_every"])], 16, SUB))
+		p.text("勝つと、銀貨%dと金貨%d。1勝目と、その後%d勝ごとに、希少以上の装備1個" % [int(cf["dust"]), int(cf["coins"]), int(cf["gear_every"])], 16, SUB))
 
 
 # ================ 祭り

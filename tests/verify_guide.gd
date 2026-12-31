@@ -17,6 +17,8 @@ func run() -> Variant:
 	st["chapter1"] = true
 	await frames(30)
 	check(HX.guide_btn.visible and HX.guide_tag.text.begins_with("本編") and HX.guide_what.text == G.main_goal()["what"], "何も選ばなくても、右上に本編が出る: %s" % HX.guide_what.text)
+	check(G.main_goal()["title"].contains("第1話") and G.main_goal()["what"].contains("ねむ"), "受付の後は、第1話へ案内する: %s" % G.main_goal()["what"])
+	h.ws.d["main"]["ch"] = 99       # 12話の案内は verify_story.gd で確かめる。ここでは、その後の案内を見る
 	var order := []
 	for i in range(8):
 		var g: Dictionary = G.main_goal()
@@ -26,15 +28,6 @@ func run() -> Variant:
 			order.append("ずれ")
 		h.residents.talk_lines(who)
 		h.residents.talk_lines(who)
-		if h.ws.d["heard"].size() < 8:
-			check(G.main_goal()["what"].contains("あと12体"), "%d人目の後は、敵を倒すと進むと案内する" % (i + 1))
-			var was: int = h.ws.d["heard"].size()
-			h.residents.talk_lines(String(h.residents.people[(i + 3) % 8]["id"]))
-			check(h.ws.d["heard"].size() == was, "倒していなければ、次の人の話はまだ聞けない")
-		if i % 2 == 0:
-			h.advance_part()
-		else:
-			main.kill_count += 12
 	check(order.size() == 8 and h.ws.d["heard"].size() == 8, "8人を、1人ずつ案内する %s" % [order])
 	check(G.main_goal()["pos"] == Vector2(0, -84), "8人の後は、受付係")
 	st["chapter2"] = true
@@ -98,7 +91,7 @@ func run() -> Variant:
 	check(bad.is_empty() and n >= 80, "%d話の全部に、すること、助言、場所がある %s" % [n, bad.slice(0, 3)])
 	print("    種類: ", kinds.keys())
 	# ---- 依頼
-	print("[3] 依頼と、本日のご用件")
+	print("[3] 依頼と、本日の依頼")
 	bad.clear()
 	for q in C.array("quests.json"):
 		h.ws.d["quests"] = {String(q["id"]): 0}

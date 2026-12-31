@@ -13,7 +13,7 @@ func run() -> Variant:
 	R = load("res://scripts/systems/rebirth.gd")
 	JOB = load("res://scripts/systems/job.gd")
 	var only := OS.get_cmdline_user_args()
-	var parts := {"ボタン": _buttons, "取り直し": _rebirth, "昇格": _advanced, "強さ": _balance, "背比べ": _arena, "会議": _council, "画面": _pages, "記録": _old}
+	var parts := {"飾りボタン": _buttons, "取り直し": _rebirth, "昇格": _advanced, "強さ": _balance, "闘技場": _arena, "会議": _council, "画面": _pages, "記録": _old}
 	for k in parts.keys():
 		if only.is_empty() or only.has(k) or (String(only[0]).begins_with("-") and not only.has("-" + k)):
 			await start("new")
@@ -41,7 +41,7 @@ func wear(rar: String, lv: int = 20) -> void:
 
 # ----------------
 func _buttons() -> Variant:
-	print("[1] ボタン")
+	print("[1] 飾りボタン")
 	check(B.list().size() == 12, "12種類ある")
 	var stats := {}
 	for b in B.list():
@@ -55,8 +55,8 @@ func _buttons() -> Variant:
 	B.give(ps, "button_01", 1, 5)
 	B.give(ps, "button_01", 2, 1)
 	B.give(ps, "button_06", 1, 1)
-	check(not B.sew(ps, w, "button_06", 1), "飾りのボタンは、武器に付かない")
-	check(B.sew(ps, w, "button_01", 2) and not B.sew(ps, w, "button_01", 1), "同じボタンは、1つの装備に1個まで")
+	check(not B.sew(ps, w, "button_06", 1), "飾りの飾りボタンは、武器に付かない")
+	check(B.sew(ps, w, "button_01", 2) and not B.sew(ps, w, "button_01", 1), "同じ飾りボタンは、1つの装備に1個まで")
 	check(is_equal_approx(ps.compute_stats(GD)["attack"], a0 * 1.04) or absf(ps.compute_stats(GD)["attack"] - a0 * 1.04) < 0.2, "性能=等級1の値×等級 (%.1f→%.1f)" % [a0, ps.compute_stats(GD)["attack"]])
 	check(B.unsew(ps, w, 0) and B.count(ps, "button_01", 2) == 1 and B.sewn(w).is_empty(), "いつでも外せて、なくならない")
 	B.sew(ps, w, "button_01", 2)
@@ -79,13 +79,13 @@ func _buttons() -> Variant:
 	B.sew(ps, mine, "button_01", 1)
 	var n1: int = B.count(ps, "button_01", 1)
 	load("res://scripts/systems/craft_system.gd").disassemble_item(int(mine["uid"]), ps, GD)
-	check(B.count(ps, "button_01", 1) == n1 + 1, "分解する前に、ボタンが外れて残る")
+	check(B.count(ps, "button_01", 1) == n1 + 1, "分解する前に、飾りボタンが外れて残る")
 	ps.add_gear(gear("希少", 20))
 	mine = ps.inventory[-1]
 	mine["slot"] = "武器"
 	B.sew(ps, mine, "button_01", 1)
 	h.deep.pages.sell_gear(int(mine["uid"]))
-	check(B.count(ps, "button_01", 1) == n1 + 1, "売る前にも、ボタンが外れて残る")
+	check(B.count(ps, "button_01", 1) == n1 + 1, "売る前にも、飾りボタンが外れて残る")
 	ps.add_gear(gear("希少", 20))
 	mine = ps.inventory[-1]
 	mine["slot"] = "武器"
@@ -104,16 +104,16 @@ func _buttons() -> Variant:
 	check(absf(pct - 4.0) < 0.6, "敵が4%%で落とす (%.2f%%)" % pct)
 	check(B.roll(0, 0.0, "boss")[1] == 3 and B.roll(0, 0.0, "rare")[1] == 2, "主は等級3、珍しい敵は等級2を必ず落とす")
 	var s: Dictionary = ps.compute_stats(GD)
-	check(s["sources"].any(func(x: Array) -> bool: return x[0] == "武器のボタン"), "強さの内訳に、ボタンが出る")
+	check(s["sources"].any(func(x: Array) -> bool: return x[0] == "武器の飾りボタン"), "強さの内訳に、飾りボタンが出る")
 	return true
 
 
 # ----------------
 func _rebirth() -> Variant:
-	print("[2] 番号札の取り直し")
+	print("[2] 転生")
 	ps.level = 20
 	h.ws.d["depth_open"] = 2
-	check(R.need_depth(ps) == 3 and not R.ready(ps, h.ws), "1回目は、深さ3が要る")
+	check(R.need_depth(ps) == 3 and not R.ready(ps, h.ws), "1回目は、難易度3が要る")
 	h.ws.d["depth_open"] = 3
 	ps.level = 19
 	check(not R.ready(ps, h.ws), "レベル20でないとできない")
@@ -146,7 +146,7 @@ func _rebirth() -> Variant:
 		if same_form(now[k]) != same_form(was[k]):
 			kept = false
 			print("    変わった物: ", k)
-	check(kept, "装備、素材、ほこり、職業、ボタンは残る")
+	check(kept, "装備、素材、銀貨、職業、飾りボタンは残る")
 	var w2: Dictionary = h.ws.to_dict()
 	var kept2 := true
 	for k in world.keys():
@@ -155,8 +155,8 @@ func _rebirth() -> Variant:
 		if same_form(w2[k]) != same_form(world[k]):
 			kept2 = false
 			print("    変わった物: ", k)
-	check(kept2, "お釣り、絆、図鑑、家、着いた深さは残る")
-	check(int(ps.depth) == 0 and int(h.ws.d["depth_open"]) == 3, "深さは、レベル20に戻るまで選べない")
+	check(kept2, "金貨、絆、図鑑、家、着いた難易度は残る")
+	check(int(ps.depth) == 0 and int(h.ws.d["depth_open"]) == 3, "難易度は、レベル20に戻るまで選べない")
 	check(h.phone_level() > 0.0, "電話の音は、最初の大きさに戻る")
 	check(FileAccess.file_exists(SAVE.dir + "/slot_before_rebirth.json"), "取り直す前の控えが、別に1つ残る")
 	# 途中で終わっても、前か後のどちらか
@@ -176,7 +176,7 @@ func _rebirth() -> Variant:
 	for v in ps.skill_ranks.values():
 		sum += int(v)
 	check(sum <= 20 and ps.plans.is_empty(), "技の点は、合わせて20を超えない (%d)" % sum)
-	check(int(h.deep.DEPTH.current(h.ws, ps)) == 3, "レベル20に戻ると、深さをまた選べる")
+	check(int(h.deep.DEPTH.current(h.ws, ps)) == 3, "レベル20に戻ると、難易度をまた選べる")
 	# 強化
 	var a0: float = ps.compute_stats(GD)["attack"]
 	check(R.put(ps, "core_01", 3) and not R.put(ps, "core_02", 1), "3点まで振れる")
@@ -187,11 +187,11 @@ func _rebirth() -> Variant:
 	pl.reload_stats()
 	check(is_equal_approx(pl.exp_k, 1.05), "急ぎ足で、経験値が増える")
 	var CR := load("res://scripts/systems/craft_system.gd")
-	check(is_equal_approx(CR.dust_k, 1.1) and CR.get_disassemble_dust({"rarity": "伝説"}, GD) > 0, "燃えかすで、ほこりが増える (×%.2f)" % CR.dust_k)
+	check(is_equal_approx(CR.dust_k, 1.1) and CR.get_disassemble_dust({"rarity": "伝説"}, GD) > 0, "燃えかすで、銀貨が増える (×%.2f)" % CR.dust_k)
 	ps.rebirths = 20
 	R.put(ps, "core_05", 10)
 	check(int(ps.cores["core_05"]) == 10 and not R.put(ps, "core_05", 1), "上限のある強化は、上限まで")
-	check(R.need_depth(ps) == 15, "要る深さは、15が上限")
+	check(R.need_depth(ps) == 15, "要る難易度は、15が上限")
 	h.save("t")
 	await start("continue")
 	check(int(ps.rebirths) == 20 and int(ps.cores["core_05"]) == 10 and ps.tree_order == order, "続きからでも残る")
@@ -215,13 +215,13 @@ func _advanced() -> Variant:
 	for e in main.spawner.get_active_enemies():
 		e.take_damage(9999999, Vector2.ZERO, false, false)
 	await frames(60)
-	check(A.quest_count() == 0, "深さ0の敵は数えない")
+	check(A.quest_count() == 0, "難易度0の敵は数えない")
 	h.deep.set_depth(1)
 	await spawn("valley_01", 5)
 	for e in main.spawner.get_active_enemies():
 		e.take_damage(9999999, Vector2.ZERO, false, false)
 	await frames(60)
-	check(A.quest_count() == 5, "深さ1以上の敵を数える (%d)" % A.quest_count())
+	check(A.quest_count() == 5, "難易度1以上の敵を数える (%d)" % A.quest_count())
 	for j in JOB.IDS:
 		h.deep.change_job(j)
 		ps.adv["count"][j] = 200
@@ -241,7 +241,7 @@ func _advanced() -> Variant:
 					e.current_hp = 9000000
 					e.attack_power = 0
 					hp0 += e.current_hp
-				check(String(main.hud.skill_names[sid]) == String(JOB.skill(ps, sid)["name"]), "ボタンの名前が替わる") if String(main.hud.skill_names[sid]) != String(JOB.skill(ps, sid)["name"]) else null
+				check(String(main.hud.skill_names[sid]) == String(JOB.skill(ps, sid)["name"]), "飾りボタンの名前が替わる") if String(main.hud.skill_names[sid]) != String(JOB.skill(ps, sid)["name"]) else null
 				check(pl.use_skill(sid), "「%s」が出る" % JOB.skill(ps, sid)["name"])
 				check(absf(float(pl.skill_totals[sid]) - float(JOB.skill(ps, sid)["cooldown"])) < 0.2, "待ち時間が%s秒" % JOB.skill(ps, sid)["cooldown"])
 				await seconds(6.6 if String(JOB.skill(ps, sid)["name"]) == "長雨" else 3.2)
@@ -323,7 +323,7 @@ func _balance() -> Variant:
 		avg[id] = mid.reduce(func(a: float, b: float) -> float: return a + b, 0.0) / mid.size()
 		print("    %s 40体 %.1f秒 %s" % [JOB.advanced(id)["name"], avg[id], tm[id]])
 	var r: float = avg.values().max() / avg.values().min()
-	check(r <= 1.2, "同じ深さの倒す時間の差が、2割以内 (%.0f%%)" % (r * 100.0 - 100.0))
+	check(r <= 1.2, "同じ難易度の倒す時間の差が、2割以内 (%.0f%%)" % (r * 100.0 - 100.0))
 	return true
 
 
@@ -365,7 +365,7 @@ func hunt(id: String, kills: int) -> float:
 
 # ----------------
 func _arena() -> Variant:
-	print("[5] 柱の背比べ")
+	print("[5] 闘技場")
 	var a: Node2D = A.arena
 	check(a.rank() == 100 and a.name_of(a.who_at(99)) == "十三番" and a.name_of(a.who_at(60)) == "ミルク先輩" and a.name_of(a.who_at(5)) == "ヨル", "100位から始まり、名前のある人が決まった順位にいる")
 	var names := {}
@@ -466,7 +466,7 @@ func _arena() -> Variant:
 
 # ----------------
 func _council() -> Variant:
-	print("[6] 献立会議")
+	print("[6] 陣取り")
 	var k: Node2D = A.council
 	h.ws.d["cells"] = {"0_0": "parlor", "5_5": "seabed", "9_9": "valley", "8_8": "hole"}
 	check(k.fields() == ["parlor", "seabed", "valley"], "見つけたフィールドだけ。裏返しの街は出さない (%s)" % [k.fields()])
@@ -537,7 +537,7 @@ func _council() -> Variant:
 		k.st()["plots"][f] = [0, 0, 0, 0, 1, 2]
 	k.st()["goal"] = false   # 前の確認の間に、たまたま届いていることがある
 	var g4: int = B.count_grade(ps, 4)
-	check(k.check_goal() and B.count_grade(ps, 4) == g4 + 1 and bool(k.st()["wares"]["0"]), "3分の2で「献立決定」。等級4のボタンと食器")
+	check(k.check_goal() and B.count_grade(ps, 4) == g4 + 1 and bool(k.st()["wares"]["0"]), "3分の2で「献立決定」。等級4の飾りボタンと食器")
 	check(not k.check_goal(), "2回はもらえない")
 	k.share_again()
 	check(k.counts() == [8, 8, 8] and bool(k.st()["wares"]["0"]), "分け直せて、もらった物は残る")
@@ -584,7 +584,7 @@ func _pages() -> Variant:
 	await frames(3)
 	main.inventory_ui._selected_uid = int(ps.equipment["武器"]["uid"])
 	main.inventory_ui.refresh_all()
-	check(main.inventory_ui._hole_btn.visible and main.inventory_ui._detail_body.text.contains("ボタンの穴"), "持ち物に、穴と「ボタンを縫う」が出る")
+	check(main.inventory_ui._hole_btn.visible and main.inventory_ui._detail_body.text.contains("飾りボタンの穴"), "持ち物に、穴と「飾りボタンを付ける」が出る")
 	main.inventory_ui._hole_btn.pressed.emit()
 	await frames(3)
 	check(h.panel.is_open() and not main.inventory_ui.is_open(), "押すと、縫う画面が開く")
@@ -622,5 +622,5 @@ func _old() -> Variant:
 	B.give(ps, "button_02", 1)
 	ps.inventory[0]["slot"] = "武器"
 	check(B.sew(ps, ps.inventory[0], "button_02", 1), "前の装備にも縫える")
-	check(h.again.arena.rank() == 100, "背比べは100位から")
+	check(h.again.arena.rank() == 100, "闘技場は100位から")
 	return true

@@ -61,18 +61,18 @@ static func _front(r: HBoxContainer, c: Control) -> void:
 func buttons(tab: int = 0) -> void:
 	_btab = tab
 	_item = {}
-	panel.open("ボタン", _build_buttons)
+	panel.open("飾りボタン", _build_buttons)
 
 
 ## 持ち物の画面から、その装備に縫う
 func sew_on(item: Dictionary) -> void:
 	_btab = 0
 	_item = item
-	panel.open("ボタン", _build_buttons)
+	panel.open("飾りボタン", _build_buttons)
 
 
 func _build_buttons(p: CanvasLayer) -> void:
-	p.tabs(["縫い付ける", "まとめる", "持っているボタン"], _btab, func(i: int) -> void: _btab = i)
+	p.tabs(["付ける", "まとめる", "持っている飾りボタン"], _btab, func(i: int) -> void: _btab = i)
 	match _btab:
 		0:
 			_sew(p)
@@ -100,14 +100,14 @@ func _sew(p: CanvasLayer) -> void:
 	for i in range(BUTTONS.holes(it)):
 		if i < l.size():
 			var id := String(l[i]["id"])
-			_front(p.row(BUTTONS.line(id, int(l[i]["g"])), "縫い付けてあります", [["外す", func() -> void:
+			_front(p.row(BUTTONS.line(id, int(l[i]["g"])), "付けてあります", [["外す", func() -> void:
 				BUTTONS.unsew(ps, it, i)
 				_after()
 				p.refresh()]], HEAD), icon(id, int(l[i]["g"])))
 		else:
 			_front(p.row("空いている穴", "下から選ぶと、ここに留まります", [], Color("#8d8798")), icon("button_hole", 0))
 	var any := false
-	p.text("付けられるボタン(強い順)。付け外しは何度でも無料で、何もなくなりません。同じ種類は、1つの装備に1個までです。", 16, SUB)
+	p.text("付けられる飾りボタン(強い順)。付け外しは何度でも無料で、何もなくなりません。同じ種類は、1つの装備に1個までです。", 16, SUB)
 	for k in _keys():
 		var s := BUTTONS.split(k)
 		if not BUTTONS.fits(s[0], String(it["slot"])):
@@ -120,7 +120,7 @@ func _sew(p: CanvasLayer) -> void:
 				_after()
 			p.refresh(), BUTTONS.can_sew(ps, it, s[0], s[1])]]), icon(s[0], s[1]))
 	if not any:
-		p.text("%sに付くボタンが、まだありません。敵が時々落とします(%d%%)。珍しい敵と主は、必ず落とします。" % [it["slot"], int(BUTTONS.data()["drop_pct"])])
+		p.text("%sに付く飾りボタンが、まだありません。敵が時々落とします(%d%%)。珍しい敵と主は、必ず落とします。" % [it["slot"], int(BUTTONS.data()["drop_pct"])])
 
 
 func _after() -> void:
@@ -158,15 +158,15 @@ func _merge(p: CanvasLayer) -> void:
 
 
 func _have(p: CanvasLayer) -> void:
-	p.text("持てる数に上限はありません。余った分は、ほどくと「ほこり」になります(等級1が2、1つ上がるごとに3倍)。ほこり %d" % int(ps.dust), 16, SUB)
+	p.text("持てる数に上限はありません。余った分は、ほどくと「銀貨」になります(等級1が2、1つ上がるごとに3倍)。銀貨 %d" % int(ps.dust), 16, SUB)
 	if ps.buttons.is_empty():
-		p.text("まだ、ボタンがありません。")
+		p.text("まだ、飾りボタンがありません。")
 	for k in _keys():
 		var s := BUTTONS.split(k)
 		var n := int(ps.buttons[k])
-		_front(p.row("%s  ×%d" % [BUTTONS.line(s[0], s[1]), n], "付く所: %s   ほどくと、1個でほこり%d" % [BUTTONS.by_id(s[0])["slot"], BUTTONS.dust_of(s[1])], [["1個ほどく", func() -> void:
+		_front(p.row("%s  ×%d" % [BUTTONS.line(s[0], s[1]), n], "付く所: %s   ほどくと、1個で銀貨%d" % [BUTTONS.by_id(s[0])["slot"], BUTTONS.dust_of(s[1])], [["1個ほどく", func() -> void:
 			BUTTONS.untie(ps, k, 1); hub.save("button"); p.refresh()], ["全部ほどく", func() -> void:
-			p.confirm("「%s」等級%dを%d個ほどきます。ほこり+%d。" % [BUTTONS.by_id(s[0])["name"], s[1], n, BUTTONS.dust_of(s[1]) * n], "ほどく", func() -> void:
+			p.confirm("「%s」等級%dを%d個ほどきます。銀貨+%d。" % [BUTTONS.by_id(s[0])["name"], s[1], n, BUTTONS.dust_of(s[1]) * n], "ほどく", func() -> void:
 				BUTTONS.untie(ps, k, n); hub.save("button"); p.refresh())]], Color(GRADE_COL[s[1]])), icon(s[0], s[1]))
 
 
@@ -201,34 +201,34 @@ func desk(p: CanvasLayer) -> void:
 
 func _desk10(p: CanvasLayer) -> void:
 	var rd := REBIRTH.ready(ps, ws)
-	p.row("番号札の取り直し  %d回" % int(ps.rebirths), "レベル1から、もう一度始めます。装備や集めた物は残り、ずっと続く強化を3点もらえます。しなくても、すべて遊べます。\n%s" % ("今、できます" if rd else "条件: レベル20で、深さ%dに着いたことがある(今 Lv.%d、いちばん深い所 %d)" % [REBIRTH.need_depth(ps), int(ps.level), int(ws.d["depth_open"])]), [["見る", rebirth]], HEAD if rd else Color("#fff6e0"))
+	p.row("転生  %d回" % int(ps.rebirths), "レベル1から、もう一度始めます。装備や集めた物は残り、ずっと続く強化を3点もらえます。しなくても、すべて遊べます。\n%s" % ("今、できます" if rd else "条件: レベル20で、難易度%dまで進んだことがある(今 Lv.%d、いちばん高い難易度 %d)" % [REBIRTH.need_depth(ps), int(ps.level), int(ws.d["depth_open"])]), [["見る", rebirth]], HEAD if rd else Color("#fff6e0"))
 	var got: bool = ps.adv["got"].has(ps.job)
 	var nm := String(JOB.data(String(ps.job))["name"])
 	if got:
 		p.row("昇格(%s)" % nm, "提出済みです。上級職は、いつでも無料で変えられます。", [["選ぶ", advanced]])
 	else:
 		var ok: bool = again.quest_count() >= again.quest_need() and int(ps.level) >= int(ps.max_level)
-		p.row("昇格の依頼「職務経歴」(%s)" % nm, "レベル20の%sで、深さ1以上の敵を%d体倒して、提出してください。技が2つ替わる「上級職」を選べます。\n今 %d/%d体" % [nm, again.quest_need(), again.quest_count(), again.quest_need()], [["提出する", func() -> void:
+		p.row("昇格の依頼「職務経歴」(%s)" % nm, "レベル20の%sで、難易度1以上の敵を%d体倒して、提出してください。技が2つ替わる「上級職」を選べます。\n今 %d/%d体" % [nm, again.quest_need(), again.quest_count(), again.quest_need()], [["提出する", func() -> void:
 			if again.submit():
-				advanced(), ok], ["深さを選ぶ", func() -> void: hub.deep.pages.depth_page()]], HEAD if ok else Color("#fff6e0"))
+				advanced(), ok], ["難易度を選ぶ", func() -> void: hub.deep.pages.depth_page()]], HEAD if ok else Color("#fff6e0"))
 
 
 func rebirth() -> void:
-	panel.open("番号札の取り直し", func(p: CanvasLayer) -> void:
+	panel.open("転生", func(p: CanvasLayer) -> void:
 		var d := REBIRTH.data()
 		var ready := REBIRTH.ready(ps, ws)
 		p.text("「%s」" % d["lines"][int(ps.rebirths) % 3], 18, HEAD)
-		p.text("取り直した回数 %d   強化の点 残り%d(全部で%d)" % [int(ps.rebirths), REBIRTH.left(ps), REBIRTH.points(ps)], 18)
+		p.text("転生した回数 %d   強化の点 残り%d(全部で%d)" % [int(ps.rebirths), REBIRTH.left(ps), REBIRTH.points(ps)], 18)
 		p.row("戻る物", "・" + "\n・".join(PackedStringArray(d["resets"])), [], Color("#ffb3a8"))
 		p.row("残る物", "・" + "\n・".join(PackedStringArray(d["keeps"])), [], Color("#c7f5d9"))
 		p.row("もらえる物", "強化の点 %d点。下の6つに、いつでも無料で振り直せます。" % int(d["points_per_rebirth"]), [["取り直す", func() -> void:
 			p.confirm("レベルが20から1に戻ります。装備、素材、集めた物は、そのまま残ります。強化の点を%d点もらえます。" % int(d["points_per_rebirth"]), "次へ進む", func() -> void:
-				p.confirm("本当に、番号札を取り直しますか。この操作は、元に戻せません。", "取り直す", func() -> void:
+				p.confirm("本当に、転生しますか。この操作は、元に戻せません。", "転生する", func() -> void:
 					if again.rebirth():
 						p.refresh()
-						p.note("番号札を、お取り直しいただきました。強化の点を振ってください"))), ready]], HEAD)
+						p.note("転生しました。強化の点を振ってください"))), ready]], HEAD)
 		if not ready:
-			p.text("次にできるのは、レベル20で、深さ%dに着いた後です(今 Lv.%d、いちばん深い所 %d)。" % [REBIRTH.need_depth(ps), int(ps.level), int(ws.d["depth_open"])], 16, SUB)
+			p.text("次にできるのは、レベル20で、難易度%dまで進んだ後です(今 Lv.%d、いちばん高い難易度 %d)。" % [REBIRTH.need_depth(ps), int(ps.level), int(ws.d["depth_open"])], 16, SUB)
 		p.text("強化", 18, HEAD)
 		for b in REBIRTH.boosts():
 			var id := String(b["id"])
@@ -259,7 +259,7 @@ func advanced_rows(p: CanvasLayer) -> void:
 	var got: bool = ps.adv["got"].has(ps.job)
 	var nm := String(JOB.data(String(ps.job))["name"])
 	if not got:
-		p.text("レベル20の%sで、深さ1以上の敵を%d体倒し(今 %d体)、受付の「届け出」で「職務経歴」を出すと、選べます。" % [nm, again.quest_need(), again.quest_count()], 16, HEAD)
+		p.text("レベル20の%sで、難易度1以上の敵を%d体倒し(今 %d体)、受付の「届け出」で「職務経歴」を出すと、選べます。" % [nm, again.quest_need(), again.quest_count()], 16, HEAD)
 	for a in JOB.advanced_list(String(ps.job)):
 		var id := String(a["id"])
 		var cur: bool = String(ps.advanced) == id
@@ -279,7 +279,7 @@ func advanced_rows(p: CanvasLayer) -> void:
 
 # ================ 柱の背比べ
 func arena() -> void:
-	panel.open("柱の背比べ", _arena)
+	panel.open("闘技場", _arena)
 
 
 func _arena(p: CanvasLayer) -> void:
@@ -292,7 +292,7 @@ func _arena(p: CanvasLayer) -> void:
 	p.text("勝つと、相手と順位が入れ替わります。負けても順位は下がらず、何も失わず、すぐにまた挑めます。1回は90秒まで。時間が来たら、残り体力の割合が多いほうの勝ちです。回復の技は3度まで。仲間とペットは、壁ぎわで見ています。", 16, SUB)
 	var here: bool = hub.town_id == hub.TOWN.MAIN_ID
 	if not here:
-		p.text("挑むのは、受付の街の「背比べの柱」の前でできます。", 17, HEAD)
+		p.text("挑むのは、受付の街の「闘技場の柱」の前でできます。", 17, HEAD)
 	for q in range(maxi(1, r - 10), r):
 		var k: Array = a.kind_of(q)
 		var kn := String(JOB.advanced(k[1]).get("name", JOB.data(k[0])["name"]))
@@ -315,7 +315,7 @@ func _arena(p: CanvasLayer) -> void:
 
 # ================ 献立会議
 func council() -> void:
-	panel.open("献立会議", _council)
+	panel.open("陣取り", _council)
 
 
 func _council(p: CanvasLayer) -> void:

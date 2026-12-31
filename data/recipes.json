@@ -365,7 +365,7 @@
    "id": "recipe_19",
    "name": "たたまれた帆",
    "materials": "たたまれた風1、宛先の泥1",
-   "effect": "寝台の見た目",
+   "effect": "ベッドの見た目",
    "category": "家具",
    "ingredients": [
     {
@@ -385,7 +385,7 @@
    "id": "recipe_20",
    "name": "貝の寝具",
    "materials": "貝の裏側1、毛布ごけ2",
-   "effect": "寝台の見た目",
+   "effect": "ベッドの見た目",
    "category": "家具",
    "ingredients": [
     {
@@ -984,7 +984,7 @@
   {
    "id": "recipe_49",
    "name": "上にない二階への階段",
-   "materials": "上にない二階2、ほこりの種3、こちらを向く苗3",
+   "materials": "上にない二階2、銀貨の種3、こちらを向く苗3",
    "effect": "上ると、同じ部屋の別の角に出る",
    "category": "家具",
    "ingredients": [
@@ -995,7 +995,7 @@
     },
     {
      "id": "gather_ceiling_02",
-     "name": "ほこりの種",
+     "name": "銀貨の種",
      "count": 3
     },
     {
@@ -1225,7 +1225,7 @@
    "id": "recipe_59",
    "name": "一枚足りない貯金箱",
    "materials": "足りない一枚2、消印の実3、受け取りの印3",
-   "effect": "お釣りをためる。数えるたびに1枚少ない",
+   "effect": "金貨をためる。数えるたびに1枚少ない",
    "category": "家具",
    "ingredients": [
     {

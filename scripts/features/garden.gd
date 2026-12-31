@@ -118,7 +118,7 @@ func on_gather(field: String) -> void:
 	for c in crops():
 		if String(c["field"]) == field:
 			add_seed(String(c["id"]))
-			days.tell("花壇の種「%s」が、まじっていました\n家の花壇に植えられます" % c["name"])
+			days.tell("畑の種「%s」が、まじっていました\n家の畑に植えられます" % c["name"])
 
 
 static func time_text(sec: float) -> String:

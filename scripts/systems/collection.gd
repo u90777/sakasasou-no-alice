@@ -168,7 +168,7 @@ func groups() -> Array:
 		{"id": "enemy", "name": "敵の図鑑", "have": seen, "total": enemies().size()},
 		{"id": "fish", "name": "魚の図鑑", "have": ws.d["fish"].size(), "total": all("fish").size()},
 		{"id": "gather", "name": "採集物の図鑑", "have": ws.d["gather"].size(), "total": all("gather").size()},
-		{"id": "lost", "name": "お忘れ物", "have": ws.d["lost_done"].size(), "total": C.array("lost_items.json").filter(func(x: Dictionary) -> bool: return int(x["stage"]) <= C.stage()).size()},
+		{"id": "lost", "name": "忘れ物", "have": ws.d["lost_done"].size(), "total": C.array("lost_items.json").filter(func(x: Dictionary) -> bool: return int(x["stage"]) <= C.stage()).size()},
 		{"id": "notice", "name": "お知らせ", "have": ws.d["notices"].size(), "total": C.array("notices.json").size()},
 		{"id": "title", "name": "肩書き", "have": ws.d["titles"].size(), "total": C.array("titles.json").size()},
 		{"id": "radio", "name": "途切れた放送", "have": parts, "total": 40},

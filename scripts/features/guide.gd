@@ -96,15 +96,16 @@ func main_goal() -> Dictionary:
 	var late: String = hub.fin.hint()
 	if late != "":
 		return g.call(late, "", _who_pos("beginner") if late.contains("初心者") else desk)
+	var tale: Dictionary = hub.story.goal()
+	if not tale.is_empty():
+		return tale
 	if not st.has("chapter2"):
 		var n: int = ws.d["heard"].size()
 		if n >= 8:
 			return g.call("受付係に話す", "", desk)
 		var pr := "%d/8" % n
-		if not hub.residents.can_hear():
-			return g.call("街の外で、敵をあと%d体倒す。次の人の話が聞けるようになる" % hub.residents.hear_left(), "先にたくさん倒しておくと、続けて何人も聞けます。街で「休む」を選んで時間を進めても、1人聞けます", NONE, pr)
 		var who := _next_person()
-		return g.call("受付の街の8人に話しかける。次は「%s」" % hub.FOLK.display_name(who), "" if ws.d["met"].has(who) else "初めて会う人には、2回話しかけてください", _who_pos(who), pr)
+		return g.call("受付の街の8人に、電話のことを聞く。次は「%s」" % hub.FOLK.display_name(who), "" if ws.d["met"].has(who) else "初めて会う人には、2回話しかけてください", _who_pos(who), pr)
 	if not hub.book.stamp_scene().is_empty():
 		return g.call("受付の街の、受付係に話す", "", desk)
 	# 法廷は目安がレベル20なので、それまでは、先に遠くの街を案内する
@@ -115,7 +116,7 @@ func main_goal() -> Dictionary:
 	if hub.life.signs_found() >= 12 and st.has("chapter3") and not st.has("chapter4"):
 		return g.call("受付の街の、受付係に話す", "", desk)
 	if not tw.is_empty():
-		return g.call("遠くの街の窓口で、番号札に判をもらう。近いのは「%s」" % tw["name"], "「ワープ」で、すぐ行けます", _station("reception", String(tw["id"])), "%d/%d" % [hub.book.stamp_count(), need])
+		return g.call("遠くの街の窓口で、奥へ進む許可の判をもらう。近いのは「%s」" % tw["name"], "「ワープ」で、すぐ行けます", _station("reception", String(tw["id"])), "%d/%d" % [hub.book.stamp_count(), need])
 	var last: String = hub.fin.last_hint()
 	return {} if last == "" else g.call("アイロンの雪原の、真ん中にある扉を開ける", "6時のほうの、いちばん遠くです", hub.fin.KITCHEN.door_pos())
 
@@ -137,7 +138,7 @@ func _next_person() -> String:
 
 ## 第4章につながる、置いていかれた物。急がない寄り道として、一覧に出す
 func signs_goal() -> Dictionary:
-	if C.stage() < 7 or not ws.d["story"].has("chapter1") or ws.d["story"].has("chapter4") or hub.life.signs_found() >= 12:
+	if C.stage() < 7 or not ws.d["story"].has("chapter1") or ws.d["story"].has("chapter4") or not hub.story.finished() or hub.life.signs_found() >= 12:
 		return {}
 	var left: Array = []
 	for x in C.array("lost_items.json"):
@@ -198,7 +199,7 @@ func side_goal(s: Dictionary) -> Dictionary:
 		"part":
 			var there: bool = hub.town_id == home
 			g["pos"] = _station("bed", home) if there else hub.TOWN.spawn_point(home)
-			g["how"] = "寝台で「休む」を選ぶと、時間帯が1つ進みます。今は「%s」です" % hub.part_name()
+			g["how"] = "ベッドで「休む」を選ぶと、時間帯が1つ進みます。今は「%s」です" % hub.part_name()
 		"visit":
 			var seen: Array = hub.book.state(id)["seen"]
 			var tw := _nearest_town(t["targets"].filter(func(k: String) -> bool: return not seen.has(k)).map(func(k: String) -> Dictionary: return hub.TOWN.by_id(k)))
@@ -287,7 +288,7 @@ func daily_goal(o: Dictionary) -> Dictionary:
 			g["how"] = "敵を集めてから、回転斬りなどの広い技を使います"
 		"弱点":
 			g["what"] = "敵の弱点に%d回当てる" % n
-			g["how"] = "弱点は、「物語と記録」の敵の履歴書に載っています"
+			g["how"] = "弱点は、「メニュー」の「記録」の敵図鑑に載っています"
 		"珍しさ":
 			g["what"] = "上質以上の装備を%d個拾う" % n
 			g["how"] = "敵を倒していると落ちます"

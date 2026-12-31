@@ -54,7 +54,7 @@ static func build(p: CanvasLayer, changed: Callable = Callable(), extra: Callabl
 	])
 	if C.stage() >= 11:
 		var idl := bool(S.fetch("idle"))
-		p.text("寝台の留守番(閉じている間、経験値とほこりが少しだけ入ります)", 20, Color("#ffe7a8"))
+		p.text("留守番(閉じている間、経験値と銀貨が少しだけ入ります)", 20, Color("#ffe7a8"))
 		p.buttons([
 			["入", func() -> void: S.store("idle", true); p.refresh(), true, "#ffd34d" if idl else "#6d6478"],
 			["切", func() -> void: S.store("idle", false); p.refresh(), true, "#6d6478" if idl else "#ffd34d"],

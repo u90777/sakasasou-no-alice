@@ -318,13 +318,13 @@ func _done(quiet: bool) -> void:
 		hub.drop_gear("希少")
 		hub.drop_gear("希少")
 		ws.d["tickets"] = int(ws.d["tickets"]) + 1
-		got = "希少以上の装備2個、縮尺の切符1枚、お釣り+40"
+		got = "希少以上の装備2個、縮尺の切符1枚、金貨+40"
 	else:
 		ws.d["stairs"]["fought"] = int(ws.d["stairs"]["fought"]) + 1
 		hub.drop_gear("希少")
 		ps.add_material("mat_sleep_01", 8)
 		ps.add_material("mat_sleep_02", 8)
-		got = "希少以上の装備1個、寝息の丘の素材16個、お釣り+40"
+		got = "希少以上の装備1個、寝息の丘の素材16個、金貨+40"
 	hub.deep.add_coins(40)
 	hub.deep.maybe_key("maze")
 	AudioManager.play_sfx("quest_done", 0.0)

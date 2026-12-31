@@ -94,7 +94,7 @@ func add(id: String, n: int) -> void:
 	while int(r["extra"].get(id, 0)) < due:
 		r["extra"][id] = int(r["extra"].get(id, 0)) + 1
 		var got: Array = BUTTONS.give_any(ps, int(cfg()["after_grade"]), 1)
-		days.tell("%sから、お礼のボタンが届きました\n%s(等級%d)" % [nm, "、".join(PackedStringArray(got)), int(cfg()["after_grade"])])
+		days.tell("%sから、お礼の飾りボタンが届きました\n%s(等級%d)" % [nm, "、".join(PackedStringArray(got)), int(cfg()["after_grade"])])
 
 
 static func reward(id: String, l: int) -> String:
@@ -103,7 +103,7 @@ static func reward(id: String, l: int) -> String:
 		1:
 			return "挨拶が変わりました"
 		2:
-			return "花壇の種を%dつ選べます(受付の「届け出」)。百貨店に、品が1つ増えました" % int(cfg()["seed_tickets"])
+			return "畑の種を%dつ選べます(受付の「届け出」)。百貨店に、品が1つ増えました" % int(cfg()["seed_tickets"])
 		3:
 			return "宝の地図を、毎回1枚もらえます(前にもらった宝を掘り出した後)"
 		4:
@@ -178,7 +178,7 @@ func buy(g: Dictionary) -> String:
 	match String(g["id"]):
 		"card":
 			ws.d["daily"]["cards"] = int(ws.d["daily"]["cards"]) + 1
-			got = "本日のご用件の札、1枚です"
+			got = "本日の依頼の札、1枚です"
 		"rare_gather":
 			var l: Array = C.array("gathering.json").filter(func(x: Dictionary) -> bool: return String(x["rarity"]) != "普通" and days.fields().has(String(x["field"])))
 			if l.is_empty():

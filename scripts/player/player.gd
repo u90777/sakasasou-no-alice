@@ -889,7 +889,7 @@ func use_skill(skill_id: String) -> bool:
 
 	if heals and heals_left == 0:
 		if combat_provider != null and combat_provider.get("hud") != null:
-			combat_provider.hud.show_toast("背比べで回復の技を使えるのは、1回につき3度までです", Color("#ffb3a8"), 2.2)
+			combat_provider.hud.show_toast("闘技場で回復の技を使えるのは、1回につき3度までです", Color("#ffb3a8"), 2.2)
 		return false
 	if heals and heals_left > 0:
 		heals_left -= 1

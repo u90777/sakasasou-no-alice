@@ -133,7 +133,7 @@ func broadcast(id: String) -> void:
 		"cast_13":
 			var left: Array = hub.objects.lost_remaining()
 			if left.size() > 0:
-				hub.objects.add_temporary({"key": "window_%d" % randi(), "kind": "stray_window", "pos": near_spot(wp, 260), "tex": "stray_window", "label": "窓のお忘れ物を受け取る", "size": 130.0, "item": left[randi() % left.size()]}, 180.0)
+				hub.objects.add_temporary({"key": "window_%d" % randi(), "kind": "stray_window", "pos": near_spot(wp, 260), "tex": "stray_window", "label": "窓の忘れ物を受け取る", "size": 130.0, "item": left[randi() % left.size()]}, 180.0)
 		"cast_14":
 			quiet_left = 30.0
 			hub.objects.glow = 30.0

@@ -5,7 +5,6 @@ extends Node2D
 const C := preload("res://scripts/systems/content.gd")
 const SOFT := preload("res://scripts/systems/soft.gd")
 static var _bubble: StyleBoxFlat
-const HEAR_KILLS := 12                 # 敵をこの数だけ倒すたびに、物語2章の話を1人分聞ける
 
 var hub: Node2D
 var main: Node
@@ -123,15 +122,6 @@ func next_line(id: String) -> String:
 	return pick
 
 
-## 物語2章の話を、いま聞けるか。時間帯が変わるか、敵を決まった数だけ倒すたびに1人ずつ。先に倒した分もたまる
-func can_hear() -> bool:
-	return int(ws.d["chapter2_part"]) != hub.part_serial() or hear_left() <= 0
-
-
-func hear_left() -> int:
-	return maxi(0, int(ws.d["heard_kills"]) + HEAR_KILLS - int(main.kill_count))
-
-
 ## 話しかけた時の言葉。初対面 → 絆の新しい会話 → 物語2章 → ふだん
 func talk_lines(id: String) -> Array:
 	var ls := _lines_of(id)
@@ -147,12 +137,9 @@ func talk_lines(id: String) -> Array:
 		if t != "":
 			ws.d["bond_seen"][key] = true
 			return [t]
-	if ws.d["story"].has("chapter1") and not ws.d["heard"].has(id) and can_hear():
+	if ws.d["story"].has("chapter1") and not ws.d["heard"].has(id):
 		ws.d["heard"][id] = true
-		if int(ws.d["chapter2_part"]) == hub.part_serial():
-			ws.d["heard_kills"] = int(ws.d["heard_kills"]) + HEAR_KILLS
-		ws.d["chapter2_part"] = hub.part_serial()
-		return [ls.get("物語2章", "")]
+		return hub.story.script(hub.story.data()["hear"].get(id, [ls.get("物語2章", "")]), id)
 	# 物語4章の後と、電話に出た後に、1度ずつ話す
 	if ws.d["story"].has("chapter4") and not ws.d["heard4"].has(id) and ls.has("物語4章"):
 		ws.d["heard4"][id] = true
@@ -248,8 +235,8 @@ func _draw() -> void:
 				draw_person(self, String(p["id"]), p["pos"], float(p["face"]), _t, ws.bond_level(String(p["id"])))
 		for p in sorted:
 			if not in_party(String(p["id"])):
-				if ws.d["met"].has(String(p["id"])):
-					hub.FOLK.draw_mark(self, p["pos"], hub.book.mark_for(String(p["id"])), _t)
+				if ws.d["met"].has(String(p["id"])) or hub.story.mark(String(p["id"]), "") != "":
+					hub.FOLK.draw_mark(self, p["pos"], hub.story.mark(String(p["id"]), hub.book.mark_for(String(p["id"]))), _t)
 				_name_and_bubble(p)
 	if not adventurer.is_empty():
 		var a: Vector2 = adventurer["pos"]

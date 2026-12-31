@@ -65,7 +65,7 @@
    "id": "word_11",
    "name": "余り",
    "price": 1000.0,
-   "what_disappears": "ほこりの端数が消え、10の倍数で受け取る"
+   "what_disappears": "銀貨の端数が消え、10の倍数で受け取る"
   },
   {
    "id": "word_12",

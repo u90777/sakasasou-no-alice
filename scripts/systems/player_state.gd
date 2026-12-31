@@ -379,7 +379,7 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 				extra[st] = float(extra.get(st, 0.0)) + float(src[st])
 	_put(mods, sources, "会の印、天気の飲み物など", extra)
 	_put(mods, sources, "そろいの効果", GEAR_FX.mods(eq))
-	_put(mods, sources, "番号札の強化", REBIRTH.mods(self))
+	_put(mods, sources, "転生の強化", REBIRTH.mods(self))
 
 	for slot_key in SLOTS:
 		var item: Variant = eq.get(slot_key, null)
@@ -402,7 +402,7 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 				if mods.has(st):
 					af_sum[st] = float(af_sum.get(st, 0.0)) + float(af.get("value", 0.0))
 		_put(mods, sources, "%sの追加性能" % slot_key, af_sum)
-		_put(mods, sources, "%sのボタン" % slot_key, BUTTONS.mods(item))
+		_put(mods, sources, "%sの飾りボタン" % slot_key, BUTTONS.mods(item))
 
 	var final_atk: float = flat_atk * (1.0 + float(mods["attack_pct"]) / 100.0)
 	var final_hp: int = maxi(1, DEPTH.big_int(flat_hp * maxf(0.1, 1.0 + float(mods["max_hp_pct"]) / 100.0)))

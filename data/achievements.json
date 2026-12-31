@@ -74,7 +74,7 @@
  {
   "id": "ach_13",
   "name": "忘れない人",
-  "condition": "お忘れ物を48個届ける",
+  "condition": "忘れ物を48個届ける",
   "stage": 9
  },
  {
@@ -86,7 +86,7 @@
  {
   "id": "ach_15",
   "name": "鍵のない人",
-  "condition": "合わない鍵を24本すべて使う",
+  "condition": "拾った鍵を24本すべて使う",
   "stage": 9
  },
  {
@@ -98,13 +98,13 @@
  {
   "id": "ach_17",
   "name": "深い所",
-  "condition": "深さ10に着く",
+  "condition": "難易度10まで進む",
   "stage": 9
  },
  {
   "id": "ach_18",
   "name": "もっと深い所",
-  "condition": "深さ50に着く",
+  "condition": "難易度50まで進む",
   "stage": 9
  },
  {
@@ -146,13 +146,13 @@
  {
   "id": "ach_25",
   "name": "同じ番号",
-  "condition": "番号札を1回取り直す",
+  "condition": "1回転生する",
   "stage": 10
  },
  {
   "id": "ach_26",
   "name": "留まる",
-  "condition": "等級6のボタンを作る",
+  "condition": "等級6の飾りボタンを作る",
   "stage": 10
  },
  {
@@ -164,13 +164,13 @@
  {
   "id": "ach_28",
   "name": "柱の先",
-  "condition": "背比べで1位になる",
+  "condition": "闘技場で1位になる",
   "stage": 10
  },
  {
   "id": "ach_29",
   "name": "献立決定",
-  "condition": "献立会議で3分の2を取る",
+  "condition": "陣取りで3分の2を取る",
   "stage": 10
  },
  {
@@ -199,8 +199,8 @@
  },
  {
   "id": "ach_34",
-  "name": "続柄",
-  "condition": "続柄を1回届け出る",
+  "name": "相棒・結婚",
+  "condition": "相棒か結婚を1回届け出る",
   "stage": 11
  },
  {
@@ -218,7 +218,7 @@
  {
   "id": "ach_37",
   "name": "ご用件",
-  "condition": "本日のご用件を30件終える",
+  "condition": "本日の依頼を30件終える",
   "stage": 11
  },
  {

@@ -221,7 +221,7 @@ func interact(o: Dictionary) -> bool:
 			deep.dress(it, "maze")
 			put("gear", it)
 			deep.add_coins(6 + 3 * mini(block, 6))
-			main.hud.show_banner("宝箱: 【%s】%s、お釣り+%d" % [it["rarity"], it["name"], 6 + 3 * mini(block, 6)], 3.4)
+			main.hud.show_banner("宝箱: 【%s】%s、金貨+%d" % [it["rarity"], it["name"], 6 + 3 * mini(block, 6)], 3.4)
 		"maze_rest":
 			o["gone"] = true
 			main.player.current_hp = main.player.max_hp

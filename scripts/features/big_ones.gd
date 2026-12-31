@@ -135,7 +135,7 @@ func on_defeated(e: Node2D, id: String, local_pos: Vector2) -> void:
 	hub.life.maybe_head("boss" if kind == "boss" else "event")
 	deep.maybe_key(kind)
 	AudioManager.play_sfx("quest_done", 0.0)
-	main.hud.show_banner("「%s」を倒しました。お釣り+%d" % [enemy(id)["name"], n], 4.6)
+	main.hud.show_banner("「%s」を倒しました。金貨+%d" % [enemy(id)["name"], n], 4.6)
 	hub.save("big")
 
 

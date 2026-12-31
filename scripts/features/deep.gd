@@ -132,7 +132,7 @@ func on_enemy_defeated(e: Node2D, id: String, local_pos: Vector2) -> void:
 	bigs.on_defeated(e, id, local_pos)
 	if DEPTH.on_kill(ws, ps):
 		AudioManager.play_sfx("level_up", 0.0)
-		main.hud.show_banner("深さ%dへ、進めるようになりました\n「メニュー」の「深さ」で選べます" % DEPTH.deepest(ws), 5.0)
+		main.hud.show_banner("難易度%dへ、進めるようになりました\n「メニュー」の「難易度」で選べます" % DEPTH.deepest(ws), 5.0)
 	home.on_kill()
 
 
@@ -216,7 +216,7 @@ func new_key() -> Dictionary:
 		return {}
 	var k: Dictionary = left[randi() % left.size()]
 	ws.d["keys"][k["id"]] = true
-	hub.life.say_later("合わない鍵「%s」を拾いました\n合う所: %s" % [k["name"], k["opens"]])
+	hub.life.say_later("鍵「%s」を拾いました\n合う所: %s" % [k["name"], k["opens"]])
 	hub.objects.rebuild()
 	if String(k["id"]) == "key_20":
 		ws.d["keys_opened"]["key_20"] = true   # 百貨店の昇降機で、そのまま使える
@@ -244,24 +244,24 @@ func _key_reward(r: String) -> String:
 				make_set(it)
 			main.spawn_gear_drop_at(it, main.player.global_position + Vector2(0, 70))
 			add_coins(20)
-			return "%sの装備1個、お釣り+20" % it["rarity"]
+			return "%sの装備1個、金貨+20" % it["rarity"]
 		"coins":
 			add_coins(120)
-			return "お釣り+120"
+			return "金貨+120"
 		"ticket":
 			ws.d["tickets"] = int(ws.d["tickets"]) + 3
 			add_coins(20)
-			return "縮尺の切符3枚、お釣り+20"
+			return "縮尺の切符3枚、金貨+20"
 		"rest":
 			main.player.current_hp = main.player.max_hp
 			main.player.hp_changed.emit(main.player.current_hp, main.player.max_hp)
 			ps.dust += 80
 			ps.state_changed.emit()
-			return "体力が全部戻りました。ほこり+80"
+			return "体力が全部戻りました。銀貨+80"
 		"title":
 			var t: Dictionary = hub.life.col.new_title()
 			add_coins(30)
-			return "お釣り+30" + ("" if t.is_empty() else "、肩書き「%s」" % t["name"])
+			return "金貨+30" + ("" if t.is_empty() else "、肩書き「%s」" % t["name"])
 	return ""
 
 
@@ -298,7 +298,7 @@ func _open_talk(o: Dictionary) -> void:
 	var p: Vector2 = hub.LIFE.ROOMS.POS
 	hub.life.rooms.enter({"title": "寝言の隠し場所", "size": Vector2(900, 560), "floor": "ground_sleep_1", "wall": "#6f6796",
 		"props": [{"tex": "giant_pillow", "pos": p + Vector2(-270, -110), "size": 170.0}, {"tex": "alarm_clock", "pos": p + Vector2(270, -110), "size": 120.0}],
-		"items": [{"key": "c1", "kind": "room_chest", "pos": p + Vector2(0, -20), "tex": "treasure_chest", "label": "宝箱を開ける", "size": 130.0, "rarity": "希少"}, {"key": "c2", "kind": "deep_coins", "n": 40, "pos": p + Vector2(180, 40), "tex": "coin_dish", "label": "お釣りをもらう", "size": 90.0}]})
+		"items": [{"key": "c1", "kind": "room_chest", "pos": p + Vector2(0, -20), "tex": "treasure_chest", "label": "宝箱を開ける", "size": 130.0, "rarity": "希少"}, {"key": "c2", "kind": "deep_coins", "n": 40, "pos": p + Vector2(180, 40), "tex": "coin_dish", "label": "金貨をもらう", "size": 90.0}]})
 
 
 # ---------------- 野に置く物
@@ -336,7 +336,7 @@ func interact(o: Dictionary) -> bool:
 			o["gone"] = true
 			add_coins(int(o["n"]))
 			AudioManager.play_sfx("pickup", 0.0)
-			main.hud.whisper("お釣り+%d(今 %d)" % [int(o["n"]), int(ws.d["coins"])], Color("#ffe7a8"), 2.4)
+			main.hud.whisper("金貨+%d(今 %d)" % [int(o["n"]), int(ws.d["coins"])], Color("#ffe7a8"), 2.4)
 		"market":
 			pages.floor_page(int(o["floor"]))
 		_:
@@ -400,7 +400,7 @@ func hush_music() -> void:
 func tracker_lines() -> Array:
 	var out: Array = bigs.tracker()
 	if int(ps.depth) > 0:
-		out.append("深さ%d%s" % [int(ps.depth), "" if int(ps.depth) < DEPTH.deepest(ws) else "  次まで あと%d体" % (DEPTH.need() - int(ws.d["depth_kills"]))])
+		out.append("難易度%d%s" % [int(ps.depth), "" if int(ps.depth) < DEPTH.deepest(ws) else "  次まで あと%d体" % (DEPTH.need() - int(ws.d["depth_kills"]))])
 	var t: Dictionary = ws.d["talk_spot"]
 	if not t.is_empty() and int(t["n"]) >= int(cfg("talk").get("need", 3)):
 		out.append("寝言の扉 %s" % hub.way_to(Vector2(float(t["x"]), float(t["y"]))))

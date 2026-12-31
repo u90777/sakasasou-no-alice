@@ -235,14 +235,14 @@ func _give_due() -> void:
 					var h: Dictionary = col.new_head()
 					if h.is_empty():
 						ps.dust += 30
-						got.append("ほこり+30")
+						got.append("銀貨+30")
 					else:
 						got.append("頭「%s」" % h["name"])
 				"title":
 					var tt: Dictionary = col.new_title()
 					if tt.is_empty():
 						ps.dust += 30
-						got.append("ほこり+30")
+						got.append("銀貨+30")
 					else:
 						got.append("肩書き「%s」" % tt["name"])
 				"tickets":
@@ -422,7 +422,7 @@ func caught(x: Dictionary) -> void:
 	if r["new"]:
 		main.hud.show_banner("魚の図鑑に「%s」 %.1fcm\n%s" % [x["name"], cm, x["description"]], 5.0)
 	else:
-		main.hud.show_banner("「%s」 %.1fcm%s  ほこり+%d" % [x["name"], cm, "(いちばん大きい)" if r["best"] else "", d], 3.4)
+		main.hud.show_banner("「%s」 %.1fcm%s  銀貨+%d" % [x["name"], cm, "(いちばん大きい)" if r["best"] else "", d], 3.4)
 	hub.save("fish")
 
 
@@ -496,7 +496,7 @@ func maybe_head(src: String) -> void:
 	ws.d["pity"]["head"] = 0
 	var h: Dictionary = col.new_head()
 	if not h.is_empty():
-		say_later("頭「%s」を手に入れました\n街の鏡か「館内のご案内」の「着せ替え」で替えられます" % h["name"])
+		say_later("頭「%s」を手に入れました\n街の鏡か「ワープ」の「着せ替え」で替えられます" % h["name"])
 
 
 func whisper(key: String) -> void:
@@ -839,7 +839,7 @@ func on_unlocked(e: Node2D) -> void:
 	ps.dust += n
 	ps.state_changed.emit()
 	AudioManager.play_sfx("door_open", 0.05)
-	main.hud.show_toast("鍵が開きました。ほこり+%d" % n, Color("#ffe7a8"), 1.8)
+	main.hud.show_toast("鍵が開きました。銀貨+%d" % n, Color("#ffe7a8"), 1.8)
 
 
 # ---------------- 効き目

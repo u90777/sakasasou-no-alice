@@ -152,6 +152,8 @@ func rebuild() -> void:
 		var t: Dictionary = x["task"]
 		if Vector2(x["pos"]).distance_to(wp) < 5000.0:
 			items.append({"key": "spot_" + String(x["story"]["id"]), "kind": "story_spot", "pos": x["pos"], "tex": String(t["tex"]), "label": String(t["label"]), "size": float(t["size"]), "story": x["story"]})
+	if hub.story != null:
+		items.append_array(hub.story.objects(wp))
 	items.append_array(hub.life.fixed_objects(wp))
 	if hub.deep != null:
 		items.append_array(hub.deep.fixed_objects(wp))
@@ -163,7 +165,7 @@ func rebuild() -> void:
 			continue   # 背を向けた人のそばにだけ残る
 		var p := lost_spot(it)
 		if p.distance_to(wp) < 5000.0:
-			items.append({"key": String(it["id"]), "kind": "lost", "pos": p, "tex": "lost_item", "label": "お忘れ物を拾う", "size": 84.0, "item": it})
+			items.append({"key": String(it["id"]), "kind": "lost", "pos": p, "tex": "lost_item", "label": "忘れ物を拾う", "size": 84.0, "item": it})
 	queue_redraw()
 
 
@@ -212,7 +214,7 @@ func tick(delta: float) -> void:
 	queue_redraw()
 
 
-const SOUGHT := ["talk_door", "keyhole"]     # 道案内や鍵で探しに来た扉。草や石が重なっていても、扉を先に選ぶ
+const SOUGHT := ["talk_door", "keyhole", "main_story"]     # 道案内や鍵で探しに来た扉。草や石が重なっていても、扉を先に選ぶ
 
 
 ## 主人公のそばにある、いちばん近い物
@@ -304,7 +306,7 @@ func _draw() -> void:
 				draw_texture_rect(tx, Rect2(p + Vector2(-sz * 0.5 + sway, -sz * 0.93), Vector2(sz, sz)), false, m)
 			else:
 				draw_rect(Rect2(p + Vector2(-20, -50), Vector2(40, 50)), Color("#d6b25e"))
-			if kind in ["lost", "story_spot", "last_point"] or hub.life.wanted(o):
+			if kind in ["lost", "story_spot", "main_story", "last_point"] or hub.life.wanted(o):
 				var a := 0.5 + 0.4 * sin(_t * 3.0)
 				draw_arc(p + Vector2(0, -sz * 0.4), sz * 0.55, 0.0, TAU, 28, Color(1.0, 0.92, 0.6, a), 3.0)
 

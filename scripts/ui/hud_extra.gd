@@ -55,7 +55,7 @@ func setup(p_hub: Node2D) -> void:
 	var row: Control = main.hud._safe_container.get_node("TopRight")
 	warp_btn = main.hud.icon_button("warp", "ワープ", func() -> void: warp_pressed.emit())
 	row.add_child(warp_btn)
-	bed_btn = main.hud.icon_button("bed", "寝台", func() -> void: bed_pressed.emit())
+	bed_btn = main.hud.icon_button("bed", "ベッド", func() -> void: bed_pressed.emit())
 	row.add_child(bed_btn)
 	row.add_child(main.hud._pause_btn)
 	map_area = Control.new()

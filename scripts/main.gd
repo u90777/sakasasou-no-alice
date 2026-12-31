@@ -791,7 +791,7 @@ func take_loot(kind: String, payload: Dictionary, direct: bool = false) -> void:
 			var d_gain: int = CRAFT_SYS_SCRIPT.get_disassemble_dust(payload, GameData)
 			player_state.dust += d_gain
 			player_state.state_changed.emit()
-			hud.whisper("自動分解：%s → ほこり +%d（計 %d）" % [String(payload.get("name", "")), d_gain, player_state.dust], Color("#d8ccb4"), 2.1)
+			hud.whisper("自動分解：%s → 銀貨 +%d（計 %d）" % [String(payload.get("name", "")), d_gain, player_state.dust], Color("#d8ccb4"), 2.1)
 			return
 		if player_state.add_gear(payload):
 			var rar: String = String(payload.get("rarity", "普通"))
