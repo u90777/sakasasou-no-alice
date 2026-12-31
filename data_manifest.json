@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "version": "stage9-20261231-051627",
-  "updated_at": "2026-12-31T05:16:27.222197+00:00",
+  "version": "stage9-20261231-062050",
+  "updated_at": "2026-12-31T06:20:50.308888+00:00",
   "files": {
     "code_patch.pck": {
-      "sha256": "ae48bf9de43232f28723c34fe3fc2d42f40ea7643aba12856cd5841c30596e7e",
-      "size": 983888
+      "sha256": "4e4970238860ceef43a9123c9eed6303a5afc42e42b4f2af875bd6be41db3fe0",
+      "size": 1070976
     },
     "data/achievements.json": {
       "sha256": "bb8e5cc018fda4824984221b85735f0c22e59d95c99e3bebb7eedc310d75ac78",
@@ -15,12 +15,16 @@
       "sha256": "97177b796dac0679a33ebc7d8188b9f21bbc673447b3f8723e71601e936192f0",
       "size": 1621
     },
+    "data/alice.json": {
+      "sha256": "d91da8b7b644c6caa6ac11fcbc95ec27597b0abcd4f32d5da79afb348cd2e3dc",
+      "size": 4200
+    },
     "data/arena.json": {
       "sha256": "5317e0efedab2ea5ca601ce81cfebccf93d6f04ccf9568f7d004ff16647fa1b3",
       "size": 2478
     },
     "data/balance.json": {
-      "sha256": "0634b478140667352124ef66272bd61b0816d17d14357c3ab023ee54445bd999",
+      "sha256": "c948645359b2798261343eefc3af1c9861ff6096267da50ba0cd928500f8c2dc",
       "size": 3814
     },
     "data/broadcasts.json": {
@@ -172,8 +176,8 @@
       "size": 636
     },
     "data/side_stories.json": {
-      "sha256": "e500bb275b1ce024b59a789d1775d0cf1890265ae2c38cda57db8b059e01a03f",
-      "size": 80492
+      "sha256": "63baa89d6027cf67d3456dffd16466beb6622e3154c69a10ac8a9e37b49f8527",
+      "size": 80528
     },
     "data/skill_tree.json": {
       "sha256": "893be34084c0bef8acc51c88c2d2895e7856330172a23d5f494aeb4e072f6c63",
@@ -188,16 +192,16 @@
       "size": 571
     },
     "data/story.json": {
-      "sha256": "e3e1b307228a9fd424cd23072ab7bb92a425994fe666c03ad18f11cff4d78eaa",
-      "size": 3359
+      "sha256": "3cade36a40d46c3cad7b68891a1ec8f5f954246c109978f3cb010f366a013da0",
+      "size": 4092
     },
     "data/story_extra.json": {
       "sha256": "a0b374926f7de1125d6772bbbed064822e1c3dedaf42c562e7ccd1cbf00cd70b",
       "size": 2740
     },
     "data/system_text.json": {
-      "sha256": "e4ed97ef371c872dbf68ef657579cb936a6160e85916870b502853032bd9564f",
-      "size": 883
+      "sha256": "0b10d5ac0c5b5b69ecb6bada4e9b0b7fa56b419d3ec7741906a207e6216a0e53",
+      "size": 886
     },
     "data/tailoring.json": {
       "sha256": "3a9687b7c1d8ad6e7f70b83ea9b717b8d170da454ab71557c6913f742e942fb1",
@@ -235,6 +239,10 @@
       "sha256": "ee9bb7b63efebc074ad534676bd1c0b7f51aecc61469682f246380a718bca268",
       "size": 4943
     },
+    "data/config/action.json": {
+      "sha256": "9cbd7ee1b9420d64423b43ab1a0d8381de6c9a5fccf2c868e3e5736928944797",
+      "size": 1903
+    },
     "data/config/combat_feel.json": {
       "sha256": "962c9d15d92939657f3d9cf95abf39fb7d658b3aa6b495eb20969cbab02ed9eb",
       "size": 285
@@ -252,7 +260,7 @@
       "size": 6590
     },
     "data/config/stage8.json": {
-      "sha256": "d36f9b52c6bacfeccc6df22eaab2b82c33c510816cfdb4bf2f4f18415c5404c9",
+      "sha256": "a5a4031a1b541fad34092eef37f60ed670ef487b542d6ec76818ecf224fa74e2",
       "size": 26926
     },
     "data/config/stage9.json": {
@@ -3002,6 +3010,134 @@
     "assets/placeholder/turning_pillow_signal.png": {
       "sha256": "aa5f32f8db0b778b4cf3205e19bfbc09d767d98ca623a6c76a3e30258f9b76b0",
       "size": 15766
+    },
+    "assets/placeholder/ui_ach.png": {
+      "sha256": "f7d22feec63ee0ac851cf782a8e3eb375f8b978581a4fb41bb4e3741fecd0c9a",
+      "size": 7640
+    },
+    "assets/placeholder/ui_attack.png": {
+      "sha256": "aca94c3f043341892029c3b4d6011d00221ca34c6c57da80a241f828b98eba88",
+      "size": 6194
+    },
+    "assets/placeholder/ui_bag.png": {
+      "sha256": "58dd303313b61ad0182391b3341f24c8610150005478957150d50f7ed3e9206a",
+      "size": 4537
+    },
+    "assets/placeholder/ui_bed.png": {
+      "sha256": "9eaf6f2994f3d281bd13b18d000814d1dc911a3a6e06e7960904272716e19da7",
+      "size": 4054
+    },
+    "assets/placeholder/ui_best.png": {
+      "sha256": "60043b4a7c71cc493e42de1221971286da326b8e07cfc476b0f14ce54c97063e",
+      "size": 2798
+    },
+    "assets/placeholder/ui_book.png": {
+      "sha256": "b5e1abccf49b8a6b1f9c5a02bbe03c3471aac54ba07b62bf17336a6bb4cdbde1",
+      "size": 3602
+    },
+    "assets/placeholder/ui_boss.png": {
+      "sha256": "3867f492b15e6b586cc2e173d571d1ab09c3511fa66c84437cdb2b2a8bb47ee3",
+      "size": 3753
+    },
+    "assets/placeholder/ui_collect.png": {
+      "sha256": "82feef9d82ffa098ce2a01ac7691c41f7d004e9685135fb2b83575a38bd32aff",
+      "size": 2130
+    },
+    "assets/placeholder/ui_craft.png": {
+      "sha256": "0029b788ecfa4b1361a14bf55a2243bd108494137b52481dd5c2816b26556492",
+      "size": 3910
+    },
+    "assets/placeholder/ui_depth.png": {
+      "sha256": "393fc0f68f8631c05d4696462727186cddec95f381617ad98741069755bc0815",
+      "size": 2812
+    },
+    "assets/placeholder/ui_emote.png": {
+      "sha256": "0875a137661763bf343291626944f406947c74c53c54473cc39183584c75ce0a",
+      "size": 6668
+    },
+    "assets/placeholder/ui_flower.png": {
+      "sha256": "2c0141389d92d5d4b050f9be4cef68b66f145f9fdd801432475c1d973cfbad86",
+      "size": 5285
+    },
+    "assets/placeholder/ui_guild.png": {
+      "sha256": "fb1e0ed9cac1d1955c24ee7b194ccf8710296e2e93b4b2cba2853172ef7c155e",
+      "size": 2572
+    },
+    "assets/placeholder/ui_job.png": {
+      "sha256": "a9b2ad62eae986fe3c8ffa9ac4ff563f899b6c2b567986671a5dfbf62d0fc6d2",
+      "size": 3528
+    },
+    "assets/placeholder/ui_key.png": {
+      "sha256": "6a52020da7669988f47aa997c1a785eb4b0da6532219c965fd127ae6392cf935",
+      "size": 5048
+    },
+    "assets/placeholder/ui_leave.png": {
+      "sha256": "644564cdbf031df2ee0ce833004a3c809a2e526aa8beb996f35e55d4bdfe3142",
+      "size": 3746
+    },
+    "assets/placeholder/ui_look.png": {
+      "sha256": "952a5f24fdf5355a60b1f4377d1c67bd185426d5dd67c50ec8bf1afb517f446c",
+      "size": 5034
+    },
+    "assets/placeholder/ui_map.png": {
+      "sha256": "e91ff18da13bfc8a3ef8ea36f0fbdf50e2bd9b7d9b4c4b2e476847a6c3785066",
+      "size": 5679
+    },
+    "assets/placeholder/ui_menu.png": {
+      "sha256": "8e604dc5344ef96e2d5d5ddb7423aa8f1ee1511a37d9fdb1df40348fc46e309a",
+      "size": 2161
+    },
+    "assets/placeholder/ui_party.png": {
+      "sha256": "665645c1592dcf427c449ae5985f9840e0613bb2681ce917df57004ec88992f7",
+      "size": 5090
+    },
+    "assets/placeholder/ui_pet.png": {
+      "sha256": "b5bcbed47d206dd547fc490cd4f5a4e15e98c52c040ac0bdbe45da1b65fc71c8",
+      "size": 5893
+    },
+    "assets/placeholder/ui_prob.png": {
+      "sha256": "108bf3be6d583709b91761417b10e7d9b8f78dc273c9f154835e54dfdfc3ae68",
+      "size": 3388
+    },
+    "assets/placeholder/ui_quest.png": {
+      "sha256": "0a8e332b0965ec165bdee2ff57ccce86f0c55998a4e1492de23bd849118c9f81",
+      "size": 1441
+    },
+    "assets/placeholder/ui_record.png": {
+      "sha256": "77e0e6affbf14cce8c8b9e6ac50d01130692c8911dc0d7330bdefcec194d9555",
+      "size": 6104
+    },
+    "assets/placeholder/ui_roll.png": {
+      "sha256": "46fa3a196d4a46701eb7dd6d94661b3ecdb124a4b453803ca73f197b25204672",
+      "size": 4346
+    },
+    "assets/placeholder/ui_settings.png": {
+      "sha256": "d72a4bdc32357f2877856a66cae1536ee9f5e5e9d512a4021bbf4b90fee3060f",
+      "size": 6798
+    },
+    "assets/placeholder/ui_talk.png": {
+      "sha256": "ac680ebace2b07553f76057020c121f0d42b99346605668f3d760c3e1346c9de",
+      "size": 2466
+    },
+    "assets/placeholder/ui_tool.png": {
+      "sha256": "204abd16418a59e248897b93c9ebc33fb14511e63f195be397499b3c99027e95",
+      "size": 4314
+    },
+    "assets/placeholder/ui_tree.png": {
+      "sha256": "d9b48d4a40795991b049cd991ddbbed229f519c4c4338d22a12612eea31fb04b",
+      "size": 6352
+    },
+    "assets/placeholder/ui_ult.png": {
+      "sha256": "638dcbd2977d992f56025deefc234dc0ec015d3f8c2e8430f1d4fd6c5d18485e",
+      "size": 3611
+    },
+    "assets/placeholder/ui_warp.png": {
+      "sha256": "16cc7166112d81db5c421ea1aea7ceb62331cbb972188ecacea51be6bf98cc94",
+      "size": 2928
+    },
+    "assets/placeholder/ui_wear.png": {
+      "sha256": "8397abd240976b7c160fb1e90ec2c67f5b08341f968c49df3ab1bca0c2573dca",
+      "size": 4614
     },
     "assets/placeholder/umbrella.png": {
       "sha256": "cc2618319c6f47973158fc21256f04ef436c014de9c002b62cf5de4223f4dda0",
