@@ -102,6 +102,8 @@ var _queue_t: float = 0.0
 var _fight: bool = false
 var _fight_t: float = 0.0
 var _tap_t: float = 0.0                      # 押した攻撃を、少しだけ覚えておく
+var _since_tap: float = 9.0
+var _calm: bool = true
 var _swing_t: float = 0.0                    # 振り始めの、敵の攻撃を弾ける間
 var _clash_cd: float = 0.0
 var _after_roll: float = 0.0                 # 回避のすぐ後。攻撃すると突き抜ける
@@ -552,6 +554,9 @@ func _landed(n: int) -> void:
 
 ## 攻撃のボタンを押した。早めに押しても、次に斬れる時に必ず出る
 func tap_attack() -> void:
+	# 連打の途中では弾けない。敵の動きを見て、間をあけて押した時だけ弾ける
+	_calm = _since_tap >= ACT.num("clash/calm_sec", 0.3)
+	_since_tap = 0.0
 	_tap_t = ACT.num("attack/tap_buffer_sec", 0.25)
 
 
@@ -658,6 +663,7 @@ func _tick_action(delta: float) -> void:
 	_roll_cd = maxf(0.0, _roll_cd - delta)
 	_roll_safe = maxf(0.0, _roll_safe - delta)
 	_tap_t = maxf(0.0, _tap_t - delta)
+	_since_tap += delta
 	_swing_t = maxf(0.0, _swing_t - delta)
 	_clash_cd = maxf(0.0, _clash_cd - delta)
 	_after_roll = maxf(0.0, _after_roll - delta)
@@ -1174,8 +1180,8 @@ func _apply_damage_to_enemy(
 		raw_dmg *= crit_multiplier
 		fx.on_crit(enemy)
 
-	# くずし: 攻撃の合図を出している敵に、重い一撃を当てる
-	var broke: bool = is_heavy and enemy.has_method("try_break") and enemy.try_break()
+	# くずし: 構えている敵に、強い技か、突き抜け斬りを当てる。普通の攻撃を続けるだけでは、くずれない
+	var broke: bool = is_heavy and (is_skill or is_dash_hit) and enemy.has_method("try_break") and enemy.try_break()
 	if broke:
 		raw_dmg *= ACT.num("break/mult", 1.5)
 		gauge += ACT.num("gauge/break", 8.0)

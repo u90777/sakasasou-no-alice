@@ -259,6 +259,8 @@ func _apply_sprite_state() -> void:
 	elif _tex_alt != null and int(floor(_walk_phase)) % 2 == 1:
 		tex = _tex_alt
 
+	if not is_danger_level and not get_parent().trk.has("chief"):
+		_level_label.visible = not is_dying and get_parent().state in [get_parent().State.WANDER, get_parent().State.RETURN]   # 戦いの間は、画面が込み合うので出さない
 	_sprite.texture = tex
 	if outlined:
 		_sprite.material = _line_mat[1 if is_windup else 0]
@@ -461,7 +463,10 @@ func _draw() -> void:
 
 ## 攻撃する場所を、色だけでなく形でも示す。実際に当たる範囲と同じ大きさで描く。
 func _draw_telegraph(edge: Color, sig: Color) -> void:
-	var fill := Color(sig.r, sig.g, sig.b, 0.42 if shadow_boost else 0.26)
+	# 当たる時が近いほど濃くする。大勢が構えても、次に来る攻撃がわかる
+	var near := windup_progress * windup_progress
+	var fill := Color(sig.r, sig.g, sig.b, (0.42 if shadow_boost else 0.34) * (0.2 + 0.8 * near))
+	edge.a *= 0.45 + 0.55 * near
 	var w := 5.0 if shadow_boost else 3.0
 	match String(mv.get("telegraph", "")):
 		"target_circle":

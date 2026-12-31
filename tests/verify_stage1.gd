@@ -158,7 +158,7 @@ func _run_all() -> void:
 	var mem_end := Performance.get_monitor(Performance.MEMORY_STATIC)
 	var mem_growth_mb := (mem_end - mem_start) / (1024.0 * 1024.0)
 	_check(max_chunks_seen <= chunk_mgr.get_pool_size(), "5分歩行(1倍+2.5倍速)で区画プール上限内を維持 (最大=%d / プール=%d)" % [max_chunks_seen, chunk_mgr.get_pool_size()])
-	_check(max_enemies_seen <= 20 and min_enemies_after_warmup > 0, "5分歩行中、敵が増えすぎずいなくならない (最小=%d, 最大=%d)" % [min_enemies_after_warmup, max_enemies_seen])
+	_check(max_enemies_seen <= spawner._max_enemies and min_enemies_after_warmup > 0, "5分歩行中、敵が増えすぎずいなくならない (最小=%d, 最大=%d)" % [min_enemies_after_warmup, max_enemies_seen])
 	_check(mem_growth_mb < 16.0, "5分歩行(1倍+2.5倍速)でメモリーが増え続けない (増減=%.2f MB)" % mem_growth_mb)
 
 	# 8. フィールドの設定ファイルを1つ足すだけで新しいフィールドが出る（確かめたら外す）

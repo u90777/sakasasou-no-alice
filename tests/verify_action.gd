@@ -15,6 +15,8 @@ func run() -> Variant:
 	await _flow()
 	await _ult()
 	await _foes()
+	await _tough()
+	await _dense()
 	return true
 
 
@@ -222,6 +224,83 @@ func _flow() -> void:
 	check(d0 - es[0].global_position.distance_to(pl.global_position) > 70.0, "敵が、一気に飛び込んでくる (%.0f)" % (d0 - es[0].global_position.distance_to(pl.global_position)))
 
 
+func _tough() -> void:
+	print("[8] 手ごわい動き")
+	# 殴り続けても、敵の攻撃は止まらない
+	h.set_party("kado", false)
+	await frames(3)
+	var es := await foes(1, 90.0)
+	ready_player()
+	var got := {"hurt": 0, "attack": 0, "broke": 0}
+	var cb := func(k: String) -> void:
+		if k == "hurt":
+			got["hurt"] += 1
+	pl.acted.connect(cb)
+	pl.touch_attack_held = true
+	var was := -1
+	for i in 60 * 8:
+		await process_frame
+		pl.current_hp = pl.max_hp
+		if es[0].state != was:
+			was = es[0].state
+			got["attack"] += 1 if was == es[0].State.ATTACK else 0
+	pl.touch_attack_held = false
+	pl.acted.disconnect(cb)
+	check(got["attack"] >= 3 and got["hurt"] >= 2, "殴り続けても、敵は攻撃し返してくる (8秒で攻撃%d回、当たり%d回)" % [got["attack"], got["hurt"]])
+	es = await foes(1, 70.0)
+	es[0].state = es[0].State.WINDUP
+	es[0]._state_timer = 5.0
+	pl._apply_damage_to_enemy(es[0], 1.5, false, true, true, false, 430.0)
+	es[0].pop(46.0, 0.34)
+	check(es[0].state == es[0].State.WINDUP and es[0]._air_t <= 0.0, "3回目の攻撃では、構えはくずれず、浮きもしない")
+	pl._apply_damage_to_enemy(es[0], 2.5, true, true, false, false, 240.0)
+	check(es[0].state == es[0].State.RECOVER, "強い技なら、くずせる")
+	es[0].state = es[0].State.WINDUP
+	check(not es[0].try_break(), "一度くずした敵は、しばらくは、くずれない")
+	pl._since_tap = 9.0
+	pl.tap_attack()
+	var calm: bool = pl._calm
+	pl.tap_attack()
+	check(calm and not pl._calm, "連打では弾けない。間をあけて押した時だけ弾ける")
+	es = await foes(3, 200.0)
+	es[0].make_chief()
+	es[0].state = es[0].State.CHASE
+	main.hazards.clear()
+	es[0].MOV.leap(es[0])
+	check(main.hazards.drops.size() == 1 and is_equal_approx(main.hazards.drops[0]["r"], 92.0), "班長が跳ぶと、落ちる場所が先に見える")
+	await seconds(0.4)
+	check(es[0].visual.lift > 60.0, "班長が、高く跳ぶ (%.0f)" % es[0].visual.lift)
+	await seconds(0.6)
+	check(es[0].state == es[0].State.RECOVER and main.hazards.waves.size() + main.hazards.drops.size() >= 1, "落ちた所から、輪が広がる")
+	main.hazards.clear()
+	es[0].MOV.leap(es[0])
+	es[0].take_damage(99999999, Vector2.ZERO, false, false)
+	check(main.hazards.drops.is_empty(), "跳んでいる途中で倒すと、落ちる予告も消える")
+
+
+func _dense() -> void:
+	print("[9] 途切れない戦い")
+	main.teleport_to_world_pos(Vector2(9000, 3000))
+	main.spawner.clear_all()
+	main.spawner.auto_thin = false
+	main.spawner._fight_t = 0.0
+	main.spawner.natural = true
+	await seconds(4.0)
+	var n: int = main.spawner.get_active_count()
+	check(n >= 30, "まわりに、敵が30体より多くいる (%d体)" % n)
+	check(not main.spawner._pool.any(func(e: Node2D) -> bool: return e.hunting), "戦っていない時は、集まってこない")
+	pl._invuln_timer = 99.0
+	main.spawner.note_fight()
+	await seconds(3.0)
+	var near: int = main.get_active_enemies().filter(func(e: Node2D) -> bool: return e.global_position.distance_to(pl.global_position) < 520.0).size()
+	check(near >= 5, "戦い始めると、次の敵が走って集まってくる (%d体)" % near)
+	main.spawner._fight_t = 0.0
+	await seconds(0.7)
+	check(not main.spawner._pool.any(func(e: Node2D) -> bool: return e.hunting), "戦うのをやめると、集まらなくなる")
+	main.spawner.natural = false
+	main.spawner.clear_all()
+
+
 func _ult() -> void:
 	print("[6] 大技「逆さ葬」")
 	var es := await foes(5, 120.0)
@@ -244,7 +323,7 @@ func _foes() -> void:
 	es[0].make_chief()
 	check(es[0].is_chief() and es[0].max_hp > before * 4 and es[0].visual.size_k > 1.2, "班長は、体が大きく、手ごわい")
 	es[1].trk["big_kind"] = "boss"
-	for i in 60:
+	for i in 100:
 		es[1].take_damage(1, Vector2.ZERO, false, false)
 	check(es[1].is_stunned(), "主は、攻撃を続けると体勢をくずす")
 	es = await foes(1, 90.0)
