@@ -116,7 +116,7 @@ func _tick_weather(delta: float) -> void:
 		hub.set_weather(int(ws.d["weather"]) + 1 + randi() % 4)
 		if String(ws.d["drink"]) == "":
 			var id := String(C.array("weathers.json")[int(ws.d["weather"])]["id"])
-			main.hud.show_toast(String(COL.cfg("weather_lines/" + id, "天気が変わりました")), Color("#cfe6f2"), 3.4)
+			main.hud.whisper(String(COL.cfg("weather_lines/" + id, "天気が変わりました")), Color("#cfe6f2"), 3.4)
 
 
 # ---------------- 「直後」の印と、出る条件
@@ -171,7 +171,7 @@ func tick(delta: float, blocked: bool) -> void:
 	_gift_t -= delta
 	if _gifts.size() > 0 and _gift_t <= 0.0:
 		_gift_t = 4.6
-		main.hud.show_banner(_gifts.pop_front(), 4.2)
+		main.hud.whisper(_gifts.pop_front(), Color("#e7d2a8"), 4.2)
 	queue_redraw()
 
 
@@ -351,7 +351,7 @@ func interact(o: Dictionary) -> bool:
 		"pocket":
 			main.player.current_hp = main.player.max_hp
 			main.player.hp_changed.emit(main.player.current_hp, main.player.max_hp)
-			main.hud.show_toast("ポケットの中で、温まりました", Color("#ffe7a8"), 2.4)
+			main.hud.whisper("ポケットの中で、温まりました", Color("#ffe7a8"), 2.4)
 		"front_door":
 			_other_home(o)
 		"last_point":
@@ -506,7 +506,7 @@ func whisper(key: String) -> void:
 		hub.dialogue.open("大きな耳", "ear_sapling", ["(肩書きは、もう全部お渡ししました)"])
 		return
 	hub.dialogue.open("大きな耳", "ear_sapling", ["(耳のほうから、耳打ちしてくる)", "本日より、「%s」でお願いします。" % t["name"]], func() -> void:
-		main.hud.show_toast("肩書き %d/%d" % [ws.d["titles"].size(), C.array("titles.json").size()], Color("#e7d2a8"), 2.4)
+		main.hud.whisper("肩書き %d/%d" % [ws.d["titles"].size(), C.array("titles.json").size()], Color("#e7d2a8"), 2.4)
 		if String(ws.d["title"]) == "":
 			ws.d["title"] = String(t["id"])
 		hub.save("title"))
@@ -610,7 +610,7 @@ func _tick_field(delta: float, wp: Vector2, blocked: bool) -> void:
 		if _storm_t <= 0.0 and storm_left <= 0.0:
 			_storm_t = _every("iron/storm_every_sec")
 			storm_left = COL.num("iron/storm_sec", 12)
-			main.hud.show_banner("袖口の吹雪です。巨大なポケットの中は、風が来ません", 4.0)
+			main.hud.whisper("袖口の吹雪です。巨大なポケットの中は、風が来ません", Color("#e7d2a8"), 4.0)
 		_iron_t -= delta
 		if iron_run.is_empty() and _iron_t <= 0.0:
 			_iron_t = randf_range(14.0, 22.0)
@@ -643,7 +643,7 @@ func _tick_field(delta: float, wp: Vector2, blocked: bool) -> void:
 		if _turn_t <= 0.0:
 			_turn_t = _every("inside/turn_every_sec")
 			turned_left = COL.num("inside/turn_sec", 10)
-			main.hud.show_banner("街が、表に返りました", 3.0)
+			main.hud.whisper("街が、表に返りました", Color("#e7d2a8"), 3.0)
 	if turned_left > 0.0:
 		turned_left -= delta
 		for e in main.spawner.get_active_enemies():
@@ -651,14 +651,14 @@ func _tick_field(delta: float, wp: Vector2, blocked: bool) -> void:
 		main.chunk_manager.modulate = main.chunk_manager.modulate.lerp(Color(0.86, 0.92, 1.0) if turned_left > 0.4 else Color.WHITE, minf(1.0, delta * 5.0))
 		if turned_left <= 0.0:
 			main.chunk_manager.modulate = Color.WHITE
-			main.hud.show_toast("元どおり、裏返りました", Color("#d8ccb4"), 2.4)
+			main.hud.whisper("元どおり、裏返りました", Color("#d8ccb4"), 2.4)
 	if fid == "sleep" and not blocked:
 		_hill_t -= delta
 		if _hill_t <= 0.0:
 			_hill_t = _every("sleep/turn_every_sec")
 			mark("hill")
 			hub.objects.add_chest(wp + Vector2.from_angle(randf() * TAU) * 420.0, 90.0)
-			main.hud.show_banner("丘が寝返りを打ちました。隠れていた所が見えています", 4.0)
+			main.hud.whisper("丘が寝返りを打ちました。隠れていた所が見えています", Color("#e7d2a8"), 4.0)
 
 
 # ---------------- 背を向けた人
@@ -742,7 +742,7 @@ func _tick_radio(delta: float, wp: Vector2, blocked: bool) -> void:
 		if hub.is_reserved_world(p, 200.0):
 			return
 		radio = {"id": String(left[0]["id"]), "pos": p}
-		main.hud.show_toast("どこかで、放送が聞こえます。輪の向いているほうです", Color("#cfe6f2"), 3.4)
+		main.hud.whisper("どこかで、放送が聞こえます。輪の向いているほうです", Color("#cfe6f2"), 3.4)
 		return
 	var d := wp.distance_to(radio["pos"])
 	if d > COL.num("radio/lost_px", 5200):
@@ -824,7 +824,7 @@ func _tick_swap(delta: float, wp: Vector2, blocked: bool) -> void:
 	if _swap_t <= 0.0:
 		_swap_t = _every("swap_chest/every_sec")
 		hub.objects.add_temporary({"key": "runner_%d" % randi(), "kind": "swap_chest", "pos": wp + Vector2.from_angle(randf() * TAU) * 430.0, "tex": "treasure_chest", "label": "宝箱をつかまえる", "size": 96.0}, COL.num("swap_chest/life", 22))
-		main.hud.show_toast("宝箱が、走っています", Color("#ffe7a8"), 2.4)
+		main.hud.whisper("宝箱が、走っています", Color("#ffe7a8"), 2.4)
 
 
 func on_unlocked(e: Node2D) -> void:
@@ -863,7 +863,7 @@ func _tick_buffs(delta: float) -> void:
 func end_buff(id: String) -> void:
 	ws.d["buffs"].erase(id)
 	hub.set_mod("item_" + id, {})
-	main.hud.show_toast("「%s」の効き目が切れました" % BENCH.by_id(id).get("name", ""), Color("#d8ccb4"), 2.4)
+	main.hud.whisper("「%s」の効き目が切れました" % BENCH.by_id(id).get("name", ""), Color("#d8ccb4"), 2.4)
 
 
 ## 使う。使えなければ理由を返す。使えたら空の文字を返し、1個減る

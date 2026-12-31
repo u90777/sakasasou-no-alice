@@ -134,7 +134,7 @@ func run() -> Variant:
 	check(HX.guide_way.text == "この辺りにいます" and not G.has_arrow(), "着いたら「この辺りにいます」")
 	HX.set_guide({"key": "x", "tag": "話", "title": "「とても長い名前の話がここに入る」 第10話", "what": "とても長い説明の文が、二行になっても、はみ出さずに、ほかのボタンと重ならないことを確かめるための文です。まだまだ続きます", "how": "", "pos": Vector2(0, -90000), "area": false, "here": false, "prog": "10/10", "ready": false})
 	var over := []
-	var rects: Array = [HX.guide_btn, HX.map_area, HX.bed_btn, HX.emote_btn, HX.warp_btn, HX.tool_btn].map(func(c: Control) -> Rect2: return c.get_global_rect())
+	var rects: Array = [HX.guide_btn, HX.map_area, main.hud._banner_panel].map(func(c: Control) -> Rect2: return c.get_global_rect())
 	for x in main.hud._safe_container.get_node("TopRight").find_children("*", "Button", true, false):
 		rects.append(x.get_global_rect())
 	for i in range(rects.size()):
@@ -144,7 +144,7 @@ func run() -> Variant:
 		for sk in main.hud._skill_centers.values():
 			if rects[i].grow(30.0).has_point(sk):
 				over.append([i, "技"])
-	check(over.is_empty() and rects.size() >= 9, "長い文でも、ほかのボタンと重ならない(%d個) %s" % [rects.size(), over])
+	check(over.is_empty() and rects.size() >= 7, "長い文でも、ほかのボタンと重ならない(%d個) %s" % [rects.size(), over])
 	# ---- 一覧から選ぶ、終わったら本編へ戻る、記録に残る
 	print("[5] 一覧")
 	st.erase("kitchen")

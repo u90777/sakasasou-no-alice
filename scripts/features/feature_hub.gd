@@ -20,6 +20,7 @@ const EVENTS := preload("res://scripts/features/event_director.gd")
 const COURT := preload("res://scripts/features/court.gd")
 const PAGES := preload("res://scripts/features/pages.gd")
 const PANEL := preload("res://scripts/ui/panel_ui.gd")
+const ALICE := preload("res://scripts/features/alice.gd")
 const DIALOGUE := preload("res://scripts/ui/dialogue_ui.gd")
 const HUD_EXTRA := preload("res://scripts/ui/hud_extra.gd")
 const EMOTE := preload("res://scripts/ui/emote_ui.gd")
@@ -29,6 +30,7 @@ const LIFE := preload("res://scripts/features/life.gd")
 const DEEP := preload("res://scripts/features/deep.gd")
 const FIN := preload("res://scripts/features/finale.gd")
 const GUIDE := preload("res://scripts/features/guide.gd")
+const BEST := preload("res://scripts/systems/best_gear.gd")
 const PARTY_IDS := ["nemu", "kado", "yoru"]
 const TOWN_SPAWN := Vector2(0, 60)
 
@@ -53,6 +55,7 @@ var court: Node2D
 var companions: Array = []
 var panel: CanvasLayer
 var dialogue: CanvasLayer
+var alice: RefCounted
 var hud_extra: Control
 var emote: PanelContainer
 var weather_layer: CanvasLayer
@@ -70,6 +73,7 @@ var mounted: bool = false
 
 var _save_t: float = 60.0
 var _slow_t: float = 0.0
+var _badge_t: float = 0.0
 var _second_t: float = 0.0
 var _fade: float = 1.0
 var _fade_from: Color = Color.WHITE
@@ -95,6 +99,7 @@ var _new_game: bool = false
 ## 主人公の記録を読み込む。画面を組み立てる前に呼ぶ。
 func prepare(p_main: Node) -> void:
 	main = p_main
+	SETTINGS.apply_weight()
 	ws = WS.new()
 	# 古い題名画面のまま自動更新を受けた時も、記録を残す(画面の無い自動テストだけは残さない)
 	if SAVE.start_mode == "" and DisplayServer.get_name() != "headless":
@@ -177,11 +182,14 @@ func start() -> void:
 	main.hud.laid_out.connect(_layout_hud)
 	hud_extra.action_pressed.connect(func() -> void: interact(action))
 	hud_extra.bed_pressed.connect(toggle_bed)
-	hud_extra.emote_pressed.connect(func() -> void: emote.close() if emote.visible else emote.open())
 	hud_extra.guide_pressed.connect(func() -> void: pages.quest_list())
 	hud_extra.map_pressed.connect(func() -> void: pages.map())
 	hud_extra.warp_pressed.connect(open_warp)
-	hud_extra.tool_pressed.connect(func() -> void: life.pages.tools())
+	main.hud.menu_pressed.connect(func() -> void: pages.menu())
+	main.hud.context_pressed.connect(func() -> void: interact(action))
+	main.hud.world_tapped.connect(_on_world_tap)
+	main.player_state.inventory_changed.connect(func() -> void: _badge_t = 0.0)
+	main.player_state.equipment_changed.connect(func(_s: String) -> void: _badge_t = 0.0)
 	objects.open_far_doors()
 	panel.closed.connect(func() -> void:
 		main.hud.reset_inputs()
@@ -226,19 +234,25 @@ func start() -> void:
 	_layout_hud()
 	objects.rebuild()
 	fin.after_start()
+	alice = ALICE.new(self)
 	if load_message != "":
 		main.hud.show_banner(load_message, 7.0)
 	if live and _new_game:
 		_begin_new.call_deferred()
+	elif live and alice.needs_prologue():
+		alice.prologue.call_deferred(func() -> void:   # 前の版から続けている人にも、一度だけ見せる
+			if not ws.d["story"].has("chapter1") and town_id == TOWN.MAIN_ID:
+				chapter1())
 	elif live and not ws.d["story"].has("chapter1") and town_id == TOWN.MAIN_ID:
 		chapter1.call_deferred()
 
 
 func _begin_new() -> void:
 	ws.set_vec("pos", TOWN_SPAWN)
-	pages.mirror(true, func() -> void:
-		save("new")
-		chapter1())
+	alice.prologue(func() -> void:
+		pages.mirror(true, func() -> void:
+			save("new")
+			chapter1()))
 
 
 func _layout_hud() -> void:
@@ -437,6 +451,11 @@ func tick(delta: float) -> void:
 	if _slow_t <= 0.0:
 		_slow_t = 0.15
 		_refresh_action(wp)
+		_refresh_context()
+		_badge_t -= 0.15
+		if _badge_t <= 0.0:
+			_badge_t = 3.0
+			_refresh_badges()
 		hud_extra.set_tracker(tracker_lines())
 		hud_extra.set_guide(guide.goal)
 	_second_t += delta
@@ -473,7 +492,7 @@ func _every_second(wp: Vector2) -> void:
 	if live:
 		var g: int = quests.tick_date(QUESTS.today())
 		if g > 0:
-			main.hud.show_toast("本日のご用件の札が、%d枚増えました" % g, Color("#e7d2a8"), 4.0)
+			main.hud.whisper("本日のご用件の札が、%d枚増えました" % g, Color("#e7d2a8"), 4.0)
 	if not in_town:
 		quests.on_event("stay", field_id)
 	else:
@@ -485,7 +504,7 @@ func _every_second(wp: Vector2) -> void:
 			set_mod("drink", {})
 			weather_layer.set_weather(life.weather())
 			objects.rebuild()
-			main.hud.show_toast("天気の効果が切れました", Color("#d8ccb4"), 2.6)
+			main.hud.whisper("天気の効果が切れました", Color("#d8ccb4"), 2.6)
 	_tutorial_tick(wp)
 
 
@@ -507,9 +526,9 @@ func _enter_town() -> void:
 	dismount()
 	main.set_respawn_world(TOWN.spawn_point(town_id))
 	if town_id == TOWN.MAIN_ID:
-		main.hud.show_toast("受付の街", Color("#ffe7a8"), 2.4)
+		main.hud.whisper("受付の街", Color("#ffe7a8"), 2.4)
 	else:
-		main.hud.show_banner(String(TOWN.by_id(town_id).get("arrive", "")), 4.0)
+		main.hud.whisper(String(TOWN.by_id(town_id).get("arrive", "")), Color("#e7d2a8"), 4.0)
 	quests.on_event("visit", town_id)
 	save("town")
 	if town_id == TOWN.MAIN_ID and live and not ws.d["story"].has("chapter1"):
@@ -574,7 +593,7 @@ func _tick_combo(delta: float) -> void:
 	AudioManager.play_sfx("skill_spin", 0.0)
 	fx_ring(main.player.global_position, r, Color("#ffe7a8"))
 	fx_ring(main.player.global_position, r * 0.7, Color("#9cc3d8"))
-	main.hud.show_toast("合体技「%s」" % C.dict("config/town_people.json").get("combo_name", ""), Color("#ffe7a8"), 2.4)
+	main.hud.whisper("合体技「%s」" % C.dict("config/town_people.json").get("combo_name", ""), Color("#ffe7a8"), 2.4)
 	for e in hit:
 		if is_instance_valid(e):
 			e.take_damage(int(main.player.attack_power * C.num("companion/combo_mult", 3)), (e.global_position - main.player.global_position).normalized() * 200.0, false, false)
@@ -594,14 +613,16 @@ func on_enemy_defeated(enemy: Node2D, enemy_id: String, local_pos: Vector2) -> v
 		ws.d["bonds"][c.who] = int(ws.d["bonds"][c.who]) + 1
 		if ws.bond_level(c.who) > before:
 			AudioManager.play_sfx("quest_done", 0.0)
-			main.hud.show_banner("%sとの絆が %d になりました" % [c.display_name(), ws.bond_level(c.who)], 4.0)
+			main.hud.whisper("%sとの絆が %d になりました" % [c.display_name(), ws.bond_level(c.who)], Color("#e7d2a8"), 4.0)
+	if n == 1:
+		alice.refresh()
 	for s in C.cfg("records/resume_steps", [10, 100, 1000]):
 		if n == int(s):
 			var e: Dictionary = GameData.enemies_by_id.get(enemy_id, {})
-			main.hud.show_toast("「%s」の履歴書に、1行書き加えました" % e.get("name", ""), Color("#e7d2a8"), 3.4)
+			main.hud.whisper("「%s」の履歴書に、1行書き加えました" % e.get("name", ""), Color("#e7d2a8"), 3.4)
 	if enemy_id == "special_01":
 		drop_gear("希少", local_pos)
-		main.hud.show_banner(String(C.dict("config/town_people.json").get("golden_voice", "")), 5.0)
+		main.hud.whisper(String(C.dict("config/town_people.json").get("golden_voice", "")), Color("#e7d2a8"), 5.0)
 	if bool(enemy.called_back):
 		for cb in ws.d["callbacks"]:
 			if String(cb["e"]) == enemy_id and bool(cb["reward"]):
@@ -744,7 +765,7 @@ func _tick_callbacks() -> void:
 			e.called_back = true
 			if String(e.enemy_id) == "special_01":
 				e.life_left = C.num("golden_phone/seconds", 20), 520.0)
-		main.hud.show_toast("呼び戻した「%s」が近くにいます" % data["name"], Color("#e7d2a8"), 3.0)
+		main.hud.whisper("呼び戻した「%s」が近くにいます" % data["name"], Color("#e7d2a8"), 3.0)
 		return
 
 
@@ -812,7 +833,7 @@ func _tick_ticket(delta: float, _wp: Vector2) -> void:
 	ticket_left -= delta
 	if ticket_left <= 0.0:
 		_end_ticket()
-		main.hud.show_toast("体の大きさが戻りました", Color("#ffe7a8"), 2.0)
+		main.hud.whisper("体の大きさが戻りました", Color("#ffe7a8"), 2.0)
 		return
 	if main.player.body_scale > 1.0:
 		_stomp_t -= delta
@@ -929,7 +950,7 @@ func _tick_gesture(delta: float) -> void:
 		_heal_quiet(float(main.player.max_hp) * C.num("field_rules/desert_sit_heal_pct_per_sec", 5) / 100.0 * delta)
 		if _sit_t >= C.num("field_rules/desert_shadow_after_sec", 3) and not _sit_shadow:
 			_sit_shadow = true
-			main.hud.show_toast("影が、席を譲りに来ました", Color("#d8ccb4"), 2.6)
+			main.hud.whisper("影が、席を譲りに来ました", Color("#d8ccb4"), 2.6)
 			main.spawner.queue_group(GameData.enemies_by_id["desert_01"], 5, Callable(), 380.0)
 	elif gid in ["gesture_03", "gesture_04"] and _combat_t <= 0.0:
 		_heal_quiet(float(main.player.max_hp) * C.num("rest_gesture_heal_pct_per_sec", 2) / 100.0 * delta)
@@ -950,6 +971,35 @@ func _refresh_action(wp: Vector2) -> void:
 	if String(action.get("station", "")) == "storage" and main.player.body_scale < 1.0:
 		action["label"] = "引き出しの中に入る"
 	hud_extra.set_action(String(action.get("label", "")))
+
+
+## そばに人や物があり、敵がいない時は、大きい攻撃ボタンで話したり調べたりできる
+func _refresh_context() -> void:
+	var t := ""
+	if not action.is_empty() and not main.player.in_fight():
+		match String(action.get("kind", "")):
+			"talk", "folk":
+				t = "話す"
+			"door", "cast_door", "court_in", "court_out":
+				t = "入る"
+			_:
+				t = "調べる"
+	main.hud.set_context(t)
+
+
+## 画面の中の、そばの人や物を直接押しても、話したり調べたりできる
+func _on_world_tap(pos: Vector2) -> void:
+	if action.is_empty() or main.player.is_dead or main.player.in_fight():
+		return
+	var at: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * pos - position
+	if at.distance_to(Vector2(action["pos"]) + Vector2(0, -36)) < 110.0:
+		interact(action)
+
+
+func _refresh_badges() -> void:
+	main.hud.set_badge(main.hud._bag_btn, "↑" if BEST.has_better(main.player_state) else "")
+	var pts: int = main.SKILL_TREE_SYS_SCRIPT.get_available_points(main.player_state)
+	main.hud.set_badge(main.hud._pause_btn, str(pts) if pts > 0 else "")
 
 
 func interact(o: Dictionary) -> void:
@@ -988,7 +1038,7 @@ func interact(o: Dictionary) -> void:
 			objects.rebuild()
 			AudioManager.play_sfx("pickup", 0.0)
 			_apply_phone()
-			main.hud.show_banner("お忘れ物「%s」を拾いました。街の窓口へ届けられます" % it["name"], 4.0)
+			main.hud.whisper("お忘れ物「%s」を拾いました。街の窓口へ届けられます" % it["name"], Color("#e7d2a8"), 4.0)
 			save("lost")
 		"notice":
 			read_notice(key)
@@ -1164,6 +1214,8 @@ func _station(id: String) -> void:
 				panel.note(g)
 		"weather":
 			pages.weather()
+		"flowers":
+			alice.book()
 		"mirror":
 			pages.mirror()
 		"daily":
@@ -1196,7 +1248,7 @@ func chapter1() -> void:
 		return
 	dialogue.open("受付係", "receptionist", C.dict("story.json").get("chapter1", []), func() -> void:
 		ws.d["story"]["chapter1"] = true
-		main.hud.show_toast("番号札を受け取りました", Color("#ffe7a8"), 3.0)
+		main.hud.whisper("番号札を受け取りました", Color("#ffe7a8"), 3.0)
 		save("story"))
 
 
@@ -1420,13 +1472,13 @@ func _claim_gift() -> String:
 
 # ================ 案内
 const TUTORIAL := [
-	"左下の丸いスティックで歩けます",
-	"受付の前に立つと、下にボタンが出ます",
+	"画面の左下に指を置いて、動かすと歩けます",
+	"受付の前に立つと、右下のボタンが「調べる」になります",
 	"受付で、依頼を1件受けてみましょう",
-	"街を出て「攻撃」を押し続けると、近くの敵に続けて当たります",
-	"「攻撃」のまわりの4つが技です。1つ使ってみましょう",
-	"右上の「持ち物」から、拾った装備を付けられます",
-	"遠くへ行く時は「寝台」が便利です。困ったら「一時停止」の「館内のご案内」へ",
+	"街を出て「攻撃」を押し続けましょう。3回目は、重い一撃です",
+	"敵が赤い印を出したら「回避」。技も1つ使ってみましょう",
+	"右上の「持ち物」の「おすすめを着ける」で、強い装備に着替えられます",
+	"遠くへ行く時は「寝台」が便利です。困ったら、右上の「メニュー」へ",
 ]
 
 

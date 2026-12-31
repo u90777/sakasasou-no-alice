@@ -11,6 +11,11 @@ signal acted(kind: String)                 # attack / skill / hurt / move
 signal skill_used(skill_id: String)
 signal hit_landed(weak: bool)
 signal multi_hit(count: int)
+signal gauge_changed(value: float)
+signal rolled(perfect: bool)
+signal finished(target: Node2D)            # 3回目の攻撃を当てた(仲間が追い打ちする)
+
+const ACT := preload("res://scripts/systems/action.gd")
 
 const VISUAL_SCRIPT := preload("res://scripts/player/player_visual.gd")
 const LEGENDARY_FX_SCRIPT := preload("res://scripts/systems/legendary_effects.gd")
@@ -80,6 +85,30 @@ var sure_crits: int = 0                    # 必ず会心になる残り回数(�
 var _skill_k: float = 1.0
 var _cold_t: float = 0.0                   # 冷たい牛乳で速く歩ける残り
 var _dash_from: Vector2 = Vector2.ZERO
+
+# 続けて出す攻撃、踏み込み、回避、大技
+var combo_step: int = 0
+var _chain_t: float = 0.0
+var _step_t: float = 0.0
+var _step_vel: Vector2 = Vector2.ZERO
+var _strike: Callable = Callable()         # 踏み込んだ先で当てる
+var _roll_t: float = 0.0
+var _roll_safe: float = 0.0
+var _roll_cd: float = 0.0
+var _roll_dir: Vector2 = Vector2.RIGHT
+var _roll_perfect: bool = false
+var _queued: String = ""
+var _queue_t: float = 0.0
+var _fight: bool = false
+var _fight_t: float = 0.0
+var gauge_k: float = 1.0                     # 大技のたまる早さ(アリスの帳面で上がる)
+var gauge: float = 0.0:                    # 100で大技が使える
+	set(v):
+		gauge = clampf(gauge + (v - gauge) * (gauge_k if v > gauge else 1.0), 0.0, 100.0)
+		gauge_changed.emit(gauge)
+var _ult_t: float = 0.0
+var _ult_list: Array = []
+var target: Node2D = null                  # 今狙っている敵。足元に印が出る
 
 
 func _ready() -> void:
@@ -213,6 +242,7 @@ func on_enemy_killed() -> void:
 	if legendary_fx != null:
 		legendary_fx.on_enemy_killed(player_state, self)
 
+	gauge += ACT.num("gauge/kill", 2.5)
 	if heal_on_kill > 0 and current_hp < max_hp:
 		apply_external_heal(heal_on_kill)
 
@@ -254,6 +284,7 @@ func _physics_process(delta: float) -> void:
 		visual.update_state(delta, false, facing, 0.0, is_on_night_ground)
 		return
 
+	_tick_action(delta)
 	if _invuln_timer > 0.0:
 		_invuln_timer = maxf(0.0, _invuln_timer - delta)
 	if _slow_timer > 0.0:
@@ -296,12 +327,30 @@ func _physics_process(delta: float) -> void:
 		visual.update_state(delta, true, _dash_dir, float(current_hp) / float(max(max_hp, 1)), is_on_night_ground)
 		return
 
+	# 回避と踏み込みの間
+	if _roll_t > 0.0:
+		_roll_t -= delta
+		velocity = _roll_dir * ACT.num("roll/speed", 900.0)
+		move_and_slide()
+		if _roll_t <= 0.0:
+			_roll_safe = ACT.num("roll/safe_after_sec", 0.06)
+		visual.update_state(delta, true, _roll_dir, float(current_hp) / float(max(max_hp, 1)), is_on_night_ground)
+		return
+	if _step_t > 0.0:
+		_step_t -= delta
+		velocity = _step_vel
+		move_and_slide()
+		if _step_t <= 0.0:
+			_step_end()
+		visual.update_state(delta, true, facing, float(current_hp) / float(max(max_hp, 1)), is_on_night_ground)
+		return
+
 	var input_vec := _get_move_vector()
 	if input_vec.length_squared() > 0.001:
 		facing = input_vec.normalized()
 	if input_vec.length_squared() > 0.04 and input_locked:
 		acted.emit("move")
-	var effective_speed := move_speed * GameData.debug_speed_multiplier * ext_speed_mult()
+	var effective_speed := move_speed * GameData.debug_speed_multiplier * ext_speed_mult() * (ACT.num("move/fight_speed", 1.25) if _fight and not speed_mults.has("mount") else 1.0)
 	velocity = input_vec * effective_speed
 	if _shove_t > 0.0:
 		_shove_t -= delta
@@ -335,6 +384,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				use_skill("skill_03")
 			KEY_4:
 				use_skill("skill_04")
+			KEY_L, KEY_SHIFT:
+				roll()
+			KEY_R:
+				use_ult()
 
 
 func _get_move_vector() -> Vector2:
@@ -378,47 +431,239 @@ func _start_skill_cooldown(skill_id: String) -> void:
 	skill_cooldown_changed.emit(skill_id, cd, cd)
 
 
+## 続けて押すと3回で1組。3回目は、広くて重い一撃になる。
+## 少し離れた敵には、踏み込んでから当てる(その時は 0 を返し、当てるのは踏み込んだ先)。
 func perform_basic_attack() -> int:
-	if is_dead:
+	if is_dead or _roll_t > 0.0 or _step_t > 0.0:
 		return 0
 	acted.emit("attack")
-	_attack_timer = attack_interval
+	var step := combo_step
+	combo_step = (combo_step + 1) % 3
+	_attack_timer = attack_interval * ACT.at("attack/pace", step, 1.0)
+	_chain_t = _attack_timer + ACT.num("attack/chain_reset_sec", 0.9)
 
 	var enemies := _get_active_enemies()
-	var nearest := _find_nearest_enemy(enemies, (attack_range + 40.0) * body_scale)
+	var sword := job() == JOB.SWORD
+	var reach := (attack_range + 40.0) * body_scale
+	var nearest := _pick_target(enemies, reach + (ACT.num("attack/step_reach_px", 96.0) if sword else 0.0))
+	var dist := 0.0
 	if nearest != null:
 		var to_target: Vector2 = nearest.global_position - global_position
-		if to_target.length_squared() > 0.001:
+		dist = to_target.length()
+		if dist > 0.03:
 			facing = to_target.normalized()
+	target = nearest
 
-	visual.play_attack_anim(facing)
-	AudioManager.play_sfx("swing", 0.08)
-	if job() != JOB.SWORD:
-		return _shoot(nearest, enemies)
+	visual.play_attack_anim(facing, step)
+	AudioManager.play_sfx("swing", 0.08, 2.0 if step == 2 else 0.0)
+	if not sword:
+		return _shoot(nearest, enemies, step)
+	# 離れる向きへ動いている時は、引き寄せない
+	var away := touch_move_vec.length() > 0.2 and touch_move_vec.normalized().dot(facing) < -0.2
+	if nearest != null and not away and dist > (attack_range + 20.0) * body_scale:
+		_begin_step(dist - 62.0 * body_scale)
+		_strike = _slash.bind(step)
+		return 0
+	if nearest != null and not away and dist > 70.0 * body_scale:
+		_begin_step(minf(24.0, dist - 62.0 * body_scale))
+	return _slash(step)
 
+
+func _begin_step(px: float) -> void:
+	var sec := ACT.num("attack/step_sec", 0.08)
+	_step_t = sec
+	_step_vel = facing * maxf(0.0, px) / sec
+
+
+func _step_end() -> void:
+	_step_t = 0.0
+	if _strike.is_valid():
+		var c := _strike
+		_strike = Callable()
+		c.call()
+
+
+func _slash(step: int) -> int:
+	var last := step == 2
+	var enemies := _get_active_enemies()
 	var targets: Array = []
+	var reach := (attack_range + 28.0 + (ACT.num("attack/finish_reach_px", 26.0) if last else 0.0)) * body_scale
 	for e in enemies:
 		var diff: Vector2 = e.global_position - global_position
 		var dist := diff.length()
-		if dist <= (attack_range + 28.0) * body_scale:
-			if dist <= 46.0 or diff.normalized().dot(facing) >= 0.15:
+		if dist <= reach:
+			if dist <= 46.0 or diff.normalized().dot(facing) >= (-0.25 if last else 0.15):
 				targets.append(e)
 
 	var is_wide := targets.size() >= 3
 	var is_dash_bonus := _post_dash_bonus_timer > 0.0
 	for e in targets:
-		_apply_damage_to_enemy(e, 1.0, false, false, is_wide, is_dash_bonus, 150.0)
+		_apply_damage_to_enemy(e, ACT.at("attack/mult", step, 1.0), false, last, is_wide, is_dash_bonus, ACT.at("attack/knock", step, 150.0))
 
 	attack_performed.emit(targets.size())
 	if targets.size() >= 2:
 		multi_hit.emit(targets.size())
+	if last and targets.size() > 0:
+		_on_finisher(targets[0])
 	return targets.size()
+
+
+func _on_finisher(e: Node2D) -> void:
+	finished.emit(e)
+	if combat_provider != null and combat_provider.has_method("trigger_hitstop"):
+		combat_provider.trigger_hitstop(ACT.num("feel/heavy_stop_sec", 0.05))
+
+
+## 狙う敵。スティックを倒している時は、その向きにいる敵を優先する
+func _pick_target(enemies: Array, max_dist: float) -> Node2D:
+	if touch_move_vec.length() < 0.25:
+		return _find_nearest_enemy(enemies, max_dist)
+	var d0 := touch_move_vec.normalized()
+	var best: Node2D = null
+	var bs := 1e9
+	for e in enemies:
+		var d: Vector2 = e.global_position - global_position
+		if d.length() > max_dist:
+			continue
+		var sc := d.length() - d.normalized().dot(d0) * ACT.num("attack/aim_weight_px", 80.0)
+		if sc < bs:
+			bs = sc
+			best = e
+	return best
+
+
+# ---------------- 回避、大技
+func _tick_action(delta: float) -> void:
+	_roll_cd = maxf(0.0, _roll_cd - delta)
+	_roll_safe = maxf(0.0, _roll_safe - delta)
+	if _chain_t > 0.0:
+		_chain_t -= delta
+		if _chain_t <= 0.0:
+			combo_step = 0
+	if _queued != "":
+		_queue_t -= delta
+		var id := _queued
+		if _queue_t <= 0.0:
+			_queued = ""
+		elif id == "roll" and _roll_cd <= 0.0:
+			_queued = ""
+			roll()
+		elif id != "roll" and float(skill_cooldowns.get(id, 0.0)) <= 0.0:
+			_queued = ""
+			use_skill(id)
+	if _ult_t > 0.0:
+		_ult_t -= delta
+		if _ult_t <= 0.0:
+			_ult_land()
+	_fight_t -= delta
+	if _fight_t <= 0.0:
+		_fight_t = 0.15
+		var r := ACT.num("move/fight_range_px", 460.0)
+		_fight = false
+		for e in _get_active_enemies():
+			if e.global_position.distance_to(global_position) <= r and (e.get("state") == null or e.state in [2, 3, 4, 5]):
+				_fight = true
+				break
+		if target != null and (not is_instance_valid(target) or (target.has_method("is_active") and not target.is_active()) or target.global_position.distance_to(global_position) > 320.0):
+			target = null
+
+
+func in_fight() -> bool:
+	return _fight
+
+
+## 回避。スティックの向きへ、すばやくかわす。かわしている間は当たらない。
+func roll() -> bool:
+	if is_dead or _dash_timer > 0.0 or _roll_t > 0.0:
+		return false
+	if _roll_cd > 0.0:
+		_queue("roll", _roll_cd)
+		return false
+	acted.emit("roll")
+	var v := _get_move_vector()
+	if v.length() > 0.2:
+		_roll_dir = v.normalized()
+	else:
+		var n := _find_nearest_enemy(_get_active_enemies(), ACT.num("roll/auto_away_px", 260.0))
+		_roll_dir = (global_position - n.global_position).normalized() if n != null else facing
+		if _roll_dir.length_squared() < 0.5:
+			_roll_dir = facing
+	_step_t = 0.0
+	_strike = Callable()
+	_roll_t = ACT.num("roll/sec", 0.2)
+	_roll_cd = ACT.num("roll/cooldown_sec", 0.75)
+	_roll_perfect = false
+	_shove_t = 0.0
+	visual.play_roll(_roll_dir, _roll_t)
+	AudioManager.play_sfx("skill_dash", 0.12, -7.0)
+	rolled.emit(false)
+	return true
+
+
+## 当たるはずの攻撃を、ぎりぎりでかわした
+func _perfect() -> void:
+	if _roll_perfect:
+		return
+	_roll_perfect = true
+	_roll_cd = 0.0
+	gauge += ACT.num("perfect/gauge", 20.0)
+	sure_crits = maxi(sure_crits, int(ACT.num("perfect/sure_crits", 2.0)))
+	AudioManager.play_sfx("bell_call", 0.02, -4.0)
+	rolled.emit(true)
+	if combat_provider != null and combat_provider.has_method("slow_foes"):
+		combat_provider.slow_foes(ACT.num("perfect/slow_sec", 1.4))
+		combat_provider.spawn_word(global_position + Vector2(0, -78), "ひらり", Color("#bfe6ff"))
+
+
+func _queue(id: String, left: float) -> void:
+	if left <= ACT.num("attack/buffer_sec", 0.3):
+		_queued = id
+		_queue_t = left + 0.1
+
+
+## 大技「逆さ葬」。まわりの敵を天井へ向けて浮かせ、いっせいに落とす。
+func use_ult() -> bool:
+	if is_dead or in_safe_zone or gauge < 100.0 or _ult_t > 0.0:
+		return false
+	acted.emit("skill")
+	gauge = 0.0
+	var air := ACT.num("ult/air_sec", 0.75)
+	_ult_t = air
+	_invuln_timer = maxf(_invuln_timer, ACT.num("ult/safe_sec", 1.3))
+	_ult_list = _get_active_enemies().filter(func(e: Node2D) -> bool: return e.global_position.distance_to(global_position) <= ACT.num("ult/range_px", 460.0))
+	for e in _ult_list:
+		if e.has_method("pop"):
+			e.pop(ACT.num("ult/height_px", 190.0), air)
+	visual.play_job_fx("flip", Vector2.ZERO, ACT.num("ult/range_px", 460.0))
+	AudioManager.play_sfx("level_up", 0.0)
+	if combat_provider != null and combat_provider.has_method("on_ult"):
+		combat_provider.on_ult(air)
+	return true
+
+
+func _ult_land() -> void:
+	var n := 0
+	for e in _ult_list:
+		if not is_instance_valid(e) or (e.has_method("is_active") and not e.is_active()):
+			continue
+		n += 1
+		_apply_damage_to_enemy(e, ACT.num("ult/mult", 6.0), true, true, true, true, 60.0, false)
+		if is_instance_valid(e) and e.has_method("apply_stun"):
+			e.apply_stun(ACT.num("ult/stun_sec", 1.0))
+	_ult_list = []
+	if n > 0:
+		multi_hit.emit(n)
+	AudioManager.play_sfx("skill_strong", 0.0, 3.0)
+	if combat_provider != null and combat_provider.has_method("trigger_camera_shake"):
+		combat_provider.trigger_camera_shake(9.0, 0.3)
+		combat_provider.trigger_hitstop(0.08)
 
 
 func use_skill(skill_id: String) -> bool:
 	if is_dead or not GameData.skills_by_id.has(skill_id):
 		return false
 	if float(skill_cooldowns.get(skill_id, 0.0)) > 0.0:
+		_queue(skill_id, float(skill_cooldowns[skill_id]))
 		return false
 	if skill_id == "skill_04" and fx.odd.has("odd_01"):
 		if combat_provider != null and combat_provider.get("hud") != null:
@@ -460,6 +705,10 @@ func use_skill(skill_id: String) -> bool:
 				_apply_damage_to_enemy(e, mult * tree_mult, true, true, hits.size() >= 3, _post_dash_bonus_timer > 0.0, 240.0)
 				if stun_sec > 0.0 and e.has_method("apply_stun"):
 					e.apply_stun(stun_sec)
+				elif is_instance_valid(e) and e.has_method("pop"):
+					e.pop(ACT.num("pop/height_px", 46.0), ACT.num("pop/sec", 0.34))
+			if hits.size() > 0:
+				_on_finisher(hits[0])
 
 		"skill_02":
 			# 回転斬り：節3威力、節8枝（大皿=1.4〜1.6倍範囲 / おかわり=1秒後追撃）、伝説leg_01追尾皿
@@ -542,7 +791,8 @@ func job() -> String:
 
 # ---------------- 魔法使いと弓使い
 ## 普通の攻撃。魔法使いは狙った敵とそのすぐ周り、弓使いは一直線に貫く
-func _shoot(nearest: Node, enemies: Array) -> int:
+func _shoot(nearest: Node, enemies: Array, step: int = 0) -> int:
+	var last := step == 2
 	var cf: Dictionary = JOB.cfg(job())
 	var hits: Array = []
 	var end := global_position + facing * attack_range * body_scale
@@ -550,19 +800,21 @@ func _shoot(nearest: Node, enemies: Array) -> int:
 		if nearest != null:
 			end = nearest.global_position
 			for e in enemies:
-				if e.global_position.distance_to(end) <= float(cf.get("basic_splash", 80)):
+				if e.global_position.distance_to(end) <= float(cf.get("basic_splash", 80)) * (1.35 if last else 1.0):
 					hits.append(e)
 	else:
 		hits = _in_line(enemies, facing, (attack_range + 28.0) * body_scale, float(cf.get("basic_width", 30)))
-		hits = hits.slice(0, int(cf.get("basic_pierce", 3)))
+		hits = hits.slice(0, int(cf.get("basic_pierce", 3)) + (3 if last else 0))
 		if hits.size() > 0:
 			end = global_position + facing * maxf(120.0, (hits[-1].global_position - global_position).dot(facing) + 30.0)
 	visual.play_shot(job(), end - global_position)
 	for e in hits:
-		_apply_damage_to_enemy(e, float(cf.get("basic_mult", 1.0)), false, false, hits.size() >= 3, _post_dash_bonus_timer > 0.0, 90.0)
+		_apply_damage_to_enemy(e, float(cf.get("basic_mult", 1.0)) * ACT.at("attack/mult", step, 1.0), false, last, hits.size() >= 3, _post_dash_bonus_timer > 0.0, 240.0 if last else 90.0)
 	attack_performed.emit(hits.size())
 	if hits.size() >= 2:
 		multi_hit.emit(hits.size())
+	if last and hits.size() > 0:
+		_on_finisher(hits[0])
 	return hits.size()
 
 
@@ -771,7 +1023,8 @@ func _apply_damage_to_enemy(
 	is_heavy: bool,
 	is_wide: bool,
 	is_dash_hit: bool,
-	knockback: float
+	knockback: float,
+	fills: bool = true                       # 大技のゲージがたまるか
 ) -> void:
 	var crowd_mult: float = 1.0
 	var counter_mult: float = 1.0
@@ -795,12 +1048,22 @@ func _apply_damage_to_enemy(
 		raw_dmg *= crit_multiplier
 		fx.on_crit(enemy)
 
+	# くずし: 攻撃の合図を出している敵に、重い一撃を当てる
+	var broke: bool = is_heavy and enemy.has_method("try_break") and enemy.try_break()
+	if broke:
+		raw_dmg *= ACT.num("break/mult", 1.5)
+		gauge += ACT.num("gauge/break", 8.0)
+	if fills:
+		gauge += ACT.num("gauge/hit", 1.5) + (ACT.num("gauge/weak", 1.5) if hit_weakness else 0.0)
+
 	var final_dmg := maxi(1, int(round(raw_dmg)))
 	var kb_dir: Vector2 = (enemy.global_position - global_position).normalized()
 	if kb_dir.length_squared() < 0.001:
 		kb_dir = facing
 	enemy.take_damage(final_dmg, kb_dir * knockback, hit_weakness, is_crit)
 	hit_landed.emit(hit_weakness)
+	if is_crit and combat_provider != null and combat_provider.has_method("trigger_hitstop"):
+		combat_provider.trigger_hitstop(ACT.num("feel/crit_stop_sec", 0.025))
 	if combat_provider != null and combat_provider.has_method("on_hit_impact"):
 		combat_provider.on_hit_impact(enemy.global_position, hit_weakness or is_crit or counter_mult > 1.5)
 
@@ -810,7 +1073,12 @@ func is_milk_shield_active() -> bool:
 
 
 func take_damage(amount: int) -> void:
-	if is_dead or _invuln_timer > 0.0:
+	if is_dead:
+		return
+	if _roll_t > 0.0 or _roll_safe > 0.0:
+		_perfect()
+		return
+	if _invuln_timer > 0.0:
 		return
 	# 伝説 leg_03「二階の鍵」: 回復後3秒間は攻撃を受けない
 	if legendary_fx != null and legendary_fx.is_heal_invulnerable():
@@ -826,6 +1094,7 @@ func take_damage(amount: int) -> void:
 	var dmg := maxi(1, int(round(reduced)))
 	current_hp = maxi(0, current_hp - dmg)
 	_invuln_timer = 0.35
+	gauge += ACT.num("gauge/hurt", 4.0)
 	visual.play_hurt_flash()
 	AudioManager.play_sfx("player_hurt", 0.06)
 	hp_changed.emit(current_hp, max_hp)
@@ -854,6 +1123,12 @@ func _finish_respawn() -> void:
 	current_hp = max_hp
 	_invuln_timer = 1.2
 	_milk_shield_timer = 0.0
+	_step_t = 0.0
+	_strike = Callable()
+	_roll_t = 0.0
+	_queued = ""
+	_ult_t = 0.0
+	_ult_list = []
 	_spin_encore_timer = 0.0
 	_dash_chain_remaining = 0
 	if legendary_fx != null:

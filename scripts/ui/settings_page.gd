@@ -40,6 +40,12 @@ static func build(p: CanvasLayer, changed: Callable = Callable(), extra: Callabl
 	p.text("画面", 20, Color("#ffe7a8"))
 	p.slider("画面の揺れ", float(S.fetch("shake")), 0.0, 1.0, 0.1, pct, func(v: float) -> void: S.store("shake", v); ch.call())
 	p.slider("光の強さ", float(S.fetch("light")), 0.3, 1.0, 0.1, pct, func(v: float) -> void: S.store("light", v); ch.call())
+	p.text("画面に出るお知らせ", 20, Color("#ffe7a8"))
+	var nt := int(S.fetch("notes"))
+	p.buttons([
+		["大事なものだけ", func() -> void: S.store("notes", 0); ch.call(); p.refresh(), true, "#ffd34d" if nt == 0 else "#6d6478"],
+		["全部出す", func() -> void: S.store("notes", 1); ch.call(); p.refresh(), true, "#ffd34d" if nt == 1 else "#6d6478"],
+	])
 	p.text("音量", 20, Color("#ffe7a8"))
 	p.slider("環境音と音楽", float(S.fetch("music")), 0.0, 1.0, 0.05, pct, func(v: float) -> void: S.store("music", v))
 	p.slider("効果音", float(S.fetch("sfx")), 0.0, 1.0, 0.05, pct, func(v: float) -> void: S.store("sfx", v))

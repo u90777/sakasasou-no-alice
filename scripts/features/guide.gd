@@ -194,7 +194,7 @@ func side_goal(s: Dictionary) -> Dictionary:
 			g["how"] = "%sにいます" % hub.TOWN.name_of(hub.FOLK.town_of(String(t["target"])))
 		"gesture":
 			g["pos"] = _who_pos(String(t["target"]))
-			g["how"] = "そばに立ち、右の「身ぶり」から「%s」を選びます" % _gesture_name(String(t["gesture"]))
+			g["how"] = "そばに立ち、「メニュー」の「身ぶりと演奏」から「%s」を選びます" % _gesture_name(String(t["gesture"]))
 		"part":
 			var there: bool = hub.town_id == home
 			g["pos"] = _station("bed", home) if there else hub.TOWN.spawn_point(home)
@@ -264,7 +264,7 @@ func daily_goal(o: Dictionary) -> Dictionary:
 			g["pos"] = _who_pos(tg)
 		"身ぶり":
 			g["what"] = "「%s」のそばで、身ぶり「%s」をする" % [hub.FOLK.display_name(tg), _gesture_name(String(o["extra"]))]
-			g["how"] = "右の「身ぶり」から選びます"
+			g["how"] = "「メニュー」の「身ぶりと演奏」から選びます"
 			g["pos"] = _who_pos(tg)
 		"遠出":
 			g["what"] = "「%s」で、%d秒過ごす" % [GameData.get_field_name(tg), n]

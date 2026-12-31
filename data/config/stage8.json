@@ -394,7 +394,7 @@
   },
   "mage": {
    "note": "離れた所から、範囲の広い技を使います",
-   "basic_mult": 1.24,
+   "basic_mult": 1.32,
    "basic_splash": 80,
    "interval_mult": 1.0,
    "skill_icons": "skill_mage_",
@@ -402,7 +402,7 @@
   },
   "archer": {
    "note": "遠くの敵を、貫く針でねらいます",
-   "basic_mult": 1.17,
+   "basic_mult": 1.38,
    "basic_width": 30,
    "basic_pierce": 3,
    "interval_mult": 1.0,

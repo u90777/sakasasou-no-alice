@@ -66,7 +66,7 @@ func go_through(idx: int = 0) -> int:
 
 
 func done_ok(n: int) -> bool:
-	return n == 6 and not h.dialogue.is_open() and not paused and h.ws.d["story"].has("chapter1")
+	return n == h.C.dict("story.json")["chapter1"].size() and not h.dialogue.is_open() and not paused and h.ws.d["story"].has("chapter1")
 
 
 func _find(n: Node, t: String) -> Button:
@@ -89,8 +89,17 @@ func _first_start() -> void:
 	pl = main.player
 	ps = main.player_state
 	main.spawner.natural = false
+	var ui: CanvasLayer = h.alice.ui
+	check(ui.is_open(), "最初に、始まりの場面が出る")
+	await rest()
+	var slides := 0
+	while ui.is_open() and slides < 20:
+		await tap(TEXT_AT)
+		await rest()
+		slides += 1
+	check(slides == ui.slides().size(), "始まりの場面を、指だけで最後まで進める(%d枚)" % slides)
 	var b := _find(h.panel, "この姿で始める")
-	check(b != null, "最初に身支度の画面が出る")
+	check(b != null, "次に身支度の画面が出る")
 	await tap(mid(b))
 	check(h.dialogue.is_open() and h.dialogue._i == 0, "姿を決めると、受付係の会話が始まる")
 	await rest()
@@ -133,7 +142,7 @@ func _next_button() -> void:
 
 func _back_key() -> void:
 	await talk_again()
-	for i in 6:
+	for i in h.C.dict("story.json")["chapter1"].size():
 		main._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 		await rest()
 	check(not h.dialogue.is_open() and h.ws.d["story"].has("chapter1"), "端末の「戻る」でも、最後まで進む")
@@ -144,9 +153,10 @@ func _guards() -> void:
 	await tap(TEXT_AT)
 	await tap(TEXT_AT)
 	check(h.dialogue._i == 1, "素早い2度押しで、文を飛ばさない")
-	await rest()
-	await tap(TEXT_AT)
 	var d: CanvasLayer = h.dialogue
+	while not d._waiting and d.is_open():   # 選択肢の出る所まで進める
+		await rest()
+		await tap(TEXT_AT)
 	check(d._waiting and d._hint.is_visible_in_tree() and "どれか" in d._hint.text, "選択肢では、選ぶことが文字で分かる")
 	var n: int = d._i
 	await rest()
@@ -199,7 +209,7 @@ func _warp() -> void:
 	var fields: Array = GD.get_active_field_ids().filter(func(f: String) -> bool: return Vector2(C.field_of(f)["center_px"][0], C.field_of(f)["center_px"][1]).length() > 1.0)
 	var spots: Array = h.ws.d["doors"].keys().filter(func(k: String) -> bool: return k.begins_with("door_s"))
 	check(spots.size() == fields.size() and fields.size() >= 8, "遠くの場所%dか所の扉が、最初から開いている" % spots.size())
-	for b in [hx.bed_btn, hx.emote_btn, hx.map_area]:
+	for b in [hx.bed_btn, main.hud._bag_btn, main.hud._pause_btn, hx.map_area]:
 		check(not b.get_global_rect().intersects(hx.warp_btn.get_global_rect()), "ワープのボタンが、ほかと重ならない")
 	var bad: Array = []
 	for f in fields:

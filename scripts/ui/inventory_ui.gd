@@ -25,6 +25,8 @@ var _selected_uid: int = -1
 # 装備タブ
 var _bag_count_label: Label
 var _auto_dismantle_btn: Button
+var _best_btn: Button                   # 今より強い装備を、まとめて着ける
+const BEST := preload("res://scripts/systems/best_gear.gd")
 var _bulk_dismantle_btn: Button
 var _equipped_box: VBoxContainer
 var _stats_label: RichTextLabel
@@ -199,6 +201,20 @@ func _build_ui() -> void:
 	_build_materials_page(content_stack)
 	_build_probability_page(content_stack)
 	_build_confirm_dialog()
+	_dress_buttons(_root)
+
+
+## 押せる物が、ひと目でボタンだと分かる見た目にそろえる
+func _dress_buttons(n: Node) -> void:
+	if n is Button:
+		for x in [["normal", "#33283f", "#e0bc72"], ["hover", "#43344f", "#e0bc72"], ["pressed", "#5a4668", "#fff6e0"], ["disabled", "#241f2e", "#5c5668"]]:
+			var sb := _make_card_style(Color(String(x[1])), Color(String(x[2])), 8, 2)
+			sb.set_content_margin_all(5)
+			n.add_theme_stylebox_override(x[0], sb)
+		n.focus_mode = Control.FOCUS_NONE
+		n.add_theme_color_override("font_disabled_color", Color("#9a93a5"))
+	for c in n.get_children():
+		_dress_buttons(c)
 
 
 func _build_confirm_dialog() -> void:
@@ -341,6 +357,13 @@ func _build_gear_page(parent: Control) -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	util_row.add_child(sp)
+
+	_best_btn = Button.new()
+	_best_btn.text = "おすすめを着ける"
+	_best_btn.custom_minimum_size = Vector2(170, 44)
+	_best_btn.add_theme_font_size_override("font_size", 16)
+	_best_btn.pressed.connect(_on_best_pressed)
+	util_row.add_child(_best_btn)
 
 	_auto_dismantle_btn = Button.new()
 	_auto_dismantle_btn.text = "自動分解：なし"
@@ -695,6 +718,8 @@ func _refresh_gear_list() -> void:
 		selected_item = sorted_items[0]
 		_selected_uid = int(selected_item.get("uid", -1))
 
+	var now := BEST.score(_state, _state.equipment)
+	var ups := 0
 	if sorted_items.is_empty():
 		var empty_lbl := Label.new()
 		empty_lbl.text = "持ち物袋に装備はありません。"
@@ -711,11 +736,13 @@ func _refresh_gear_list() -> void:
 			var fav_s: String = "★" if bool(item.get("is_favorite", false)) else ""
 			var btn := Button.new()
 			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			btn.custom_minimum_size = Vector2(0, 40)
-			btn.add_theme_font_size_override("font_size", 13)
+			btn.custom_minimum_size = Vector2(0, 48)
+			btn.add_theme_font_size_override("font_size", 15)
 			btn.add_theme_color_override("font_color", rcol)
-			btn.text = " %s[%s] %s%s  %s (%s)" % [
-				fav_s, rarity, String(item.get("name", "")), upg_s,
+			var up := BEST.is_better(_state, item, now)
+			ups += int(up)
+			btn.text = " %s%s[%s] %s%s  %s (%s)" % [
+				"▲ " if up else "", fav_s, rarity, String(item.get("name", "")), upg_s,
 				FMT.lv(item), String(item.get("slot", "")),
 			]
 			if uid == _selected_uid:
@@ -729,7 +756,17 @@ func _refresh_gear_list() -> void:
 			)
 			_gear_list_vbox.add_child(btn)
 
+	_best_btn.disabled = ups == 0
+	_best_btn.text = "おすすめを着ける" if ups > 0 else "今がいちばん強い"
 	_refresh_detail_panel(selected_item)
+
+
+func _on_best_pressed() -> void:
+	var names := BEST.wear_best(_state)
+	AudioManager.play_sfx("quest_done" if names.size() > 0 else "ui_tap", 0.02)
+	if names.size() > 0:
+		_selected_uid = int(_state.equipment["武器"]["uid"]) if _state.equipment["武器"] is Dictionary else -1
+	refresh_all()
 
 
 func _refresh_detail_panel(item: Dictionary) -> void:

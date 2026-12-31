@@ -2,6 +2,7 @@ extends Node2D
 ## 敵の見た目・予備動作合図・頭上HPバー・撃破演出を担当する分離コンポーネント。
 ## 音がなくても、色が見分けにくくても、形・動き・マークで攻撃の合図が伝わるように描く。
 
+const FLOWER := preload("res://scripts/effects/flower.gd")
 const C := preload("res://scripts/systems/content.gd")
 # 放送12「館内の影を、順番にお返ししております」: 影が濃くなり、合図が見やすくなる
 static var shadow_boost: bool = false
@@ -25,6 +26,9 @@ var attack_dir: Vector2 = Vector2.RIGHT
 var attack_range: float = 90.0
 var speech_bubble_text: String = ""
 
+var lift: float = 0.0                    # 浮いている高さ
+var spin: float = 0.0
+var _squash: float = 0.0                 # 当たった時の、つぶれ
 var _flash_timer: float = 0.0
 var _walk_phase: float = 0.0
 var _facing_left: bool = false
@@ -88,6 +92,9 @@ func setup_enemy(p_enemy_id: String, p_attack_range: float, p_level: int = 1) ->
 	is_dying = false
 	death_progress = 0.0
 	speech_bubble_text = ""
+	lift = 0.0
+	spin = 0.0
+	_squash = 0.0
 	_flash_timer = 0.0
 	_walk_phase = randf() * TAU
 
@@ -186,6 +193,9 @@ func set_level_danger(p_level: int, danger: bool) -> void:
 		if danger:
 			_level_label.text = "▲ Lv.%d" % enemy_level
 			_level_label.add_theme_color_override("font_color", Color("#ff7676"))
+		elif get_parent().trk.has("chief"):
+			_level_label.text = "班長 Lv.%d" % enemy_level
+			_level_label.add_theme_color_override("font_color", Color("#ffd34d"))
 		else:
 			_level_label.text = "Lv.%d" % enemy_level
 			_level_label.add_theme_color_override("font_color", Color("#f5efe2"))
@@ -193,6 +203,13 @@ func set_level_danger(p_level: int, danger: bool) -> void:
 
 func trigger_hit_flash() -> void:
 	_flash_timer = 0.12
+	_squash = 1.0
+	queue_redraw()
+
+
+## 落ちてきた
+func land() -> void:
+	_squash = 1.6
 	queue_redraw()
 
 
@@ -223,7 +240,8 @@ func update_visual(
 		_facing_left = facing.x < 0.0
 
 	if moving:
-		_walk_phase += delta * 8.0
+		_walk_phase += delta * 11.0
+	_squash = maxf(0.0, _squash - delta * 7.0)
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
 
@@ -253,19 +271,10 @@ func _apply_sprite_state() -> void:
 	var rot := 0.0
 
 	if is_dying:
-		match enemy_id:
-			"parlor_01":
-				# 栓が抜けて地面に吸い込まれる
-				base_scale = Vector2(0.38 * (1.0 - death_progress * 0.7), 0.38 * (1.0 - death_progress))
-				base_pos = Vector2(0, -32.0 + death_progress * 32.0)
-				rot = death_progress * 3.5
-			"seabed_01":
-				# 水たまりになって消える
-				base_scale = Vector2(0.38 * (1.0 + death_progress * 0.5), 0.38 * maxf(0.05, 1.0 - death_progress))
-				base_pos = Vector2(0, -32.0 + death_progress * 28.0)
-			_:
-				base_scale = Vector2(0.38, 0.38) * (1.0 - death_progress * 0.5)
-		_sprite.modulate = Color(1, 1, 1, 1.0 - death_progress)
+		# 逆さ葬: 逆さにひっくり返り、上の階へ返っていく
+		rot = PI * smoothstep(0.0, 0.4, death_progress) * (-1.0 if _facing_left else 1.0)
+		base_pos.y -= 26.0 * sin(minf(1.0, death_progress * 2.5) * PI) + 190.0 * pow(maxf(0.0, death_progress - 0.25) / 0.75, 2.0)
+		_sprite.modulate = Color(1, 1, 1, 1.0 - smoothstep(0.65, 1.0, death_progress))
 	else:
 		if not mv.is_empty():
 			rot = lean
@@ -323,6 +332,19 @@ func _apply_sprite_state() -> void:
 		else:
 			_sprite.modulate = Color.WHITE
 
+		# 合図では後ろへ引いて力をため、攻撃では前へ突き出す
+		if is_windup and not String(mv.get("style", "")) in ["drop", "cast"]:
+			base_pos -= attack_dir * 12.0 * smoothstep(0.0, 0.7, windup_progress)
+		elif get_parent().state == get_parent().State.ATTACK and not String(mv.get("style", "")) in ["drop", "cast", "charge", "lunge"]:
+			base_pos += attack_dir * 26.0
+			base_scale *= Vector2(1.12, 0.94)
+		elif not is_recover and lift <= 0.0:
+			base_pos.y -= absf(sin(_walk_phase * 0.5)) * 6.0
+	if _squash > 0.0:
+		base_scale *= Vector2(1.0 + 0.2 * _squash, 1.0 - 0.17 * _squash)
+	base_pos.y -= lift
+	rot += spin
+
 	base_scale *= size_k
 	base_pos.y -= 32.0 * (size_k - 1.0)
 	_level_label.position.y = -96.0 - 60.0 * (size_k - 1.0)
@@ -344,21 +366,14 @@ func _apply_sprite_state() -> void:
 func _draw() -> void:
 	# 1. 足元の影（撃破時の演出含む）
 	if is_dying:
-		if enemy_id == "seabed_01":
-			# 水たまり
-			draw_set_transform(Vector2(0, 4), 0.0, Vector2(1.0, 0.45))
-			draw_circle(Vector2.ZERO, lerpf(16.0, 44.0, death_progress), Color("#9cc3d8", 0.75 * (1.0 - death_progress * 0.4)))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		elif enemy_id == "seabed_02":
-			# 挟んでいた片方の靴下を残す
-			var sock_a := 1.0 - death_progress * 0.2
-			draw_rect(Rect2(-8, -4, 16, 10), Color("#ef8f86", sock_a), true)
-			draw_rect(Rect2(2, 2, 12, 7), Color("#ef8f86", sock_a), true)
-			draw_rect(Rect2(-8, -4, 16, 10), Color("#1d1a26", sock_a), false, 2.0)
+		# 返した跡に、白い花が逆さに咲く
+		var o := smoothstep(0.15, 0.5, death_progress)
+		if o > 0.0:
+			FLOWER.draw(self, Vector2(0, -46), 0.9 * o * minf(size_k, 1.6), 1.0 - smoothstep(0.8, 1.0, death_progress), o)
 		return
 
 	draw_set_transform(Vector2(0, 6), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, (26.0 if shadow_boost else 22.0) * size_k, Color(0.114, 0.102, 0.149, 0.62 if shadow_boost else 0.28))
+	draw_circle(Vector2.ZERO, (26.0 if shadow_boost else 22.0) * size_k * (1.0 - 0.45 * clampf(lift / 190.0, 0.0, 1.0)), Color(0.114, 0.102, 0.149, 0.62 if shadow_boost else 0.28))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if mv.has("guard_cycle") and not is_windup:
 		var op := bool(get_parent().trk.get("open", false))
@@ -418,12 +433,25 @@ func _draw() -> void:
 	# 4. 頭上HPバー（昼夜どちらの地面でもはっきり見える縁付き）
 	var bar_w := 52.0
 	var bar_h := 7.0
-	if size_k > 1.5:
+	if size_k > 1.3:
 		bar_w = 110.0
 	var bar_pos := Vector2(-bar_w * 0.5, -74.0 - 60.0 * (size_k - 1.0))
-	draw_rect(Rect2(bar_pos - Vector2(2, 2), Vector2(bar_w + 4, bar_h + 4)), Color("#ffffff", 0.85 if is_night else 0.35), true)
-	draw_rect(Rect2(bar_pos, Vector2(bar_w, bar_h)), Color("#1d1a26", 0.9), true)
-	draw_rect(Rect2(bar_pos + Vector2(1, 1), Vector2((bar_w - 2) * hp_ratio, bar_h - 2)), Color("#e4484d"), true)
+	if get_parent().get("trk") is Dictionary and get_parent().trk.has("poise_max"):
+		# 主の体勢。いっぱいになると、くずれて動けなくなる
+		var pk := clampf(float(get_parent().trk.get("poise", 0.0)) / float(get_parent().trk["poise_max"]), 0.0, 1.0)
+		draw_rect(Rect2(bar_pos + Vector2(-2, 9), Vector2(bar_w + 4, 7)), Color("#1d1a26", 0.9), true)
+		draw_rect(Rect2(bar_pos + Vector2(-1, 10), Vector2((bar_w + 2) * pk, 5)), Color("#ffd34d"), true)
+	var tg: Node = get_parent().combat_provider
+	if tg != null and tg.get("player") != null and tg.player.get("target") == get_parent():
+		# 今狙っている敵の印
+		for i in range(4):
+			var ta := PI * 0.25 + PI * 0.5 * float(i)
+			draw_arc(Vector2(0, 2), 34.0 * size_k, ta - 0.36, ta + 0.36, 6, Color("#ffd34d", 0.95), 4.0)
+	# 無傷の敵の体力は、画面が込み合うので出さない
+	if hp_ratio < 0.999 or size_k > 1.3:
+		draw_rect(Rect2(bar_pos - Vector2(2, 2), Vector2(bar_w + 4, bar_h + 4)), Color("#ffffff", 0.85 if is_night else 0.35), true)
+		draw_rect(Rect2(bar_pos, Vector2(bar_w, bar_h)), Color("#1d1a26", 0.9), true)
+		draw_rect(Rect2(bar_pos + Vector2(1, 1), Vector2((bar_w - 2) * hp_ratio, bar_h - 2)), Color("#e4484d"), true)
 	var fx: Node = get_parent().combat_provider
 	if fx != null and fx.get("features") != null and fx.features.life != null and fx.features.life.flag("show_hp"):
 		var tx := "%d/%d" % [get_parent().current_hp, get_parent().max_hp]

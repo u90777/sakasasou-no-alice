@@ -27,7 +27,7 @@ func setup(p_hub: Node2D) -> void:
 func _tell(key: String, text: String) -> void:
 	if not _told.has(key):
 		_told[key] = true
-		main.hud.show_toast(text, Color("#e7d2a8"), 4.5)
+		main.hud.whisper(text, Color("#e7d2a8"), 4.5)
 
 
 func tick(delta: float, fid: String, blocked: bool) -> void:
@@ -59,7 +59,7 @@ func tick(delta: float, fid: String, blocked: bool) -> void:
 		tide_left -= delta
 		if tide_left <= 0.0:
 			pl.collision_mask = 4
-			main.hud.show_toast("潮が引きました", Color("#cfe6f2"), 2.0)
+			main.hud.whisper("潮が引きました", Color("#cfe6f2"), 2.0)
 	elif fid == "seabed" and not blocked:
 		_tide_timer -= delta
 		if _tide_timer <= 0.0:
@@ -88,7 +88,7 @@ func start_tide() -> void:
 	main.player.collision_mask = 0
 	AudioManager.play_sfx("broadcast", 0.0, -4.0)
 	hub.life.mark("tide")
-	main.hud.show_banner("満潮です。10秒間、岩を越えられます", 4.0)
+	main.hud.whisper("満潮です。10秒間、岩を越えられます", Color("#e7d2a8"), 4.0)
 
 
 func turn_page() -> void:
@@ -100,7 +100,7 @@ func turn_page() -> void:
 	AudioManager.play_sfx("page_turn", 0.02)
 	main.chunk_manager.rebuild_where(func(c: Vector2i) -> bool:
 		return hub.objects.field_at(Vector2((float(c.x) + 0.5) * 1024.0, (float(c.y) + 0.5) * 1024.0)) == "valley")
-	main.hud.show_toast("ページがめくれました。道が変わります", Color("#e7d2a8"), 3.0)
+	main.hud.whisper("ページがめくれました。道が変わります", Color("#e7d2a8"), 3.0)
 
 
 ## 耳の森: 技を続けて使うと耳が向き、群れが集まる
@@ -119,7 +119,7 @@ func attract_ears() -> bool:
 	if _ear_cd > 0.0 or hub.life.flag("quiet_ears") or _trick_near("quiet_ear"):
 		return false
 	_ear_cd = C.num("field_rules/ear_cooldown_sec", 20)
-	main.hud.show_banner("森の耳が、こちらを向きました。敵の群れが集まってきます", 3.6)
+	main.hud.whisper("森の耳が、こちらを向きました。敵の群れが集まってきます", Color("#e7d2a8"), 3.6)
 	hub.summon_groups(2, "ear")
 	return true
 

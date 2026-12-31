@@ -15,8 +15,10 @@ enum State {
 	DYING
 }
 
+const SEND_SEC := 0.62        # 倒した物が、逆さになって上へ返るまで
 const VISUAL_SCRIPT := preload("res://scripts/enemy/enemy_visual.gd")
 const C := preload("res://scripts/systems/content.gd")
+const ACT := preload("res://scripts/systems/action.gd")
 const TR := preload("res://scripts/enemy/enemy_tricks.gd")
 const CHASE_DETECT_RANGE := 380.0
 const LEASH_DISTANCE := 680.0
@@ -63,6 +65,8 @@ var called_back: bool = false         # 呼び戻した敵は素材を落とさ�
 var event_tag: String = ""            # 点呼などの出来事で出た敵
 var enraged: bool = false
 var _around_t: float = 0.0           # 置き物に引っかかった時、横へ回り込む残り時間
+var _around_len: float = 1.0
+var _around_at: int = -10000
 var _around_side: float = 1.0
 var hold_attack: float = 0.0          # 放送などで攻撃しない時間
 var slow_timer: float = 0.0
@@ -78,6 +82,17 @@ var _dying_from_windup: bool = false
 var outlined: bool = false             # 余白の「輪郭」。元の敵の線だけの姿
 var trk: Dictionary = {}               # 段階7以降の敵が覚えておく値
 var last_hit: Dictionary = {}         # 今受けた攻撃の種類
+
+# 動きのキレ(data/config/action.json)
+var _air_t: float = 0.0                # 浮かされている残り
+var _air_len: float = 1.0
+var _air_h: float = 0.0
+var _flinch_t: float = 0.0
+var _hop_t: float = 0.0
+var _hop_wait: float = 2.0
+var _hop_dir: Vector2 = Vector2.ZERO
+var _apart: Vector2 = Vector2.ZERO
+var _orbit: float = 1.0
 
 var player_ref: Node2D = null
 var spawner_ref: Node = null
@@ -129,12 +144,17 @@ func activate(
 	var lv_steps: float = float(enemy_level - 1)
 
 	max_hp = maxi(1, int(round(base_hp * (1.0 + hp_pct * lv_steps))))
+	max_hp = maxi(1, int(round(float(max_hp) * lerpf(1.0, ACT.num("enemy/hp_k", 1.0), clampf(float(enemy_level - 1) / ACT.num("enemy/hp_ramp_lv", 6.0), 0.0, 1.0)))))
 	current_hp = max_hp
 	attack_power = maxi(1, int(round(base_atk * (1.0 + atk_pct * lv_steps))))
 	move_speed = float(p_data.get("speed", type_defaults.get("speed", 80)))
 	attack_range = float(p_data.get("range_px", 90))
 	windup_duration = float(p_data.get("windup_s", 0.8))
 	attack_interval = float(p_data.get("interval_s", 1.5))
+
+	# 合図と間隔を短くして、敵からも仕掛けてくるようにする
+	windup_duration = maxf(minf(windup_duration, ACT.num("enemy/windup_min_sec", 0.42)), windup_duration * ACT.num("enemy/windup_k", 1.0))
+	attack_interval *= ACT.num("enemy/interval_k", 1.0)
 
 	global_position = spawn_pos
 	home_pos = spawn_pos
@@ -144,7 +164,13 @@ func activate(
 
 	state = State.WANDER
 	_state_timer = randf_range(0.8, 2.2)
-	_cooldown_timer = randf_range(0.2, 0.8)
+	_cooldown_timer = randf_range(0.2, 0.8) * ACT.num("enemy/first_wait_k", 1.0)
+	_air_t = 0.0
+	_flinch_t = 0.0
+	_hop_t = 0.0
+	_hop_wait = randf_range(0.6, 2.4)
+	_apart = Vector2.ZERO
+	_orbit = 1.0 if randf() < 0.5 else -1.0
 	_stun_timer = 0.0
 	_wander_dir = Vector2.from_angle(randf() * TAU)
 	_knockback_vel = Vector2.ZERO
@@ -223,6 +249,51 @@ func apply_stun(duration: float) -> void:
 		state = State.CHASE
 
 
+## 群れの「班長」。体が大きく、手ごわく、軽い攻撃ではひるまない。順番を待たずに攻撃する
+func make_chief() -> void:
+	trk["chief"] = true
+	max_hp = maxi(1, int(round(float(max_hp) * ACT.num("chief/hp_k", 5.0))))
+	current_hp = max_hp
+	attack_power = maxi(1, int(round(float(attack_power) * ACT.num("chief/attack_k", 1.25))))
+	if visual != null:
+		visual.size_k = ACT.num("chief/size", 1.35)
+
+
+func is_chief() -> bool:
+	return trk.has("chief")
+
+
+func is_big() -> bool:
+	return String(trk.get("big_kind", "")) != ""
+
+
+## 浮かせる。主と珍しい敵は、重くて浮かない
+func pop(height: float, sec: float) -> void:
+	if not is_active() or is_big() or trk.has("locked"):
+		return
+	if is_chief() and height < 100.0:
+		return
+	_air_t = sec
+	_air_len = maxf(sec, 0.05)
+	_air_h = height
+	_release_slot()
+	if state == State.WINDUP or state == State.ATTACK:
+		state = State.CHASE
+
+
+## 攻撃の合図の途中に重い一撃を受けると、体勢がくずれて、攻撃をやめる
+func try_break() -> bool:
+	if state != State.WINDUP or is_big():
+		return false
+	_release_slot()
+	state = State.RECOVER
+	_state_timer = ACT.num("break/sec", 1.1)
+	_cooldown_timer = attack_interval
+	if combat_provider != null and combat_provider.has_method("spawn_word"):
+		combat_provider.spawn_word(global_position + Vector2(0, -104), "くずし!", Color("#ffd34d"))
+	return true
+
+
 func is_stunned() -> bool:
 	return _stun_timer > 0.0
 
@@ -277,6 +348,9 @@ func take_damage(amount: int, knockback: Vector2, is_weakness: bool, is_crit: bo
 			return
 	current_hp = maxi(0, current_hp - amount)
 	_knockback_vel = knockback * (0.12 if String(trk.get("big_kind", "")) == "boss" else 1.0)
+	if state != State.ATTACK and not is_big() and not is_chief():
+		_flinch_t = ACT.num("enemy/flinch_sec", 0.1)
+	_add_poise()
 	if visual != null:
 		visual.trigger_hit_flash()
 
@@ -293,11 +367,26 @@ func take_damage(amount: int, knockback: Vector2, is_weakness: bool, is_crit: bo
 		_begin_death()
 
 
+## 主は、攻撃を重ねると体勢がくずれ、しばらく動けなくなる
+func _add_poise() -> void:
+	if String(trk.get("big_kind", "")) != "boss" or _stun_timer > 0.0:
+		return
+	var need := float(trk.get("poise_max", ACT.num("boss/poise", 45.0)))
+	trk["poise_max"] = need
+	trk["poise"] = float(trk.get("poise", 0.0)) + (ACT.num("boss/heavy", 4.0) if bool(last_hit.get("heavy", false)) else 1.0)
+	if float(trk["poise"]) >= need:
+		trk["poise"] = 0.0
+		trk["poise_max"] = need * ACT.num("boss/poise_grow", 1.2)
+		apply_stun(ACT.num("boss/down_sec", 6.0))
+		if combat_provider != null and combat_provider.has_method("spawn_word"):
+			combat_provider.spawn_word(global_position + Vector2(0, -170), "体勢がくずれた!", Color("#ffd34d"))
+
+
 func _begin_death() -> void:
 	_dying_from_windup = state == State.WINDUP
 	_release_slot()
 	state = State.DYING
-	_state_timer = 0.45
+	_state_timer = SEND_SEC
 	_stun_timer = 0.0
 	_speech_text = ""
 	var vol_db: float = float(GameData.combat_feel.get("kill_sfx_volume_db", 1.5))
@@ -315,13 +404,15 @@ func _begin_death() -> void:
 func _physics_process(delta: float) -> void:
 	if state == State.POOLED:
 		return
+	# 主人公がぎりぎりで回避した後は、敵の時間だけがゆっくりになる
+	delta *= _foe_time()
 
 	if state == State.DYING:
 		_state_timer -= delta
 		if visual != null:
 			visual.update_visual(
 				delta, false, facing, 0.0, is_on_night_ground,
-				false, 0.0, false, attack_dir, "", true, 1.0 - maxf(0.0, _state_timer / 0.45)
+				false, 0.0, false, attack_dir, "", true, 1.0 - maxf(0.0, _state_timer / SEND_SEC)
 			)
 		if _state_timer <= 0.0:
 			deactivate()
@@ -350,6 +441,25 @@ func _physics_process(delta: float) -> void:
 		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 950.0 * delta)
 	else:
 		_knockback_vel = Vector2.ZERO
+
+	_flinch_t = maxf(0.0, _flinch_t - delta)
+	# 浮かされている間。上で逆さになり、落ちてくる
+	if visual != null:
+		visual.lift = 0.0
+	if _air_t > 0.0:
+		_air_t = maxf(0.0, _air_t - delta)
+		var k := 1.0 - _air_t / _air_len
+		velocity = _knockback_vel
+		move_and_slide()
+		if visual != null:
+			visual.lift = _air_h * sin(PI * (pow(k, 0.7) if _air_h > 100.0 else k))
+			visual.spin = PI * smoothstep(0.0, 0.5, k) if _air_h > 100.0 else 0.0
+			visual.update_visual(delta, false, facing, float(current_hp) / float(max(max_hp, 1)), is_on_night_ground, false, 0.0, false, attack_dir, "", false, 0.0)
+			if _air_t <= 0.0:
+				visual.lift = 0.0
+				visual.spin = 0.0
+				visual.land()
+		return
 
 	# 足止め中（警報・長い廊下など）
 	if _stun_timer > 0.0:
@@ -412,7 +522,7 @@ func _physics_process(delta: float) -> void:
 				if hold_attack <= 0.0 and _can_start_attack(to_p) and _cooldown_timer <= 0.0 and _try_claim_slot():
 					_start_windup(dir)
 				else:
-					move_vel = _compute_chase_velocity(to_p)
+					move_vel = _action_move(to_p, delta)
 					if _around_t > 0.0:
 						_around_t -= delta
 						move_vel = move_vel.rotated(_around_side * 1.35)
@@ -452,17 +562,27 @@ func _physics_process(delta: float) -> void:
 			else:
 				move_vel = _filter_movement(to_home.normalized() * move_speed)
 
+	if _flinch_t > 0.0 and state != State.ATTACK:
+		move_vel = Vector2.ZERO
+	elif state == State.CHASE or state == State.WANDER:
+		move_vel += _keep_apart()
 	velocity = move_vel * _speed_mult() + _knockback_vel
-	if move_vel.length_squared() > 4.0 and state != State.WINDUP and state != State.ATTACK:
+	if move_vel.length_squared() > 4.0 and state != State.CHASE and state != State.WINDUP and state != State.ATTACK:
 		facing = move_vel.normalized()
 
 	var want := velocity.length()
+	var from_pos := global_position
 	var collided := move_and_slide()
 	# 置き物の真裏で止まったら、横へ回り込む。行った先でも止まったら、反対側へ
-	if collided and state == State.CHASE and want > 20.0 and velocity.length() < want * 0.3:
+	if collided and state == State.CHASE and want > 20.0 and (global_position - from_pos).length() < want * delta * 0.3 and (_around_t <= 0.0 or _around_t < _around_len - 0.12):   # 角にはまると速さは残るので、本当に進んだ長さで見る
 		if _around_t > 0.0:
 			_around_side = -_around_side
-		_around_t = 1.0
+		# 回り切れずに戻ってしまったら、次はもっと長く回る
+		var now := Engine.get_physics_frames()
+		_around_len = minf(_around_len + 0.6, 2.8) if now - _around_at < 240 else 1.0
+		_around_at = now
+		_around_t = _around_len
+		_hop_wait = 2.2   # 回り込みの途中で、横へ跳んで戻らない
 	# 溺れ傘：突進中に岩や障害物に当たると開いて1.5秒動けなくなる
 	if collided and state == State.ATTACK and String(mv.get("style", "")) == "charge":
 		TR.on_wall(self)
@@ -498,6 +618,57 @@ func _filter_movement(v: Vector2) -> Vector2:
 		# 洗濯ばさみ蟹は横にだけ速く歩く（上下はほぼ動かない）
 		return Vector2(v.x, v.y * 0.12)
 	return v
+
+
+func _foe_time() -> float:
+	return float(combat_provider.foe_time()) if combat_provider != null and combat_provider.has_method("foe_time") else 1.0
+
+
+## 追いかけ方。遠い時は一気に詰め、順番を待つ間はまわりを回り、時々横へ跳ぶ
+func _action_move(to_p: Vector2, delta: float) -> Vector2:
+	var base := _compute_chase_velocity(to_p)
+	if move_speed <= 0.0 or enemy_id == "seabed_02" or is_big():
+		return base
+	var d := to_p.length()
+	var dir := to_p.normalized()
+	if _hop_t > 0.0:
+		_hop_t -= delta
+		return _hop_dir * ACT.num("enemy/hop_speed", 330.0)
+	_hop_wait -= delta
+	if _hop_wait <= 0.0:
+		_hop_wait = randf_range(ACT.at("enemy/hop_every_sec", 0, 1.6), ACT.at("enemy/hop_every_sec", 1, 3.4))
+		var kinds: Array = ACT.fetch("enemy/hop_types", [])
+		if kinds.has(move_archetype) and d < ACT.num("enemy/hop_px", 210.0) and _around_t <= 0.0:
+			_hop_t = ACT.num("enemy/hop_sec", 0.2)
+			_orbit = -_orbit
+			_hop_dir = dir.orthogonal() * _orbit
+			return _hop_dir * ACT.num("enemy/hop_speed", 330.0)
+	var ring := ACT.num("enemy/circle_px", 118.0)
+	if float(mv.get("keep_px", 0.0)) <= 0.0 and not mv.has("surround") and d < ring + 30.0 and attack_range < 200.0:
+		# 攻撃の順番や間隔を待つ間は、重ならずに、まわりを回る
+		var out := clampf((ring - d) / 40.0, -1.0, 1.0)
+		var sp := maxf(move_speed, ACT.num("enemy/chase_min", 105.0) * 0.8) * ACT.num("enemy/circle_k", 0.8)
+		if _cooldown_timer > 0.25 or d < ring * 0.5:
+			return (dir.orthogonal() * _orbit - dir * out).normalized() * sp
+	if base.length_squared() < 1.0:
+		return base
+	var far := d > ACT.num("enemy/chase_near_px", 150.0)
+	var v := maxf(base.length() * ACT.num("enemy/chase_k" if far else "enemy/chase_near_k", 1.3), ACT.num("enemy/chase_min", 105.0))
+	return base.normalized() * v
+
+
+## 敵どうしが重ならないように、少しだけ離れる
+func _keep_apart() -> Vector2:
+	if (Engine.get_physics_frames() + get_index()) % 5 == 0 and spawner_ref != null and spawner_ref.has_method("get_active_enemies") and move_speed > 0.0 and not bool(mv.get("group_rage", false)):
+		var r := ACT.num("enemy/apart_px", 40.0)
+		_apart = Vector2.ZERO
+		for o in spawner_ref.get_active_enemies():
+			if o != self:
+				var d: Vector2 = global_position - o.global_position
+				if absf(d.x) < r and absf(d.y) < r and d.length() < r:
+					_apart += d.normalized() * (1.0 - d.length() / r) if d.length() > 0.5 else Vector2.from_angle(float(get_index()))
+		_apart = _apart.limit_length(1.0) * ACT.num("enemy/apart_speed", 70.0)
+	return _apart
 
 
 func _compute_chase_velocity(to_player: Vector2) -> Vector2:
@@ -661,7 +832,7 @@ func _finish_attack() -> void:
 
 
 func _try_claim_slot() -> bool:
-	if _has_attack_slot or bool(mv.get("ignore_slots", false)):
+	if _has_attack_slot or bool(mv.get("ignore_slots", false)) or is_chief():
 		return true
 	if spawner_ref != null and spawner_ref.has_method("try_claim_attack_slot"):
 		_has_attack_slot = spawner_ref.try_claim_attack_slot(self)
@@ -687,7 +858,7 @@ func _target_extra() -> float:
 
 
 func _speed_mult() -> float:
-	var k := TR.speed(self) if not mv.is_empty() else 1.0
+	var k := (TR.speed(self) if not mv.is_empty() else 1.0) * _foe_time()
 	if slow_timer > 0.0:
 		k *= 0.45
 	if combat_provider != null and combat_provider.has_method("get_enemy_speed_mult"):

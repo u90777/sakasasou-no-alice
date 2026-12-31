@@ -32,6 +32,12 @@ var _swing: float = 0.0
 var _puffs: Array[Dictionary] = []
 var _t: float = 0.0
 var _target: Node2D = null
+var _dash_t: float = 0.0
+var _dash_v: Vector2 = Vector2.ZERO
+var _follow_t: float = 0.0              # 次の追い打ちまで
+var _after: Callable = Callable()
+var follows_done: int = 0
+const ACT := preload("res://scripts/systems/action.gd")
 
 
 func setup(p_hub: Node2D, id: String) -> void:
@@ -48,6 +54,7 @@ func setup(p_hub: Node2D, id: String) -> void:
 	recall()
 	refresh_stats()
 	hp = max_hp
+	main.player.finished.connect(_follow_up)
 
 
 func cfg(key: String, def: float = 0.0) -> float:
@@ -79,7 +86,7 @@ func take_damage(amount: int) -> void:
 	if hp <= 0:
 		is_dead = true
 		_down = C.num("companion/down_sec", 10)
-		main.hud.show_toast("%sが休んでいます。%d秒で起きます" % [display_name(), int(_down)], Color("#d8ccb4"), 2.4)
+		main.hud.whisper("%sが休んでいます。%d秒で起きます" % [display_name(), int(_down)], Color("#d8ccb4"), 2.4)
 
 
 func display_name() -> String:
@@ -115,9 +122,19 @@ func _physics_process(delta: float) -> void:
 		return
 	_attack_t -= delta
 	_skill_t -= delta
+	_follow_t -= delta
+	if _dash_t > 0.0:
+		_dash_t -= delta
+		velocity = _dash_v
+		move_and_slide()
+		if _dash_t <= 0.0 and _after.is_valid():
+			var c := _after
+			_after = Callable()
+			c.call()
+		return
 	_use_skill(pl)
 	_target = _choose_target(pl)
-	var speed: float = pl.move_speed * pl.ext_speed_mult() * C.num("companion/speed_mult", 1.12)
+	var speed: float = pl.move_speed * pl.ext_speed_mult() * C.num("companion/speed_mult", 1.12) * (ACT.num("friend/speed_k", 1.0) if _target != null else 1.0)
 	var want := Vector2.ZERO
 	var keep := cfg("keep_px", 100)
 	if _target != null:
@@ -129,6 +146,8 @@ func _physics_process(delta: float) -> void:
 			want = -to.normalized() * 0.7
 		if to.length() <= reach and _attack_t <= 0.0:
 			_attack(_target)
+		elif who == "kado" and _attack_t <= 0.0 and to.length() <= reach + ACT.num("friend/dash_px", 150.0):
+			_leap(_target, _attack.bind(_target))   # 一気に踏み込む
 		if absf(to.x) > 6.0:
 			_face = signf(to.x)
 	else:
@@ -155,6 +174,7 @@ func _choose_target(pl: Node2D) -> Node2D:
 		return null
 	var best: Node2D = null
 	var bs := 1e9
+	var aim: Variant = pl.get("target")
 	for e in main.get_active_enemies():
 		var dp: float = e.global_position.distance_to(pl.global_position)
 		if dp > 420.0:
@@ -163,22 +183,49 @@ func _choose_target(pl: Node2D) -> Node2D:
 		var s: float = e.global_position.distance_to(global_position) + dp * 0.5
 		if e == _target:
 			s -= 60.0
+		if is_same(e, aim):
+			s -= 90.0   # 主人公と同じ敵を狙う
 		if s < bs:
 			bs = s
 			best = e
 	return best
 
 
-func _attack(e: Node2D) -> void:
-	_attack_t = cfg("attack_every_sec", 1.0)
+func _leap(e: Node2D, then: Callable) -> void:
+	var to := e.global_position - global_position
+	_dash_t = ACT.num("friend/dash_sec", 0.12)
+	_dash_v = to.normalized() * maxf(0.0, to.length() - 54.0) / _dash_t
+	_after = then
+	if absf(to.x) > 6.0:
+		_face = signf(to.x)
+
+
+## 主人公が3回目の攻撃を当てたら、仲間が同じ敵へ追い打ちする
+func _follow_up(e: Node2D) -> void:
+	if is_dead or in_safe_zone or _follow_t > 0.0 or not is_instance_valid(e) or (e.has_method("is_active") and not e.is_active()):
+		return
+	if e.global_position.distance_to(global_position) > ACT.num("friend/follow_px", 460.0):
+		return
+	_follow_t = ACT.num("friend/follow_every_sec", 1.2)
+	follows_done += 1
+	if who == "kado":
+		_leap(e, _attack.bind(e, ACT.num("friend/follow_mult", 1.6)))
+	else:
+		_attack(e, ACT.num("friend/follow_mult", 1.6))
+
+
+func _attack(e: Node2D, k: float = 1.0) -> void:
+	if not is_instance_valid(e) or (e.has_method("is_active") and not e.is_active()):
+		return
+	_attack_t = cfg("attack_every_sec", 1.0) * ACT.num("friend/every_k", 1.0)
 	_swing = 0.2
-	var dmg := maxi(1, int(round(attack_power())))
+	var dmg := maxi(1, int(round(attack_power() * k)))
 	var weak: bool = e.has_method("check_weakness") and e.check_weakness(global_position, 1.0, false, false, false)
 	if weak:
 		dmg = int(round(float(dmg) * GameData.get_weakness_multiplier()))
 	if who != "kado":
 		_puffs.append({"a": to_local(global_position) + Vector2(0, -60), "b": e.global_position, "t": 0.0})
-	e.take_damage(dmg, (e.global_position - global_position).normalized() * 70.0, weak, false)
+	e.take_damage(dmg, (e.global_position - global_position).normalized() * 70.0 * k, weak, false)
 	hits_done += 1
 	damage_done += dmg
 

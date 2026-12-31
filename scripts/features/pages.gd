@@ -844,32 +844,59 @@ func map() -> void:
 				v.add_child(PANEL.make_label("%s  Lv.%d〜%d%s" % [f["name"], int(f["level"][0]), int(f["level"][1]), "  %d時のほう" % main.WORLD_LAYOUT_SCRIPT.vector_to_clock_hour(cv) if cv.length() > 1.0 else ""], 16)))
 
 
-# ================ 一時停止からの一覧
+# ================ メニュー
 func menu() -> void:
-	panel.open("館内のご案内", func(p: CanvasLayer) -> void:
-		p.row("依頼と物語", "次に何をするか、どこへ行くか。報告も、ここからできます", [["開く", func() -> void: quest_list()]])
-		p.row("地図", "歩いた所と、見つけた扉", [["開く", func() -> void: map()]])
-		p.row("物語", "次に進む所、受けている話、読み返し", [["開く", func() -> void: records(0)]])
-		p.row("記録", "敵の履歴書、装備の記録、お知らせ、お忘れ物", [["開く", func() -> void: records(1)]])
-		p.row("技の樹と確率", "画面の右上のボタンからも開けます", [["確率を見る", func() -> void: panel.close(); main.pause_menu.close_pause(); main._open_inventory("probability")]])
-		if C.stage() >= 7:
-			var L: RefCounted = hub.life.pages
-			p.row("図鑑", "敵、魚、採集物。まだの物は、影と手がかりが見られます", [["開く", func() -> void: L.book()]])
-			p.row("アイテム作り", "採集物と素材から、食べ物、道具、家具を作ります", [["開く", func() -> void: L.craft()]])
-			p.row("道具と写真", "持っている道具を使う。写真を撮る", [["開く", func() -> void: L.tools()]])
-			p.row("ペット", "好物をあげると、付いてきます", [["開く", func() -> void: L.pets()]])
-			p.row("着せ替え", "頭、武器、防具、飾り。強さは変わりません", [["開く", func() -> void: L.wear()]])
-			p.row("集めた物", "集まり具合とごほうび、肩書き、放送、隠し部屋", [["開く", func() -> void: L.collection()]])
-		if C.stage() >= 8:
-			var D: RefCounted = hub.deep.pages
-			p.row("深さ", "今 %d段。レベル20の後、敵と装備の強さを選べます" % int(ps.depth), [["開く", func() -> void: D.depth_page()]])
-			p.row("職業", "今は「%s」。いつでも無料で変えられます" % D.JOB.data(String(ps.job)).get("name", ""), [["開く", func() -> void: D.jobs()]])
-			p.row("主と珍しい敵", "出る場所と、出る条件", [["開く", func() -> void: D.bigs()]])
-			p.row("合わない鍵", "%d/24本" % ws.d["keys"].size(), [["開く", func() -> void: D.keys()]])
-		if C.stage() >= 9:
-			var F: RefCounted = hub.fin.pages
-			p.row("会の旗と実績", "会、入っている人、働き手。実績は %d/%d" % [ws.d["ach"].size(), hub.fin.achieve.list().size()], [["実績", func() -> void: F.achievements()], ["開く", func() -> void: F.guild()]])
-		p.row("仲間", "今 %d人" % ws.d["party"].size(), [["開く", func() -> void: party()]]))
+	panel.open("メニュー", func(p: CanvasLayer) -> void:
+		var st: int = C.stage()
+		var L: RefCounted = hub.life.pages
+		var D: RefCounted = hub.deep.pages
+		var F: RefCounted = hub.fin.pages
+		var pts: int = main.SKILL_TREE_SYS_SCRIPT.get_available_points(ps)
+		var better: bool = hub.BEST.has_better(ps)
+		var a := [
+			["quest", "依頼と物語", func() -> void: quest_list()],
+			["map", "地図", func() -> void: map()],
+			["bag", "持ち物", _leave_to.bind(func() -> void: main._open_inventory("gear")), "↑" if better else ""],
+			["tree", "技の樹", _leave_to.bind(func() -> void: main._open_skill_tree()), str(pts) if pts > 0 else ""],
+			["party", "仲間", func() -> void: party()],
+		]
+		if st >= 7:
+			a.append(["tool", "道具と写真", func() -> void: L.tools()])
+		a.append(["flower", "逆さ葬", func() -> void: hub.alice.book(), str(hub.alice.unread()) if hub.alice.unread() > 0 else ""])
+		if st >= 8:
+			a.append(["job", "職業", func() -> void: D.jobs()])
+		p.tiles("よく使う", a)
+		var b := [["talk", "物語", func() -> void: records(0)], ["record", "記録", func() -> void: records(1)]]
+		if st >= 7:
+			b.append_array([
+				["book", "図鑑", func() -> void: L.book()],
+				["collect", "集めた物", func() -> void: L.collection()],
+				["craft", "アイテム作り", func() -> void: L.craft()],
+				["pet", "ペット", func() -> void: L.pets()],
+				["wear", "着せ替え", func() -> void: L.wear()],
+			])
+		if st >= 8:
+			b.append(["key", "合わない鍵", func() -> void: D.keys()])
+		p.tiles("集める", b)
+		var c := []
+		if st >= 8:
+			c.append_array([["depth", "深さ", func() -> void: D.depth_page()], ["boss", "主と珍しい敵", func() -> void: D.bigs()]])
+		if st >= 9:
+			c.append_array([["guild", "会の旗", func() -> void: F.guild()], ["ach", "実績", func() -> void: F.achievements()]])
+		c.append_array([
+			["emote", "身ぶりと演奏", _leave_to.bind(func() -> void: hub.emote.open())],
+			["prob", "確率", _leave_to.bind(func() -> void: main._open_inventory("probability"))],
+			["settings", "設定", func() -> void: settings()],
+			["leave", "更新と終了", _leave_to.bind(func() -> void: main._open_pause())],
+		])
+		p.tiles("挑む・そのほか", c))
+
+
+## 画面を閉じてから、別の画面を開く
+func _leave_to(open_it: Callable) -> void:
+	panel.close()
+	main.pause_menu.close_pause()
+	open_it.call()
 
 
 func party() -> void:

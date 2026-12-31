@@ -6,15 +6,12 @@ const PANEL := preload("res://scripts/ui/panel_ui.gd")
 
 signal action_pressed
 signal bed_pressed
-signal emote_pressed
 signal map_pressed
 signal guide_pressed
 signal warp_pressed
-signal tool_pressed
 
 const MAP_R := 62.0
 const GUIDE_W := 344.0
-const GUIDE_Y := 132.0
 
 var hub: Node2D
 var main: Node
@@ -22,9 +19,7 @@ var tracker: Label
 var tracker_panel: PanelContainer
 var action_btn: Button
 var bed_btn: Button
-var emote_btn: Button
 var warp_btn: Button
-var tool_btn: Button
 var map_area: Control
 var guide_btn: Button                   # 右上の道案内。押すと、依頼と物語の一覧が開く
 var guide_tag: Label
@@ -52,15 +47,13 @@ func setup(p_hub: Node2D) -> void:
 	action_btn = PANEL.make_button("", func() -> void: action_pressed.emit(), 230, 56, true, Color("#ffd34d"))
 	add_child(action_btn)
 	action_btn.visible = false
-	bed_btn = PANEL.make_button("寝台", func() -> void: bed_pressed.emit(), 78, 44)
-	add_child(bed_btn)
-	emote_btn = PANEL.make_button("身ぶり", func() -> void: emote_pressed.emit(), 78, 44)
-	add_child(emote_btn)
-	warp_btn = PANEL.make_button("ワープ", func() -> void: warp_pressed.emit(), 78, 44, true, Color("#ffd34d"))
-	add_child(warp_btn)
-	tool_btn = PANEL.make_button("道具", func() -> void: tool_pressed.emit(), 78, 44)
-	tool_btn.visible = C.stage() >= 7
-	add_child(tool_btn)
+	# よく使う4つだけを、絵のボタンで並べる。ほかは「メニュー」の中
+	var row: Control = main.hud._safe_container.get_node("TopRight")
+	warp_btn = main.hud.icon_button("warp", "ワープ", func() -> void: warp_pressed.emit())
+	row.add_child(warp_btn)
+	bed_btn = main.hud.icon_button("bed", "寝台", func() -> void: bed_pressed.emit())
+	row.add_child(bed_btn)
+	row.add_child(main.hud._pause_btn)
 	map_area = Control.new()
 	map_area.custom_minimum_size = Vector2(MAP_R * 2, MAP_R * 2)
 	map_area.size = Vector2(MAP_R * 2, MAP_R * 2)
@@ -75,24 +68,20 @@ func setup(p_hub: Node2D) -> void:
 	phone.draw.connect(_draw_phone)
 	add_child(phone)
 	_build_guide()
-	main.hud.blocking_controls.append_array([action_btn, bed_btn, emote_btn, warp_btn, tool_btn, map_area, guide_btn])
+	main.hud.blocking_controls.append_array([action_btn, bed_btn, warp_btn, main.hud._bag_btn, main.hud._pause_btn, map_area, guide_btn])
 
 
 func layout() -> void:
 	var s: Vector2 = get_parent().size
 	size = s
-	tracker_panel.position = Vector2(14, 134)
-	guide_btn.position = Vector2(s.x - GUIDE_W - 14, GUIDE_Y)
-	# 道案内が出ている間は、その分だけ地図とボタンを下げる
-	var y := 150.0 if _guide_h <= 0.0 else GUIDE_Y + _guide_h + 6.0
-	map_area.position = Vector2(s.x - MAP_R * 2 - 14, y)
-	var by := y + MAP_R * 2 + 8
-	bed_btn.position = Vector2(s.x - 92, by)
-	emote_btn.position = Vector2(s.x - 180, by)
-	warp_btn.position = Vector2(s.x - 268, by)
-	tool_btn.position = Vector2(s.x - 356, by)
-	phone.position = Vector2(s.x - MAP_R * 2 - 64, y + 4)
-	action_btn.position = Vector2(s.x - 520, s.y - 136) if not left_handed else Vector2(290, s.y - 136)
+	tracker_panel.position = Vector2(4, 108)
+	map_area.position = Vector2(s.x - MAP_R * 2 - 4, 2)
+	# 道案内は、小さい地図の左どなり
+	guide_btn.position = Vector2(map_area.position.x - GUIDE_W - 10, 2)
+	phone.position = Vector2(map_area.position.x - 52 - (GUIDE_W + 8 if _guide_h > 0.0 else 0.0), 6)
+	var hud: CanvasLayer = main.hud
+	var ac: Vector2 = hud._attack_center - hud._safe_container.position
+	action_btn.position = ac + Vector2(-232.0 * hud._k - 236.0 if not left_handed else 232.0 * hud._k, -146.0 * hud._k)
 
 
 func _process(delta: float) -> void:
@@ -131,6 +120,7 @@ func _build_guide() -> void:
 
 func set_guide(g: Dictionary) -> void:
 	guide_btn.visible = not g.is_empty()
+	main.hud.guide_shown = guide_btn.visible
 	var h := 0.0
 	if not g.is_empty():
 		var head := String(g["tag"]) if String(g["tag"]) == String(g["title"]) else "%s  %s" % [g["tag"], g["title"]]
@@ -139,20 +129,24 @@ func set_guide(g: Dictionary) -> void:
 		guide_way.text = hub.guide.way_line(g)
 		var w := GUIDE_W - 20.0
 		var y := 5.0
+		# 文字の大きさの設定に合わせて広げる。下のボタンに重ならない大きさまで
+		var k := minf(main.hud.SETTINGS_STORE.font_scale(), 1.25)
+		for x in [[guide_tag, 14], [guide_what, 16], [guide_way, 15]]:
+			x[0].add_theme_font_size_override("font_size", int(round(float(x[1]) * k)))
 		guide_tag.position = Vector2(10, y)
-		guide_tag.size = Vector2(w, 20)
-		y += 21.0
+		guide_tag.size = Vector2(w, 20 * k)
+		y += 21.0 * k
 		var f := guide_what.get_theme_font("font")
-		var one := f.get_string_size(guide_what.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x <= w
+		var one := f.get_string_size(guide_what.text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(16.0 * k))).x <= w
 		guide_what.position = Vector2(10, y)
-		guide_what.size = Vector2(w, 23.0 if one else 47.0)
+		guide_what.size = Vector2(w, (23.0 if one else 47.0) * k)
 		y += guide_what.size.y + 1.0
 		if guide_way.text != "":
 			var off := 28.0 if hub.guide.has_arrow() else 0.0
 			guide_arrow.position = Vector2(10, y)
 			guide_way.position = Vector2(10 + off, y)
-			guide_way.size = Vector2(w - off, 22)
-			y += 22.0
+			guide_way.size = Vector2(w - off, 22 * k)
+			y += 22.0 * k
 		h = y + 6.0
 		guide_btn.size = Vector2(GUIDE_W, h)
 	if h != _guide_h:

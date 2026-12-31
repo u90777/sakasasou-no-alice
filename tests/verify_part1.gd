@@ -59,7 +59,7 @@ func _run_tests() -> void:
 	for e in enemies:
 		if spawner.try_claim_attack_slot(e):
 			claimed += 1
-	_check(claimed == 3, "同時攻撃枠は最大3体まで (実測=%d)" % claimed)
+	_check(claimed == int(game_data.balance["spawn"]["max_attackers"]), "同時攻撃枠は、決めた数まで (実測=%d)" % claimed)
 
 	# 4. 弱点（「隙」状態の敵に攻撃）でダメージが1.5倍になる
 	spawner.clear_all()

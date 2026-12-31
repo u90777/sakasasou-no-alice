@@ -244,7 +244,7 @@ static func _boss(e: Node2D, delta: float) -> bool:
 		e.mv.merge(e.mv.get("phase2", {}), true)
 		if e.mv.has("range"):
 			e.attack_range = float(e.mv["range"])
-		e.combat_provider.hud.show_toast(String(e.mv.get("half_text", "動きが変わりました")), Color("#ffd870"), 2.8)
+		e.combat_provider.hud.whisper(String(e.mv.get("half_text", "動きが変わりました")), Color("#ffd870"), 2.8)
 		if e.enemy_id == "parlor_08":
 			_split(e)
 	match e.enemy_id:

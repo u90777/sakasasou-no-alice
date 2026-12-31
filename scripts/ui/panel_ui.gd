@@ -215,6 +215,43 @@ func row(label: String, sub: String, buttons: Array = [], col: Color = Color("#f
 	return h
 
 
+## 絵の大きいボタンを並べる。list: [[絵, 名前, 押した時, 右上の印], ...]
+func tiles(head: String, list: Array) -> void:
+	if head != "":
+		text(head, 17, Color("#ffe7a8"))
+	var g := GridContainer.new()
+	g.columns = 8
+	g.add_theme_constant_override("h_separation", 9)
+	g.add_theme_constant_override("v_separation", 9)
+	_box.add_child(g)
+	for t in list:
+		var b := make_button("", t[2], 124, 112, true, Color("#8d7650"))
+		b.set_meta("tile", String(t[1]))
+		var pic := TextureRect.new()
+		pic.texture = GameData.load_texture("res://assets/placeholder/ui_%s.png" % t[0])
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pic.position = Vector2(32, 9)
+		pic.size = Vector2(60, 60)
+		b.add_child(pic)
+		var l := make_label(String(t[1]), 16, Color("#fff6e0"))
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.position = Vector2(0, 76)
+		l.size = Vector2(124, 24)
+		b.add_child(l)
+		if t.size() > 3 and String(t[3]) != "":
+			var n := make_label(String(t[3]), 15, Color("#ffffff"))
+			n.autowrap_mode = TextServer.AUTOWRAP_OFF
+			n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			n.add_theme_stylebox_override("normal", style(Color("#c8505a"), Color("#1d1a26"), 4))
+			n.position = Vector2(88, -4)
+			b.add_child(n)
+		g.add_child(b)
+
+
 func buttons(list: Array) -> void:
 	var f := HFlowContainer.new()
 	f.add_theme_constant_override("h_separation", 10)

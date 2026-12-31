@@ -137,7 +137,7 @@ func on_kill() -> void:
 			var m := members()
 			var l: Array = cfg("guild")["gift_lines"]
 			g["gifts"].append({"who": String(m[randi() % m.size()][1]).get_slice("(", 0), "what": ["mat", "coins", "ticket", "dust"][randi() % 4], "line": randi() % l.size()})
-			main.hud.show_toast("会の旗に、差し入れが届いています", Color("#ffe7a8"), 3.0)
+			main.hud.whisper("会の旗に、差し入れが届いています", Color("#ffe7a8"), 3.0)
 	var h: int = ws.d["hired"].size()
 	if h > 0:
 		ws.d["hired_kills"] = int(ws.d["hired_kills"]) + 1
@@ -145,7 +145,7 @@ func on_kill() -> void:
 			ws.d["hired_kills"] = 0
 			var pay := mini(h, int(cfg("hire")["pay_max"]))
 			hub.deep.add_coins(pay)
-			main.hud.show_toast("街の働き手から、お釣り+%d" % pay, Color("#ffe7a8"), 2.6)
+			main.hud.whisper("街の働き手から、お釣り+%d" % pay, Color("#ffe7a8"), 2.6)
 
 
 ## 差し入れを受け取る。[文, ...]
@@ -331,7 +331,7 @@ func offer(e: Node2D) -> void:
 	e.deactivate()
 	hub.objects.add_temporary({"key": "cv_" + eid, "kind": "resume", "id": eid, "pos": at, "tex": hub.LIFE.PAGES.enemy_tex(eid), "label": "履歴書を受け取る", "size": 96.0}, float(cfg("hire")["sec"]))
 	AudioManager.play_sfx("page_turn", 0.0)
-	main.hud.show_toast("「%s」が、履歴書を差し出しています" % GameData.enemies_by_id[eid]["name"], Color("#ffe7a8"), 3.4)
+	main.hud.whisper("「%s」が、履歴書を差し出しています" % GameData.enemies_by_id[eid]["name"], Color("#ffe7a8"), 3.4)
 
 
 func read_resume(o: Dictionary) -> void:

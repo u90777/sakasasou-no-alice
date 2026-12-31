@@ -31,14 +31,14 @@ func show_number(pos: Vector2, amount: int, kind: String) -> void:
 	_active = true
 	visible = true
 	set_process(true)
-	scale = Vector2.ONE
+	scale = Vector2(1.35, 1.35)
 
 	match kind:
 		"weakness":
 			_label.text = "★%s!" % FMT.num(amount)
 			_label.add_theme_font_size_override("font_size", 30)
 			_label.add_theme_color_override("font_color", Color("#ffd34d"))
-			scale = Vector2(1.18, 1.18)
+			scale = Vector2(1.7, 1.7)
 		"crit":
 			_label.text = "%s!" % FMT.num(amount)
 			_label.add_theme_font_size_override("font_size", 27)
@@ -57,10 +57,25 @@ func show_number(pos: Vector2, amount: int, kind: String) -> void:
 			_label.add_theme_color_override("font_color", Color("#ffffff"))
 
 
+## 「ひらり」「くずし!」などの短い文字
+func show_word(pos: Vector2, text: String, col: Color) -> void:
+	global_position = pos
+	_vel = Vector2(0, -70.0)
+	_timer = 0.95
+	_active = true
+	visible = true
+	set_process(true)
+	scale = Vector2(1.5, 1.5)
+	_label.text = text
+	_label.add_theme_font_size_override("font_size", 28)
+	_label.add_theme_color_override("font_color", col)
+
+
 func _process(delta: float) -> void:
 	if not _active:
 		return
 	_timer -= delta
+	scale = scale.move_toward(Vector2.ONE, delta * 5.0)
 	_vel.y += 240.0 * delta
 	global_position += _vel * delta
 	modulate.a = clampf(_timer / 0.25, 0.0, 1.0)

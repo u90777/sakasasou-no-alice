@@ -220,7 +220,7 @@ func on_kill() -> void:
 		h["letter_kills"] = 0
 		h["letters"] = int(h["letters"]) + 1
 		h["letter_new"] = true
-		main.hud.show_toast("家の郵便受けに、前の自分から1通届きました", Color("#e7d2a8"), 3.0)
+		main.hud.whisper("家の郵便受けに、前の自分から1通届きました", Color("#e7d2a8"), 3.0)
 
 
 func _letter_text() -> String:
