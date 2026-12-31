@@ -22,6 +22,8 @@ const STATIONS := [
 	{"id": "job", "pos": [470, 370], "label": "職業を選ぶ", "tex": "job_rack", "size": 140, "name": "職業の棚", "stage": 8},
 	{"id": "guild", "pos": [-250, 180], "label": "会の旗を見る", "tex": "guild_flag", "size": 150, "name": "会の旗", "stage": 9},
 	{"id": "festival", "pos": [250, 190], "label": "祭りの札を見る", "tex": "fest_board", "size": 130, "name": "祭りの札", "stage": 9},
+	{"id": "council", "pos": [-240, 420], "label": "献立会議をのぞく", "tex": "council_table", "size": 140, "name": "献立会議", "stage": 10},
+	{"id": "arena", "pos": [240, 420], "label": "背比べの柱を見る", "tex": "arena_pillar", "size": 180, "name": "背比べの柱", "stage": 10},
 	{"id": "door", "pos": [0, 500], "label": "扉を開ける", "tex": "door", "size": 140, "name": "扉"},
 ]
 # 遠くの街の設備。4つ目は街ごとに違う(天気、鏡、お忘れ物)
@@ -279,6 +281,8 @@ func _draw_main() -> void:
 	_draw_stations(stations_of(MAIN_ID))
 	if hub.fin != null:
 		hub.fin.draw_town(self)
+	if hub.again != null:
+		hub.again.draw_town(self)
 	# 録音した演奏を流している間の印
 	if hub.playing_record():
 		draw_string(_font, Vector2(-40, -310 - absf(sin(_t * 3.0)) * 8.0), "♪ ♪", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("#a8434b"))

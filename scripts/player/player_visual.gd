@@ -33,6 +33,8 @@ const JOB_FX_SEC := 0.45
 const SLASH_SEC := [0.16, 0.16, 0.24]
 var _job_to: Vector2 = Vector2.ZERO
 var _job_r: float = 0.0
+var adv_rains: Array = []                # 上級職の長雨と、回り続ける皿
+var adv_points: Array = []               # 非常灯を落とした所(画面の座標)
 var job: String = "swordsman"
 var _cord_node: Node2D
 var _body_node: Node2D
@@ -83,7 +85,9 @@ func _build_layers() -> void:
 	_fx_node.z_index = 5
 	_fx_node.draw.connect(func() -> void:
 		if _skill_fx_timer > 0.0 and _fx_on_top():
-			_draw_skill_fx(_fx_node))
+			_draw_skill_fx(_fx_node)
+		if not adv_rains.is_empty():
+			_draw_rains(_fx_node))
 	add_child(_fx_node)
 
 
@@ -386,6 +390,28 @@ func _fx_on_top() -> bool:
 	return _skill_fx_type in ["slash", "pierce", "shot_mage", "shot_archer", "skill_01", "skill_02", "job_needle", "job_twelve"]
 
 
+## 長雨は、下から上へ降る。皿は、主人公の周りを回る
+func _draw_rains(ci: Node2D) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var ink := Color("#1d1a26")
+	for r in adv_rains:
+		var rr := float(r["r"])
+		if bool(r["follow"]):
+			for i in range(6):
+				var a := Vector2.from_angle(now * 7.0 + TAU * float(i) / 6.0) * rr * Vector2(0.86, 0.66) + Vector2(0, -20)
+				ci.draw_circle(a, 19.0, ink)
+				ci.draw_circle(a, 16.0, Color("#fbf7ea"))
+				ci.draw_arc(a, 9.0, 0.0, TAU, 14, Color("#6f8aa8"), 3.0)
+			continue
+		var at: Vector2 = Vector2(r["at"]) - global_position
+		ci.draw_circle(at, rr, Color(0.36, 0.55, 0.75, 0.16))
+		ci.draw_arc(at, rr, 0.0, TAU, 40, Color("#bfe6ff", 0.8), 3.0)
+		for i in range(22):
+			var c := at + Vector2.from_angle(float(i) * 2.4) * rr * sqrt(float(i + 1) / 23.0) * 0.95
+			var u := fposmod(now * 1.7 + float(i) * 0.37, 1.0)
+			ci.draw_line(c + Vector2(0, -80.0 * u), c + Vector2(0, -80.0 * u - 20.0), Color("#8fc4e8", 1.0 - u), 4.0)
+
+
 func _draw_skill_fx(ci: Node2D) -> void:
 	var ang := _skill_fx_dir.angle()
 	var jp := clampf(_skill_fx_timer / JOB_FX_SEC, 0.0, 1.0)
@@ -426,6 +452,27 @@ func _draw_skill_fx(ci: Node2D) -> void:
 				ci.draw_line(a, a + d * 64.0, Color(ink, jp), 10.0)
 				ci.draw_line(a, a + d * 60.0, Color("#e8c373", jp), 5.0)
 			ci.draw_arc(Vector2.ZERO, _job_r, 0.0, TAU, 44, Color("#e8c373", 0.6 * jp), 3.0)
+		"job_gate":
+			# 遮断機。赤と白の棒が下りる
+			var gd := _job_to.normalized()
+			var up := Vector2(0, -120.0 * smoothstep(0.75, 1.0, jp))
+			for i in range(8):
+				var a := _job_to * (float(i) / 8.0) + Vector2(0, -26)
+				ci.draw_line(a + up * float(i) / 8.0, a + _job_to / 8.0 + up * float(i + 1) / 8.0, Color(ink, jp), 20.0)
+				ci.draw_line(a + up * float(i) / 8.0, a + _job_to / 8.0 + up * float(i + 1) / 8.0, Color("#c8505a" if i % 2 == 0 else "#fbf7ea", jp), 13.0)
+			ci.draw_circle(gd * 12.0 + Vector2(0, -26), 11.0, Color("#ffd34d", jp))
+		"job_tower":
+			for i in range(8):
+				var a := _job_to * (float(i + 1) / 8.0) * smoothstep(1.0, 0.5, jp) + Vector2(0, -20.0 - 60.0 * float(i) / 8.0 * smoothstep(0.5, 1.0, jp))
+				ci.draw_circle(a, 27.0, Color(ink, jp))
+				ci.draw_circle(a, 23.0, Color("#fbf7ea", jp))
+				ci.draw_arc(a, 14.0, 0.0, TAU, 18, Color("#6f8aa8", jp), 3.0)
+		"job_lamps":
+			for q: Vector2 in adv_points:
+				var a := q - global_position
+				ci.draw_colored_polygon(PackedVector2Array([a + Vector2(-12, -190), a + Vector2(12, -190), a + Vector2(46, 8), a + Vector2(-46, 8)]), Color(1.0, 0.91, 0.55, 0.45 * jp))
+				ci.draw_circle(a + Vector2(0, -190), 13.0, Color(ink, jp))
+				ci.draw_circle(a + Vector2(0, -188), 9.0, Color("#ffe7a8", jp))
 		"job_drawer", "job_hop":
 			# 入った所と、出た所
 			for q: Vector2 in ([_job_to, Vector2.ZERO] if _skill_fx_type == "job_drawer" else [_job_to]):

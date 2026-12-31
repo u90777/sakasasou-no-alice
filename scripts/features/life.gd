@@ -155,7 +155,8 @@ func tick(delta: float, blocked: bool) -> void:
 	clock += delta
 	var wp: Vector2 = main.get_player_world_pos()
 	rooms.tick(delta)
-	pet.tick(delta)
+	if hub.again == null or not hub.again.arena.running:
+		pet.tick(delta)
 	_tick_weather(delta)
 	_tick_buffs(delta)
 	_tick_light(delta, wp)
@@ -513,7 +514,7 @@ func whisper(key: String) -> void:
 
 
 func title_name() -> String:
-	return String(C.by_id("titles.json", String(ws.d["title"])).get("name", ""))
+	return "柱の先" if String(ws.d["title"]) == "title_pillar" else String(C.by_id("titles.json", String(ws.d["title"])).get("name", ""))
 
 
 func _other_home(from: Dictionary) -> void:

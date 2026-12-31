@@ -42,6 +42,9 @@ static func defaults() -> Dictionary:
 		"guild": {"on": false, "name": "", "crest": "crest_a", "color": 0, "kills": 0, "gifts": [], "help_part": -1},
 		"hired": {}, "hired_kills": 0, "fest": {"on": false, "n": 0, "theme": 0, "lamps": 0}, "race": {"won": 0, "lost": 0, "run": 0, "hunt": 0},
 		"stairs": {"quiet": 0, "fought": 0}, "dust_hold": 0, "trades": 0,
+		# 段階10
+		"arena": {"order": [], "pillars": 1, "got": {}, "wins": 0, "best": 100, "first": false},
+		"council": {"side": -1, "plots": {}, "kills": {}, "t": 0.0, "taken": 0, "goal": false, "won": 0, "wares": {}},
 	}
 
 

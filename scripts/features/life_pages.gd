@@ -462,6 +462,8 @@ func _build_col(p: CanvasLayer) -> void:
 			p.text("耳の森の大きな耳のそばで、耳打ちされます。名乗ると、街の人がその名で呼びます。", 16, SUB)
 			p.text("肩書き %d/%d   今: %s" % [ws.d["titles"].size(), C.array("titles.json").size(), life.title_name() if life.title_name() != "" else "なし"], 18, HEAD)
 			var bs := [["名乗らない", func() -> void: ws.d["title"] = ""; p.refresh()]]
+			if bool(ws.d["arena"]["first"]):
+				bs.append(["柱の先", func() -> void: ws.d["title"] = "title_pillar"; hub.save("title"); p.refresh(), true, "#ffd34d" if String(ws.d["title"]) == "title_pillar" else "#6d6478"])
 			for x in C.array("titles.json"):
 				if ws.d["titles"].has(x["id"]):
 					bs.append([String(x["name"]), func() -> void: ws.d["title"] = String(x["id"]); hub.save("title"); p.refresh(), true, "#ffd34d" if String(ws.d["title"]) == String(x["id"]) else "#6d6478"])

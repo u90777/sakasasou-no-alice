@@ -79,6 +79,9 @@ func jobs() -> void:
 				deep.change_job(id)
 				p.refresh()
 				p.note("「%s」になりました。技の樹の点は、「メニュー」の「技の樹」で振れます" % c["name"]), not on]], HEAD if on else Color("#fff6e0"))
+		if C.stage() >= 10:
+			p.text("%sの上級職" % JOB.data(String(ps.job))["name"], 18, HEAD)
+			hub.again.pages.advanced_rows(p)
 		p.text("今の技", 18, HEAD)
 		for sid in ["skill_01", "skill_02", "skill_03", "skill_04"]:
 			var s := JOB.skill(ps, sid)
@@ -217,6 +220,7 @@ func sell_gear(uid: int) -> int:
 			if String(x["rarity"]) == "伝説" or bool(x.get("is_favorite", false)):
 				return 0
 			ps.inventory.remove_at(i)
+			ps.BUTTONS.strip(ps, x)
 			var c := int(_mk()["gear_price"][x["rarity"]])
 			deep.add_coins(c)
 			ps.state_changed.emit()

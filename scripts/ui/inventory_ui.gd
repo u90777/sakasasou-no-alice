@@ -4,7 +4,9 @@ extends CanvasLayer
 ## 仮縫い6種の制作、上限なし素材の全用途表示＆お気に入り＆ほどく（すべて実行前に確認表示付き）を提供する。
 
 signal closed
+signal buttons_requested(item: Dictionary)      # この装備にボタンを縫う(段階10)
 
+const BUTTONS := preload("res://scripts/systems/buttons.gd")
 const LOOT_ROLLER := preload("res://scripts/systems/loot_roller.gd")
 const CONTENT := preload("res://scripts/systems/content.gd")
 const FMT := preload("res://scripts/systems/fmt.gd")
@@ -37,6 +39,7 @@ var _detail_body: RichTextLabel
 var _equip_btn: Button
 var _fav_btn: Button
 var _upgrade_btn: Button
+var _hole_btn: Button
 var _retailor_btn: Button
 var _sew_field: String = "parlor"
 var _sew_field_btn: Button
@@ -473,6 +476,18 @@ func _build_gear_page(parent: Control) -> void:
 	_dismantle_btn.pressed.connect(_on_dismantle_pressed)
 	row2.add_child(_dismantle_btn)
 
+	_hole_btn = Button.new()
+	_hole_btn.text = "ボタンを縫う"
+	_hole_btn.custom_minimum_size = Vector2(0, 40)
+	_hole_btn.add_theme_font_size_override("font_size", 14)
+	_hole_btn.visible = false
+	_hole_btn.pressed.connect(func() -> void:
+		var it := _state_item(_selected_uid)
+		if not it.is_empty():
+			close_inventory()
+			buttons_requested.emit(it))
+	r_vbox.add_child(_hole_btn)
+
 	_retailor_btn = Button.new()
 	_retailor_btn.text = "レベルを上げ直す"
 	_retailor_btn.custom_minimum_size = Vector2(0, 34)
@@ -761,6 +776,16 @@ func _refresh_gear_list() -> void:
 	_refresh_detail_panel(selected_item)
 
 
+func _state_item(uid: int) -> Dictionary:
+	for s in _state.SLOTS:
+		if _state.equipment[s] is Dictionary and int(_state.equipment[s].get("uid", -1)) == uid:
+			return _state.equipment[s]
+	for x in _state.inventory:
+		if int(x.get("uid", -1)) == uid:
+			return x
+	return {}
+
+
 func _on_best_pressed() -> void:
 	var names := BEST.wear_best(_state)
 	AudioManager.play_sfx("quest_done" if names.size() > 0 else "ui_tap", 0.02)
@@ -778,6 +803,7 @@ func _refresh_detail_panel(item: Dictionary) -> void:
 		_upgrade_btn.disabled = true
 		_dismantle_btn.disabled = true
 		_retailor_btn.visible = false
+		_hole_btn.visible = false
 		_sew_btn.disabled = true
 		_revert_sew_btn.visible = false
 		return
@@ -811,6 +837,14 @@ func _refresh_detail_panel(item: Dictionary) -> void:
 		for af in affs:
 			if af is Dictionary:
 				lines.append("  ・%s +%s" % [String(af.get("name", "")), _fmt_val(float(af.get("value", 0.0)), String(af.get("stat", "")))])
+
+	_hole_btn.visible = BUTTONS.holes(item) > 0
+	if BUTTONS.holes(item) > 0:
+		var sl := BUTTONS.sewn(item)
+		_hole_btn.text = "ボタンを縫う・外す (%d/%d)" % [sl.size(), BUTTONS.holes(item)]
+		lines.append("[color=#ffd34d]ボタンの穴（%d/%d）：[/color]" % [sl.size(), BUTTONS.holes(item)])
+		for x in sl:
+			lines.append("  ・" + BUTTONS.line(String(x["id"]), int(x["g"])))
 
 	if rarity == "伝説":
 		var eff_txt: String = String(item.get("legendary_effect_note", ""))
