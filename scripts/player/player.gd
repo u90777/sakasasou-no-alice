@@ -19,6 +19,7 @@ const ACT := preload("res://scripts/systems/action.gd")
 
 const VISUAL_SCRIPT := preload("res://scripts/player/player_visual.gd")
 const LEGENDARY_FX_SCRIPT := preload("res://scripts/systems/legendary_effects.gd")
+const CRAFT := preload("res://scripts/systems/craft_system.gd")
 const JOB := preload("res://scripts/systems/job.gd")
 const SKILL_TREE_SYS := preload("res://scripts/systems/skill_tree_system.gd")
 
@@ -37,6 +38,10 @@ var damage_reduce: float = 0.0
 var heal_on_kill: int = 0
 var pickup_range_mult: float = 1.0
 var material_bonus_pct: float = 0.0
+var exp_k: float = 1.0                     # 番号札の強化(段階10)
+var button_pct: float = 0.0
+var heals_left: int = -1                    # 回復の技の残り回数(背比べの間だけ。-1は上限なし)
+var spar: Callable = Callable()             # 背比べの間、体力がなくなった時に呼ぶ(倒れたことにはしない)
 var respawn_seconds: float = 2.0
 
 var facing: Vector2 = Vector2.RIGHT
@@ -78,6 +83,7 @@ var legendary_fx: RefCounted = null
 var visual: Node2D
 var combat_provider: Node = null  # main.gd を参照
 var player_state: RefCounted = null
+var adv: RefCounted = preload("res://scripts/player/advanced.gd").new()   # 上級職
 var fx: RefCounted = preload("res://scripts/systems/gear_fx.gd").new()   # そろえた装備の効果
 var last_foe: String = ""                  # 最後に狙ってきた敵
 var last_foe_pos: Vector2 = Vector2.INF
@@ -137,6 +143,7 @@ func _ready() -> void:
 	visual.name = "Visual"
 	add_child(visual)
 
+	adv.pl = self
 	legendary_fx = LEGENDARY_FX_SCRIPT.new()
 	tree_mods = SKILL_TREE_SYS.evaluate_modifiers(null)
 	reload_stats()
@@ -182,6 +189,9 @@ func reload_stats(heal_to_full: bool = false) -> void:
 		respawn_seconds = float(st["respawn_seconds"])
 		tree_mods = st.get("tree", SKILL_TREE_SYS.evaluate_modifiers(player_state))
 		fx.refresh(self, player_state.equipment)
+		CRAFT.dust_k = 1.0 + float(st["dust_pct"]) / 100.0
+		exp_k = 1.0 + float(st["exp_pct"]) / 100.0
+		button_pct = float(st["button_drop_pct"])
 	else:
 		max_hp = int(GameData.get_player_stat("hp", 100))
 		attack_power = float(GameData.get_player_stat("attack", 10))
@@ -284,6 +294,7 @@ func reset_full_hp() -> void:
 func _physics_process(delta: float) -> void:
 	_tick_cooldowns(delta)
 	fx.tick(delta)
+	adv.tick(delta)
 	if legendary_fx != null:
 		legendary_fx.tick(delta)
 
@@ -467,7 +478,7 @@ func perform_basic_attack() -> int:
 	acted.emit("attack")
 	var step := combo_step
 	combo_step = (combo_step + 1) % 3
-	_attack_timer = attack_interval * ACT.at("attack/pace", step, 1.0)
+	_attack_timer = attack_interval * ACT.at("attack/pace", step, 1.0) * adv.pace()
 	_chain_t = _attack_timer + ACT.num("attack/chain_reset_sec", 0.9)
 
 	var enemies := _get_active_enemies()
@@ -801,6 +812,13 @@ func use_skill(skill_id: String) -> bool:
 			combat_provider.hud.show_toast("「断れない剣」を持っている間、回復の技は使えません", Color("#ffb3a8"), 2.2)
 		return false
 
+	if skill_id == "skill_04" and heals_left == 0:
+		if combat_provider != null and combat_provider.get("hud") != null:
+			combat_provider.hud.show_toast("背比べで回復の技を使えるのは、1回につき3度までです", Color("#ffb3a8"), 2.2)
+		return false
+	if skill_id == "skill_04" and heals_left > 0:
+		heals_left -= 1
+
 	var s: Dictionary = JOB.skill(player_state, skill_id)
 	var mult := float(s.get("mult", 1.0))
 	var enemies := _get_active_enemies()
@@ -808,6 +826,8 @@ func use_skill(skill_id: String) -> bool:
 	_skill_k = fx.use_skill(skill_id)
 	acted.emit("skill")
 	skill_used.emit(skill_id)
+	if skill_id in ["skill_01", "skill_02"] and adv.use(skill_id, s, enemies):
+		return true
 	if job() != JOB.SWORD and skill_id != "skill_04":
 		_job_skill(skill_id, mult, enemies)
 		return true
@@ -1164,7 +1184,7 @@ func _apply_damage_to_enemy(
 		crowd_mult = legendary_fx.get_crowd_attack_multiplier(player_state, global_position, _get_active_enemies())
 		counter_mult = legendary_fx.consume_next_hit_multiplier(player_state)
 
-	var raw_dmg: float = attack_power * crowd_mult * counter_mult * skill_mult * (skill_damage_mult * _skill_k if is_skill else 1.0) * fx.power()
+	var raw_dmg: float = attack_power * crowd_mult * counter_mult * skill_mult * (skill_damage_mult * _skill_k if is_skill else 1.0) * fx.power() * adv.mult_for(enemy)
 	if combat_provider != null and combat_provider.has_method("get_damage_mult_for"):
 		raw_dmg *= float(combat_provider.get_damage_mult_for(enemy))
 	var hit_weakness := false
@@ -1202,6 +1222,7 @@ func _apply_damage_to_enemy(
 		kb_dir = facing
 	enemy.take_damage(final_dmg, kb_dir * knockback, hit_weakness, is_crit)
 	hit_landed.emit(hit_weakness)
+	adv.on_hit(enemy)
 	if is_crit and combat_provider != null and combat_provider.has_method("trigger_hitstop"):
 		combat_provider.trigger_hitstop(ACT.num("feel/crit_stop_sec", 0.025))
 	if combat_provider != null and combat_provider.has_method("on_hit_impact"):
@@ -1221,6 +1242,8 @@ func take_damage(amount: int) -> void:
 	if _invuln_timer > 0.0 or _pierce_t > 0.0:
 		return
 	if _try_clash():
+		return
+	if combat_provider != null and combat_provider.has_method("guarded") and combat_provider.guarded():   # 2人の技「同じ箱」
 		return
 	# 伝説 leg_03「二階の鍵」: 回復後3秒間は攻撃を受けない
 	if legendary_fx != null and legendary_fx.is_heal_invulnerable():
@@ -1260,6 +1283,11 @@ func take_damage(amount: int) -> void:
 		current_hp = maxi(1, max_hp / 2)
 		_invuln_timer = 2.0
 		hp_changed.emit(current_hp, max_hp)
+	if current_hp <= 0 and spar.is_valid():
+		current_hp = 1
+		hp_changed.emit(current_hp, max_hp)
+		spar.call()
+		return
 	if current_hp <= 0:
 		is_dead = true
 		_respawn_timer = respawn_seconds

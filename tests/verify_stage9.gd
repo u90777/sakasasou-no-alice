@@ -509,7 +509,8 @@ func _yoru() -> Variant:
 func _achieve() -> Variant:
 	print("[9] 実績24個")
 	var A: RefCounted = F.achieve
-	check(A.list().size() == 24, "24個ある")
+	var mine: Array = A.list().filter(func(x: Dictionary) -> bool: return int(x["stage"]) <= 9)   # 段階10と11の分は、それぞれのテストで見る
+	check(mine.size() == 24, "24個ある")
 	check(A.due().is_empty(), "最初は、1つも付いていない")
 	var w: Dictionary = h.ws.d
 	main.kill_count = 10000
@@ -538,14 +539,14 @@ func _achieve() -> Variant:
 		w["past_selves"].append({"id": "past_01", "look": {}, "level": 1})
 	var miss := []
 	A.due()
-	for x in A.list():
+	for x in mine:
 		if not w["ach"].has(x["id"]):
 			miss.append([x["name"], A.progress(x["id"])])
 	check(miss.is_empty(), "24個とも、条件を満たすと付く %s" % [miss])
 	check(F.circle.crests().size() == 28 and F.circle.crests().all(func(c: String) -> bool: return C.tex(c) != null), "会の印28種類の絵がある")
 	h.save("t")
 	await start("continue")
-	check(h.ws.d["ach"].size() == 24 and int(h.main.player_state.respecs) == 10, "続きからでも残る")
+	check(mine.all(func(x: Dictionary) -> bool: return h.ws.d["ach"].has(x["id"])) and int(h.main.player_state.respecs) == 10, "続きからでも残る")
 	return true
 
 

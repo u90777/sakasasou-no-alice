@@ -331,6 +331,11 @@ func try_break() -> bool:
 	return true
 
 
+## 攻撃の合図を出している間
+func winding_up() -> bool:
+	return state == State.WINDUP
+
+
 ## 攻撃の合図の間は、普通の攻撃を受け止める。技、突き抜け斬り、弱点は、そのまま効く
 func guards_plain() -> bool:
 	return (state == State.WINDUP or state == State.ATTACK) and not is_big() and _stun_timer <= 0.0
@@ -1013,9 +1018,11 @@ func _release_slot() -> void:
 	_has_attack_slot = false
 
 
-# ============================================================
+# =====================================================
+
 # 段階4〜6の敵。型ごとに1つの処理で、敵ごとの違いは enemy_moves.json に書く。
-# ============================================================
+# =====================================================
+
 ## 縮尺の切符で体が大きく(小さく)なった分、当たる範囲も同じだけ変える
 func _target_extra() -> float:
 	if player_ref == null:

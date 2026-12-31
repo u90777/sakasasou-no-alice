@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal closed
 
+const TOUCH_SCROLL := preload("res://scripts/ui/touch_scroll.gd")
 const SETTINGS := preload("res://scripts/systems/settings_store.gd")
 
 var pause_game: bool = true
@@ -52,6 +53,7 @@ func _ready() -> void:
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(_scroll)
+	TOUCH_SCROLL.attach(_scroll)
 	_box = VBoxContainer.new()
 	_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_box.add_theme_constant_override("separation", 9)

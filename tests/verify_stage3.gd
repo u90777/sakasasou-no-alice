@@ -354,7 +354,12 @@ func _run() -> void:
 	var step_dt := 0.5
 	var max_chunks := 0
 	var max_enemies := 0
+	# 円を描いて歩くので、1周(約419秒)ごとに同じ場所へ戻る。1周の平均どうしを比べると、
+	# 「その時に出ている絵の分」が打ち消し合い、溜まり続けている分だけが見える
+	var lap_mem: Array[float] = [0.0, 0.0, 0.0, 0.0]
 	while sim_t < 1800.0:
+		if sim_t < 419.0 * 4.0:
+			lap_mem[int(sim_t / 419.0)] += float(OS.get_static_memory_usage()) / (1024.0 * 1024.0) / 838.0
 		sim_t += step_dt
 		var ang := sim_t * 0.015
 		player.global_position += Vector2(cos(ang), sin(ang)) * (180.0 * step_dt)
@@ -367,7 +372,9 @@ func _run() -> void:
 	var mem_delta := mem_end - mem_start
 	print("  --- 30分(1,800秒)連続シミュレーション結果 ---")
 	print("  最大区画=%d / 最大敵=%d / メモリ増減=%+.2f MB" % [max_chunks, max_enemies, mem_delta])
-	_check(max_chunks <= 64 and max_enemies <= int(main_inst.spawner._max_enemies) and mem_delta < 10.0, "30分連続プレイ相当でエラーゼロ・区画/敵/メモリ安定 (増減=%+.2f MB)" % mem_delta)
+	_check(max_chunks <= 64 and max_enemies <= int(main_inst.spawner._max_enemies) and mem_delta < 14.0, "30分連続プレイ相当でエラーゼロ・区画/敵/メモリ安定 (増減=%+.2f MB)" % mem_delta)
+
+	_check(lap_mem[3] - lap_mem[1] < 1.0, "周を重ねても、メモリーが溜まらない (2周目から4周目の平均で%+.2f MB)" % (lap_mem[3] - lap_mem[1]))
 
 	# 技の樹UIの開閉テスト（生命の樹などの禁止語が画面にないことも確認）
 	main_inst.skill_tree_ui.open_tree()

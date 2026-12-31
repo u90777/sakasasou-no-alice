@@ -4,7 +4,8 @@ extends Node2D
 ## 世界端の濃い霧をすべてデータ定義(field_defs)から決定論的に構築する。
 
 const TEX := preload("res://scripts/systems/content.gd")
-const MAX_COLLIDERS := 10
+const SCENERY := preload("res://scripts/world/scenery.gd")
+const MAX_COLLIDERS := 16
 const OUTLINE_COL := Color("#1d1a26")
 
 # 時間帯の色(段階4)。夜の側の地面には掛けず、二重に暗くしない。
@@ -49,12 +50,36 @@ var _world_radius: float = 524288.0
 var _chunk_size: float = 1024.0
 var _old_tiles: Array[Dictionary] = []   # 照明の切り替えで、ゆっくり消える前の地面
 var _fade: float = 0.0
+var _ground: Node2D                       # 地面だけを描く、いちばん下の層
+var _old_ground: Node2D                   # 入れ替わる前の地面
+var _mats: Array[ShaderMaterial] = []
+var _keys: Array[String] = []             # この区画の地面に出るエリア(1つか2つ)
+var _movers: Array[Dictionary] = []       # 動く部品と、空を行く物
+var _pieces: Array[Dictionary] = []       # 大きな名所
+var _decor: Node2D
+var _zone: int = 1                        # 0=広場 1=ふつう 2=茂み
+var _river_half: float = 0.0
 var _colliders: Array[StaticBody2D] = []
 var _collider_shapes: Array[CircleShape2D] = []
 
 
 func _ready() -> void:
 	z_index = -10
+	for i in 2:
+		var g := Node2D.new()
+		g.name = "Ground%d" % i
+		g.z_index = -1                    # となりの区画の物の上に、地面がかぶらないように
+		g.material = SCENERY.material()
+		g.visible = false
+		g.draw.connect(_draw_ground.bind(g))
+		add_child(g)
+		_mats.append(g.material)
+	_ground = get_child(0)
+	_old_ground = get_child(1)
+	_old_ground.z_index = -1
+	_decor = Node2D.new()
+	_decor.name = "Decor"
+	add_child(_decor)
 	# 障害物コライダーを固定数プール（溺れ傘が岩に当たって開く挙動にも使う）
 	for i in range(MAX_COLLIDERS):
 		var sb := StaticBody2D.new()
@@ -77,6 +102,13 @@ func _ready() -> void:
 ## 地面をゆっくり入れ替える(点滅させない)
 func fade_from_current() -> void:
 	_old_tiles = _tiles.duplicate(true)
+	if _ground.visible:
+		# 今の地面を上に残し、下で新しい地面に入れ替える
+		var g := _ground
+		_ground = _old_ground
+		_old_ground = g
+		move_child(_old_ground, 1)
+		_old_tiles.clear()
 	_fade = 1.0
 	set_process(true)
 
@@ -85,8 +117,11 @@ func _process(delta: float) -> void:
 	_fade = maxf(0.0, _fade - delta / 2.5)
 	if _fade <= 0.0:
 		_old_tiles.clear()
+		_old_ground.visible = false
 		set_process(false)
-	queue_redraw()
+	_old_ground.modulate.a = _fade
+	if not _old_tiles.is_empty():
+		queue_redraw()
 
 
 func deactivate() -> void:
@@ -99,7 +134,12 @@ func deactivate() -> void:
 	_tiles.clear()
 	_large_items.clear()
 	_small_items.clear()
-	for sb in _colliders:
+	_ground.visible = false
+	_old_ground.visible = false
+	_clear_decor()
+	for i in _colliders.size():
+		var sb := _colliders[i]
+		(sb.get_child(0) as CollisionShape2D).shape = _collider_shapes[i]
 		sb.process_mode = Node.PROCESS_MODE_DISABLED
 		sb.collision_layer = 0
 
@@ -114,7 +154,10 @@ func configure(cx: int, cy: int, layout: RefCounted, world_origin: Vector2, visi
 	_tiles.clear()
 	_large_items.clear()
 	_small_items.clear()
-	for sb in _colliders:
+	_clear_decor()
+	for i in _colliders.size():
+		var sb := _colliders[i]
+		(sb.get_child(0) as CollisionShape2D).shape = _collider_shapes[i]
 		sb.process_mode = Node.PROCESS_MODE_DISABLED
 		sb.collision_layer = 0
 
@@ -151,7 +194,7 @@ func configure(cx: int, cy: int, layout: RefCounted, world_origin: Vector2, visi
 			var fallback_col := Color(String(tdef.get("colors", {}).get("ground", "#8fae72")))
 			if g_idx < grounds.size():
 				var ginfo: Dictionary = grounds[g_idx]
-				if ginfo.has("texture"):
+				if ginfo.has("texture") and SCENERY.field(tfid).is_empty():
 					tex = TEX.tex_path(String(ginfo["texture"]))
 				if g_idx == 1 and tdef.get("colors", {}).has("ground_alt"):
 					fallback_col = Color(String(tdef["colors"]["ground_alt"]))
@@ -161,6 +204,16 @@ func configure(cx: int, cy: int, layout: RefCounted, world_origin: Vector2, visi
 				"color": fallback_col,
 				"night": bool(ts.get("is_night", false)) and tfid == "parlor",
 			})
+
+	_setup_ground(layout)
+	var zn := SCENERY.noise_at(Vector2(cx, cy) + Vector2(0.5, 0.5))
+	var sc := SCENERY.cfg()
+	var look := SCENERY.field(_keys[0] if not _keys.is_empty() else primary_field_id)
+	_zone = 1
+	_river_half = 0.0
+	if not look.is_empty():
+		_zone = 2 if zn.r >= float(sc["dense_from"]) else (0 if zn.r <= float(sc["open_to"]) else 1)
+		_river_half = float(look["river"]["half"])
 
 	# 2. 世界の端（半径524,288画素付近）の濃い霧
 	var edge_dist := _world_radius - center_world.length()
@@ -175,9 +228,15 @@ func configure(cx: int, cy: int, layout: RefCounted, world_origin: Vector2, visi
 	var col_idx := 0
 	var is_start_chunk := (cx == 0 and cy == 0)
 
+	# 大きな名所(3つの形)と、空を行く物
+	if not look.is_empty() and not is_start_chunk:
+		if landmark_info.is_empty() and layout.hash_coords(cx, cy, 9101) % 100 < int(sc["piece_pct"]):
+			col_idx = _add_piece(look, layout.hash_coords(cx, cy, 9102), col_idx)
+		_add_fly(look, layout.hash_coords(cx, cy, 9103))
+
 	# 4. 小場面（6つの決まった並び。近接重複しないインデックス計算）
 	var vignettes: Array = primary_def.get("vignettes", [])
-	if vignettes.size() > 0 and landmark_info.is_empty() and not is_start_chunk:
+	if vignettes.size() > 0 and landmark_info.is_empty() and not is_start_chunk and _pieces.is_empty():
 		var vig_idx: int = layout.get_vignette_index_for_chunk(cx, cy, vignettes.size())
 		var vig: Dictionary = vignettes[vig_idx]
 		var anchor := Vector2(rng.randf_range(260.0, _chunk_size - 260.0), rng.randf_range(260.0, _chunk_size - 260.0))
@@ -212,19 +271,34 @@ func configure(cx: int, cy: int, layout: RefCounted, world_origin: Vector2, visi
 	# 6. 通常の大きな物（2〜3個）と小さな物（5〜7個）
 	var large_list: Array = primary_def.get("large_props", [])
 	var large_count := 2 if is_start_chunk else rng.randi_range(2, 3)
+	var size_range: Array = [1.0, 1.0]
+	if not look.is_empty() and not is_start_chunk:
+		# 茂みは込み合い、広場は空く。大きさもそろえない
+		var cr: Array = sc[["open_count", "mid_count", "dense_count"][_zone]]
+		large_count = rng.randi_range(int(cr[0]), int(cr[1]))
+		size_range = sc["dense_scale"] if _zone == 2 else sc["scale"]
 	for _i in range(large_count):
 		if large_list.is_empty():
 			break
 		var pos := Vector2(rng.randf_range(130.0, _chunk_size - 130.0), rng.randf_range(130.0, _chunk_size - 130.0))
 		if is_start_chunk and pos.distance_to(Vector2.ZERO) < 280.0:
 			continue
+		var k := rng.randf_range(float(size_range[0]), float(size_range[1]))
+		var picked := _pick_weighted(large_list, rng)
+		for _try in 3:
+			if _is_free(pos, 130.0 * k):
+				break
+			pos = Vector2(rng.randf_range(110.0, _chunk_size - 110.0), rng.randf_range(110.0, _chunk_size - 110.0))
 		if not landmark_info.is_empty() and pos.distance_to(Vector2(_chunk_size * 0.5, _chunk_size * 0.5)) < 240.0:
 			continue
-		var picked := _pick_weighted(large_list, rng)
-		col_idx = _add_large_prop(picked, pos, col_idx)
+		if not is_start_chunk and not look.is_empty() and not _is_free(pos, 100.0 * k):
+			continue
+		col_idx = _add_large_prop(picked, pos, col_idx, k)
 
 	var small_list: Array = primary_def.get("small_props", [])
 	var small_count := rng.randi_range(5, 8)
+	if not look.is_empty():
+		small_count += [2, 4, 8][_zone]
 	for _i in range(small_count):
 		if small_list.is_empty():
 			break
@@ -235,6 +309,168 @@ func configure(cx: int, cy: int, layout: RefCounted, world_origin: Vector2, visi
 	is_configured = true
 	visible = true
 	queue_redraw()
+
+
+## 地面の色と、となりのエリアとの境目を決める
+func _setup_ground(layout: RefCounted) -> void:
+	_keys.clear()
+	var got: Array[String] = []
+	var count: Dictionary = {}
+	for y in 3:
+		for x in 3:
+			var k := SCENERY.key_of(layout.sample_field(_chunk_world_origin + Vector2(x, y) * _chunk_size * 0.5))
+			got.append(k)
+			count[k] = int(count.get(k, 0)) + 1
+	var main_key := got[4]
+	_ground.visible = not SCENERY.field(main_key).is_empty()
+	if not _ground.visible:
+		return
+	_keys.append(main_key)
+	var others: Array = count.keys().filter(func(k: String) -> bool: return k != main_key and not SCENERY.field(k).is_empty())
+	others.sort_custom(func(p: String, q: String) -> bool: return int(count[p]) > int(count[q]) or (int(count[p]) == int(count[q]) and p < q))
+	for k in others.slice(0, 2):
+		_keys.append(k)
+	var mat: ShaderMaterial = _ground.material
+	for i in 3:
+		SCENERY.apply(mat, "abc"[i], _keys[mini(i, _keys.size() - 1)])
+	mat.set_shader_parameter("kinds", float(_keys.size()))
+	mat.set_shader_parameter("org", Vector2(posmod(chunk_coord.x, 48), posmod(chunk_coord.y, 48)))
+	for y in 3:
+		var v := Vector3.ZERO
+		for x in 3:
+			v[x] = float(maxi(0, _keys.find(got[y * 3 + x])))
+		mat.set_shader_parameter("w%d" % y, v)
+	mat.set_meta("keys", _keys.duplicate())
+	mat.set_meta("base", SCENERY.look_of(main_key)["base"])
+
+
+func _draw_ground(g: Node2D) -> void:
+	if not g.visible:
+		return
+	var mat: ShaderMaterial = g.material
+	var ks: Array = mat.get_meta("keys", [])
+	for i in ks.size():
+		mat.set_shader_parameter("tint_" + "abc"[i], Color.WHITE if String(ks[i]) == "parlor_night" else day_tint)
+	mat.set_shader_parameter("grey", 1.0 if no_red else 0.0)
+	# 描画の決まりが動かない端末でも、そのエリアの色が見えるように、下地に色を塗っておく。
+	# (ここで地面の絵を使うと、旧式の描画では「くり返し」の設定が打ち消し合い、模様が消える)
+	g.draw_rect(Rect2(0, 0, _chunk_size, _chunk_size), mat.get_meta("base", Color.GRAY), true)
+
+
+func _clear_decor() -> void:
+	_movers.clear()
+	_pieces.clear()
+	# 走り続けても溜まらないように、その場で片付ける
+	for c in _decor.get_children():
+		c.free()
+
+
+func _sprite(tex_name: String, size: float, parent: Node) -> Sprite2D:
+	var sp := Sprite2D.new()
+	sp.texture = SCENERY.art(_keys[0], tex_name)
+	if sp.texture != null:
+		sp.scale = Vector2.ONE * size / float(sp.texture.get_width())
+	parent.add_child(sp)
+	return sp
+
+
+## 大きな名所を1つ置く。当たり判定は、足元の円だけ
+func _add_piece(look: Dictionary, h: int, col_idx: int) -> int:
+	var list: Array = look["pieces"]
+	var pd: Dictionary = list[h % list.size()]
+	var pos := Vector2(300 + (h / 7) % 424, 430 + (h / 3011) % 300)
+	if _is_reserved(pos - Vector2(0, 200), 330.0):
+		return col_idx
+	var size := float(pd["h"])
+	var k := size / 512.0
+	var flat := bool(pd["flat"])
+	var sp := _sprite(String(pd["tex"]), size, _decor)
+	var top := pos - Vector2(256, 456) * k        # 絵の左上
+	sp.position = top + Vector2(256, 256) * k
+	_pieces.append({"node": sp, "pos": pos, "h": size, "flat": flat})
+	# 部品の位置と大きさは、512画素の下絵の目盛りで書いてある
+	var q := float(sp.texture.get_width()) / 512.0 if sp.texture != null else 1.0
+	for part in pd["parts"]:
+		var ps := _sprite(String(part["tex"]), float(part["size"]) * q, sp)
+		ps.position = Vector2(float(part["at"][0]), float(part["at"][1])) * q - Vector2(256, 256) * q
+		if String(part["pivot"]) == "t":
+			ps.offset = Vector2(0, 0.5 * float(ps.texture.get_height()) if ps.texture != null else 0.0)
+		_movers.append({"node": ps, "kind": String(part["move"]), "at": ps.position, "q": q, "speed": float(part["speed"]), "amp": float(part["amp"]), "phase": float(h % 628) / 100.0})
+	for c in pd["col"]:
+		if col_idx < MAX_COLLIDERS:
+			var sb := _colliders[col_idx]
+			sb.position = top + Vector2(float(c[0]), float(c[1])) * k
+			if c.size() > 3:
+				# 横に広い物は、くぼみの無い1つの形にする(円を並べると、くぼみに敵がはまる)
+				var bar := CapsuleShape2D.new()
+				bar.radius = float(c[2]) * k
+				bar.height = float(c[3]) * 2.0 * k
+				var cs: CollisionShape2D = sb.get_child(0)
+				cs.shape = bar
+				cs.rotation = PI * 0.5
+			else:
+				_collider_shapes[col_idx].radius = float(c[2]) * k
+			sb.collision_layer = 4
+			sb.process_mode = Node.PROCESS_MODE_INHERIT
+			col_idx += 1
+	return col_idx
+
+
+## 空を行く物。触れないし、じゃまもしない
+func _add_fly(look: Dictionary, h: int) -> void:
+	var fd: Dictionary = look["fly"]
+	if h % 3 == 0:
+		return
+	for i in int(fd["count"]):
+		var hh := h / (i * 5 + 3)
+		if _is_reserved(Vector2(hh % 900 + 60, (hh / 13) % 760 + 60), 160.0):
+			continue
+		var sp := _sprite(String(fd["tex"]), float(fd["size"]) * (0.8 + float(hh % 40) / 100.0), _decor)
+		_movers.append({"node": sp, "kind": "fly", "at": Vector2(hh % 900 + 60, (hh / 13) % 760 + 60), "speed": 0.16 + float(hh % 9) * 0.012, "amp": 150.0 + float(hh % 90), "phase": float(hh % 628) / 100.0, "base": sp.scale})
+
+
+## 主人公の近くの区画だけ、毎コマ呼ばれる
+func animate(t: float, player_local: Vector2) -> void:
+	for m in _movers:
+		var n: Sprite2D = m["node"]
+		var a := t * float(m["speed"]) + float(m["phase"])
+		var amp: float = m["amp"]
+		match String(m["kind"]):
+			"swing": n.rotation = sin(a) * amp
+			"spin": n.rotation = fposmod(a, TAU)
+			"dial": n.rotation = -maxf(0.0, sin(a)) * 2.2      # 回して、戻る
+			"disc": n.rotation = sin(a) * 0.35
+			"needle": n.position.y = float(m["at"].y) + absf(sin(a)) * amp * float(m["q"])
+			"puff":
+				var p := fposmod(a * 0.25, 1.0)
+				n.position = Vector2(m["at"]) + Vector2(-p * 40.0, -p * amp * 4.0) * float(m["q"])
+				n.modulate.a = sin(p * PI) * 0.9
+			"fly":
+				var v := Vector2(sin(a), sin(a * 1.7) * 0.42) * amp
+				n.position = Vector2(m["at"]) + v + Vector2(0, sin(a * 7.0) * 7.0)
+				n.rotation = cos(a * 1.7) * 0.16
+	for pc in _pieces:
+		if bool(pc["flat"]):
+			continue
+		# 主人公が後ろへ回ったら、手前に出して、透かす
+		var d := player_local - Vector2(pc["pos"])
+		var h: float = pc["h"]
+		var behind := d.y < -12.0 and d.y > -h * 0.86 and absf(d.x) < h * 0.44
+		var n: Sprite2D = pc["node"]
+		n.z_index = 22 if behind else 0
+		n.modulate.a = move_toward(n.modulate.a, 0.5 if behind else 1.0, 0.06)
+
+
+## 川と小道、ほかの大きな物から離れているか
+func _is_free(pos: Vector2, gap: float) -> bool:
+	for l in _large_items:
+		if pos.distance_to(Vector2(l["pos"])) < gap:
+			return false
+	for pc in _pieces:
+		var d := pos - (Vector2(pc["pos"]) - Vector2(0, float(pc["h"]) * 0.36))
+		if absf(d.x) < float(pc["h"]) * 0.5 + 40.0 and absf(d.y) < float(pc["h"]) * 0.5 + 40.0:
+			return false
+	return _river_half <= 0.0 or not SCENERY.on_way(Vector2(chunk_coord) + pos / _chunk_size, _river_half)
 
 
 func _page_salt(layout: RefCounted, cx: int, cy: int) -> int:
@@ -257,7 +493,7 @@ func mark_landmark_visited() -> void:
 	queue_redraw()
 
 
-func _add_large_prop(pdef: Dictionary, pos: Vector2, col_idx: int) -> int:
+func _add_large_prop(pdef: Dictionary, pos: Vector2, col_idx: int, k: float = 1.0) -> int:
 	if _is_reserved(pos, 40.0):
 		return col_idx
 	var tex: Texture2D = null
@@ -267,10 +503,10 @@ func _add_large_prop(pdef: Dictionary, pos: Vector2, col_idx: int) -> int:
 		"pos": pos,
 		"tex": tex,
 		"shape": String(pdef.get("shape", "")),
-		"height": float(pdef.get("display_height", 118.0)),
+		"height": float(pdef.get("display_height", 118.0)) * k,
 		"color": Color(String(pdef.get("color", "#a8434b"))),
 	})
-	var rad := float(pdef.get("collider_radius", 0.0))
+	var rad := float(pdef.get("collider_radius", 0.0)) * k
 	if rad > 1.0 and col_idx < MAX_COLLIDERS:
 		var sb := _colliders[col_idx]
 		sb.position = pos
@@ -322,8 +558,19 @@ func _draw() -> void:
 		_grey.shader = sh
 	material = _grey if no_red else null
 
-	# 1. 地面タイル
-	for t in _tiles:
+	for g in [_ground, _old_ground]:
+		if g.visible:
+			g.queue_redraw()
+	for pc in _pieces:
+		pc["node"].visible = not no_furniture
+		pc["node"].self_modulate = day_tint.lerp(Color.WHITE, 0.35)
+		if no_furniture:
+			draw_set_transform(Vector2(pc["pos"]), 0.0, Vector2(1.0, 0.42))
+			draw_circle(Vector2.ZERO, float(pc["h"]) * 0.32, Color(1, 1, 1, 0.16))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	# 1. 地面タイル(景色の決まりが無い所だけ。ほかは _draw_ground)
+	for t in ([] as Array[Dictionary]) if _ground.visible else _tiles:
 		var rect: Rect2 = t["rect"]
 		var tex: Texture2D = t["tex"]
 		var tint := Color.WHITE if bool(t.get("night", false)) else day_tint
@@ -333,7 +580,7 @@ func _draw() -> void:
 			draw_texture_rect(tex, rect, false, tint)
 		else:
 			draw_rect(rect, Color(t["color"]) * tint, true)
-	if _fade > 0.0:
+	if _fade > 0.0 and not _old_tiles.is_empty():
 		for t in _old_tiles:
 			var tint2 := Color.WHITE if bool(t.get("night", false)) else day_tint
 			tint2.a = _fade

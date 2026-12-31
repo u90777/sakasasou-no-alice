@@ -4,7 +4,7 @@ extends RefCounted
 static var path: String = "user://settings.json"
 const DEFAULTS := {
 	"difficulty": 1, "font": 0, "left_handed": false, "button_size": 1.0, "button_raise": 0.0,
-	"shake": 1.0, "light": 1.0, "music": 0.65, "sfx": 0.85, "phone": 0.35, "notes": 0,
+	"shake": 1.0, "light": 1.0, "music": 0.65, "sfx": 0.85, "phone": 0.35, "notes": 0, "idle": true,
 }
 
 static var values: Dictionary = {}

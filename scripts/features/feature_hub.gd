@@ -29,6 +29,8 @@ const LOOK := preload("res://scripts/player/hero_look.gd")
 const LIFE := preload("res://scripts/features/life.gd")
 const DEEP := preload("res://scripts/features/deep.gd")
 const FIN := preload("res://scripts/features/finale.gd")
+const AGAIN := preload("res://scripts/features/again.gd")
+const DAYS := preload("res://scripts/features/days.gd")
 const GUIDE := preload("res://scripts/features/guide.gd")
 const BEST := preload("res://scripts/systems/best_gear.gd")
 const PARTY_IDS := ["nemu", "kado", "yoru"]
@@ -42,6 +44,8 @@ var guide: Node2D                      # 道案内。次に何をするか、ど
 var life: Node2D                        # 段階7: 釣り、採集、集める物、隠れた街
 var deep: Node2D                        # 段階8: 深さ、道、主、迷宮、市場、家
 var fin: Node2D                         # 段階9: 余白、台所、階段、会、祭り
+var days: Node2D                        # 段階11: 評判、花壇、宝の地図、続柄、留守番
+var again: Node2D                       # 段階10: ボタン、番号札、昇格、背比べ、献立会議
 var cushion: bool = false              # 温かい座布団に座っている
 var book: RefCounted                   # サイドストーリーと、番号札の判
 var hazards: Node2D
@@ -168,6 +172,14 @@ func start() -> void:
 	add_child(fin)
 	move_child(fin, hazards.get_index())
 	fin.setup(self)
+	again = AGAIN.new()
+	add_child(again)
+	move_child(again, hazards.get_index())
+	again.setup(self)
+	days = DAYS.new()
+	add_child(days)
+	move_child(days, hazards.get_index())
+	days.setup(self)
 	guide = GUIDE.new()
 	add_child(guide)
 	guide.setup(self)
@@ -185,6 +197,7 @@ func start() -> void:
 	hud_extra.guide_pressed.connect(func() -> void: pages.quest_list())
 	hud_extra.map_pressed.connect(func() -> void: pages.map())
 	hud_extra.warp_pressed.connect(open_warp)
+	main.inventory_ui.buttons_requested.connect(func(it: Dictionary) -> void: again.pages.sew_on(it))
 	main.hud.menu_pressed.connect(func() -> void: pages.menu())
 	main.hud.context_pressed.connect(func() -> void: interact(action))
 	main.hud.world_tapped.connect(_on_world_tap)
@@ -234,6 +247,7 @@ func start() -> void:
 	_layout_hud()
 	objects.rebuild()
 	fin.after_start()
+	days.after_start(_new_game)
 	alice = ALICE.new(self)
 	if load_message != "":
 		main.hud.show_banner(load_message, 7.0)
@@ -258,6 +272,8 @@ func _begin_new() -> void:
 func _layout_hud() -> void:
 	hud_extra.left_handed = bool(SETTINGS.fetch("left_handed"))
 	hud_extra.layout()
+	if days != null:
+		days.layout()
 
 
 func apply_settings() -> void:
@@ -369,7 +385,7 @@ func is_reserved_world(p: Vector2, margin: float = 0.0) -> bool:
 
 
 func is_busy() -> bool:
-	return court.running or life.rooms.active() or not events.active.is_empty() or (fin != null and fin.busy())
+	return court.running or life.rooms.active() or not events.active.is_empty() or (fin != null and fin.busy()) or (again != null and again.busy())
 
 
 func random_main_enemy() -> Dictionary:
@@ -428,8 +444,10 @@ func tick(delta: float) -> void:
 	life.tick(delta, in_town or court.running or pl.is_dead or not live)
 	deep.tick(delta, in_town or court.running or pl.is_dead)
 	fin.tick(delta, in_town or court.running or pl.is_dead)
+	again.tick(delta, in_town or court.running or pl.is_dead)
+	days.tick(delta, in_town or court.running or pl.is_dead)
 	if live or events.enabled:
-		events.tick(delta, in_town or court.running or life.rooms.active() or pl.is_dead or not live or fin.busy() or field_id == "blank")
+		events.tick(delta, in_town or court.running or life.rooms.active() or pl.is_dead or not live or fin.busy() or again.busy() or field_id == "blank")
 	rules.tick(delta, field_id, in_town or court.running or life.rooms.active() or not live)
 	if live:
 		guide.tick(delta)
@@ -536,8 +554,12 @@ func _enter_town() -> void:
 
 
 # ================ 仲間
+func can_party(id: String) -> bool:
+	return (id in PARTY_IDS and (id != "yoru" or C.stage() >= 9)) or (days != null and id != "" and id == String(ws.d["tie"]["who"]))
+
+
 func set_party(id: String, join: bool) -> bool:
-	if not id in PARTY_IDS or (id == "yoru" and C.stage() < 9):
+	if not can_party(id) and join:
 		return false
 	if join and not ws.d["party"].has(id):
 		ws.d["party"].append(id)
@@ -608,6 +630,8 @@ func on_enemy_defeated(enemy: Node2D, enemy_id: String, local_pos: Vector2) -> v
 	life.on_enemy_defeated(enemy, enemy_id)
 	deep.on_enemy_defeated(enemy, enemy_id, local_pos)
 	fin.on_enemy_defeated()
+	again.on_enemy_defeated(enemy, enemy_id, local_pos)
+	days.on_enemy_defeated(enemy)
 	for c in companions:
 		var before: int = ws.bond_level(c.who)
 		ws.d["bonds"][c.who] = int(ws.d["bonds"][c.who]) + 1
@@ -658,6 +682,7 @@ func on_player_died() -> void:
 	_end_ticket()
 	deep.maze.on_died()
 	fin.on_died()
+	again.on_died()
 	life.on_player_died()
 	events.clear()
 	var ids: Array = C.array("past_selves.json")
@@ -681,10 +706,21 @@ func on_teleported() -> void:
 	hazards.clear()
 	if fin != null:
 		fin.on_teleported()
+	if again != null:
+		again.on_teleported()
 	objects.rebuild()
 	rules._last_pos = main.get_player_world_pos()
 	for c in companions:
 		c.recall()
+
+
+## ボタンを縫った、服を仕立てた(縫い物教室の評判)
+func on_sewn(item: Dictionary = {}) -> void:
+	if days.on():
+		if item.is_empty():
+			days.rep.act("group_06")
+		else:
+			days.rep.on_sewn(item)
 
 
 func damage_mult_for(enemy: Node) -> float:
@@ -773,6 +809,7 @@ func _tick_callbacks() -> void:
 func report_quest(id: String) -> void:
 	var dust: int = quests.report(id)
 	if dust > 0:
+		days.rep.act("group_01")
 		AudioManager.play_sfx("quest_done", 0.0)
 		panel.note("報告しました。ほこり+%d" % dust)
 		main.hud.show_toast("報告しました。ほこり+%d" % dust, Color("#ffe7a8"), 2.6)
@@ -783,6 +820,7 @@ func report_daily(i: int) -> Dictionary:
 	var it: Dictionary = quests.report_daily(i, field_id)
 	if not it.is_empty():
 		log_gear(it)
+		days.rep.act("group_01")
 		AudioManager.play_sfx("quest_done", 0.0)
 		save("daily")
 	return it
@@ -909,6 +947,8 @@ func playing_record() -> bool:
 
 func on_note() -> void:
 	_perform_left = 4.0
+	if days.on() and live:
+		days.rep.on_note(int(emote.instrument))
 	if field_id == "sleep":
 		# 丘の上下が、曲に合う
 		rules.breath = 0.5
@@ -962,7 +1002,7 @@ func _refresh_action(wp: Vector2) -> void:
 	if main.player.is_dead:
 		hud_extra.set_action("")
 		return
-	for src in [court.nearest(wp), life.rooms.nearest(wp), residents.nearest(wp), folk.nearest(wp), town.nearest(wp), fin.nearest(wp)]:
+	for src in [court.nearest(wp), life.rooms.nearest(wp), residents.nearest(wp), folk.nearest(wp), town.nearest(wp), fin.nearest(wp), again.nearest(wp), days.nearest(wp)]:
 		if not src.is_empty():
 			if action.is_empty() or wp.distance_to(src["pos"]) < wp.distance_to(action["pos"]):
 				action = src
@@ -1009,7 +1049,7 @@ func interact(o: Dictionary) -> void:
 	dismount()
 	cancel_gesture()
 	var key := String(o.get("key", ""))
-	if life.interact(o) or deep.interact(o) or fin.interact(o):
+	if life.interact(o) or deep.interact(o) or fin.interact(o) or again.interact(o) or days.interact(o):
 		return
 	match String(o["kind"]):
 		"town":
@@ -1127,6 +1167,8 @@ func read_notice(key: String) -> void:
 			left = list
 		id = String(left[absi(hash(key)) % left.size()]["id"])
 		ws.d["notice_spots"][key] = id
+		if live:
+			days.rep.act("group_05")
 	var fresh: bool = not ws.d["notices"].has(id)
 	ws.d["notices"][id] = true
 	AudioManager.play_sfx("page_turn", 0.0)
@@ -1142,7 +1184,12 @@ func flip_lights(p: Vector2) -> void:
 	else:
 		ws.d["night_flips"][k] = true
 	AudioManager.play_sfx("ui_tap", 0.0)
-	main.chunk_manager.rebuild_where(func(c: Vector2i) -> bool: return main.WORLD_LAYOUT_SCRIPT.flip_zone_key((Vector2(c) + Vector2(0.5, 0.5)) * 1024.0) == k or main.WORLD_LAYOUT_SCRIPT.flip_zone_key(Vector2(c) * 1024.0 + Vector2(900, 900)) == k)
+	# 地面の境目は3x3の点で決まるので、縁がかかる区画も作り直す
+	main.chunk_manager.rebuild_where(func(c: Vector2i) -> bool:
+		for i in 9:
+			if main.WORLD_LAYOUT_SCRIPT.flip_zone_key((Vector2(c) + Vector2(i % 3, i / 3) * 0.5) * 1024.0) == k:
+				return true
+		return false)
 	main._update_field_and_compass(true)
 	main.hud.show_toast("この一帯の、昼と夜が入れ替わりました", Color("#ffe7a8"), 3.0)
 
@@ -1173,7 +1220,7 @@ func answer_phone(o: Dictionary) -> void:
 
 
 func _station(id: String) -> void:
-	if deep.station(id) or fin.station(id):
+	if deep.station(id) or fin.station(id) or again.station(id):
 		return
 	match id:
 		"reception":
@@ -1274,6 +1321,8 @@ func talk(id: String) -> void:
 	if met and not own.is_empty() and book.ready(own):
 		_finish_episode(own, nm, tex)
 		return
+	if not local:
+		days.ties.on_talk(id)
 	var had: bool = ws.d["heard"].has(id)
 	var lines: Array = [folk.next_line(p)] if local else residents.talk_lines(id)
 	if not had and ws.d["heard"].has(id):
@@ -1287,12 +1336,13 @@ func talk(id: String) -> void:
 		var gs: Array = life.COL.cfg("greets", [])
 		lines = [String(gs[randi() % gs.size()]) % [life.title_name(), ws.d["name"]]] + lines
 	var opts: Array = []
-	var can_join := id in PARTY_IDS and (id != "yoru" or C.stage() >= 9)
+	var can_join := can_party(id)
 	if can_join and not ws.d["party"].has(id):
 		opts.append("誘う")
 	if met and not own.is_empty() and not book.is_on(own) and not book.finished(own):
 		opts.append("話を聞く")
 	opts.append_array(fin.talk_options(id))
+	opts.append_array(days.talk_options(id))
 	if opts.is_empty():
 		dialogue.open(nm, tex, lines)
 		return
@@ -1302,12 +1352,13 @@ func talk(id: String) -> void:
 		var what := String(opts[int(pick["v"])])
 		if what == "誘う":
 			set_party(id, true)
-			dialogue.open(nm, tex, [String(C.dict("config/town_people.json").get("invite", {}).get(id, ""))])
+			dialogue.open(nm, tex, [String(C.dict("config/town_people.json").get("invite", {}).get(id, DAYS.TIES.cfg()["invite"].get(id, "")))])
 			save("party")
 		elif what == "話を聞く":
 			_start_episode(own, nm, tex)
 		else:
-			fin.talk_pick(what),
+			if not days.talk_pick(what):
+				fin.talk_pick(what),
 		func(i: int) -> void: pick["v"] = i)
 
 
@@ -1342,6 +1393,8 @@ func _finish_episode(s: Dictionary, nm: String, tex: String) -> void:
 			got += "、%s以上の装備1個" % rw["gear"]
 		if rw.has("ticket"):
 			got += "、縮尺の切符1枚"
+		if not FOLK.display_name(String(s["giver"])).is_empty() and residents.person(String(s["giver"])).size() > 0:
+			days.on_story_done(String(s["giver"]))
 		AudioManager.play_sfx("quest_done", 0.0)
 		var head := "「%s」が終わりました" % s["title"] if book.finished(s) else "「%s」第%d話が終わりました" % [s["title"], int(book.state(String(s["id"]))["ep"])]
 		main.hud.show_banner("%s\n%s" % [head, got], 5.0)
@@ -1536,6 +1589,8 @@ func tracker_lines() -> Array:
 	out.append_array(life.tracker_lines())
 	out.append_array(deep.tracker_lines())
 	out.append_array(fin.tracker_lines())
+	out.append_array(again.tracker_lines())
+	out.append_array(days.tracker_lines())
 	var b := String(ws.d["drink"])
 	if b != "":
 		out.append("%s のこり%d分" % [C.by_id("weathers.json", b).get("buff", ""), int(ceil(float(ws.d["drink_left"]) / 60.0))])

@@ -243,7 +243,7 @@ func hunt(id: String, kills: int) -> float:
 		var near: Node2D = pl._find_nearest_enemy(es, 9999.0)
 		if near != null:
 			var d: Vector2 = near.global_position - pl.global_position
-			pl.touch_move_vec = d.normalized() if d.length() > pl.attack_range * 0.8 else Vector2.ZERO
+			pl.touch_move_vec = steer(d.normalized() if d.length() > pl.attack_range * 0.8 else Vector2.ZERO)
 			if d.length() < pl.attack_range + 30.0:
 				for s in ["skill_01", "skill_02"]:
 					if float(pl.skill_cooldowns.get(s, 0.0)) <= 0.0:
@@ -251,6 +251,7 @@ func hunt(id: String, kills: int) -> float:
 						break
 			elif id == "swordsman" and float(pl.skill_cooldowns.get("skill_03", 0.0)) <= 0.0 and d.length() < 300.0:
 				pl.use_skill("skill_03")
+		pl.current_hp = pl.max_hp   # 倒す速さだけを比べる(倒れると、街へ戻って比べられない)
 		await process_frame
 		t += 1
 		var n := 0

@@ -19,6 +19,7 @@ func run() -> Variant:
 	await _continue()
 	await _warp()
 	await _guide()
+	await _scroll()
 	return true
 
 
@@ -266,3 +267,47 @@ func _guide() -> void:
 	await tap(mid(_find(h.panel, "閉じる")))
 	await frames(40)
 	check(not h.panel.visible and h.hud_extra.guide_tag.text.begins_with("話"), "閉じると、右上に選んだ話が出ている")
+
+
+func drag(from: Vector2, to: Vector2, steps: int = 12) -> void:
+	await touch(from, true)
+	for i in range(1, steps + 1):
+		var e := InputEventScreenDrag.new()
+		e.position = root.get_final_transform() * from.lerp(to, float(i) / steps)
+		e.relative = root.get_final_transform().basis_xform((to - from) / steps)
+		Input.parse_input_event(e)
+		await frames(1)
+	await touch(to, false)
+
+
+## 長い画面を、棒でも、ボタンの上からでも、指で動かせる
+func _scroll() -> void:
+	print("[スクロール]")
+	var hit := [0]
+	h.panel.open("試し", func(p: CanvasLayer) -> void:
+		for i in range(30):
+			p.row("%d行目" % i, "説明", [["押す", func() -> void: hit[0] += 1]]))
+	await frames(4)
+	var sc: ScrollContainer = h.panel._scroll
+	var bar := sc.get_v_scroll_bar()
+	check(bar.is_visible_in_tree() and bar.size.x >= 40.0, "スクロールの棒が太い (%.0f)" % bar.size.x)
+	var b := _find(h.panel, "押す")
+	var p0 := mid(b) + Vector2(0, 250)
+	await drag(p0, p0 - Vector2(0, 200))
+	check(sc.scroll_vertical > 150 and hit[0] == 0, "ボタンの上からなぞっても動き、ボタンは押されない (%d)" % sc.scroll_vertical)
+	await seconds(1.5)
+	var s0 := sc.scroll_vertical
+	var row := sc.get_global_rect().position + Vector2(160, 300)
+	await drag(row, row + Vector2(0, 120))
+	check(sc.scroll_vertical < s0 - 80, "行の上から、逆へも動く (%d→%d)" % [s0, sc.scroll_vertical])
+	await seconds(1.5)
+	sc.scroll_vertical = 0
+	await frames(3)
+	await tap(mid(b))
+	check(hit[0] == 1, "動かした後も、ボタンは普通に押せる (%d)" % hit[0])
+	await frames(3)
+	var top := bar.get_global_rect().position + Vector2(bar.size.x * 0.5, 30)
+	await drag(top, top + Vector2(0, 200))
+	check(sc.scroll_vertical > 300, "棒をつまんで動かせる (%d)" % sc.scroll_vertical)
+	h.panel.close()
+	await frames(2)

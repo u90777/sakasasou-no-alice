@@ -12,6 +12,8 @@ signal materials_changed(material_id: String, new_count: int)
 const GEAR_FX := preload("res://scripts/systems/gear_fx.gd")
 const JOB := preload("res://scripts/systems/job.gd")
 const C_STAGE := preload("res://scripts/systems/content.gd")
+const BUTTONS := preload("res://scripts/systems/buttons.gd")
+const REBIRTH := preload("res://scripts/systems/rebirth.gd")
 const DEPTH := preload("res://scripts/systems/depth.gd")
 const SKILL_TREE_SYS := preload("res://scripts/systems/skill_tree_system.gd")
 
@@ -50,6 +52,16 @@ var storage_slots: int = 100
 var bonus_points: int = 0                    # 技の樹の、レベル以外でもらった点
 var temp_mods: Dictionary = {}              # 出どころ -> { 性能名: 値 } (保存しない)
 
+# 段階10: ボタン、番号札の取り直し、上級職
+var buttons: Dictionary = {}                # 「id:等級」 -> 数
+var button_best: int = 0                    # 持ったことのあるいちばん高い等級
+var rebirths: int = 0
+var cores: Dictionary = {}                  # 強化の id -> 入れた点
+var tree_order: Array = []                  # 技の点を入れた順(節の番号)
+var plans: Dictionary = {}                  # 職業 -> これから入れ直す [節, 枝] の並び
+var advanced: String = ""                   # 今の上級職
+var adv: Dictionary = {"count": {}, "got": {}, "tried": {}}   # 職業 -> 倒した数 / 提出した / 試した上級職
+
 var pity_counter: int = 0
 var total_gear_drops: int = 0
 var total_legendary_drops: int = 0
@@ -72,6 +84,17 @@ func reset(game_data: Node = null) -> void:
 	storage.clear()
 	storage_slots = 100
 	temp_mods.clear()
+	buttons.clear()
+	button_best = 0
+	rebirths = 0
+	cores.clear()
+	tree_order.clear()
+	plans.clear()
+	advanced = ""
+	adv = {"count": {}, "got": {}, "tried": {}}
+	skill_swaps.clear()
+	job = "swordsman"
+	job_trees.clear()
 	pity_counter = 0
 	total_gear_drops = 0
 	total_legendary_drops = 0
@@ -124,6 +147,7 @@ func add_exp(amount: int) -> int:
 	if level >= max_level:
 		exp = 0
 	if gained > 0:
+		REBIRTH.refill(self)
 		leveled_up.emit(level, gained)
 	state_changed.emit()
 	return gained
@@ -331,21 +355,28 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 		"heal_on_kill": 0.0,
 		"pickup_range_pct": 0.0,
 		"material_pct": 0.0,
+		"dust_pct": 0.0,
+		"exp_pct": 0.0,
+		"button_drop_pct": 0.0,
 	}
+	# 強さの計算はここだけで行う。何がいくつ足されたかを、出どころごとに残す(画面の「強さの内訳」)
+	var sources: Array = []
 
 	# 技の樹からの基本補正（節1: 最大HP+5%/+10%、節10: 全技待機時間-10%/-20%）
 	var tree_mods: Dictionary = SKILL_TREE_SYS.evaluate_modifiers(self)
 	mods["max_hp_pct"] = float(mods["max_hp_pct"]) + float(tree_mods["max_hp_pct"])
 	mods["cooldown_pct"] = float(mods["cooldown_pct"]) + float(tree_mods["all_cooldown_pct"])
 
+	sources.append(["技の樹", {"max_hp_pct": float(tree_mods["max_hp_pct"]), "cooldown_pct": float(tree_mods["all_cooldown_pct"])}])
+
+	var extra := {}
 	for src in temp_mods.values():
 		for st in src.keys():
 			if mods.has(st):
-				mods[st] = float(mods[st]) + float(src[st])
-
-	var gm: Dictionary = GEAR_FX.mods(eq)
-	for st in gm.keys():
-		mods[st] = float(mods.get(st, 0.0)) + float(gm[st])
+				extra[st] = float(extra.get(st, 0.0)) + float(src[st])
+	_put(mods, sources, "会の印、天気の飲み物など", extra)
+	_put(mods, sources, "そろいの効果", GEAR_FX.mods(eq))
+	_put(mods, sources, "番号札の強化", REBIRTH.mods(self))
 
 	for slot_key in SLOTS:
 		var item: Variant = eq.get(slot_key, null)
@@ -361,12 +392,14 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 				flat_hp += base_val
 			"crit_damage_pct":
 				equip_crit_dmg_pct += base_val
-		var item_affixes: Array = item.get("affixes", [])
-		for af in item_affixes:
+		var af_sum := {}
+		for af in item.get("affixes", []):
 			if af is Dictionary:
 				var st: String = String(af.get("stat", ""))
 				if mods.has(st):
-					mods[st] = float(mods[st]) + float(af.get("value", 0.0))
+					af_sum[st] = float(af_sum.get(st, 0.0)) + float(af.get("value", 0.0))
+		_put(mods, sources, "%sの追加性能" % slot_key, af_sum)
+		_put(mods, sources, "%sのボタン" % slot_key, BUTTONS.mods(item))
 
 	var final_atk: float = flat_atk * (1.0 + float(mods["attack_pct"]) / 100.0)
 	var final_hp: int = maxi(1, DEPTH.big_int(flat_hp * maxf(0.1, 1.0 + float(mods["max_hp_pct"]) / 100.0)))
@@ -411,9 +444,22 @@ func compute_stats(game_data: Node, override_equipment: Dictionary = {}) -> Dict
 		"pickup_range_mult": final_pickup_mult,
 		"pickup_range_pct": float(mods["pickup_range_pct"]),
 		"material_pct": float(mods["material_pct"]),
+		"dust_pct": float(mods["dust_pct"]),
+		"exp_pct": float(mods["exp_pct"]),
+		"button_drop_pct": float(mods["button_drop_pct"]),
+		"flat_attack": flat_atk, "flat_hp": flat_hp,
+		"mods": mods, "sources": sources,
 		"respawn_seconds": respawn_sec,
 		"tree": tree_mods,
 	}
+
+
+static func _put(mods: Dictionary, sources: Array, from: String, add: Dictionary) -> void:
+	if add.is_empty():
+		return
+	for st in add.keys():
+		mods[st] = float(mods.get(st, 0.0)) + float(add[st])
+	sources.append([from, add])
 
 
 func preview_equip_diff(candidate: Dictionary, game_data: Node) -> Dictionary:
@@ -515,6 +561,9 @@ func to_dict() -> Dictionary:
 		"total_legendary_drops": total_legendary_drops,
 		"next_uid": _next_uid,
 		"job": job, "job_trees": job_trees.duplicate(true),
+		"buttons": buttons.duplicate(), "button_best": button_best,
+		"rebirths": rebirths, "cores": cores.duplicate(), "tree_order": tree_order.duplicate(), "plans": plans.duplicate(true),
+		"advanced": advanced, "adv": adv.duplicate(true),
 	}
 
 
@@ -575,4 +624,19 @@ func from_dict(d: Dictionary) -> void:
 	_next_uid = maxi(1, int(d.get("next_uid", 1)))
 	job = String(d.get("job", "swordsman"))
 	job_trees = d.get("job_trees", {}).duplicate(true)
+	buttons = {}
+	for k in d.get("buttons", {}).keys():
+		buttons[String(k)] = int(d["buttons"][k])
+	button_best = int(d.get("button_best", 0))
+	rebirths = int(d.get("rebirths", 0))
+	cores = {}
+	for k in d.get("cores", {}).keys():
+		cores[String(k)] = int(d["cores"][k])
+	tree_order = d.get("tree_order", []).map(func(x: Variant) -> int: return int(x))
+	plans = d.get("plans", {}).duplicate(true)
+	advanced = String(d.get("advanced", ""))
+	adv = {"count": {}, "got": {}, "tried": {}}
+	for k in adv.keys():
+		adv[k] = d.get("adv", {}).get(k, {}).duplicate()
+	JOB.apply_advanced(self)
 	state_changed.emit()

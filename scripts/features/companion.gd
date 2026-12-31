@@ -58,7 +58,7 @@ func setup(p_hub: Node2D, id: String) -> void:
 
 
 func cfg(key: String, def: float = 0.0) -> float:
-	return C.num("companion/%s/%s" % [who, key], def)
+	return C.num("companion/%s/%s" % [who, key], float(C.dict("config/stage11.json").get("ties", {}).get("companion", {}).get(key, def)) if not who in ["nemu", "kado", "yoru"] else def)
 
 
 func refresh_stats() -> void:
@@ -79,9 +79,9 @@ func recall() -> void:
 
 
 func take_damage(amount: int) -> void:
-	if is_dead:
+	if is_dead or hub.days.guarding():
 		return
-	hp -= amount
+	hp -= maxi(1, int(round(amount * hub.days.hurt_mult())))
 	_flash = 0.18
 	if hp <= 0:
 		is_dead = true
@@ -245,7 +245,7 @@ func _use_skill(pl: Node2D) -> void:
 			AudioManager.play_sfx("skill_milk", 0.05, -6.0)
 	elif who == "yoru":
 		_pin(pl)
-	else:
+	elif who == "kado":
 		var list: Array = []
 		for e in main.spawner.get_active_enemies():
 			if e.global_position.distance_to(global_position) <= cfg("taunt_px", 340) and e.has_method("taunt"):

@@ -96,6 +96,13 @@ static func draw(ci: CanvasItem, at: Vector2, look: Dictionary, pose: String = "
 ## 着せ替えた装備の見た目。場所ごとの色と、名前から決まる形で描く
 static func _wear(ci: CanvasItem, foot: Vector2, look: Dictionary, sx: float, sy: float) -> void:
 	var w: Dictionary = look.get("装い", {})
+	if w.has("たすき"):
+		var tc := Color(String(w["たすき"].get("c", "#c9a35f")))
+		ci.draw_set_transform(foot, 0.0, Vector2(sx, sy))
+		ci.draw_line(Vector2(-26, -136), Vector2(24, -78), Color("#1d1a26"), 15.0)
+		ci.draw_line(Vector2(-26, -136), Vector2(24, -78), tc, 9.0)
+		ci.draw_circle(Vector2(24, -78), 10.0, Color("#1d1a26"))
+		ci.draw_circle(Vector2(24, -78), 7.0, tc.lightened(0.35))
 	for slot in ["防具", "飾り", "武器"]:
 		if w.has(slot) and w[slot] is Dictionary:
 			var at: Vector2 = {"防具": Vector2(0, -112), "飾り": Vector2(16, -96), "武器": Vector2(52, -74)}[slot]

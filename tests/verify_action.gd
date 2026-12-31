@@ -370,9 +370,13 @@ func _hold_only() -> void:
 	check(side < base and guard < base * 0.4, "まわりの敵と、構えた敵には、普通の攻撃が効きにくい (狙った敵%d、まわり%d、構えた敵%d)" % [base, side, guard])
 	check(skill >= base * 0.9 and dash >= base * 0.9, "技と突き抜け斬りは、構えた敵にもそのまま効く (%d、%d)" % [skill, dash])
 	pl.reload_stats(true)
-	# 同じ25秒を、長押しだけと、回避と技ありで比べる
+	# 同じ75秒を、長押しだけと、回避と技ありで比べる
 	var a: Array = await _bout(false)
 	var b: Array = await _bout(true)
+	for i in 4:
+		var x: Array = await _bout(i % 2 == 1)
+		for j in 2:
+			(b if i % 2 == 1 else a)[j] += x[j]
 	check(int(a[1]) >= int(b[1]) * 3 + 3, "長押しだけだと、たくさん攻撃を受ける (受けた割合 %d%% と %d%%)" % [a[1], b[1]])
 	main.spawner.clear_all()
 	main.spawner.spawn_specific_group(GD.enemies_by_id["parlor_01"], pl.global_position + Vector2(70, 0), 1, 8)
@@ -384,6 +388,9 @@ func _hold_only() -> void:
 func _bout(smart: bool) -> Array:
 	main.spawner.clear_all()
 	main.teleport_to_world_pos(Vector2(9000, 3000))
+	ps.level = 5   # 前の確認で上がったレベルに左右されないように、そろえる
+	ps.exp = 0
+	pl.reload_stats(true)
 	ready_player()
 	main.spawner.natural = true
 	var k0: int = main.kill_count
@@ -392,7 +399,7 @@ func _bout(smart: bool) -> Array:
 		var n: Node2D = pl._find_nearest_enemy(main.get_active_enemies(), 3000.0)
 		if n != null:
 			var d: Vector2 = n.global_position - pl.global_position
-			pl.touch_move_vec = d.normalized() if d.length() > 70.0 else Vector2.ZERO
+			pl.touch_move_vec = steer(d.normalized() if d.length() > 70.0 else Vector2.ZERO)
 			pl.touch_attack_held = d.length() < 150.0
 			if smart:
 				for s in ["skill_02", "skill_01", "skill_03"]:

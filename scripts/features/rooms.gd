@@ -134,9 +134,12 @@ func _draw() -> void:
 		draw_set_transform(p + Vector2(0, 2), 0.0, Vector2(1, 0.4))
 		draw_circle(Vector2.ZERO, sz * 0.32, Color(0.1, 0.09, 0.14, 0.26))
 		draw_set_transform(p, float(o.get("rot", 0.0)), Vector2(1, -1) if bool(o.get("flip", false)) else Vector2.ONE)
-		var tx := C.tex(String(o["tex"]))
+		var tx := C.tex(String(o["tex"])) if String(o["tex"]) != "" else null
 		if tx != null:
 			draw_texture_rect(tx, Rect2(Vector2(-sz * 0.5, -sz * 0.93), Vector2(sz, sz)), false, o.get("mod", Color.WHITE))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if o.has("paint"):
+			o["paint"].call(self, p)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if String(o.get("caption", "")) != "":
 			preload("res://scripts/features/residents.gd").draw_label(self, p + Vector2(0, 10), String(o["caption"]), 15, Color("#fff6e0"), Color(0.11, 0.09, 0.15, 0.78))

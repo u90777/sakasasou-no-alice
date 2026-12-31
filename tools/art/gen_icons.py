@@ -244,7 +244,64 @@ def flower(p):
     p.oval(48, 60, 5, 5, GOLD, 0)
 
 
-ALL = dict(flower=flower, attack=sword, roll=roll, ult=ult, bag=bag, warp=warp, bed=bed, menu=menu, quest=quest, map=gmap, tree=tree, party=party, tool=tool, emote=emote, book=book,
+def button(p):
+    p.oval(48, 48, 36, 36, RED)
+    p.oval(48, 48, 25, 25, "#b8434b", 2)
+    for x, y in ((40, 40), (56, 40), (40, 56), (56, 56)):
+        p.oval(x, y, 4, 4, INK, 0)
+
+
+def power(p):
+    for i, (h, c) in enumerate(((26, BLUE), (42, GREEN), (62, GOLD))):
+        p.rect(14 + i * 25, 82 - h, 32 + i * 25, 82, c, 3)
+
+
+def pillar(p):
+    p.rect(34, 10, 62, 84, "#c99b66", 3)
+    for y, w in ((24, 14), (38, 9), (52, 16), (66, 11)):
+        p.line([(36, y), (36 + w, y)], INK, 3, 0)
+    p.line([(76, 78), (76, 22)], GOLD, 5)
+    p.poly([(76, 12), (86, 28), (66, 28)], GOLD, 3)
+
+
+def menu10(p):
+    p.poly([(12, 40), (84, 40), (92, 62), (4, 62)], CREAM)
+    p.poly([(36, 40), (60, 40), (63, 62), (33, 62)], "#d9883a", 2)
+    p.poly([(60, 40), (84, 40), (92, 62), (63, 62)], "#3d5290", 2)
+    p.line([(16, 64), (16, 86)], CREAM, 5)
+    p.line([(80, 64), (80, 86)], CREAM, 5)
+    p.oval(48, 28, 15, 6, CREAM)
+
+
+def rep(p):
+    p.oval(32, 34, 13, 13, CREAM)
+    p.oval(64, 34, 13, 13, GOLD)
+    p.poly([(12, 80), (18, 56), (46, 56), (50, 80)], CREAM)
+    p.poly([(46, 80), (50, 56), (78, 56), (84, 80)], GOLD)
+
+
+def dig(p):
+    p.poly([(10, 24), (36, 14), (60, 24), (86, 14), (86, 72), (60, 82), (36, 72), (10, 82)], "#e8d3a2")
+    p.line([(56, 38), (72, 54)], RED, 6, 2)
+    p.line([(72, 38), (56, 54)], RED, 6, 2)
+    p.line([(22, 62), (34, 50), (46, 56)], INK, 3, 0)
+
+
+def garden(p):
+    p.rect(12, 58, 84, 82, "#8a5a3a", 5)
+    for x in (30, 66):
+        p.line([(x, 58), (x, 34)], GREEN, 5)
+        p.poly([(x, 38), (x - 15, 30), (x - 9, 16), (x, 26)], GREEN, 3)
+        p.poly([(x, 38), (x + 15, 30), (x + 9, 16), (x, 26)], GREEN, 3)
+
+
+def letter(p):
+    p.rect(12, 26, 84, 74, CREAM, 4)
+    p.line([(14, 30), (48, 54), (82, 30)], INK, 4, 0)
+    p.oval(48, 54, 7, 7, RED, 2)
+
+
+ALL = dict(button=button, power=power, pillar=pillar, menu10=menu10, rep=rep, dig=dig, garden=garden, letter=letter, flower=flower, attack=sword, roll=roll, ult=ult, bag=bag, warp=warp, bed=bed, menu=menu, quest=quest, map=gmap, tree=tree, party=party, tool=tool, emote=emote, book=book,
            craft=craft, pet=pet, wear=wear, collect=collect, record=record, depth=depth, job=job, boss=boss, key=key, guild=guild, ach=ach, prob=prob, settings=settings, leave=leave, talk=talk, look=look, best=best)
 
 if __name__ == "__main__":
