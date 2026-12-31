@@ -1,5 +1,4 @@
 extends RefCounted
-const BUTTONS := preload("res://scripts/systems/buttons.gd")
 ## 段階3の「分解・強化(+10)・仮縫い(6種)・上げ直し・ほどく・縫い込み」を担当する純粋システムクラス。
 ## すべての係数と必要数は GameData (upgrade.json / tailoring.json / material_sinks.json / affixes.json) から読む。
 
@@ -28,9 +27,6 @@ const FIELD_MARK_AFFIX := {
 # ============================================================
 # 1. 分解（ほこり化・まとめて分解・自動分解判定）
 # ============================================================
-static var dust_k: float = 1.0            # 番号札の強化「燃えかす」
-
-
 static func get_disassemble_dust(item: Dictionary, game_data: Node) -> int:
 	var tbl: Dictionary = game_data.upgrade_data.get("disassemble_dust", {
 		"普通": 1, "上質": 3, "希少": 10, "伝説": 60,
@@ -73,7 +69,6 @@ static func disassemble_item(uid: int, player_state: RefCounted, game_data: Node
 				return 0
 			var dust: int = get_disassemble_dust(item, game_data)
 			player_state.inventory.remove_at(i)
-			BUTTONS.strip(player_state, item)
 			player_state.dust += dust
 			player_state.inventory_changed.emit()
 			player_state.state_changed.emit()
@@ -115,7 +110,6 @@ static func execute_bulk_disassemble(max_rarity: String, player_state: RefCounte
 		if uid_set.has(u) and can_disassemble(item):
 			removed += 1
 			gained += get_disassemble_dust(item, game_data)
-			BUTTONS.strip(player_state, item)
 		else:
 			kept.append(item)
 	player_state.inventory = kept

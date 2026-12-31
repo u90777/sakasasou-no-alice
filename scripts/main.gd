@@ -523,7 +523,6 @@ func _process(delta: float) -> void:
 		if shift.length_squared() > 0.0:
 			world_origin += shift
 			player.global_position -= shift
-			player.adv.shift(-shift)
 			chunk_manager.shift_origin(-shift, world_origin)
 			spawner.shift_origin(-shift)
 			features.sync_origin()
@@ -631,8 +630,6 @@ func get_active_enemies() -> Array:
 			out.append(features.court.judge)
 		if features.fin != null:
 			out.append_array(features.fin.targets())
-		if features.again != null:
-			out.append_array(features.again.targets())
 	return out
 
 
@@ -823,7 +820,7 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 		exp_gain *= int(PLAYER_ACT.num("chief/exp_k", 3.0))
 		player.gauge += PLAYER_ACT.num("chief/gauge", 15.0)
 		hud.whisper("班長を倒しました", Color("#ffd34d"), 2.0)
-	player_state.add_exp(int(round(float(exp_gain) * player.exp_k)))
+	player_state.add_exp(exp_gain)
 
 	# 装備ドロップ抽選（12% + 天井120個）
 	var gear_item: Dictionary = LOOT_ROLLER_SCRIPT.roll_gear_drop(enemy_lv, enemy_field, player_state, GameData)
@@ -839,7 +836,7 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 	# 素材ドロップ抽選（35%。班長は必ず）
 	var mat_drop: Dictionary = {}
 	if not bool(enemy.called_back):   # 呼び戻した敵は素材を落とさない
-		mat_drop = LOOT_ROLLER_SCRIPT.roll_material_drop(enemy_id, player.material_bonus_pct + features.again.council.bonus_here(), GameData)
+		mat_drop = LOOT_ROLLER_SCRIPT.roll_material_drop(enemy_id, player.material_bonus_pct, GameData)
 	if chief and mat_drop.is_empty() and not bool(enemy.called_back):
 		drop_material_of(enemy_id, local_pos)
 	if not mat_drop.is_empty():

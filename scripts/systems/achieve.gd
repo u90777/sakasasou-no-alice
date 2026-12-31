@@ -1,5 +1,5 @@
 extends RefCounted
-## 実績(段階9で24個、段階10で5個、段階11で9個)。ごほうびは、会の印だけ。強さは変わらない。
+## 実績24個(段階9)。ごほうびは、会の印だけ。強さは変わらない。
 
 const C := preload("res://scripts/systems/content.gd")
 
@@ -53,11 +53,6 @@ func progress(id: String) -> Array:
 		"ach_22": return [int(ws.d["walks"]), 1]
 		"ach_23": return [int(ps.respecs), 10]
 		"ach_24": return [ws.d["past_selves"].size(), 20]
-		"ach_25": return [int(ps.rebirths), 1]
-		"ach_26": return [int(ps.button_best), 6]
-		"ach_27": return [ps.adv["tried"].size(), 6]
-		"ach_28": return [int(ws.d["arena"]["first"]), 1]
-		"ach_29": return [int(ws.d["council"]["won"]), 1]
 	return [0, 1]
 
 

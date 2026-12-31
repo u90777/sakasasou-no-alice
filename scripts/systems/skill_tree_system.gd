@@ -89,7 +89,6 @@ static func invest(node_id: int, player_state: RefCounted, game_data: Node, bran
 			return false
 		player_state.skill_branches[node_id] = branch_choice
 	player_state.skill_ranks[node_id] = cur_rank + 1
-	player_state.tree_order.append(node_id)
 	player_state.equipment_changed.emit("skill_tree")
 	player_state.state_changed.emit()
 	return true
@@ -100,8 +99,6 @@ static func respec_free(player_state: RefCounted) -> void:
 		return
 	player_state.skill_ranks.clear()
 	player_state.skill_branches.clear()
-	player_state.tree_order.clear()
-	player_state.plans.erase(player_state.job)   # 自分で振り直したら、前の順は使わない
 	player_state.equipment_changed.emit("skill_tree")
 	player_state.state_changed.emit()
 

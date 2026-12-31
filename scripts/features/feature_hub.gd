@@ -29,7 +29,6 @@ const LOOK := preload("res://scripts/player/hero_look.gd")
 const LIFE := preload("res://scripts/features/life.gd")
 const DEEP := preload("res://scripts/features/deep.gd")
 const FIN := preload("res://scripts/features/finale.gd")
-const AGAIN := preload("res://scripts/features/again.gd")
 const GUIDE := preload("res://scripts/features/guide.gd")
 const BEST := preload("res://scripts/systems/best_gear.gd")
 const PARTY_IDS := ["nemu", "kado", "yoru"]
@@ -43,7 +42,6 @@ var guide: Node2D                      # 道案内。次に何をするか、ど
 var life: Node2D                        # 段階7: 釣り、採集、集める物、隠れた街
 var deep: Node2D                        # 段階8: 深さ、道、主、迷宮、市場、家
 var fin: Node2D                         # 段階9: 余白、台所、階段、会、祭り
-var again: Node2D                       # 段階10: ボタン、番号札、昇格、背比べ、献立会議
 var cushion: bool = false              # 温かい座布団に座っている
 var book: RefCounted                   # サイドストーリーと、番号札の判
 var hazards: Node2D
@@ -170,10 +168,6 @@ func start() -> void:
 	add_child(fin)
 	move_child(fin, hazards.get_index())
 	fin.setup(self)
-	again = AGAIN.new()
-	add_child(again)
-	move_child(again, hazards.get_index())
-	again.setup(self)
 	guide = GUIDE.new()
 	add_child(guide)
 	guide.setup(self)
@@ -191,7 +185,6 @@ func start() -> void:
 	hud_extra.guide_pressed.connect(func() -> void: pages.quest_list())
 	hud_extra.map_pressed.connect(func() -> void: pages.map())
 	hud_extra.warp_pressed.connect(open_warp)
-	main.inventory_ui.buttons_requested.connect(func(it: Dictionary) -> void: again.pages.sew_on(it))
 	main.hud.menu_pressed.connect(func() -> void: pages.menu())
 	main.hud.context_pressed.connect(func() -> void: interact(action))
 	main.hud.world_tapped.connect(_on_world_tap)
@@ -376,7 +369,7 @@ func is_reserved_world(p: Vector2, margin: float = 0.0) -> bool:
 
 
 func is_busy() -> bool:
-	return court.running or life.rooms.active() or not events.active.is_empty() or (fin != null and fin.busy()) or (again != null and again.busy())
+	return court.running or life.rooms.active() or not events.active.is_empty() or (fin != null and fin.busy())
 
 
 func random_main_enemy() -> Dictionary:
@@ -435,9 +428,8 @@ func tick(delta: float) -> void:
 	life.tick(delta, in_town or court.running or pl.is_dead or not live)
 	deep.tick(delta, in_town or court.running or pl.is_dead)
 	fin.tick(delta, in_town or court.running or pl.is_dead)
-	again.tick(delta, in_town or court.running or pl.is_dead)
 	if live or events.enabled:
-		events.tick(delta, in_town or court.running or life.rooms.active() or pl.is_dead or not live or fin.busy() or again.busy() or field_id == "blank")
+		events.tick(delta, in_town or court.running or life.rooms.active() or pl.is_dead or not live or fin.busy() or field_id == "blank")
 	rules.tick(delta, field_id, in_town or court.running or life.rooms.active() or not live)
 	if live:
 		guide.tick(delta)
@@ -616,7 +608,6 @@ func on_enemy_defeated(enemy: Node2D, enemy_id: String, local_pos: Vector2) -> v
 	life.on_enemy_defeated(enemy, enemy_id)
 	deep.on_enemy_defeated(enemy, enemy_id, local_pos)
 	fin.on_enemy_defeated()
-	again.on_enemy_defeated(enemy, enemy_id, local_pos)
 	for c in companions:
 		var before: int = ws.bond_level(c.who)
 		ws.d["bonds"][c.who] = int(ws.d["bonds"][c.who]) + 1
@@ -667,7 +658,6 @@ func on_player_died() -> void:
 	_end_ticket()
 	deep.maze.on_died()
 	fin.on_died()
-	again.on_died()
 	life.on_player_died()
 	events.clear()
 	var ids: Array = C.array("past_selves.json")
@@ -691,17 +681,10 @@ func on_teleported() -> void:
 	hazards.clear()
 	if fin != null:
 		fin.on_teleported()
-	if again != null:
-		again.on_teleported()
 	objects.rebuild()
 	rules._last_pos = main.get_player_world_pos()
 	for c in companions:
 		c.recall()
-
-
-## ボタンを縫った、服を仕立てた(縫い物教室の評判)
-func on_sewn() -> void:
-	pass
 
 
 func damage_mult_for(enemy: Node) -> float:
@@ -979,7 +962,7 @@ func _refresh_action(wp: Vector2) -> void:
 	if main.player.is_dead:
 		hud_extra.set_action("")
 		return
-	for src in [court.nearest(wp), life.rooms.nearest(wp), residents.nearest(wp), folk.nearest(wp), town.nearest(wp), fin.nearest(wp), again.nearest(wp)]:
+	for src in [court.nearest(wp), life.rooms.nearest(wp), residents.nearest(wp), folk.nearest(wp), town.nearest(wp), fin.nearest(wp)]:
 		if not src.is_empty():
 			if action.is_empty() or wp.distance_to(src["pos"]) < wp.distance_to(action["pos"]):
 				action = src
@@ -1026,7 +1009,7 @@ func interact(o: Dictionary) -> void:
 	dismount()
 	cancel_gesture()
 	var key := String(o.get("key", ""))
-	if life.interact(o) or deep.interact(o) or fin.interact(o) or again.interact(o):
+	if life.interact(o) or deep.interact(o) or fin.interact(o):
 		return
 	match String(o["kind"]):
 		"town":
@@ -1190,7 +1173,7 @@ func answer_phone(o: Dictionary) -> void:
 
 
 func _station(id: String) -> void:
-	if deep.station(id) or fin.station(id) or again.station(id):
+	if deep.station(id) or fin.station(id):
 		return
 	match id:
 		"reception":
@@ -1553,7 +1536,6 @@ func tracker_lines() -> Array:
 	out.append_array(life.tracker_lines())
 	out.append_array(deep.tracker_lines())
 	out.append_array(fin.tracker_lines())
-	out.append_array(again.tracker_lines())
 	var b := String(ws.d["drink"])
 	if b != "":
 		out.append("%s のこり%d分" % [C.by_id("weathers.json", b).get("buff", ""), int(ceil(float(ws.d["drink_left"]) / 60.0))])

@@ -331,11 +331,6 @@ func try_break() -> bool:
 	return true
 
 
-## 攻撃の合図を出している間
-func winding_up() -> bool:
-	return state == State.WINDUP
-
-
 func is_stunned() -> bool:
 	return _stun_timer > 0.0
 

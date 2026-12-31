@@ -1,6 +1,6 @@
 {
   "note": "段階4〜6で決めた数値。ほかのデータにある数値は、ここに書かない。",
-  "content_stage": 10,
+  "content_stage": 9,
   "save": { "autosave_seconds": 60 },
   "town": {
     "half_size_px": [980, 520],

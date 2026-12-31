@@ -102,15 +102,10 @@ static func import_text(text: String) -> bool:
 
 ## 新しく始める前に、今の記録を別の名前で1つだけ残す(遊ぶ人から頼まれた時に戻せるように)
 static func keep_before_new() -> void:
-	keep_as("slot_before_new.json")
-
-
-## 今の記録を、別の名前で1つだけ取っておく
-static func keep_as(file: String) -> void:
 	var t := export_text()
 	if t == "":
 		return
-	var f := FileAccess.open(dir + "/" + file, FileAccess.WRITE)
+	var f := FileAccess.open(dir + "/slot_before_new.json", FileAccess.WRITE)
 	if f != null:
 		f.store_string(t)
 		f.close()
