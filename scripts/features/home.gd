@@ -39,17 +39,52 @@ func limit() -> int:
 	return int(cfg().get("base", 20)) + (int(cfg().get("more", 10)) if placed("recipe_64") else 0)
 
 
+## 作った家具のほかに飾れる物: 食器(段階10)、特別な宝と、集まりの飾り(段階11)
+static func extra(id: String) -> Dictionary:
+	if id.begins_with("treasure_"):
+		for x in C.dict("treasure_maps.json")["treasures"]:
+			if String(x["id"]) == id:
+				return {"name": x["name"], "effect": x["description"], "say": x["description"]}
+	return C.dict("config/stage11.json").get("extras", {}).get(id, {})
+
+
+static func known(id: String) -> bool:
+	return not BENCH.by_id(id).is_empty() or not extra(id).is_empty()
+
+
+static func effect_of(id: String) -> String:
+	return String(BENCH.by_id(id).get("effect", extra(id).get("effect", "")))
+
+
 static func tex_of(id: String) -> String:
+	if not id.begins_with("recipe_"):
+		return id
 	return String(cfg().get("tex", {}).get(id, "furn_" + id.trim_prefix("recipe_")))
 
 
 func owned() -> Array:
-	return ws.d["furniture"].keys().filter(func(id: String) -> bool: return not BENCH.by_id(id).is_empty())
+	var out: Array = ws.d["furniture"].keys().filter(func(id: String) -> bool: return not BENCH.by_id(id).is_empty())
+	if C.stage() >= 10:
+		for k in ws.d["council"]["wares"].keys():
+			var w := "ware_" + str(k).trim_prefix("ware_")
+			if known(w):
+				out.append(w)
+	if C.stage() >= 11 and hub.days != null:
+		out.append_array(hub.days.rep.decor())
+		out.append_array(ws.d["maps"]["got"].keys())
+	return out
 
 
 # ---------------- 入る
 func enter() -> void:
 	_build(true)
+
+
+## 相手の部屋から、家へ戻る
+func back_in() -> void:
+	_build()
+	AudioManager.play_sfx("door_open", 0.02)
+	main.player.global_position = hub.to_global(hub.LIFE.ROOMS.POS + Vector2(380, -90))
 
 
 func _build(first: bool = false) -> void:
@@ -60,10 +95,15 @@ func _build(first: bool = false) -> void:
 	items.append({"key": "h_fish", "kind": "home_fish", "pos": p + Vector2(-340, -210), "tex": "fish_shelf", "label": "魚の本棚を見る", "size": 130.0, "caption": "魚の本棚"})
 	items.append({"key": "h_plan", "kind": "home_plan", "pos": p + Vector2(-180, -210), "tex": "notice_paper", "label": "模様替えをする", "size": 90.0, "caption": "模様替え"})
 	for i in range(8):
-		items.append({"key": "h_bed_%d" % i, "kind": "home_bed", "pos": p + Vector2((-540 if i < 4 else -106) + 92 * i, 300), "tex": "planter", "label": "花壇を見る", "size": 74.0})
+		items.append({"key": "h_bed_%d" % i, "kind": "home_bed", "pos": p + Vector2((-540 if i < 4 else -106) + 92 * i, 300), "tex": "planter", "label": "花壇を見る", "size": 74.0, "paint": func(ci: CanvasItem, q: Vector2) -> void: hub.days.garden.paint(ci, q, i, hub.days.t)})
+	var tie := String(ws.d["tie"]["who"])
+	if C.stage() >= 11 and tie != "":
+		items.append({"key": "tie_door", "kind": "tie_door", "pos": p + Vector2(380, -190), "tex": "front_door", "label": "%sの部屋に入る" % hub.days.TIES.name_of(tie), "size": 130.0, "caption": "%sの部屋" % hub.days.TIES.name_of(tie)})
+	if C.stage() >= 11 and (tie != "" or ws.d["tie"]["mail"].size() > 0):
+		items.append({"key": "tie_mail", "kind": "tie_mail", "pos": p + Vector2(220, -200), "tex": "home_letter", "label": "置き手紙を読む", "size": 84.0, "caption": "置き手紙 %d通" % ws.d["tie"]["mail"].size()})
 	for id in h["items"].keys():
 		var a: Array = h["items"][id]
-		if BENCH.by_id(id).is_empty():
+		if not known(id):
 			continue
 		items.append({"key": "f_" + id, "kind": "furn", "id": id, "pos": p + Vector2(float(a[0]), float(a[1])), "tex": tex_of(id), "label": "「%s」を見る" % name_of(id), "size": 130.0, "flip": id == "recipe_47"})
 	var tint := Color(String(cols[int(h["floor"]) % cols.size()]))
@@ -81,7 +121,7 @@ func _build(first: bool = false) -> void:
 
 ## 正誤表の掛け軸があると、家具の名前が、1日1つだけ1字変わる
 func name_of(id: String) -> String:
-	var nm := String(BENCH.by_id(id).get("name", ""))
+	var nm := String(BENCH.by_id(id).get("name", extra(id).get("name", "")))
 	if not placed("recipe_51"):
 		return nm
 	var ks: Array = h["items"].keys()
@@ -94,7 +134,7 @@ func name_of(id: String) -> String:
 
 
 func put_here(id: String) -> bool:
-	if not active() or not ws.d["furniture"].has(id) or (not placed(id) and h["items"].size() >= limit()):
+	if not active() or not owned().has(id) or (not placed(id) and h["items"].size() >= limit()):
 		return false
 	var q: Vector2 = main.get_player_world_pos() - hub.LIFE.ROOMS.POS
 	h["items"][id] = [snappedf(q.x, 4.0), snappedf(q.y - 6.0, 4.0)]
@@ -119,8 +159,6 @@ func interact(o: Dictionary) -> bool:
 			deep.pages.fish_shelf()
 		"home_plan":
 			deep.pages.home_plan()
-		"home_bed":
-			hub.dialogue.open("花壇", "planter", ["(花壇が1つ、空いている)", "土はございます。種は、まだ話し合い中です。"])
 		"furn":
 			use(String(o["id"]))
 		_:
@@ -189,7 +227,7 @@ func use(id: String) -> void:
 		"recipe_68":
 			deep.pages.home_plan()
 		_:
-			var say: Array = cfg().get("say", {}).get(id, ["(静かに、置いてある)"])
+			var say: Array = cfg().get("say", {}).get(id, [String(extra(id).get("say", "(静かに、置いてある)"))])
 			_say(id, say)
 
 

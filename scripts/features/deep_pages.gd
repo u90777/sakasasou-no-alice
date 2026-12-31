@@ -79,6 +79,9 @@ func jobs() -> void:
 				deep.change_job(id)
 				p.refresh()
 				p.note("「%s」になりました。技の樹の点は、「メニュー」の「技の樹」で振れます" % c["name"]), not on]], HEAD if on else Color("#fff6e0"))
+		if C.stage() >= 10:
+			p.text("%sの上級職" % JOB.data(String(ps.job))["name"], 18, HEAD)
+			hub.again.pages.advanced_rows(p)
 		p.text("今の技", 18, HEAD)
 		for sid in ["skill_01", "skill_02", "skill_03", "skill_04"]:
 			var s := JOB.skill(ps, sid)
@@ -204,6 +207,8 @@ func _buy_back(p: CanvasLayer) -> void:
 		p.row("%s  %d個" % [m["name"], have], "1個 %s" % price(one), [["%d個売る" % n, func() -> void: p.confirm("「%s」%d個を売ります。お釣り+%d。" % [m["name"], n, n * one], "売る", func() -> void:
 			if ps.consume_material(id, n):
 				deep.add_coins(n * one)
+				if hub.days.on():
+					hub.days.rep.act("group_03")
 				hub.save("market")
 			p.refresh())]])
 	if not any:
@@ -217,8 +222,11 @@ func sell_gear(uid: int) -> int:
 			if String(x["rarity"]) == "伝説" or bool(x.get("is_favorite", false)):
 				return 0
 			ps.inventory.remove_at(i)
+			ps.BUTTONS.strip(ps, x)
 			var c := int(_mk()["gear_price"][x["rarity"]])
 			deep.add_coins(c)
+			if hub.days.on():
+				hub.days.rep.act("group_03")
 			ps.state_changed.emit()
 			return c
 	return 0
@@ -231,6 +239,16 @@ func _goods(p: CanvasLayer, key: String) -> void:
 		p.text("いちばん下の階です。窓の外に、街の底が見えます。", 16, SUB)
 	else:
 		p.text("お代は、お釣りで承ります。お釣りのお釣りは、ございません。", 16, SUB)
+	if key == "goods" and hub.days.on():
+		if hub.days.rep.line("group_03") != "":
+			p.text("「%s」" % hub.days.rep.line("group_03"), 16, HEAD)
+		for x in hub.days.rep.goods():
+			var cc := int(x["coins"])
+			p.row("%s  (%s)" % [x["name"], hub.days.REP.data(String(x["group"]))["name"]], price(cc), [["買う", func() -> void:
+				p.confirm("「%s」を買います。お釣り%dを使います。" % [x["name"], cc], "買う", func() -> void:
+					var s: String = hub.days.rep.buy(x)
+					p.refresh()
+					p.note(s if s != "" else "今は、お渡しできる物がありません", s != "")), int(ws.d["coins"]) >= cc]], HEAD)
 	for g in _mk()[key]:
 		var c := int(g[2])
 		p.row(String(g[1]), price(c), [["買う", func() -> void:
@@ -290,6 +308,8 @@ func buy(id: String, cost: int) -> String:
 		"photo":
 			got = "何も写っていません。裏に、日付だけあります"
 	if got != "":
+		if hub.days.on():
+			hub.days.rep.act("group_03")
 		ws.d["coins"] = int(ws.d["coins"]) - cost
 		ps.state_changed.emit()
 		hub.save("market")
@@ -458,7 +478,7 @@ func home_plan() -> void:
 			p.text("まだ、家具がありません。")
 		for id in hm.owned():
 			var on: bool = hm.placed(id)
-			var r: HBoxContainer = p.row(hm.name_of(id) + ("  (置いてあります)" if on else ""), String(BENCH.by_id(id)["effect"]), [["ここに置く", func() -> void:
+			var r: HBoxContainer = p.row(hm.name_of(id) + ("  (置いてあります)" if on else ""), hm.effect_of(id), [["ここに置く", func() -> void:
 				if hm.put_here(id):
 					hub.save("home"); panel.close()
 				else:

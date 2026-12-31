@@ -194,6 +194,8 @@ func _build_craft(p: CanvasLayer) -> void:
 		var n: int = int(ws.d["furniture"].get(id, 0)) if _make == 2 else life.bench.count(id)
 		p.row("%s  持っている数 %d" % [r["name"], n], "%s\n%s" % [r["effect"], "、".join(ps2)], [["作る", func() -> void:
 			if life.bench.make(r):
+				if BENCH.cat(r) == "家具" and hub.days.on():
+					hub.days.rep.act("group_02")
 				AudioManager.play_sfx("quest_done", 0.0)
 				hub.save("craft")
 				p.refresh()
@@ -311,7 +313,7 @@ func wear(tab: int = 0) -> void:
 
 
 func _build_wear(p: CanvasLayer) -> void:
-	p.tabs(["頭", "武器の見た目", "防具の見た目", "飾りの見た目", "寝台"], _wear, func(i: int) -> void: _wear = i)
+	p.tabs(["頭", "武器の見た目", "防具の見た目", "飾りの見た目", "寝台", "たすき"].slice(0, 6 if C.stage() >= 11 else 5), _wear, func(i: int) -> void: _wear = i)
 	p.text("見た目だけが変わります。強さは変わりません。", 16, SUB)
 	match _wear:
 		0:
@@ -363,6 +365,15 @@ func _build_wear(p: CanvasLayer) -> void:
 					life.main.player.visual.set_look(life.look())
 					p.refresh(), not cur3]])
 			p.text("「たたまれた帆」と「貝の寝具」を作ると、ここに増えます。", 16, SUB)
+		5:
+			p.text("集まりの評判が4段になると、その集まりのたすきが増えます。", 16, SUB)
+			var cur4 := String(ws.d["outfit"].get("たすき", {}).get("g", ""))
+			p.buttons([["外す", func() -> void: life.set_outfit("たすき", {}); p.refresh(), cur4 != ""]])
+			for g2 in hub.days.REP.groups():
+				var gi := String(g2["id"])
+				var i2: Dictionary = hub.days.REP.info(gi)
+				var ok2: bool = hub.days.rep.level(gi) >= 4
+				p.row("%sのたすき%s" % [g2["name"], "  (今の見た目)" if cur4 == gi else ""], "" if ok2 else "評判が、あと%d段で4段" % (4 - hub.days.rep.level(gi)), [["これにする", func() -> void: life.set_outfit("たすき", {"g": gi, "c": String(i2["color"])}); p.refresh(), ok2 and cur4 != gi]], Color(String(i2["color"])).lightened(0.35))
 
 
 # ================ 写真
@@ -462,6 +473,12 @@ func _build_col(p: CanvasLayer) -> void:
 			p.text("耳の森の大きな耳のそばで、耳打ちされます。名乗ると、街の人がその名で呼びます。", 16, SUB)
 			p.text("肩書き %d/%d   今: %s" % [ws.d["titles"].size(), C.array("titles.json").size(), life.title_name() if life.title_name() != "" else "なし"], 18, HEAD)
 			var bs := [["名乗らない", func() -> void: ws.d["title"] = ""; p.refresh()]]
+			if bool(ws.d["arena"]["first"]):
+				bs.append(["柱の先", func() -> void: ws.d["title"] = "title_pillar"; hub.save("title"); p.refresh(), true, "#ffd34d" if String(ws.d["title"]) == "title_pillar" else "#6d6478"])
+			for g in hub.days.REP.groups():
+				var gid := String(g["id"])
+				if hub.days.rep.level(gid) >= 5:
+					bs.append([String(hub.days.REP.info(gid)["title"]), func() -> void: ws.d["title"] = "title_" + gid; hub.save("title"); p.refresh(), true, "#ffd34d" if String(ws.d["title"]) == "title_" + gid else "#6d6478"])
 			for x in C.array("titles.json"):
 				if ws.d["titles"].has(x["id"]):
 					bs.append([String(x["name"]), func() -> void: ws.d["title"] = String(x["id"]); hub.save("title"); p.refresh(), true, "#ffd34d" if String(ws.d["title"]) == String(x["id"]) else "#6d6478"])

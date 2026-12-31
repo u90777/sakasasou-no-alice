@@ -155,7 +155,8 @@ func tick(delta: float, blocked: bool) -> void:
 	clock += delta
 	var wp: Vector2 = main.get_player_world_pos()
 	rooms.tick(delta)
-	pet.tick(delta)
+	if hub.again == null or not hub.again.arena.running:
+		pet.tick(delta)
 	_tick_weather(delta)
 	_tick_buffs(delta)
 	_tick_light(delta, wp)
@@ -379,6 +380,7 @@ func gather(o: Dictionary) -> void:
 	hub.objects.rebuild()
 	AudioManager.play_sfx("pickup", 0.03)
 	hub.quests.on_event("gather", String(x["field"]), n)
+	hub.days.on_gather(String(x["field"]))
 	if fresh:
 		main.hud.show_banner("採集物の図鑑に「%s」\n%s" % [x["name"], x["description"]], 4.6)
 		_check_recipes()
@@ -416,6 +418,7 @@ func caught(x: Dictionary) -> void:
 	if String(x["id"]) == "fish_receiver_04":
 		ws.d["ignored_calls"] = 0
 	hub.quests.on_event("fish", String(x["id"]))
+	hub.days.on_fish(bool(r["new"]))
 	if r["new"]:
 		main.hud.show_banner("魚の図鑑に「%s」 %.1fcm\n%s" % [x["name"], cm, x["description"]], 5.0)
 	else:
@@ -513,7 +516,9 @@ func whisper(key: String) -> void:
 
 
 func title_name() -> String:
-	return String(C.by_id("titles.json", String(ws.d["title"])).get("name", ""))
+	if String(ws.d["title"]).begins_with("title_group"):
+		return String(hub.days.REP.info(String(ws.d["title"]).trim_prefix("title_"))["title"])
+	return "柱の先" if String(ws.d["title"]) == "title_pillar" else String(C.by_id("titles.json", String(ws.d["title"])).get("name", ""))
 
 
 func _other_home(from: Dictionary) -> void:

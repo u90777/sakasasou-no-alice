@@ -42,6 +42,15 @@ static func defaults() -> Dictionary:
 		"guild": {"on": false, "name": "", "crest": "crest_a", "color": 0, "kills": 0, "gifts": [], "help_part": -1},
 		"hired": {}, "hired_kills": 0, "fest": {"on": false, "n": 0, "theme": 0, "lamps": 0}, "race": {"won": 0, "lost": 0, "run": 0, "hunt": 0},
 		"stairs": {"quiet": 0, "fought": 0}, "dust_hold": 0, "trades": 0,
+		# 段階10
+		"arena": {"order": [], "pillars": 1, "got": {}, "wins": 0, "best": 100, "first": false},
+		"council": {"side": -1, "plots": {}, "kills": {}, "t": 0.0, "taken": 0, "goal": false, "won": 0, "wares": {}},
+		# 段階11
+		"rep": {"pt": {}, "extra": {}, "tickets": 0, "played": 0.0, "ins": {}},
+		"garden": {"beds": [], "seeds": {}, "done": {}, "at": 0.0},
+		"maps": {"hold": [], "serial": 0, "miss": 0, "dug": 0, "got": {}},
+		"tie": {"who": "", "kind": "", "count": 0, "ever": {}, "gift": "", "talked": {}, "t": 0.0, "mail": [], "sent": 0, "read": 0},
+		"idle": {"at": 0.0, "carry": 0.0, "got": 0},
 	}
 
 

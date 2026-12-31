@@ -47,7 +47,7 @@ func reception(tab: int = 0) -> void:
 
 
 func _build_reception(p: CanvasLayer) -> void:
-	p.tabs(["依頼", "呼び戻し", "仕立て", "なじみ", "特別な素材", "切符と記録", "役目の交換"].slice(0, 7 if C.stage() >= 7 else 6), _tab, func(i: int) -> void: _tab = i)
+	p.tabs(["依頼", "呼び戻し", "仕立て", "なじみ", "特別な素材", "切符と記録", "役目の交換", "届け出"].slice(0, 8 if C.stage() >= 10 else (7 if C.stage() >= 7 else 6)), _tab, func(i: int) -> void: _tab = i)
 	match _tab:
 		0:
 			_quests(p)
@@ -63,6 +63,8 @@ func _build_reception(p: CanvasLayer) -> void:
 			_misc(p)
 		6:
 			hub.life.pages.swaps(p)
+		7:
+			hub.again.pages.desk(p)
 
 
 func _quests(p: CanvasLayer) -> void:
@@ -271,6 +273,7 @@ func _basting(p: CanvasLayer) -> void:
 				var res: Dictionary = CRAFT.craft_basting(String(r["id"]), ps, GameData)
 				if bool(res.get("ok", false)):
 					AudioManager.play_sfx("level_up", 0.02)
+					hub.on_sewn()
 					p.note("「%s」ができました。持ち物に入れました" % r["name"])
 				else:
 					p.note("作れませんでした", false)), ok]])
@@ -306,6 +309,7 @@ func _sewing(p: CanvasLayer) -> void:
 			p.confirm("「%s」の%sをします。必ず成功します。\n使う素材: %s" % [it["name"], st["name"], "、".join(parts)], "縫う", func() -> void:
 				if bool(CRAFT.sew_next(uid, ps, GameData, C.stage())["ok"]):
 					AudioManager.play_sfx("stitch", 0.0)
+					hub.on_sewn()
 					hub.save("sew")
 					p.note("「%s」の%sが終わりました" % [it["name"], st["name"]])), CRAFT.has_ingredients(st["ingredients"], ps)]])
 
@@ -703,6 +707,8 @@ func mirror(first: bool = false, done: Callable = Callable()) -> void:
 	var finish := func(keep: bool) -> void:
 		if keep:
 			hub.set_look(st["look"], st["name"])
+			if not first:
+				ws.d["marks9"]["mirror"] = true
 		panel.can_close = true
 		panel.close()
 		if done.is_valid():
@@ -865,6 +871,9 @@ func menu() -> void:
 		a.append(["flower", "逆さ葬", func() -> void: hub.alice.book(), str(hub.alice.unread()) if hub.alice.unread() > 0 else ""])
 		if st >= 8:
 			a.append(["job", "職業", func() -> void: D.jobs()])
+		if st >= 10:
+			a.append(["button", "ボタン", func() -> void: hub.again.pages.buttons()])
+			a.append(["power", "強さの内訳", func() -> void: hub.again.pages.breakdown()])
 		p.tiles("よく使う", a)
 		var b := [["talk", "物語", func() -> void: records(0)], ["record", "記録", func() -> void: records(1)]]
 		if st >= 7:
@@ -883,6 +892,13 @@ func menu() -> void:
 			c.append_array([["depth", "深さ", func() -> void: D.depth_page()], ["boss", "主と珍しい敵", func() -> void: D.bigs()]])
 		if st >= 9:
 			c.append_array([["guild", "会の旗", func() -> void: F.guild()], ["ach", "実績", func() -> void: F.achievements()]])
+		if st >= 10:
+			c.append_array([["pillar", "背比べ", func() -> void: hub.again.pages.arena()], ["menu10", "献立会議", func() -> void: hub.again.pages.council()]])
+		if st >= 11:
+			var D11: RefCounted = hub.days.pages
+			var rp: int = hub.days.garden.ripe_count()
+			var mn: int = hub.days.maps.held().size()
+			c.append_array([["rep", "評判", func() -> void: D11.reputation()], ["dig", "宝の地図", func() -> void: D11.maps(), str(mn) if mn > 0 else ""], ["garden", "花壇", func() -> void: D11.garden(), str(rp) if rp > 0 else ""], ["letter", "続柄", func() -> void: D11.ties()]])
 		c.append_array([
 			["emote", "身ぶりと演奏", _leave_to.bind(func() -> void: hub.emote.open())],
 			["prob", "確率", _leave_to.bind(func() -> void: main._open_inventory("probability"))],
@@ -902,7 +918,11 @@ func _leave_to(open_it: Callable) -> void:
 func party() -> void:
 	panel.open("仲間と絆", func(p: CanvasLayer) -> void:
 		p.text("一緒に敵を倒すと、絆が上がります。下がることはありません。仲間がいても、戦利品は減りません。", 16, SUB)
-		for id in (hub.PARTY_IDS if C.stage() >= 9 else ["nemu", "kado"]):
+		var ids: Array = (hub.PARTY_IDS if C.stage() >= 9 else ["nemu", "kado"]).duplicate()
+		var tie := String(ws.d["tie"]["who"])
+		if tie != "" and not ids.has(tie):
+			ids.append(tie)
+		for id in ids:
 			var nm := String(C.by_id("residents.json", id)["name"])
 			var lv: int = ws.bond_level(id)
 			var steps: Array = C.cfg("companion/bond_points", [0, 40, 140, 360, 800])
@@ -912,6 +932,8 @@ func party() -> void:
 
 
 static func perks(id: String, lv: int) -> String:
+	if not id in ["nemu", "kado", "yoru"]:
+		return "続柄の相手。離れた所から、一緒に攻撃する。3回目の重い一撃に合わせて追い打ちする、絆5: 合体技"
 	var a: Array = ["体力が60%を下回ると回復する"] if id == "nemu" else (["9秒ごとに、いちばん遠い敵の影を1.2秒縫い止める"] if id == "yoru" else ["10秒ごとに、敵を3体まで引き付ける"])
 	a.append("絆2: 新しい会話" + ("" if lv >= 2 else "(まだ)"))
 	a.append("絆3: ひもを付ける" + ("" if lv >= 3 else "(まだ)"))

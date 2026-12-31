@@ -232,6 +232,12 @@ func draw_cells(ci: Control, c: Vector2, r: float, center_world: Vector2, range_
 		var q4 := c + (Vector2(float(mp[0]), float(mp[1])) - center_world) * k
 		if q4.distance_to(c) < r - 3.0:
 			ci.draw_arc(q4, 4.0, 0.0, TAU, 10, Color("#ffe7a8"), 1.6)
+	if hub.days != null and hub.days.on():
+		for hp in hub.days.maps.hint_points():
+			var q5 := c + (Vector2(hp) - center_world) * k
+			if q5.distance_to(c) < r - 3.0:
+				ci.draw_circle(q5, 5.0, Color("#1d1a26"))
+				ci.draw_circle(q5, 3.6, Color("#7fd6ff"))
 	if hub.guide != null and not hub.guide.goal.is_empty() and Vector2(hub.guide.goal["pos"]) != Vector2.INF and not hub.guide.indoors():
 		# 案内中の行き先。範囲の外にある時は、縁に出す
 		var gd: Vector2 = (Vector2(hub.guide.goal["pos"]) - center_world) * k

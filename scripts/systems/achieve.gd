@@ -1,5 +1,5 @@
 extends RefCounted
-## 実績24個(段階9)。ごほうびは、会の印だけ。強さは変わらない。
+## 実績(段階9で24個、段階10で5個、段階11で9個)。ごほうびは、会の印だけ。強さは変わらない。
 
 const C := preload("res://scripts/systems/content.gd")
 
@@ -53,7 +53,34 @@ func progress(id: String) -> Array:
 		"ach_22": return [int(ws.d["walks"]), 1]
 		"ach_23": return [int(ps.respecs), 10]
 		"ach_24": return [ws.d["past_selves"].size(), 20]
+		"ach_25": return [int(ps.rebirths), 1]
+		"ach_26": return [int(ps.button_best), 6]
+		"ach_27": return [ps.adv["tried"].size(), 6]
+		"ach_28": return [int(ws.d["arena"]["first"]), 1]
+		"ach_29": return [int(ws.d["council"]["won"]), 1]
+		"ach_30": return [_reps(), 6]
+		"ach_31": return [ws.d["garden"]["done"].size(), 12]
+		"ach_32": return [ws.d["maps"]["got"].size(), 12]
+		"ach_33": return [ws.d["rep"]["ins"].size(), 4]
+		"ach_34": return [int(ws.d["tie"]["count"]), 1]
+		"ach_35": return [int(ps.storage_slots), 500]
+		"ach_36": return [int(ws.d["marks9"].has("mirror") or _changed()), 1]
+		"ach_37": return [int(ws.d["daily"]["done"]), 30]
+		"ach_38": return [int(ws.d["idle"]["got"]), 1]
 	return [0, 1]
+
+
+func _reps() -> int:
+	var n := 0
+	for g in hub.days.REP.groups():
+		n += int(hub.days.rep.level(String(g["id"])) >= 5)
+	return n
+
+
+## 前の版で見た目を変えた人も数える
+func _changed() -> bool:
+	var a: Dictionary = ws.d["appearance"]
+	return not a.is_empty() and a != hub.LOOK.default_look()
 
 
 ## まだ付いていない実績のうち、条件を満たした物に印を付けて返す
