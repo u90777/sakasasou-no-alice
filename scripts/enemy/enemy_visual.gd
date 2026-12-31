@@ -19,6 +19,7 @@ var is_danger_level: bool = false
 var hp_ratio: float = 1.0
 var is_night: bool = false
 var is_windup: bool = false
+var hush: bool = false                  # 芸の間は、床の予告を別の層が描く
 var windup_progress: float = 0.0
 var is_recover: bool = false
 var is_dying: bool = false
@@ -88,6 +89,7 @@ func setup_enemy(p_enemy_id: String, p_attack_range: float, p_level: int = 1) ->
 	is_danger_level = false
 	hp_ratio = 1.0
 	is_windup = false
+	hush = false
 	windup_progress = 0.0
 	is_recover = false
 	is_dying = false
@@ -281,7 +283,9 @@ func _apply_sprite_state() -> void:
 	else:
 		if not mv.is_empty():
 			rot = lean
-			if is_windup:
+			if is_windup and hush:
+				base_pos.x += sin(windup_progress * 50.0) * 3.0
+			elif is_windup and not hush:
 				match String(mv.get("style", "")):
 					"drop":
 						base_pos.y -= 120.0 * smoothstep(0.0, 0.5, windup_progress)
@@ -392,7 +396,7 @@ func _draw() -> void:
 		draw_line(Vector2(-34, 4), Vector2(34, 4), Color("#6d4a3a"), 6.0)
 
 	# 2. 予備動作の地面ガイド＆頭上合図（音なし・色覚特性でも識別できる形＋線＋文字）
-	if is_windup:
+	if is_windup and not hush:
 		var sig_col := Color("#e4484d")
 		var bright_col := Color("#fff5d6")
 		var ang := attack_dir.angle()

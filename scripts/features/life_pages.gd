@@ -131,6 +131,8 @@ func _detail(p: CanvasLayer, x: Dictionary) -> void:
 			var ls: Array = preload("res://scripts/features/pages.gd").resume_lines(x, n)
 			for l in ls:
 				v.add_child(PANEL.make_label(String(l), 17))
+			for a in preload("res://scripts/enemy/enemy_arts.gd").of(id):
+				v.add_child(PANEL.make_label("芸「%s」 %s" % [a["name"], a["how"]], 16, SUB))
 			if n >= 100 and String(x.get("material", "")) != "":
 				v.add_child(PANEL.make_label("落とす物: %s" % x["material"], 17))
 			var foods := _pet_of(String(x.get("material_id", "")))

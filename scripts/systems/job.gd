@@ -3,6 +3,7 @@ extends RefCounted
 ## 技は skill_01〜skill_04 の4つの枠。段階10の上級職は ps.skill_swaps に、置き換える枠の技を入れるだけで済む。
 
 const C := preload("res://scripts/systems/content.gd")
+const KIT := preload("res://scripts/systems/kit.gd")
 const SWORD := "swordsman"
 const IDS := ["swordsman", "mage", "archer"]
 
@@ -23,6 +24,15 @@ static func skill(ps: RefCounted, sid: String) -> Dictionary:
 	var base: Dictionary = GameData.skills_by_id.get(sid, {})
 	if ps == null:
 		return base
+	var k: Dictionary = KIT.current(ps, sid)
+	if not k.is_empty():
+		return k
+	return own_skill(ps, sid)
+
+
+## 入れ替える前の、職業の元の技
+static func own_skill(ps: RefCounted, sid: String) -> Dictionary:
+	var base: Dictionary = GameData.skills_by_id.get(sid, {})
 	if ps.skill_swaps.has(sid):
 		return ps.skill_swaps[sid]
 	if String(ps.job) == SWORD:
@@ -37,6 +47,11 @@ static func attack_range(ps: RefCounted, def: float) -> float:
 
 
 static func icon(ps: RefCounted, sid: String) -> String:
+	var k: Dictionary = KIT.current(ps, sid)
+	return String(k["icon"]) if not k.is_empty() else own_icon(ps, sid)
+
+
+static func own_icon(ps: RefCounted, sid: String) -> String:
 	var pre := String(cfg(String(ps.job)).get("skill_icons", ""))
 	return "" if pre == "" else pre + str(int(sid.right(2)))
 

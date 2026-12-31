@@ -11,7 +11,12 @@ var lines: Array[Dictionary] = []
 var dates: Array[Dictionary] = []
 var waves: Array[Dictionary] = []        # 広がる輪。輪の線の上だけ当たる
 var patches: Array[Dictionary] = []      # 地面に残る物 { p, r, life, kind, sp, se, b }
+var sweeps: Array[Dictionary] = []       # 回る腕 { p, a, w, len, warn, sec, dmg }
+var pulls: Array[Dictionary] = []        # 引き寄せる渦
+var marks: Array[Dictionary] = []        # 当たらない合図。縮む輪、鏡の構え
+var owner_now: int = 0                   # 今、予告を出している敵。倒すと、まだ出ていない分が消える
 var on_slide: bool = false
+var kit: Node2D                          # 主人公の入れ替えた技(kit_layer.gd)
 var _patch_t: float = 0.0
 var _date_timer: float = 0.0
 
@@ -23,7 +28,60 @@ func clear() -> void:
 	dates.clear()
 	waves.clear()
 	patches.clear()
+	sweeps.clear()
+	pulls.clear()
+	marks.clear()
+	if kit != null:
+		kit.clear()
 	queue_redraw()
+
+
+## その敵が出した予告のうち、まだ当たり始めていない物と、本人が動かしている物を消す
+func drop_owner(id: int) -> void:
+	if id == 0:
+		return
+	for i in range(shots.size() - 1, -1, -1):
+		if int(shots[i].get("own", 0)) == id and (float(shots[i]["warn"]) > 0.0 or float(shots[i].get("wait", 0.0)) > 0.0):
+			shots.remove_at(i)
+	for i in range(drops.size() - 1, -1, -1):
+		if int(drops[i].get("own", 0)) == id and float(drops[i]["after"]) < 0.0:
+			drops.remove_at(i)
+	for i in range(waves.size() - 1, -1, -1):
+		if int(waves[i].get("own", 0)) == id and float(waves[i].get("wait", 0.0)) > 0.0:
+			waves.remove_at(i)
+	for list in [lines, sweeps, pulls, marks]:
+		for i in range(list.size() - 1, -1, -1):
+			if int(list[i].get("own", 0)) == id:
+				list.remove_at(i)
+
+
+## 回る腕。warn 秒は動かず、回る向きを見せる
+func add_sweep(p: Vector2, ang: float, spin: float, length: float, warn: float, sec: float, dmg: int) -> void:
+	sweeps.append({"p": p, "a": ang, "w": spin, "len": length, "warn": warn, "all": warn, "sec": sec, "dmg": dmg, "rest": 0.0, "own": owner_now})
+
+
+## 少し待ってから広がる輪
+func add_wave_wait(p: Vector2, max_r: float, speed: float, wait: float, dmg: int) -> void:
+	waves.append({"p": p, "r": 20.0, "max": max_r, "v": speed, "dmg": dmg, "hit": false, "wait": wait, "all": wait, "own": owner_now})
+
+
+## 外から縮んでくる輪
+func add_wave_in(p: Vector2, from_r: float, speed: float, wait: float, dmg: int) -> void:
+	waves.append({"p": p, "r": from_r, "max": from_r, "v": -speed, "dmg": dmg, "hit": false, "wait": wait, "all": wait, "own": owner_now})
+
+
+func add_pull(p: Vector2, r: float, wait: float, sec: float, speed: float) -> void:
+	pulls.append({"p": p, "r": r, "wait": wait, "life": sec, "v": speed, "own": owner_now})
+
+
+func add_mark(p: Vector2, r: float, sec: float, kind: String = "") -> void:
+	marks.append({"p": p, "r": r, "t": 0.0, "sec": sec, "kind": kind, "own": owner_now})
+
+
+## 熱い床。上にいる間、少しずつ痛い
+func add_hot(p: Vector2, r: float, sec: float, dmg: int) -> void:
+	add_patch(p, r, sec, "hot", false, false)
+	patches[-1]["dmg"] = dmg
 
 
 ## 敵の弾。pos は画面側の座標。
@@ -33,7 +91,7 @@ func add_shot(pos: Vector2, vel: Vector2, dmg: int, radius: float, life: float, 
 
 ## 細かく決められる弾。text / tex / low(低い弾は突進で越えられる)/ homing / wait
 func add_shot2(o: Dictionary) -> void:
-	var s := {"p": Vector2.ZERO, "v": Vector2.ZERO, "dmg": 1, "r": 13.0, "life": 1.5, "kind": "plain", "warn": 0.0, "bounces": 0, "rect": Rect2(), "path": PackedVector2Array(), "wait": 0.0, "low": false, "homing": 0.0, "text": "", "tex": ""}
+	var s := {"own": owner_now, "p": Vector2.ZERO, "v": Vector2.ZERO, "dmg": 1, "r": 13.0, "life": 1.5, "kind": "plain", "warn": 0.0, "bounces": 0, "rect": Rect2(), "path": PackedVector2Array(), "wait": 0.0, "low": false, "homing": 0.0, "text": "", "tex": ""}
 	s.merge(o, true)
 	shots.append(s)
 
@@ -115,12 +173,12 @@ static func _reflect(p: Vector2, v: Vector2, r: Rect2) -> Vector2:
 
 ## 影の後に落ちてくる物。player_dmg / enemy_dmg が0なら当たらない。
 func add_drop(world_pos: Vector2, radius: float, warn: float, player_dmg: int, enemy_dmg: int, tex: String, landed: Callable = Callable()) -> void:
-	drops.append({"p": world_pos, "r": radius, "t": 0.0, "warn": warn, "pd": player_dmg, "ed": enemy_dmg, "tex": tex, "cb": landed, "after": -1.0})
+	drops.append({"p": world_pos, "r": radius, "t": 0.0, "warn": warn, "pd": player_dmg, "ed": enemy_dmg, "tex": tex, "cb": landed, "after": -1.0, "own": owner_now})
 
 
 ## 床の縫い目。warn 秒後に、その線の上だけ当たる。
 func add_line(a: Vector2, b: Vector2, width: float, warn: float, dmg: int) -> void:
-	lines.append({"a": a, "b": b, "w": width, "t": 0.0, "warn": warn, "dmg": dmg})
+	lines.append({"a": a, "b": b, "w": width, "t": 0.0, "warn": warn, "dmg": dmg, "own": owner_now})
 
 
 ## 消印の日付。上に乗った敵が遅くなる。
@@ -129,7 +187,7 @@ func add_date(pos: Vector2, radius: float, sec: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if main == null or (shots.is_empty() and drops.is_empty() and lines.is_empty() and dates.is_empty() and waves.is_empty() and patches.is_empty()):
+	if main == null or (shots.is_empty() and drops.is_empty() and lines.is_empty() and dates.is_empty() and waves.is_empty() and patches.is_empty() and sweeps.is_empty() and pulls.is_empty() and marks.is_empty()):
 		on_slide = false
 		return
 	delta *= float(main.foe_time())
@@ -149,6 +207,8 @@ func _physics_process(delta: float) -> void:
 			if float(s.get("homing", 0.0)) > 0.0:
 				var want: Vector2 = (pp - Vector2(s["p"])).normalized() * Vector2(s["v"]).length()
 				s["v"] = Vector2(s["v"]).move_toward(want, float(s["homing"]) * delta)
+			if s.has("acc"):
+				s["v"] = Vector2(s["v"]) + Vector2(s["acc"]) * delta
 			var v: Vector2 = s["v"]
 			var np: Vector2 = Vector2(s["p"]) + v * delta
 			if rect.has_area() and not rect.has_point(np):
@@ -210,12 +270,51 @@ func _physics_process(delta: float) -> void:
 	i = waves.size() - 1
 	while i >= 0:
 		var w := waves[i]
+		if float(w.get("wait", 0.0)) > 0.0:
+			w["wait"] = float(w["wait"]) - delta
+			i -= 1
+			continue
 		w["r"] = float(w["r"]) + float(w["v"]) * delta
 		if not bool(w["hit"]) and absf(pp.distance_to(w["p"]) - float(w["r"])) <= 12.0 + body * 0.5 and not pl.is_dead and pl._dash_timer <= 0.0:
 			w["hit"] = true
 			pl.take_damage(int(w["dmg"]))
-		if float(w["r"]) >= float(w["max"]):
+		if float(w["r"]) >= float(w["max"]) or float(w["r"]) < 16.0:
 			waves.remove_at(i)
+		i -= 1
+	i = sweeps.size() - 1
+	while i >= 0:
+		var w := sweeps[i]
+		if float(w["warn"]) > 0.0:
+			w["warn"] = float(w["warn"]) - delta
+		else:
+			w["a"] = float(w["a"]) + float(w["w"]) * delta
+			w["sec"] = float(w["sec"]) - delta
+			w["rest"] = float(w["rest"]) - delta
+			var tip: Vector2 = Vector2(w["p"]) + Vector2.from_angle(float(w["a"])) * float(w["len"])
+			if float(w["rest"]) <= 0.0 and Geometry2D.get_closest_point_to_segment(pp, w["p"], tip).distance_to(pp) <= 13.0 + body * 0.7 and not pl.is_dead:
+				w["rest"] = 0.8
+				pl.take_damage(int(w["dmg"]))
+			if float(w["sec"]) <= 0.0:
+				sweeps.remove_at(i)
+		i -= 1
+	i = pulls.size() - 1
+	while i >= 0:
+		var u := pulls[i]
+		if float(u["wait"]) > 0.0:
+			u["wait"] = float(u["wait"]) - delta
+		else:
+			u["life"] = float(u["life"]) - delta
+			var to: Vector2 = Vector2(u["p"]) - pp
+			if to.length() < float(u["r"]) and to.length() > 20.0 and not pl.is_dead and pl._dash_timer <= 0.0:
+				pl.move_and_collide(to.normalized() * float(u["v"]) * delta)
+			if float(u["life"]) <= 0.0:
+				pulls.remove_at(i)
+		i -= 1
+	i = marks.size() - 1
+	while i >= 0:
+		marks[i]["t"] = float(marks[i]["t"]) + delta
+		if float(marks[i]["t"]) >= float(marks[i]["sec"]):
+			marks.remove_at(i)
 		i -= 1
 	on_slide = false
 	_patch_t -= delta
@@ -241,6 +340,9 @@ func _physics_process(delta: float) -> void:
 			if pp.distance_to(q["p"]) <= float(q["r"]) and pl.velocity.length() > 30.0:
 				pl.shove(pl.facing * 420.0, 0.16)
 				q["life"] = 0.0
+		elif q["kind"] == "hot":
+			if beat and pp.distance_to(q["p"]) <= float(q["r"]) and not pl.is_dead and pl._dash_timer <= 0.0:
+				pl.take_damage(int(q["dmg"]))
 		elif beat:
 			if bool(q["sp"]) and pp.distance_to(q["p"]) <= float(q["r"]):
 				pl.apply_slow(0.3)
@@ -279,7 +381,7 @@ func _draw() -> void:
 		draw_line(Vector2(d2["p"]) - Vector2(float(d2["r"]) * 0.9, 0), Vector2(d2["p"]) + Vector2(float(d2["r"]) * 0.9, 0), Color("#a8434b", 0.6 * a), 3.0)
 	for q in patches:
 		var a := clampf(float(q["life"]), 0.0, 1.0)
-		var c := Color(String({"water": "#6fa6c4", "stain": "#8a5a6a", "glue": "#e6e2c8", "grass": "#7f9b6a", "slide": "#a9c4dc", "mat": "#7a9a62", "shirt": "#fbf7ea", "bag": "#a06a3e", "carpet": "#a8434b", "cards": "#fbf7ea", "dark": "#2a2340", "cut": "#1d1a26", "mist": "#fbf7ea", "coin": "#e8c373", "doorway": "#e8c373"}.get(q["kind"], "#fbf7ea")))
+		var c := Color(String({"water": "#6fa6c4", "stain": "#8a5a6a", "glue": "#e6e2c8", "grass": "#7f9b6a", "slide": "#a9c4dc", "mat": "#7a9a62", "shirt": "#fbf7ea", "bag": "#a06a3e", "carpet": "#a8434b", "cards": "#fbf7ea", "dark": "#2a2340", "cut": "#1d1a26", "mist": "#fbf7ea", "coin": "#e8c373", "doorway": "#e8c373", "hot": "#e8743a"}.get(q["kind"], "#fbf7ea")))
 		if q["kind"] == "slide":
 			draw_line(q["p"], q["b"], Color(c, 0.75 * a), float(q["r"]) * 2.0)
 			draw_dashed_line(q["p"], q["b"], Color(1, 1, 1, 0.9 * a), 4.0, 26.0)
@@ -292,7 +394,62 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, float(q["r"]), Color(c, 0.42 * a))
 			draw_arc(Vector2.ZERO, float(q["r"]), 0.0, TAU, 30, Color(c.darkened(0.35), 0.8 * a), 3.0)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for u in pulls:
+		var now := Time.get_ticks_msec() / 1000.0
+		for j in range(5):
+			var k := fposmod(1.0 - now * 1.1 + 0.2 * j, 1.0)
+			draw_arc(u["p"], float(u["r"]) * k + 10.0, now * 3.0 + j, now * 3.0 + j + 4.6, 40, Color("#b9a4e8", 0.7 * (1.0 - k)), 5.0)
+	for m in marks:
+		var k := clampf(float(m["t"]) / float(m["sec"]), 0.0, 1.0)
+		if m["kind"] == "mirror":
+			draw_circle(m["p"], float(m["r"]), Color(0.55, 0.8, 1.0, 0.22))
+			draw_arc(m["p"], float(m["r"]), 0.0, TAU, 40, Color("#e8f6ff"), 8.0)
+			draw_arc(m["p"], float(m["r"]), -PI * 0.5, -PI * 0.5 + TAU * (1.0 - k), 40, Color("#4f9fe0"), 5.0)
+		else:
+			draw_circle(m["p"], float(m["r"]), Color(0.65, 0.2, 0.25, 0.12 + 0.2 * k))
+			draw_arc(m["p"], float(m["r"]) * (1.6 - 0.6 * k), 0.0, TAU, 32, Color("#fff4d8"), 3.0)
+			draw_arc(m["p"], float(m["r"]), 0.0, TAU, 32, Color("#a8434b"), 4.0)
+	for w in sweeps:
+		var c: Vector2 = w["p"]
+		var ang := float(w["a"])
+		var tip := c + Vector2.from_angle(ang) * float(w["len"])
+		if float(w["warn"]) > 0.0:
+			var k := 1.0 - float(w["warn"]) / float(w["all"])
+			var span := clampf(float(w["w"]) * float(w["sec"]), -TAU, TAU)
+			var fan := PackedVector2Array([c])
+			for j in range(25):
+				fan.append(c + Vector2.from_angle(ang + span * 0.98 * j / 24.0) * float(w["len"]))
+			draw_colored_polygon(fan, Color(0.65, 0.2, 0.25, 0.12 + 0.12 * k))
+			draw_line(c, tip, Color("#fff4d8", 0.85), 12.0)
+			draw_line(c, c.lerp(tip, k), Color("#a8434b"), 6.0)
+			for j in range(3):   # 回る向きの矢印
+				var b := ang + signf(float(w["w"])) * (0.25 + 0.3 * j + 0.2 * k)
+				var q := c + Vector2.from_angle(b) * float(w["len"]) * 0.72
+				var f := Vector2.from_angle(b + signf(float(w["w"])) * PI * 0.5)
+				draw_colored_polygon(PackedVector2Array([q + f * 15.0, q - f * 7.0 + f.orthogonal() * 12.0, q - f * 7.0 - f.orthogonal() * 12.0]), Color("#fff4d8"))
+		else:
+			for j in range(4):
+				var b := ang - signf(float(w["w"])) * 0.09 * (j + 1)
+				draw_line(c, c + Vector2.from_angle(b) * float(w["len"]), Color("#a8434b", 0.3 - 0.06 * j), 16.0)
+			draw_line(c, tip, ink, 24.0)
+			draw_line(c, tip, Color("#fff4d8"), 16.0)
+			draw_line(c, tip, Color("#a8434b"), 6.0)
+			draw_circle(tip, 13.0, Color("#a8434b"))
 	for w in waves:
+		if float(w.get("wait", 0.0)) > 0.0:
+			var k := 1.0 - float(w["wait"]) / float(w["all"])
+			if float(w["v"]) < 0.0:
+				draw_arc(w["p"], float(w["r"]), 0.0, TAU, 48, Color("#fff4d8", 0.6), 9.0)
+				draw_arc(w["p"], float(w["r"]), -PI * 0.5, -PI * 0.5 + TAU * k, 48, Color("#a8434b"), 6.0)
+				for j in range(8):
+					var f := Vector2.from_angle(TAU * j / 8.0)
+					var q := Vector2(w["p"]) + f * (float(w["r"]) - 24.0 - 10.0 * k)
+					draw_colored_polygon(PackedVector2Array([q - f * 13.0, q + f * 6.0 + f.orthogonal() * 10.0, q + f * 6.0 - f.orthogonal() * 10.0]), Color("#fff4d8", 0.9))
+			else:
+				draw_arc(w["p"], float(w["max"]), 0.0, TAU, 48, Color("#fff4d8", 0.35), 3.0)
+				draw_circle(w["p"], 46.0 * k, Color(0.65, 0.2, 0.25, 0.4))
+				draw_arc(w["p"], 46.0, 0.0, TAU, 30, Color("#fff4d8"), 4.0)
+			continue
 		draw_arc(w["p"], float(w["r"]), 0.0, TAU, 48, Color("#fff4d8"), 12.0)
 		draw_arc(w["p"], float(w["r"]), 0.0, TAU, 48, Color("#a8434b"), 6.0)
 	for l in lines:
@@ -309,6 +466,10 @@ func _draw() -> void:
 			draw_circle(p, float(d["r"]), Color(0.08, 0.07, 0.12, 0.15 + 0.4 * k))
 			draw_arc(p, float(d["r"]), 0.0, TAU, 32, Color("#fff4d8") if int(d["pd"]) > 0 else ink, 3.0)
 			draw_arc(p, float(d["r"]) * (1.0 - k) + 4.0, 0.0, TAU, 24, Color("#a8434b"), 3.0)
+		elif String(d["tex"]) == "":
+			var f := clampf(float(d["after"]) / 0.35, 0.0, 1.0)
+			draw_circle(p, float(d["r"]), Color(1.0, 0.93, 0.78, 0.55 * f))
+			draw_arc(p, float(d["r"]) * (1.25 - 0.3 * f), 0.0, TAU, 32, Color("#a8434b", f), 9.0 * f + 1.0)
 		var tx := C.tex(String(d["tex"]))
 		if tx != null and k > 0.55:
 			var h := 520.0 * (1.0 - smoothstep(0.55, 1.0, k))
@@ -321,7 +482,13 @@ func _draw() -> void:
 			for j in range(path.size() - 1):
 				draw_dashed_line(path[j], path[j + 1], Color("#fff4d8", 0.9), 4.0, 16.0)
 			continue
-		if String(s["kind"]) == "egg":
+		if String(s["kind"]) == "ghost":
+			var bk := -Vector2(s["v"]).normalized()
+			for j in range(4):
+				draw_circle(p + bk * 11.0 * (j + 1), float(s["r"]) * (0.85 - 0.16 * j), Color("#8f78c8", 0.5 - 0.1 * j))
+			draw_circle(p, float(s["r"]), Color("#efe6ff"))
+			draw_arc(p, float(s["r"]), 0.0, TAU, 20, Color("#6d4fb0"), 4.0)
+		elif String(s["kind"]) == "egg":
 			var t := C.tex("boiled_egg")
 			if t != null:
 				draw_texture_rect(t, Rect2(p - Vector2(30, 30), Vector2(60, 60)), false)

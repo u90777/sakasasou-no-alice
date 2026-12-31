@@ -864,6 +864,7 @@ func menu() -> void:
 			["map", "地図", func() -> void: map()],
 			["bag", "持ち物", _leave_to.bind(func() -> void: main._open_inventory("gear")), "↑" if better else ""],
 			["tree", "技の樹", _leave_to.bind(func() -> void: main._open_skill_tree()), str(pts) if pts > 0 else ""],
+			["kit", "技の入れ替え", func() -> void: D.kit()],
 			["party", "仲間", func() -> void: party()],
 			["sight", "名所帳", func() -> void: hub.sights.book()],
 		]

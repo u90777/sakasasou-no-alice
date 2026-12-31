@@ -6,6 +6,7 @@ const C := preload("res://scripts/systems/content.gd")
 const DEPTH := preload("res://scripts/systems/depth.gd")
 const WORDS := preload("res://scripts/systems/words.gd")
 const JOB := preload("res://scripts/systems/job.gd")
+const KIT := preload("res://scripts/systems/kit.gd")
 const PATHS := preload("res://scripts/features/paths.gd")
 const BIGS := preload("res://scripts/features/big_ones.gd")
 const MAZE := preload("res://scripts/features/maze.gd")
@@ -57,6 +58,9 @@ func setup(p_hub: Node2D) -> void:
 
 
 func tick(delta: float, blocked: bool) -> void:
+	if ps.kit_news > 0 and not blocked:
+		main.hud.show_toast("新しい技を%d種類覚えています。「型」のボタンで切り替えます。選び直しは「メニュー」の「技の入れ替え」" % ps.kit_news, Color("#ffe9b0"), 6.0)
+		ps.kit_news = 0
 	paths.tick(delta, blocked)
 	bigs.tick(delta, blocked or hub.life.rooms.active())
 	maze.tick(delta)
@@ -85,7 +89,30 @@ func apply_job() -> void:
 	main.player.visual.job = String(ps.job)
 	main.player._dash_chain_remaining = 0
 	main.player.reload_stats()
+	KIT.data(ps)
 	main.hud.set_job(ps)
+
+
+## レベルが上がって覚えた技を知らせる
+func learn_kit() -> void:
+	var got: Array = KIT.learn(ps)
+	if got.is_empty():
+		return
+	main.hud.set_job(ps)
+	var names := PackedStringArray()
+	for x in got:
+		names.append("「%s」" % x["name"])
+	main.hud.show_toast("新しい技%sを覚えました。「型」のボタンで切り替えて使えます" % "".join(names), Color("#ffe9b0"), 5.0)
+
+
+## 技の枠を選び直す
+func put_kit(set_no: int, slot: int, id: String) -> bool:
+	main.player.stow_kit()
+	var ok: bool = KIT.put(ps, set_no, slot, id)
+	main.player.draw_kit()
+	main.hud.set_job(ps)
+	hub.save("kit")
+	return ok
 
 
 # ---------------- 深さ

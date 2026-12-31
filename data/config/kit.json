@@ -1,0 +1,23 @@
+{
+ "note": "技の入れ替え。4つの枠に、元の技か、ここの技を1つずつ入れる。型は2つ。mult は攻撃力の何倍か、cooldown は秒。技の樹の威力の節は、同じ枠の技に効く(枝は元の技だけ)。",
+ "swap": { "every_sec": 1.2, "bonus_sec": 2.5, "bonus": 1.25 },
+ "slots": ["一撃", "まとめて", "動く", "支え"],
+ "skills": [
+  { "id": "chair", "slot": 1, "lv": 2, "name": "投げ椅子", "mult": 2.2, "cooldown": 4, "icon": "kit_chair", "r": 95, "range": 440, "effect": "離れた敵へ椅子を投げる。落ちた所のまわりにも当たり、少し止まる", "use": "遠くから撃つ敵に" },
+  { "id": "opener", "slot": 1, "lv": 5, "name": "栓抜き", "mult": 2.1, "cooldown": 4, "icon": "kit_opener", "range": 170, "wind_k": 2.2, "effect": "1体を突く。相手が攻撃の合図を出している時は2.2倍になり、必ず体勢をくずす", "use": "攻撃の合図を見てから" },
+  { "id": "stamp", "slot": 1, "lv": 9, "name": "消印", "mult": 4.8, "cooldown": 7, "icon": "kit_stamp", "r": 80, "range": 440, "delay": 1.5, "effect": "敵に印を付ける。1.5秒後、大きな判子が落ちる", "use": "印を付けてから、別の技で集める" },
+  { "id": "rapid", "slot": 1, "lv": 13, "name": "つるべ打ち", "mult": 0.45, "cooldown": 6, "icon": "kit_rapid", "n": 8, "every": 0.09, "range": 190, "effect": "1体へ0.45倍を8回続けて当てる。大技が早くたまる", "use": "大技をためたい時に" },
+  { "id": "vacuum", "slot": 2, "lv": 3, "name": "掃除機", "mult": 1.3, "cooldown": 8, "icon": "kit_vacuum", "r": 300, "hit_r": 125, "range": 380, "sec": 0.9, "effect": "まわりの敵を1か所へ吸い寄せてから打つ", "use": "広い技や、消印の前に" },
+  { "id": "clap", "slot": 2, "lv": 6, "name": "雷の拍手", "mult": 1.4, "cooldown": 6, "icon": "kit_clap", "n": 5, "range": 380, "hop": 280, "effect": "近い敵から敵へ、5体まで雷が渡る", "use": "敵がばらけている時に" },
+  { "id": "trap", "slot": 2, "lv": 10, "name": "床の落とし穴", "mult": 2.6, "cooldown": 6, "icon": "kit_trap", "r": 150, "touch": 62, "sec": 12, "max": 2, "stun": 1.2, "effect": "足元に穴を仕掛ける(2つまで)。敵が踏むと、まわりごと打ち、1.2秒止める", "use": "敵を誘い込んで" },
+  { "id": "umbrella", "slot": 2, "lv": 14, "name": "傘を開く", "mult": 1.0, "cooldown": 7, "icon": "kit_umbrella", "r": 185, "sec": 1.1, "hit_k": 3.4, "effect": "1.1秒、傘で受ける。攻撃を受け止めると、まわりへ3.4倍で打ち返す", "use": "当たる瞬間を見きって" },
+  { "id": "pendulum", "slot": 3, "lv": 4, "name": "振り子", "mult": 1.7, "cooldown": 5, "icon": "kit_pendulum", "range": 460, "r": 95, "effect": "離れた敵の所まで一気に飛び、まわりを打つ", "use": "遠い敵から倒したい時に" },
+  { "id": "slide", "slot": 3, "lv": 7, "name": "滑り床", "mult": 0, "cooldown": 8, "icon": "kit_slide", "len": 340, "sec": 2.6, "effect": "前に床を敷く。自分は速く滑り、上の敵は転ぶ", "use": "逃げ道と、足止めに" },
+  { "id": "decoy", "slot": 3, "lv": 11, "name": "身代わりの外套", "mult": 2.0, "cooldown": 10, "icon": "kit_decoy", "r": 150, "sec": 3.2, "call": 420, "effect": "外套を残して後ろへ下がる。敵は3.2秒、外套をねらう。最後にはじける", "use": "囲まれた時に" },
+  { "id": "swap", "slot": 3, "lv": 15, "name": "入れ替わり", "mult": 1.6, "cooldown": 7, "icon": "kit_swap", "range": 420, "r": 135, "stun": 1.3, "effect": "離れた敵と場所を入れ替わる。元の場所にいた敵は、まとめて打たれて止まる", "use": "囲まれてから、いちばん遠い敵へ" },
+  { "id": "light", "slot": 4, "lv": 5, "name": "借りた明かり", "mult": 0, "cooldown": 20, "icon": "kit_light", "sec": 8, "power": 1.35, "hurt": 1.2, "effect": "8秒間、与えるダメージが35%増え、受けるダメージが20%増える", "use": "一気に倒しきる時に" },
+  { "id": "stool", "slot": 4, "lv": 8, "name": "ひと休みの椅子", "mult": 0, "cooldown": 18, "icon": "kit_stool", "r": 125, "sec": 7, "heal_pct": 4.5, "heal": true, "effect": "椅子を置く。7秒間、そばにいると毎秒4.5%回復する", "use": "その場で戦い続ける時に" },
+  { "id": "warm", "slot": 4, "lv": 12, "name": "温め直し", "mult": 0, "cooldown": 16, "icon": "kit_warm", "cut": 5, "gauge": 12, "effect": "ほかの技の待ち時間を、2つの型とも5秒縮める。大技が12たまる", "use": "技を続けて出したい時に" },
+  { "id": "abacus", "slot": 4, "lv": 16, "name": "そろばん", "mult": 0, "cooldown": 18, "icon": "kit_abacus", "sec": 7, "pct": 30, "effect": "7秒間、最大HPの30%までのダメージを、珠が代わりに受ける", "use": "強い攻撃の前に" }
+ ]
+}

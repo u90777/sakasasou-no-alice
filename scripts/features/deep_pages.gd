@@ -4,6 +4,7 @@ extends RefCounted
 const C := preload("res://scripts/systems/content.gd")
 const DEPTH := preload("res://scripts/systems/depth.gd")
 const JOB := preload("res://scripts/systems/job.gd")
+const KIT := preload("res://scripts/systems/kit.gd")
 const WORDS := preload("res://scripts/systems/words.gd")
 const CARDS := preload("res://scripts/features/cards.gd")
 const BENCH := preload("res://scripts/systems/workbench.gd")
@@ -21,6 +22,7 @@ var ws: RefCounted
 var ps: RefCounted
 var panel: CanvasLayer
 var _big: int = 0
+var _kit: int = 0
 var _sell: int = 0
 var _floor: int = 0
 var _peek: Dictionary = {}
@@ -82,10 +84,50 @@ func jobs() -> void:
 		if C.stage() >= 10:
 			p.text("%sの上級職" % JOB.data(String(ps.job))["name"], 18, HEAD)
 			hub.again.pages.advanced_rows(p)
-		p.text("今の技", 18, HEAD)
+		p.row("今の技", "", [["技を入れ替える", func() -> void: kit()]], HEAD)
 		for sid in ["skill_01", "skill_02", "skill_03", "skill_04"]:
 			var s := JOB.skill(ps, sid)
 			p.row("%s  待ち時間%s秒" % [s["name"], str(s["cooldown"]).trim_suffix(".0")], String(s.get("effect", s.get("description", "")))))
+
+
+# ================ 技の入れ替え
+func kit(set_no: int = -1) -> void:
+	_kit = KIT.on(ps) if set_no < 0 else set_no
+	panel.open("技の入れ替え", _build_kit)
+
+
+func _build_kit(p: CanvasLayer) -> void:
+	p.tabs(["型1", "型2"], _kit, func(i: int) -> void: _kit = i)
+	var c: Dictionary = KIT.cfg()
+	p.text("2つの型を作っておき、戦いの途中で「型」のボタンで切り替えます。切り替えてから%s秒以内の最初の技は、%d%%強くなります。待ち時間は、しまっている間も進みます。" % [str(c["swap"]["bonus_sec"]), int(round(float(c["swap"]["bonus"]) * 100.0 - 100.0))], 16, SUB)
+	for i in range(1, 5):
+		var id := String(KIT.data(ps)["sets"][_kit][i - 1])
+		var s := KIT.by_id(id) if id != "" else JOB.own_skill(ps, "skill_0%d" % i)
+		var row: HBoxContainer = p.row("%s: %s  待ち時間%s秒" % [c["slots"][i - 1], s["name"], str(s["cooldown"]).trim_suffix(".0")], String(s.get("effect", s.get("description", ""))), [["替える", func() -> void: _pick_kit(i)]])
+		LIFE_PAGES._front_icon(row, _kit_icon(id, i), false, 60.0)
+
+
+func _kit_icon(id: String, slot: int) -> Texture2D:
+	if id != "":
+		return C.tex("kit_" + id)
+	var own := JOB.own_icon(ps, "skill_0%d" % slot)
+	return C.tex(own if own != "" else ["skill_1_strong", "skill_2_spin", "skill_3_dash", "skill_4_milk"][slot - 1])
+
+
+func _pick_kit(slot: int) -> void:
+	var set_no := _kit
+	panel.open("型%dの「%s」を選ぶ" % [set_no + 1, KIT.cfg()["slots"][slot - 1]], func(p: CanvasLayer) -> void:
+		var now := String(KIT.data(ps)["sets"][set_no][slot - 1])
+		var list := [{"id": ""}]
+		list.append_array(KIT.in_slot(slot))
+		for x in list:
+			var id := String(x["id"])
+			var s: Dictionary = x if id != "" else JOB.own_skill(ps, "skill_0%d" % slot)
+			var ok: bool = id == "" or KIT.known(ps, id)
+			var row: HBoxContainer = p.row("%s%s  待ち時間%s秒" % [s["name"], "(今の技)" if id == now else ("(元の技)" if id == "" else ""), str(s["cooldown"]).trim_suffix(".0")], "%s%s" % [s.get("effect", s.get("description", "")), "\n向いている時: " + String(s["use"]) if id != "" else ""], [["選ぶ", func() -> void:
+				deep.put_kit(set_no, slot, id)
+				kit(set_no), id != now] if ok else ["Lv.%dで覚えます" % int(x["lv"]), func() -> void: pass, false]], HEAD if id == now else (Color("#fff6e0") if ok else Color("#8d8798")))
+			LIFE_PAGES._front_icon(row, _kit_icon(id, slot), false, 60.0))
 
 
 # ================ 主と珍しい敵

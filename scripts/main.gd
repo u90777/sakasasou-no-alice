@@ -206,6 +206,8 @@ func _ready() -> void:
 	)
 	hud.roll_pressed.connect(func() -> void: player.roll())
 	hud.ult_pressed.connect(func() -> void: player.use_ult())
+	hud.kit_pressed.connect(func() -> void: player.swap_kit())
+	player.kit_swapped.connect(func(_n: int) -> void: hud.kit_changed(player_state))
 	hud.pause_requested.connect(_open_pause)
 	hud.inventory_requested.connect(_open_inventory)
 	hud.skill_tree_requested.connect(_open_skill_tree)
@@ -885,6 +887,7 @@ func _on_player_leveled_up(new_level: int, _gained: int) -> void:
 		"Lv.%d  %s（技の樹 +1点）" % [new_level, GameData.get_text("levelup", "一段、上がりました。階段はございません")],
 		3.8
 	)
+	features.deep.learn_kit()
 
 
 func _on_player_died() -> void:
