@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "version": "stage9-20261231-062050",
-  "updated_at": "2026-12-31T06:20:50.308888+00:00",
+  "version": "stage9-20261231-064201",
+  "updated_at": "2026-12-31T06:42:01.755752+00:00",
   "files": {
     "code_patch.pck": {
-      "sha256": "4e4970238860ceef43a9123c9eed6303a5afc42e42b4f2af875bd6be41db3fe0",
-      "size": 1070976
+      "sha256": "55f43d66ea063d22d7e52e557252f5531b5ab3717cd4454e3519297c1b56653f",
+      "size": 1082192
     },
     "data/achievements.json": {
       "sha256": "bb8e5cc018fda4824984221b85735f0c22e59d95c99e3bebb7eedc310d75ac78",
@@ -24,7 +24,7 @@
       "size": 2478
     },
     "data/balance.json": {
-      "sha256": "c948645359b2798261343eefc3af1c9861ff6096267da50ba0cd928500f8c2dc",
+      "sha256": "3906a7e3460e390b1b071e66b3eb354702ad0b26d8fba7416a745dbfc0f37c86",
       "size": 3814
     },
     "data/broadcasts.json": {
@@ -240,8 +240,8 @@
       "size": 4943
     },
     "data/config/action.json": {
-      "sha256": "9cbd7ee1b9420d64423b43ab1a0d8381de6c9a5fccf2c868e3e5736928944797",
-      "size": 1903
+      "sha256": "271723d44202c3a7578904cbd4f0143b37c5ef4357e229bf41e7765e2ce2ecd9",
+      "size": 2641
     },
     "data/config/combat_feel.json": {
       "sha256": "962c9d15d92939657f3d9cf95abf39fb7d658b3aa6b495eb20969cbab02ed9eb",
@@ -3251,6 +3251,10 @@
       "sha256": "4c86846c35ebdbba9f3a10d54b71504e56d5a8d2819f72ba73d440933933f559",
       "size": 49436
     },
+    "assets/sounds/clash.wav": {
+      "sha256": "2e1594229ec34771ddedfcbaf14b1c94fd2745fa1dcc86a2e843b2a6cd39847d",
+      "size": 22094
+    },
     "assets/sounds/crab_signal.wav": {
       "sha256": "627540c3d1b339d68f09b52b3c00d0f6956e75c56a3ff9aeae895c65c6c7cd62",
       "size": 33118
@@ -3347,6 +3351,10 @@
       "sha256": "89ef82b08127786cde1685860d0e054c8140909cddcf653c0bde6796fa6a5f43",
       "size": 22976
     },
+    "assets/sounds/pierce.wav": {
+      "sha256": "26b1e20007197a201f86e2af9f9eb83a12884d7d28f90aba53fc66b3a4dce9ae",
+      "size": 11510
+    },
     "assets/sounds/plate_break.wav": {
       "sha256": "f37522c812b06f4eaa2eac72f07a9502972afedf919f4ee697df14255b3ee6fc",
       "size": 13274
@@ -3442,6 +3450,18 @@
     "assets/sounds/skill_strong.wav": {
       "sha256": "b395f365ad476d03710091d0ed98b1b6244b029a993f148f18b8f58101c4684e",
       "size": 17684
+    },
+    "assets/sounds/slash_1.wav": {
+      "sha256": "4d69b6058100ecff37466871688f6d9874eaf4fa769ae71fcec67c7407e75d3b",
+      "size": 5776
+    },
+    "assets/sounds/slash_2.wav": {
+      "sha256": "a03a00a1a6b2b1bcda081ffb016fc9dc0dc3346ac55d6c7dc15dcd7648131d5c",
+      "size": 5776
+    },
+    "assets/sounds/slash_3.wav": {
+      "sha256": "04507a22422a1ad3a924f0164e731ee51204073f9ac7d3adb005a2e01a3b862b",
+      "size": 10628
     },
     "assets/sounds/step.wav": {
       "sha256": "760f1a1a63fd7b5ae933bbf1502c0f5e6558a9179c4c3cee34f69f4ec2ddb30a",
