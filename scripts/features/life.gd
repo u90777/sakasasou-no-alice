@@ -760,8 +760,14 @@ func _tick_radio(delta: float, wp: Vector2, blocked: bool) -> void:
 	if _radio_ping <= 0.0 and not blocked:
 		_radio_ping = 3.2
 		AudioManager.play_sfx("broadcast", 0.0, lerpf(-8.0, -26.0, clampf(d / 2700.0, 0.0, 1.0)))
-	if d < 110.0 and not hub.dialogue.is_open() and not hub.panel.visible:
+	# 戦っている間は、会話の画面で止めない。敵がいなくなってから聞ける
+	if d < 110.0 and not _foes_near() and not hub.dialogue.is_open() and not hub.panel.visible:
 		hear_radio()
+
+
+func _foes_near() -> bool:
+	var at: Vector2 = main.player.global_position
+	return main.get_active_enemies().any(func(e: Node2D) -> bool: return e.global_position.distance_to(at) < 620.0)
 
 
 func hear_radio() -> void:
