@@ -142,6 +142,13 @@ func _physics_process(delta: float) -> void:
 				_call_more()
 			_process_extra_groups()
 
+	if world_query_provider != null and world_query_provider.has_method("town_rects_near"):
+		var towns: Array = world_query_provider.town_rects_near()
+		if not towns.is_empty():
+			for e in _pool:
+				if e.is_active() and not e.trk.has("leap"):
+					e.keep_out(towns, world_query_provider.world_origin)
+
 	var player_lv: int = 1
 	if player_ref.get("player_state") != null:
 		player_lv = int(player_ref.player_state.level)

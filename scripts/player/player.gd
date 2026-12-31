@@ -1188,6 +1188,14 @@ func _apply_damage_to_enemy(
 	if fills:
 		gauge += ACT.num("gauge/hit", 1.5) + (ACT.num("gauge/weak", 1.5) if hit_weakness else 0.0)
 
+	# 普通の攻撃は、狙った1体に強く、まわりには弱い。構えた敵は、普通の攻撃を受け止める
+	var plain := not is_skill and not is_dash_hit
+	if plain and target != null and enemy != target:
+		raw_dmg *= ACT.num("plain/side_mult", 1.0)
+	if plain and not hit_weakness and enemy.has_method("guards_plain") and enemy.guards_plain():
+		raw_dmg *= ACT.num("plain/guard_mult", 1.0)
+		enemy.show_guard()
+
 	var final_dmg := maxi(1, int(round(raw_dmg)))
 	var kb_dir: Vector2 = (enemy.global_position - global_position).normalized()
 	if kb_dir.length_squared() < 0.001:
@@ -1205,7 +1213,7 @@ func is_milk_shield_active() -> bool:
 
 
 func take_damage(amount: int) -> void:
-	if is_dead:
+	if is_dead or in_safe_zone:   # 街の中には、攻撃も届かない
 		return
 	if _roll_t > 0.0 or _roll_safe > 0.0:
 		_perfect()

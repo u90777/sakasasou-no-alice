@@ -214,8 +214,11 @@ func _follow_up(e: Node2D) -> void:
 		_attack(e, ACT.num("friend/follow_mult", 1.6))
 
 
-func _attack(e: Node2D, k: float = 1.0) -> void:
-	if not is_instance_valid(e) or (e.has_method("is_active") and not e.is_active()):
+func _attack(v: Variant, k: float = 1.0) -> void:
+	if not is_instance_valid(v):   # 踏み込む間に、相手が消えていることがある
+		return
+	var e: Node2D = v
+	if (e.has_method("is_active") and not e.is_active()):
 		return
 	_attack_t = cfg("attack_every_sec", 1.0) * ACT.num("friend/every_k", 1.0)
 	_swing = 0.2

@@ -437,6 +437,14 @@ func _draw() -> void:
 	var bar_h := 7.0
 	if size_k > 1.3:
 		bar_w = 110.0
+	# 普通の攻撃を受け止めた印
+	var gm := Time.get_ticks_msec() - int(get_parent().trk.get("guard_ms", -9999)) if get_parent().get("trk") is Dictionary else 9999
+	if gm < 160:
+		var gc := Vector2(0, -34) * size_k
+		var gr := (40.0 + 0.06 * float(gm)) * size_k
+		var ga := Vector2(get_parent().facing).angle()
+		draw_arc(gc, gr, ga - 1.0, ga + 1.0, 14, Color("#1d1a26", 0.7), 9.0)
+		draw_arc(gc, gr, ga - 1.0, ga + 1.0, 14, Color("#dfefff", 0.95), 5.0)
 	var bar_pos := Vector2(-bar_w * 0.5, -74.0 - 60.0 * (size_k - 1.0))
 	if get_parent().get("trk") is Dictionary and get_parent().trk.has("poise_max"):
 		# 主の体勢。いっぱいになると、くずれて動けなくなる

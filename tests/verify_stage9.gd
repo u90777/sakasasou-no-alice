@@ -495,6 +495,7 @@ func _yoru() -> Variant:
 	var c: Node2D = h.companions.filter(func(x: Node2D) -> bool: return x.who == "yoru")[0]
 	await seconds(8.0)
 	check(c.hits_done > 0 and c.pins_done > 0, "弓で戦い、遠い敵を縫い止める (%d, %d)" % [c.hits_done, c.pins_done])
+	await seconds(10.0)   # 敵の体力が増えたので、倒すまで長めに待つ
 	check(int(h.ws.d["bonds"]["yoru"]) > 0, "絆が上がる")
 	h.set_party("yoru", false)
 	check(h.companions.size() == 2, "別れられる")

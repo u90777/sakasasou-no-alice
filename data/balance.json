@@ -34,18 +34,12 @@
   "speed_multiplier": 2.5
  },
  "spawn": {
-  "groups_near_player": [
-   6,
-   7
-  ],
-  "max_enemies": 44,
-  "near_enemies": [
-   7,
-   15
-  ],
-  "call_step": 5,
+  "groups_near_player": [2, 3],
+  "max_enemies": 20,
+  "near_enemies": [3, 5],
+  "call_step": 2,
   "fight_keep_sec": 7,
-  "max_attackers": 6,
+  "max_attackers": 3,
   "main_enemy_ratio": [
    0.7,
    0.3
@@ -111,7 +105,7 @@
   "level": 20
  },
  "party": {
-  "attack_pct_of_player": 40,
+  "attack_pct_of_player": 70,
   "nemu_heal_at_hp_pct": 60,
   "nemu_heal_pct": 15,
   "nemu_cooldown": 8

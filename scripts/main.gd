@@ -664,6 +664,12 @@ func is_spawn_blocked(local_pos: Vector2, margin: float = 60.0) -> bool:
 	return features != null and features.court != null and features.is_reserved_world(world_origin + local_pos, margin)
 
 
+## 主人公の近くにある街の範囲。敵を入れないために使う
+func town_rects_near() -> Array:
+	var wp := get_player_world_pos()
+	return FEATURE_HUB.CHUNK.town_rects.filter(func(r: Rect2) -> bool: return r.grow(2000.0).has_point(wp))
+
+
 func get_enemy_hp_mult() -> float:
 	return features.enemy_hp_mult()
 
@@ -814,7 +820,8 @@ func _on_enemy_defeated_detail(enemy: Node, enemy_id: String, local_pos: Vector2
 
 	var enemy_lv: int = int(enemy.get("enemy_level")) if enemy != null else 1
 	var enemy_field: String = String(enemy.get("field_id")) if enemy != null else _current_field_id
-	var exp_gain: int = player_state.calc_kill_exp(enemy_lv)
+	# 体力の多い敵(レベル2から)は、倒すのに時間がかかる分、経験値も多い
+	var exp_gain: int = int(round(float(player_state.calc_kill_exp(enemy_lv)) * (PLAYER_ACT.num("enemy/exp_k", 1.0) if enemy_lv > 1 else 1.0)))
 	var chief: bool = enemy != null and enemy.has_method("is_chief") and enemy.is_chief()
 	if chief:
 		exp_gain *= int(PLAYER_ACT.num("chief/exp_k", 3.0))

@@ -493,6 +493,8 @@ func _pages() -> Variant:
 	var hp: float = pl.max_hp
 	await frames(4)
 	check(String(pl.visual.look.get("頭", "")) == "head_05" and pl.max_hp == hp, "頭と装備の見た目だけが変わる")
+	main.teleport_to_world_pos(Vector2(-2000, 0))   # 街には敵が入れないので、街の外で写す
+	await frames(3)
 	await spawn("parlor_01", 3, 160.0)
 	L.take_photo()
 	P.photos()

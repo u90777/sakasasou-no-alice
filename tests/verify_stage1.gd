@@ -93,7 +93,7 @@ func _run_all() -> void:
 	_check(seabed_seen.has("seabed_01") and seabed_seen.has("seabed_02") and _all_of(seabed_seen), "乾いた海底に溺れ傘と洗濯ばさみ蟹が出る")
 
 	# 4. 回転斬り1回でレベル1の通勤浴槽の群れ(6体)をまとめて倒せる
-	main.teleport_to_world_pos(Vector2.ZERO)
+	main.teleport_to_world_pos(Vector2(-2000, 0))   # 街には敵が入れないので、街の外で試す
 	spawner.clear_all()
 	var kills_before: int = main.kill_count
 	spawner.spawn_specific_group(game_data.enemies_by_id["parlor_01"], player.global_position + Vector2(40, 0), 6)
