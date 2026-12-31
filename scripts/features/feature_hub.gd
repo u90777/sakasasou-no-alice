@@ -28,6 +28,7 @@ const LOOK := preload("res://scripts/player/hero_look.gd")
 const LIFE := preload("res://scripts/features/life.gd")
 const DEEP := preload("res://scripts/features/deep.gd")
 const FIN := preload("res://scripts/features/finale.gd")
+const GUIDE := preload("res://scripts/features/guide.gd")
 const PARTY_IDS := ["nemu", "kado", "yoru"]
 const TOWN_SPAWN := Vector2(0, 60)
 
@@ -35,6 +36,7 @@ var main: Node
 var ws: RefCounted
 var quests: RefCounted
 var pages: RefCounted
+var guide: Node2D                      # 道案内。次に何をするか、どこへ行くか
 var life: Node2D                        # 段階7: 釣り、採集、集める物、隠れた街
 var deep: Node2D                        # 段階8: 深さ、道、主、迷宮、市場、家
 var fin: Node2D                         # 段階9: 余白、台所、階段、会、祭り
@@ -161,6 +163,9 @@ func start() -> void:
 	add_child(fin)
 	move_child(fin, hazards.get_index())
 	fin.setup(self)
+	guide = GUIDE.new()
+	add_child(guide)
+	guide.setup(self)
 	weather_layer.set_weather(life.weather())
 	hud_extra = HUD_EXTRA.new()
 	main.hud._safe_container.add_child(hud_extra)
@@ -173,6 +178,7 @@ func start() -> void:
 	hud_extra.action_pressed.connect(func() -> void: interact(action))
 	hud_extra.bed_pressed.connect(toggle_bed)
 	hud_extra.emote_pressed.connect(func() -> void: emote.close() if emote.visible else emote.open())
+	hud_extra.guide_pressed.connect(func() -> void: pages.quest_list())
 	hud_extra.map_pressed.connect(func() -> void: pages.map())
 	hud_extra.warp_pressed.connect(open_warp)
 	hud_extra.tool_pressed.connect(func() -> void: life.pages.tools())
@@ -411,6 +417,8 @@ func tick(delta: float) -> void:
 	if live or events.enabled:
 		events.tick(delta, in_town or court.running or life.rooms.active() or pl.is_dead or not live or fin.busy() or field_id == "blank")
 	rules.tick(delta, field_id, in_town or court.running or life.rooms.active() or not live)
+	if live:
+		guide.tick(delta)
 	weather_layer.wind = field_id == "sleep" and rules.is_exhaling()
 
 	_tick_clock(delta)
@@ -430,6 +438,7 @@ func tick(delta: float) -> void:
 		_slow_t = 0.15
 		_refresh_action(wp)
 		hud_extra.set_tracker(tracker_lines())
+		hud_extra.set_guide(guide.goal)
 	_second_t += delta
 	if _second_t >= 1.0:
 		_second_t -= 1.0
@@ -1264,6 +1273,7 @@ func _start_episode(s: Dictionary, nm: String, tex: String) -> void:
 			quests.on_event("visit", town_id)
 			_story_time()
 		main.hud.show_banner("「%s」第%d話 %s\n%s" % [s["title"], int(book.state(String(s["id"]))["ep"]) + 1, e["title"], e["task"]["text"]], 6.0)
+		main.hud.show_toast("「依頼と物語」で「案内する」を選ぶと、右上に行き先が出ます", Color("#ffe7a8"), 5.0)
 		objects.rebuild()
 		save("side"))
 

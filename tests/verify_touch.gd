@@ -18,6 +18,7 @@ func run() -> Variant:
 	await _big_font()
 	await _continue()
 	await _warp()
+	await _guide()
 	return true
 
 
@@ -237,3 +238,21 @@ func _warp() -> void:
 	h.open_warp()
 	h.court.running = false
 	check(not h.panel.is_open(), "裁判の間は、扉を呼べない")
+
+
+## 右上の道案内を指で押すと、一覧が開く。押しても、歩いたり攻撃したりしない
+func _guide() -> void:
+	h.panel.close()
+	await frames(40)
+	var gb: Button = h.hud_extra.guide_btn
+	check(gb.visible, "右上に、次にすることが出ている")
+	await tap(mid(gb))
+	check(h.panel.visible and _find(h.panel, "話を聞ける人") != null, "押すと「依頼と物語」が開く")
+	await tap(mid(_find(h.panel, "話を聞ける人")))
+	var b := _find(h.panel, "案内する")
+	check(b != null, "話を聞ける人が並ぶ")
+	await tap(mid(b))
+	check(h.guide.chosen().begins_with("side:"), "「案内する」で、案内が切り替わる")
+	await tap(mid(_find(h.panel, "閉じる")))
+	await frames(40)
+	check(not h.panel.visible and h.hud_extra.guide_tag.text.begins_with("話"), "閉じると、右上に選んだ話が出ている")
