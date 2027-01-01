@@ -23,6 +23,17 @@
   "ult": { "range_px": 460, "air_sec": 0.75, "height_px": 150, "mult": 6.0, "stun_sec": 1.0, "safe_sec": 1.3 },
   "break": { "note": "強い技か突き抜け斬りで。同じ敵は、again_sec の間は二度くずれない", "again_sec": 8, "sec": 0.9, "mult": 1.5 },
   "pop": { "again_sec": 4, "sec": 0.34, "height_px": 46 },
+  "notice": {
+    "note": "気づく広さ。walk_px=歩いているだけの時、fight_px=攻撃している時、give_up_px=攻撃せずにこれだけ離れると追うのをやめる、calm_sec=その後に気にしない秒、walk_chase_k=攻撃していない主人公を追う速さ(歩く速さの何倍)、after_sec と after_px=戦いをやめた直後の秒と、その間の気づく広さ",
+    "walk_px": 190,
+    "fight_px": 380,
+    "give_up_px": 250,
+    "touch_px": 90,
+    "calm_sec": 4.0,
+    "walk_chase_k": 0.55,
+    "after_sec": 8.0,
+    "after_px": 110
+  },
   "enemy": {
     "hp_k": 4.0, "hp_ramp_lv": 4, "exp_k": 1.5, "hp_deep_k": 1.45,
     "windup_k": 0.72, "windup_min_sec": 0.42, "interval_k": 0.5, "first_wait_k": 0.2,

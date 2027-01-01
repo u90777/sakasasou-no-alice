@@ -402,7 +402,7 @@
   },
   "archer": {
    "note": "遠くの敵を、貫く針でねらいます",
-   "basic_mult": 1.38,
+   "basic_mult": 1.26,
    "basic_width": 30,
    "basic_pierce": 3,
    "interval_mult": 1.0,

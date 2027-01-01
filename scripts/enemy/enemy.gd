@@ -22,7 +22,6 @@ const ACT := preload("res://scripts/systems/action.gd")
 const TR := preload("res://scripts/enemy/enemy_tricks.gd")
 const MOV := preload("res://scripts/enemy/enemy_moves.gd")
 const ART := preload("res://scripts/enemy/enemy_arts.gd")
-const CHASE_DETECT_RANGE := 380.0
 const LEASH_DISTANCE := 680.0
 
 var enemy_data: Dictionary = {}
@@ -97,6 +96,7 @@ var _pounce_wait: float = 1.0
 var _wind_len: float = 0.8             # 今の構えの長さ(毎回少し違う)
 var _slip_t: float = 0.0               # 跳びのいている残り
 var _slip_v: Vector2 = Vector2.ZERO
+var _calm_t: float = 0.0               # 追うのをやめた後、気にしない残り秒
 var hunting: bool = false              # 戦いの音を聞いて、遠くから集まってきた
 var _chain: int = 0                    # 主が、続けて攻撃した回数
 var _hop_wait: float = 2.0
@@ -209,6 +209,7 @@ func activate(
 	_wind_len = windup_duration
 	_slip_t = 0.0
 	hunting = false
+	_calm_t = 0.0
 	_fly = Vector2.ZERO
 	_chain = 0
 	_around_side = 1.0 if randf() < 0.5 else -1.0
@@ -446,6 +447,7 @@ func take_damage(amount: int, knockback: Vector2, is_weakness: bool, is_crit: bo
 		_knockback_vel *= ACT.num("moves/brace_k", 0.2)   # 構えた敵は踏みとどまる。殴り続けても、攻撃は止まらない
 	if current_hp > 0 and player_ref != null and is_instance_valid(player_ref):
 		MOV.on_hurt(self, player_ref.global_position)
+	wake()
 	if state != State.ATTACK and not is_big() and not is_chief():
 		_flinch_t = ACT.num("enemy/flinch_sec", 0.1)
 	_add_poise()
@@ -547,6 +549,7 @@ func _physics_process(delta: float) -> void:
 		_knockback_vel = Vector2.ZERO
 
 	_flinch_t = maxf(0.0, _flinch_t - delta)
+	_calm_t = maxf(0.0, _calm_t - delta)
 	# 浮かされている間。上で逆さになり、落ちてくる
 	if visual != null:
 		visual.lift = 0.0
@@ -624,12 +627,16 @@ func _physics_process(delta: float) -> void:
 				# 歩き回っていて、街や部屋へ入りそうなら、元の所へ引き返す
 				_wander_dir = (home_pos - global_position).normalized()
 			move_vel = _filter_movement(_wander_dir * (move_speed * 0.45))
-			if player_valid and dist_to_player <= CHASE_DETECT_RANGE * (1.4 if trk.has("big_kind") else 1.0) * _notice_mult() * (1.6 if enraged or event_tag != "" else 1.0):
+			if player_valid and dist_to_player <= _notice_px() and (_calm_t <= 0.0 or _fight_on() or dist_to_player < ACT.num("notice/touch_px", 90.0)):
 				state = State.CHASE
 
 		State.CHASE:
-			if not player_valid or (dist_from_home > LEASH_DISTANCE and event_tag == "" and not hunting):
+			if not player_valid or (event_tag == "" and not hunting and not _fight_on() and (dist_from_home > LEASH_DISTANCE or (player_ref == _main_player and dist_to_player > ACT.num("notice/give_up_px", 250.0) * (1.6 if is_big() else 1.0)))):
+				# 主人公に戦う気がなく、離れていくなら、追うのをやめて、少しの間は気にしない
 				_release_slot()
+				_pounce_t = 0.0
+				_calm_t = ACT.num("notice/calm_sec", 4.0)
+				home_pos = global_position if dist_from_home > 200.0 and not is_big() else home_pos
 				state = State.RETURN
 			else:
 				var to_p := (player_ref.global_position - global_position)
@@ -681,6 +688,8 @@ func _physics_process(delta: float) -> void:
 			if to_home.length() <= 36.0:
 				state = State.WANDER
 				_state_timer = 1.0
+			elif player_valid and _fight_on() and dist_to_player <= _notice_px():
+				state = State.CHASE   # 主人公が攻撃を再開したら、引き返して向かってくる
 			else:
 				move_vel = _filter_movement(to_home.normalized() * move_speed)
 
@@ -760,6 +769,13 @@ func _action_move(to_p: Vector2, delta: float) -> Vector2:
 	if move_speed <= 0.0:
 		return base
 	var d := to_p.length()
+	# 戦う気のない主人公は、歩いて引き離せる。飛びかかりもしない
+	if not _fight_on() and event_tag == "" and player_ref == _main_player:
+		_pounce_t = 0.0
+		_hop_t = 0.0
+		var walk := float(_main_player.move_speed) * ACT.num("notice/walk_chase_k", 0.55) if _main_player.get("move_speed") != null else 140.0
+		if d > ACT.num("enemy/chase_near_px", 150.0):
+			return base.limit_length(walk)
 	if hunting and d > ACT.num("moves/hunt_run_px", 330.0):
 		return to_p.normalized() * maxf(base.length(), ACT.num("moves/hunt_speed", 330.0))
 	if enemy_id == "seabed_02":   # 横にだけ歩く。集まってくる間だけは、まっすぐ走る
@@ -1219,6 +1235,29 @@ func _process_flee(delta: float, player_valid: bool) -> void:
 	if visual != null:
 		visual.lean = signf(_flee_dir.cross(_next_flee_dir)) * 0.4 if _turn_timer < sig else 0.0
 		visual.update_visual(delta, true, facing, float(current_hp) / float(maxi(max_hp, 1)), is_on_night_ground, false, 0.0, false, attack_dir, _speech_text, false, 0.0)
+
+
+## 主人公に、戦う気があるか(攻撃を始めてから、しばらくの間)
+func _fight_on() -> bool:
+	return spawner_ref != null and spawner_ref.has_method("fighting") and spawner_ref.fighting()
+
+
+## 主人公に気づく距離。戦っている間は広く、ただ歩いている間は狭い
+func _notice_px() -> float:
+	var px := ACT.num("notice/fight_px", 380.0) if _fight_on() or enraged or event_tag != "" else (ACT.num("notice/after_px", 110.0) if spawner_ref != null and spawner_ref.has_method("leaving") and spawner_ref.leaving() else ACT.num("notice/walk_px", 190.0))
+	return px * (1.4 if trk.has("big_kind") else 1.0) * _notice_mult() * (1.6 if enraged or event_tag != "" else 1.0)
+
+
+## 攻撃された敵は、遠くからでも気づく
+func wake() -> void:
+	_calm_t = 0.0
+	if (state == State.WANDER or state == State.RETURN) and String(mv.get("style", "")) != "flee":
+		state = State.CHASE
+
+
+## 仲間が手を出してよい敵か。主人公に戦う気がない時は、向かってくる敵だけ
+func fair_game() -> bool:
+	return _fight_on() or event_tag != "" or (not (state in [State.WANDER, State.RETURN]) and player_ref != null and is_instance_valid(player_ref) and global_position.distance_to(player_ref.global_position) < ACT.num("notice/give_up_px", 250.0))
 
 
 ## 体温のない襟巻きの間は、気づかれる距離が半分になる

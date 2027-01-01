@@ -77,7 +77,7 @@ func _help(delta: float) -> void:
 	var bd := COL.num("pet/reach_px", 230)
 	for e in main.get_active_enemies():
 		var dd: float = e.global_position.distance_to(main.player.global_position)
-		if dd < bd:
+		if dd < bd and (not e.has_method("fair_game") or e.fair_game()):
 			bd = dd
 			best = e
 	if best == null:

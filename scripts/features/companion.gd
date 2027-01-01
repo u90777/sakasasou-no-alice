@@ -177,7 +177,7 @@ func _choose_target(pl: Node2D) -> Node2D:
 	var aim: Variant = pl.get("target")
 	for e in main.get_active_enemies():
 		var dp: float = e.global_position.distance_to(pl.global_position)
-		if dp > 420.0:
+		if dp > 420.0 or (e.has_method("fair_game") and not e.fair_game()):
 			continue
 		# 主人公に近い敵と、自分に近い敵を優先する
 		var s: float = e.global_position.distance_to(global_position) + dp * 0.5

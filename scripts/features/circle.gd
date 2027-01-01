@@ -203,7 +203,7 @@ func _tick_help(delta: float) -> void:
 		helpers.clear()
 		return
 	var wp: Vector2 = main.get_player_world_pos()
-	var foes: Array = main.get_active_enemies().filter(func(e: Node2D) -> bool: return e.global_position.distance_to(main.player.global_position) < 460.0)
+	var foes: Array = main.get_active_enemies().filter(func(e: Node2D) -> bool: return e.global_position.distance_to(main.player.global_position) < 460.0 and (not e.has_method("fair_game") or e.fair_game()))
 	for q in helpers:
 		q["hit"] = maxf(0.0, float(q["hit"]) - delta)
 		q["t"] = float(q["t"]) + delta

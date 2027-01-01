@@ -29,6 +29,7 @@ var _active_field_override: String = ""  # 前半の小さな応接間テスト�
 
 
 var _fight_t: float = 0.0             # 戦いが続いている残り秒。0になると、集まってこなくなる
+var _after_t: float = 0.0             # 戦いをやめた直後の残り秒
 var _hunted: bool = false
 var _near: Array = []
 var _near_at: int = -1
@@ -93,9 +94,19 @@ func near_list() -> Array:
 	return _near
 
 
-## 主人公が斬った時や、敵を倒した時に呼ぶ
+## 主人公に戦う気があるか
+func fighting() -> bool:
+	return _fight_t > 0.0
+
+
+## 戦いをやめた直後か。離れる間に、別の敵に見つかりにくくする
+func leaving() -> bool:
+	return _fight_t <= 0.0 and _after_t > 0.0
+
+
+## 主人公が攻撃や技を使った時、当てた時に呼ぶ。呼ばれなくなって少したつと、戦いは終わり、敵は追ってこなくなる
 func note_fight() -> void:
-	_fight_t = float(GameData.get_spawn_setting("fight_keep_sec", 7.0))
+	_fight_t = float(GameData.get_spawn_setting("fight_keep_sec", 2.0))
 
 
 func get_active_count() -> int:
@@ -132,6 +143,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_fight_t = maxf(0.0, _fight_t - delta)
+	_after_t = ACT.num("notice/after_sec", 8.0) if _fight_t > 0.0 else maxf(0.0, _after_t - delta)
 	_spawn_check_timer -= delta
 	if _spawn_check_timer <= 0.0:
 		_spawn_check_timer = 0.5
@@ -222,9 +234,9 @@ func _call_more() -> void:
 		if not e.is_active() or e.is_big():
 			continue
 		var d: float = e.global_position.distance_to(player_ref.global_position)
-		if d < 520.0 or e.hunting:
+		if e.hunting or (d < 520.0 and not (e.state in [e.State.WANDER, e.State.RETURN])):
 			near += 1
-		elif e.state == e.State.WANDER and e.event_tag == "" and e.move_speed > 0.0 and String(e.mv.get("style", "")) != "flee":
+		elif e.state in [e.State.WANDER, e.State.RETURN] and e.event_tag == "" and e.move_speed > 0.0 and String(e.mv.get("style", "")) != "flee":
 			far.append([d, e])
 	if near >= need:
 		return
@@ -428,7 +440,6 @@ func _acquire_pooled() -> Node:
 
 
 func _on_enemy_defeated(enemy: Node, enemy_id: String, world_pos: Vector2) -> void:
-	note_fight()
 	enemy_defeated.emit(enemy_id, world_pos)
 	enemy_defeated_detail.emit(enemy, enemy_id, world_pos)
 
