@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "version": "stage9-20261231-144618",
-  "updated_at": "2026-12-31T14:46:18.059069+00:00",
+  "version": "stage9-20270101-045526",
+  "updated_at": "2027-01-01T04:55:26.894578+00:00",
   "files": {
     "code_patch.pck": {
-      "sha256": "9db94fc657bcc8f72620aa7bc5844fabccd3ddf95548bd577743849ab1920a51",
-      "size": 1409392
+      "sha256": "4aa7b8c0e1ad8f032dda13769ba5d3caceb3333c91750c578703a4d0a60f98db",
+      "size": 1412720
     },
     "art/art_00of10.zip": {
       "sha256": "12244afe6c23db51af40539f0c94cecda3693b75d91a8ce2350503f9fb51c49c",
@@ -64,8 +64,8 @@
       "size": 2505
     },
     "data/balance.json": {
-      "sha256": "91af456937b1831a7bdec1f31495b229ccb623c4ae0d8fc7a8c6103f001bde64",
-      "size": 4272
+      "sha256": "c011281025d9b1816fadcdc6037c8dcd10c810523ba36ec2c668b05b657cf3d7",
+      "size": 4274
     },
     "data/broadcasts.json": {
       "sha256": "7b4977caec0f3a77bf46ce72f92290d7899de75607bd9a7317b3e9447e5053cd",
@@ -84,8 +84,8 @@
       "size": 1474
     },
     "data/classes.json": {
-      "sha256": "7feb62c0c84c9a40f0664ec01b48427eb33b8d08f4e5be94522a73777c29c747",
-      "size": 5671
+      "sha256": "24fea90a19bad581c6a946c299054c5db576736fbdc6278100c79075273b511e",
+      "size": 5670
     },
     "data/daily_requests.json": {
       "sha256": "ac9a4e89589bcbab8a93d7ac8af1821a05520d02463538953e386b3e6d3e70df",
@@ -288,8 +288,8 @@
       "size": 4943
     },
     "data/config/action.json": {
-      "sha256": "c9189c17095279cab49da019179533bf8051fe3f0481dfe94d8623bc41913225",
-      "size": 3915
+      "sha256": "f7343d4f0350514aa101244db21436984b5e81d9e707da5d2ca0eaad37ef4a0c",
+      "size": 4498
     },
     "data/config/combat_feel.json": {
       "sha256": "962c9d15d92939657f3d9cf95abf39fb7d658b3aa6b495eb20969cbab02ed9eb",
@@ -320,8 +320,8 @@
       "size": 6953
     },
     "data/config/stage10.json": {
-      "sha256": "82151cdf24a1dea6a195d053a274a7bd59742d9d633e7ef682275b73b87e2664",
-      "size": 1002
+      "sha256": "deb85550112aa908ecfa2f988af2f79d01e3c9fb0ad233e3f8a0f7803da9ccb8",
+      "size": 1001
     },
     "data/config/stage11.json": {
       "sha256": "44c2bb73036e5816e27fb66e551690f3555411cde5889b3fba4ab85e480d66fa",
@@ -332,7 +332,7 @@
       "size": 6587
     },
     "data/config/stage8.json": {
-      "sha256": "25665890c9178921d6c67064e97fc41fd6da85066b4cd618878fdb0ba0fbe3b2",
+      "sha256": "4e69acd30ed7628fe15c63d971e756f4c8ffd226c4f9b9fa6ff17774ebae1cfe",
       "size": 26926
     },
     "data/config/stage9.json": {
