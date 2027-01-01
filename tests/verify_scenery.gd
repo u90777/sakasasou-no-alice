@@ -152,6 +152,7 @@ func _behind() -> void:
 		var ok := false
 		for k in 60 * 12:
 			pl.current_hp = pl.max_hp
+			main.spawner.note_fight()   # 戦っている間の追い方を見る
 			await process_frame
 			if not is_instance_valid(es[0]) or es[0].global_position.distance_to(pl.global_position) < 105.0:
 				ok = true

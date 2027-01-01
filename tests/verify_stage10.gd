@@ -258,7 +258,7 @@ func _advanced() -> Variant:
 	await spawn("valley_01", 1, 60.0)
 	var e: Node2D = main.spawner.get_active_enemies()[0]
 	e.state = e.State.WINDUP
-	check(is_equal_approx(pl.adv.mult_for(e), 1.6), "踏切番: 合図の間は+60%")
+	check(is_equal_approx(pl.adv.mult_for(e), 1.8), "踏切番: 合図の間は+80%")
 	A.set_advanced("adv_02")
 	e.max_hp = 9000000
 	e.current_hp = 9000000
@@ -283,10 +283,10 @@ func _advanced() -> Variant:
 	A.set_advanced("adv_05")
 	for i in range(10):
 		pl.adv.on_hit(e)
-	check(absf(1.0 / pl.adv.pace() - 1.28) < 0.01, "秒針係: 同じ敵に当て続けて+28%")
+	check(absf(1.0 / pl.adv.pace() - 1.2) < 0.01, "秒針係: 同じ敵に当て続けて+20%")
 	A.set_advanced("adv_06")
 	e.global_position = pl.global_position + Vector2(300, 0)
-	check(is_equal_approx(pl.adv.mult_for(e), 1.2), "長針係: 遠い敵へ+20%")
+	check(is_equal_approx(pl.adv.mult_for(e), 1.08), "長針係: 遠い敵へ+8%")
 	check(h.deep.change_job("swordsman") and String(ps.advanced) == "adv_02" and h.deep.change_job("archer") and String(ps.advanced) == "adv_06", "職業を変えても、選んだ上級職を覚えている")
 	check(A.set_advanced("") and ps.skill_swaps.is_empty(), "元の職業に戻せる")
 	A.set_advanced("adv_05")

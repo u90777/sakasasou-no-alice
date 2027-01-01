@@ -217,6 +217,7 @@ func _flow() -> void:
 	pl.take_damage(30)
 	check(pl.current_hp == after, "攻撃を受けた後は、しばらく続けて受けない")
 	# 飛びかかり
+	main.spawner.note_fight()
 	es = await foes(1, 250.0)
 	es[0].state = es[0].State.CHASE
 	es[0]._pounce_wait = 0.0
@@ -240,7 +241,7 @@ func _tough() -> void:
 	pl.acted.connect(cb)
 	pl.touch_attack_held = true
 	var was := -1
-	for i in 60 * 8:
+	for i in 60 * 16:   # 弾きの運で揺れるので、長めに見る
 		await process_frame
 		pl.current_hp = pl.max_hp
 		if es[0].state != was:
@@ -248,7 +249,7 @@ func _tough() -> void:
 			got["attack"] += 1 if was == es[0].State.ATTACK else 0
 	pl.touch_attack_held = false
 	pl.acted.disconnect(cb)
-	check(got["attack"] >= 3 and got["hurt"] >= 2, "殴り続けても、敵は攻撃し返してくる (8秒で攻撃%d回、当たり%d回)" % [got["attack"], got["hurt"]])
+	check(got["attack"] >= 6 and got["hurt"] >= 4, "殴り続けても、敵は攻撃し返してくる (16秒で攻撃%d回、当たり%d回)" % [got["attack"], got["hurt"]])
 	es = await foes(1, 70.0)
 	es[0].state = es[0].State.WINDUP
 	es[0]._state_timer = 5.0
@@ -300,6 +301,33 @@ func _dense() -> void:
 	await seconds(0.7)
 	check(not main.spawner._pool.any(func(e: Node2D) -> bool: return e.hunting), "戦うのをやめると、集まらなくなる")
 	main.spawner.natural = false
+	main.spawner.clear_all()
+	# 戦いたくない時は、歩いて離れられる
+	var e: Node2D = (await foes(1, 300.0))[0]
+	main.spawner._fight_t = 0.0
+	main.spawner._after_t = 0.0
+	e.state = e.State.WANDER
+	await seconds(0.5)
+	check(e.state == e.State.WANDER, "攻撃していない時は、300px先の敵は気づかない")
+	pl.acted.emit("attack")
+	await seconds(0.3)
+	check(e.state != e.State.WANDER, "攻撃を始めると、同じ敵が向かってくる")
+	main.spawner._fight_t = 0.0
+	e.global_position = pl.global_position + Vector2(150, 0)
+	e.state = e.State.CHASE
+	var out := 0.0
+	pl.touch_move_vec = (pl.global_position - e.global_position).normalized()
+	while out < 8.0 and not (e.state in [e.State.RETURN, e.State.WANDER]):
+		await process_frame
+		out += 1.0 / 60.0
+	check(out < 4.0, "攻撃をやめて歩いて離れると、追うのをやめる (%.1f秒)" % out)
+	pl.acted.emit("attack")
+	await seconds(0.3)
+	check(not (e.state in [e.State.RETURN, e.State.WANDER]), "攻撃を再開すると、離れた敵もすぐ戻ってくる")
+	e.state = e.State.RETURN
+	e.take_damage(1, Vector2.ZERO, false, false)
+	check(not (e.state in [e.State.RETURN, e.State.WANDER]), "離れた敵も、攻撃されたら向かってくる")
+	pl.touch_move_vec = Vector2.ZERO
 	main.spawner.clear_all()
 
 

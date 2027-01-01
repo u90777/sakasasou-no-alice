@@ -430,6 +430,7 @@ func _foes() -> Variant:
 		x.state = x.State.CHASE
 		var came := false
 		for k in range(60 * 8):
+			main.spawner.note_fight()   # 戦っている間の追い方を見る
 			await process_frame
 			came = came or x.state == x.State.WINDUP
 			if came:

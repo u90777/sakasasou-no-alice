@@ -190,6 +190,10 @@ func _ready() -> void:
 	player.player_died.connect(_on_player_died)
 	player.player_respawned.connect(_on_player_respawned)
 	player.hit_landed.connect(func(_w: bool) -> void: spawner.note_fight())
+	# 敵がいなくても、攻撃を押していれば、次の敵が集まってくる
+	player.acted.connect(func(kind: String) -> void:
+		if kind in ["attack", "skill"]:
+			spawner.note_fight())
 
 	player_state.leveled_up.connect(_on_player_leveled_up)
 	player_state.state_changed.connect(_sync_hud_from_state)
